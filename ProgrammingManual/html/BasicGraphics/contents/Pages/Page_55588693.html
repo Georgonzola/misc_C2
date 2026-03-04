@@ -1,0 +1,948 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>7. Textures </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 7. テクスチャ --><div class="pagetitle" id="PageId_55588693">7. Textures </div>
+<div class="text">
+<p>In addition to cube map textures and 2D textures that are pasted onto polygon models, the 3DS system can handle shadow textures used for shadows, gas textures used for rendering gases, and lookup tables used by the reserved fragment shader (these lookup tables cannot be used as textures). </p>
+<p>This chapter explains the necessary procedures for using these textures and describes how the native PICA format differs from the OpenGL specifications. </p><!-- 7.1. テクスチャオブジェクトの生成 --><h1 class="general" id="PageId_55588694">7.1. Creating Texture Objects </h1>
+<div class="text">
+<p>Use the <code>glGenTextures()</code> function to create texture objects to bind as textures. </p><!--code001--><div class="code"><a name="AutoAnchor_55588694_code001"></a>Code 7-1. Definition of the glGenTextures Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glGenTextures</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">textures</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 7.2. テクスチャオブジェクトの指定 --><h1 class="general" id="PageId_55588695">7.2. Specifying Texture Objects </h1>
+<div class="text">
+<p>Use the <code>glBindTexture()</code> function to specify a texture object to bind as a texture. After this function is called, the various texture processes are performed using the specified texture object. Texture images loaded for (and the results of processing performed on) a texture object are preserved until the texture object is deleted. Consequently, you can switch texture objects to change textures without reloading texture images. </p><!--code002--><div class="code"><a name="AutoAnchor_55588695_code002"></a>Code 7-2. Definition of the glBindTexture Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glBindTexture</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">texture</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the texture type for <code><em>target</em></code>, and the texture object to bind for <code><em>texture</em></code>. A <code>GL_INVALID_ENUM</code> error is generated if you set <code><em>target</em></code> to a value that is not in the following table. </p><!--table001--><div class="table"><a name="AutoAnchor_55588695_table001"></a>Table 7-1. Texture Types </div><!--@tablewidths_1_1.1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>target Value </p>
+      </th>
+      <th>
+        <p>Type of Texture </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_2D</code></p>
+      </td>
+      <td>
+        <p>2D textures, shadow textures, and gas textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_POSITIVE_X</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_NEGATIVE_X</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_POSITIVE_Y</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_NEGATIVE_Y</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_POSITIVE_Z</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_NEGATIVE_Z</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUT_TEXTURE<em>i</em>_DMP</code> (where <code><em>i</em></code> is a value between 0 and 31) </p>
+      </td>
+      <td>
+        <p>Lookup tables (used by the reserved fragment shader). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_COLLECTION_DMP</code></p>
+      </td>
+      <td>
+        <p>Texture collections (see <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588705','','7',1,1,1);">7.9. Texture Collections</a>). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 7.3. テクスチャイメージのロード --><h1 class="general" id="PageId_55588696">7.3. Loading Texture Images </h1>
+<div class="text">
+<p>In addition to normal texture images (2D textures), the <code>glTexImage2D()</code> function loads the following special textures: cube map textures, shadow textures, and gas textures. <strong>Partial texture loading with the <code>glTexSubImage2D()</code> function is not supported.</strong> </p><!--code003--><div class="code"><a name="AutoAnchor_55588696_code003"></a>Code 7-3. Definition of the glTexImage2D Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glTexImage2D</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">level</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">internalformat</span><span class="p">,</span> 
+                  <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">border</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">format</span><span class="p">,</span> 
+                  <span class="n">GLenum</span> <span class="n">type</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pixels</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Set <code><em>target</em></code> to one of the following values. </p><!--table002--><div class="table"><a name="AutoAnchor_55588696_table002"></a>Table 7-2 target Values in glTexImage2D </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>target Value </p>
+      </th>
+      <th>
+        <p>Texture Usage </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_2D</code></p>
+      </td>
+      <td>
+        <p>2D textures, shadow textures, and gas textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_POSITIVE_X</code></p>
+      </td>
+      <td>
+        <p>Cube map +X plane textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_NEGATIVE_X</code></p>
+      </td>
+      <td>
+        <p>Cube map -X plane textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_POSITIVE_Y</code></p>
+      </td>
+      <td>
+        <p>Cube map +Y plane textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_NEGATIVE_Y</code></p>
+      </td>
+      <td>
+        <p>Cube map −Y plane textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_POSITIVE_Z</code></p>
+      </td>
+      <td>
+        <p>Cube map +Z plane textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_NEGATIVE_Z</code></p>
+      </td>
+      <td>
+        <p>Cube map −Z plane textures. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Combinations of <code><em>format</em></code> and <code><em>type</em></code> specify the format of texture images stored in the region specified by <code><em>pixels</em></code>. The following table lists the formats that can be handled by the 3DS system. The <b>Bytes</b> column indicates the number of bytes per texel. An asterisk (*) that follows the byte count indicates a native PICA format, which has a different byte order than the standard OpenGL format. For more information about the native PICA format, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588709','','7',1,1,1);">7.10. Native PICA Format</a>. </p><!--table003--><div class="table"><a name="AutoAnchor_55588696_table003"></a>Table 7-3. Texture Image Formats Specified by format and type </div><!--@tablewidths_3_3_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>format </p>
+      </th>
+      <th>
+        <p>type </p>
+      </th>
+      <th>
+        <p>Format </p>
+      </th>
+      <th>
+        <p>Bytes </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_4_4_4_4</code></p>
+      </td>
+      <td>
+        <p>RGBA4 </p>
+      </td>
+      <td>
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_5_5_1</code></p>
+      </td>
+      <td>
+        <p>RGBA5551 </p>
+      </td>
+      <td>
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>RGBA8 </p>
+      </td>
+      <td>
+        <p>4 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_6_5</code></p>
+      </td>
+      <td>
+        <p>RGB565 </p>
+      </td>
+      <td>
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>RGB8 </p>
+      </td>
+      <td>
+        <p>3 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALPHA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>A8 </p>
+      </td>
+      <td>
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALPHA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_4BITS_DMP</code></p>
+      </td>
+      <td>
+        <p>A4 </p>
+      </td>
+      <td>
+        <p>0.5 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>L8 </p>
+      </td>
+      <td>
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_4BITS_DMP</code></p>
+      </td>
+      <td>
+        <p>L4 </p>
+      </td>
+      <td>
+        <p>0.5 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE_ALPHA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>LA8 </p>
+      </td>
+      <td>
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE_ALPHA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE_4_4_DMP</code></p>
+      </td>
+      <td>
+        <p>LA4 </p>
+      </td>
+      <td>
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SHADOW_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_INT</code></p>
+      </td>
+      <td>
+        <p>- </p>
+      </td>
+      <td>
+        <p>4 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GAS_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT</code></p>
+      </td>
+      <td>
+        <p>- </p>
+      </td>
+      <td>
+        <p>4 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_HILO8_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>- </p>
+      </td>
+      <td>
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_4_4_4_4</code></p>
+      </td>
+      <td>
+        <p>RGBA4 </p>
+      </td>
+      <td>
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_5_5_1</code></p>
+      </td>
+      <td>
+        <p>RGBA5551 </p>
+      </td>
+      <td>
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>RGBA8 </p>
+      </td>
+      <td>
+        <p>4* </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_6_5</code></p>
+      </td>
+      <td>
+        <p>RGB565 </p>
+      </td>
+      <td>
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>RGB8 </p>
+      </td>
+      <td>
+        <p>3* </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALPHA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>A8 </p>
+      </td>
+      <td>
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALPHA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_4BITS_DMP</code></p>
+      </td>
+      <td>
+        <p>A4 </p>
+      </td>
+      <td>
+        <p>0.5 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>L8 </p>
+      </td>
+      <td>
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_4BITS_DMP</code></p>
+      </td>
+      <td>
+        <p>L4 </p>
+      </td>
+      <td>
+        <p>0.5 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE_ALPHA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>LA8 </p>
+      </td>
+      <td>
+        <p>2* </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE_ALPHA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE_4_4_DMP</code></p>
+      </td>
+      <td>
+        <p>LA4 </p>
+      </td>
+      <td>
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SHADOW_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_INT</code></p>
+      </td>
+      <td>
+        <p>- </p>
+      </td>
+      <td>
+        <p>4* </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GAS_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT</code></p>
+      </td>
+      <td>
+        <p>- </p>
+      </td>
+      <td>
+        <p>4* </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_HILO8_DMP_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>- </p>
+      </td>
+      <td>
+        <p>2* </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">R, G, and B represent colors (red, green, and blue, respectively). <br />A represents the alpha value. <br />L represents the luminance value. </p>
+<p>As set forth in the OpenGL ES 1.1 specifications, a value of 1 is output for the alpha component if the texture combiner references a texture without an alpha component. This is also true for compressed textures. </p>
+<p>You can only set <code><em>format</em></code> to <code>GL_RGB</code> or <code>GL_RGB_NATIVE_DMP</code> and <code><em>type</em></code> to <code>GL_UNSIGNED_BYTE</code> when <code><em>target</em></code> is <code>GL_TEXTURE_2D</code>. When <code><em>format</em></code> is <code>GL_*_NATIVE_DMP</code>, <code><em>pixels</em></code> must specify data in the native PICA format. When <code>GL_GAS_DMP</code> is specified, <code><em>pixels</em></code> must be <code>0</code> (<code>NULL</code>). </p>
+<p>For <code><em>width</em></code> and <code><em>height</em></code>, specify the width and height of the texture image. Both numbers must be powers of 2, from 8 through 1024. </p>
+<p>If <code><em>target</em></code> is <code>GL_TEXTURE_CUBE_MAP_*</code>, <code><em>width</em></code> and <code><em>height</em></code> must have the same value. Every surface must have the same settings, except for <code><em>pixels</em></code> (and <code><em>target</em></code>). </p>
+<p>If <code><em>pixels</em></code> is set to <code>0</code> (<code>NULL</code>), a region is allocated but image data is not loaded. </p>
+<p>For <code><em>internalformat</em></code> specify the basic internal format. A <code>GL_INVALID_OPERATION</code> error is generated when <code><em>internalformat</em></code> and <code><em>format</em></code> are not the same value. The following table shows how an image's RGBA components correspond to the components in the basic internal format. </p><!--table004--><div class="table"><a name="AutoAnchor_55588696_table004"></a>Table 7-4. Correspondence Between RGBA Formats and Basic Internal Formats </div><!--@tablewidths_2_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Basic Internal Format </p>
+      </th>
+      <th>
+        <p>RGBA </p>
+      </th>
+      <th>
+        <p>Internal Format </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALPHA</code></p>
+      </td>
+      <td>
+        <p>A </p>
+      </td>
+      <td>
+        <p>A </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE</code></p>
+      </td>
+      <td>
+        <p>R </p>
+      </td>
+      <td>
+        <p>L </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE_ALPHA</code></p>
+      </td>
+      <td>
+        <p>R, A </p>
+      </td>
+      <td>
+        <p>L, A </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB</code></p>
+      </td>
+      <td>
+        <p>R, G, B </p>
+      </td>
+      <td>
+        <p>R, G, B </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA</code></p>
+      </td>
+      <td>
+        <p>R, G, B, A </p>
+      </td>
+      <td>
+        <p>R, G, B, A </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_HILO8_DMP</code></p>
+      </td>
+      <td>
+        <p>R, G </p>
+      </td>
+      <td>
+        <p>Nx, Ny </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">The <code>GL_HILO8_DMP</code> format outputs <code>0.0</code> for the B component and <code>1.0</code> for the A component. </p>
+<p>Unlike in the OpenGL specifications, <code><em>level</em></code> specifies the number of mipmap levels as a negative value. For example, <code>-2</code> indicates two mipmap levels, and both <code>-1</code> and <code>0</code> indicate one mipmap level. You cannot separately specify which textures to use for each mipmap level. Instead, set <code><em>pixels</em></code> to a series of textures, starting with the texture to use as the largest mipmap and ending with the texture to use as the smallest mipmap. </p>
+<p>You must set <code><em>border</em></code> to <code>0</code>. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>To configure the GPU access targets and processing to use when allocating the buffer region, pass a bitwise OR of certain specific flag values for <code>target</code> for the <code>glTexImage2D()</code> function. For more information, see 3. Using Data Located in Main Memory in <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div><!-- 7.3.1. コンポーネントが 4 ビットのフォーマットについて --><h2 class="general" id="PageId_55588697">7.3.1. Formats With 4-Bit Components </h2>
+<div class="text">
+<p>Texture formats with a <code><em>type</em></code> of <code>GL_UNSIGNED_BYTE_4_4_DMP</code> or <code>GL_UNSIGNED_4BITS_DMP</code> use 4 bits for a single component, and require a special data ordering. </p>
+<p>In a format with a <code><em>type</em></code> of <code>GL_UNSIGNED_BYTE_4_4_DMP</code>, two components are stored in a single byte. You can combine this with a <code><em>format</em></code> of <code>GL_LUMINANCE_ALPHA</code> or <code>GL_LUMINANCE_ALPHA_NATIVE_DMP</code>. The luminance is stored in the most-significant 4 bits and the alpha component is stored in the least-significant 4 bits. </p>
+<p>In a format with a <code><em>type</em></code> of <code>GL_UNSIGNED_4BITS_DMP</code>, two texels are stored in a single byte. You can combine this with a <code><em>format</em></code> of <code>GL_LUMINANCE</code>, <code>GL_LUMINANCE_NATIVE_DMP</code>, <code>GL_ALPHA</code>, or <code>GL_ALPHA_NATIVE_DMP</code>. Viewed as a row of texels, the first component is stored in the least-significant 4 bits, the second component is stored in the most-significant 4 bits, and so on. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If you enable a texture format with a <code><em>type</em></code> of <code>GL_UNSIGNED_4BITS_DMP</code> (a 4-bit format) at the same time as another texture format (a non-4-bit format that includes ETC1 compressed textures) and then use them as a multitexture, there are restrictions on the placements of the texture. and then use them as a multitexture, there are restrictions on the placements of the texture. </p>
+    <p>If you are placing 4-bit textures in VRAM, you must place 4-bit textures and non-4-bit textures in separate memory. In such cases, VRAM-A and VRAM-B are treated as separate memory. Behavior is undefined when textures having different bit formats are placed in the same memory. </p>
+    <p>There is no restriction on texture arrays when 4-bit textures are placed in main memory. </p>
+  </div>
+</div><!--figure001--><div class="figure"><a name="AutoAnchor_55588697_figure001"></a>Figure 7-1. Bit Layout of Texture Formats That Comprise 4-Bit Components </div><!--@keyword:Luminance[n] Alpha[n] +0 Byte Luminance[n+1] Alpha[n+1] +1 Byte Luminance[n+3] Alpha[n+2] Luminance[n+2] Alpha[n+3] GL_LUMINANCE_ALPHA(GL_LUMINANCE_ALPHA_NATIVE_DMP) GL_UNSIGNED_BYTE_4_4_DMP GL_LUMINANCE(GL_LUMINANCE_NATIVE_DMP) GL_ALPHA(GL_ALPHA_NATIVE_DMP) GL_UNSIGNED_4BITS_DMP--><p><img src="../Attachments/Attach_55588697/55806287.png" width="500" alt="Luminance[n] Alpha[n] +0 Byte Luminance[n+1] Alpha[n+1] +1 Byte Luminance[n+3] Alpha[n+2] Luminance[n+2] Alpha[n+3] GL_LUMINANCE_ALPHA(GL_LUMINANCE_ALPHA_NATIVE_DMP) GL_UNSIGNED_BYTE_4_4_DMP GL_LUMINANCE(GL_LUMINANCE_NATIVE_DMP) GL_ALPHA(GL_ALPHA_NATIVE_DMP) GL_UNSIGNED_4BITS_DMP " /></p>
+</div>
+</div><!-- 7.4. 圧縮テクスチャのロード --><h1 class="general" id="PageId_55588698">7.4. Loading Compressed Textures </h1>
+<div class="text">
+<p>You can load compressed image data as texture images. <strong>Partial texture loading, with the <code>glCompressedTexSubImage2D()</code> function, is not supported.</strong> </p><!--code004--><div class="code"><a name="AutoAnchor_55588698_code004"></a>Code 7-4. Definition of the glCompressedTexImage2D Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glCompressedTexImage2D</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">level</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">internalformat</span><span class="p">,</span> 
+                            <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">border</span><span class="p">,</span> 
+                            <span class="n">GLsizei</span> <span class="n">imageSize</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">data</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <em><code>target</code></em> specify the same value specified in the <code>glTexImage2D()</code> function (<a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#AutoAnchor_55588696_table002','','7',1,1,1);">Table 7-2</a>). However, shadow textures and gas textures cannot use the regions allocated by this function. </p>
+<p>For <code><em>width</em></code> and <code><em>height</em></code>, specify the width and height of the texture image. Both numbers must be powers of 2, from 16 through 1024. </p>
+<p>The values specified for <code><em>level</em></code> and <code><em>border</em></code>, and the restrictions on cube map textures and mipmap textures, are the same as in the <code>glTexImage2D()</code> function. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588696','','7',1,1,1);">7.3. Loading Texture Images</a>. </p>
+<p>The hardware supports only one compressed texture format: ETC1 (Ericsson Texture Compression). You can set <code><em>internalformat</em></code> to either <code>GL_ETC1_RGB8_NATIVE_DMP</code> or <code>GL_ETC1_ALPHA_RGB8_A4_NATIVE_DMP</code>. </p>
+<p>The ETC1 format takes blocks of 4&amp;times;4 texels in the 24-bit RGB format and compresses them each into 64 bits. An alpha channel is not supported by <code>GL_ETC1_RGB8_NATIVE_DMP</code>, but it is supported by <code>GL_ETC1_ALPHA_RGB8_A4_NATIVE_DMP</code>, which adds 4 bits of alpha component data for each of the 16 texels. </p>
+<p>A value of <code>1</code> is output for the alpha component when the texture combiner references a compressed texture with a format that does not include an alpha channel. </p>
+<p>For <code><em>imageSize</em></code> specify the number of bytes in the image data. If the original texture image has a width of <code>w</code> and a height of <code>h</code>, <code><em>imageSize</em></code> can be found using the following equation. The value of <code><i>blockSize</i></code> is either <code>8</code> when there is no alpha channel or <code>16</code> when there is. </p>
+<p style="margin-left: 54.0px;"><code><em>imageSize</em></code> = (<i>w</i> / 4) * (<i>h</i> / 4) * <code>blockSize</code> </p>
+<p>The ETC1 format handled by the 3DS system is different from the standard OpenGL specifications. <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588709','','7',1,1,1);">7.10. Native PICA Format</a> explains the differences between this format and the standard specifications. For more information about formats, see the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>To configure the GPU access targets and processing to use when allocating the buffer region, pass a bitwise OR of certain specific flag values for <code>target</code> for the <code>glCompressedTexImage2D()</code> function. For more information, see 3. Using Data Located in Main Memory in <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div>
+</div><!-- 7.5. フレームバッファからのコピー --><h1 class="general" id="PageId_97490271">7.5. Copying From the Framebuffer </h1>
+<div class="text">
+<p>You can get (copy) an image of the color buffer and depth buffer, which are bound to a framebuffer object as a texture. </p><!-- 7.5.1. カラーバッファからのコピー --><h2 class="general" id="PageId_55588699">7.5.1. Copying From the Color Buffer </h2>
+<div class="text">
+<p>You can get (copy) an image of the color buffer as a texture. </p><!--code005--><div class="code"><a name="AutoAnchor_55588699_code005"></a>Code 7-5. Definition of the glCopyTexImage2D Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glCopyTexImage2D</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">level</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">internalformat</span><span class="p">,</span> 
+                      <span class="n">GLint</span> <span class="n">x</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">y</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">,</span> 
+                      <span class="n">GLint</span> <span class="n">border</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>target</em></code> specify the same value specified in the <code>glTexImage2D()</code> function (<a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#AutoAnchor_55588696_table002','','7',1,1,1);">Table 7-2</a>). All other argument values are also the same, except for the following differences. </p>
+<ul>
+  <li>For <code><em>internalformat</em></code> specify either <code>GL_RGB</code> or <code>GL_RGBA</code>, but data cannot be converted from the color buffer format during the copy (only formats with the same pixel sizes are allowed). </li>
+  <li>The values of <code><em>x</em></code> and <code><em>y</em></code> specify the starting point of the data region to copy from the color buffer (with the origin at the lower-left corner and the positive axes pointing up and right). The values of <code><em>width</em></code> and <code><em>height</em></code> specify the width and height of the region to copy. The values of <code><em>x</em></code> and <code><em>y</em></code> must be multiples of 8. </li>
+  <li>Only <code>0</code> can be specified for <code><em>level</em></code>. </li>
+</ul>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>To configure the GPU access targets and processing to use when allocating the buffer region, pass a bitwise OR of certain specific flag values for <code>target</code> for the <code>glCopyTexImage2D()</code> function. For more information, see 3. Using Data Located in Main Memory in <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div>
+</div><!-- 7.5.2. カラーバッファからの部分コピー --><h2 class="general" id="PageId_55588700">7.5.2. Copying From the Color Buffer </h2>
+<div class="text">
+<p>You can also copy a partial texture image region from the color buffer. </p><!--code006--><div class="code"><a name="AutoAnchor_55588700_code006"></a>Code 7-6. Definition of the glCopyTexSubImage2D Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glCopyTexSubImage2D</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">level</span><span class="p">,</span> 
+                         <span class="n">GLint</span> <span class="n">xoffset</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">yoffset</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">x</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">y</span><span class="p">,</span> 
+                         <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Data must be copied to a texture image region that was allocated in advance by the <code>glTexImage2D()</code> function. </p>
+<p>This function is the same as <code>glCopyTexImage2D</code> except that <code><em>xoffset</em></code> and <code><em>yoffset</em></code> specify the coordinates of the region to be copied to (where the origin is the lower-left corner and the positive axes point up and toward the right), and <code><em>width</em></code> and <code><em>height</em></code> specify a multiple of 8 (not necessarily a power of two). For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588699','','7',1,1,1);">7.5.1. Copying From the Color Buffer</a>. </p>
+</div><!-- 7.5.3. デプスバッファからのコピー --><h2 class="general" id="PageId_55588701">7.5.3. Copying From the Depth Buffer </h2>
+<div class="text">
+<p>If you call the <code>glEnable()</code> function with <code>GL_DEPTH_STENCIL_COPY_DMP</code> passed as an argument, the <code>glCopyTexImage2D()</code> and <code>glCopyTexSubImage2D()</code> functions copy the content of the depth (and stencil) buffer, rather than the color buffer, to a texture as long as depth/stencil copy operations are enabled. </p>
+<p>The format of the current depth buffer determines the format of the texture to specify as the copy target. Because the format is not converted during the copy operation, a <code>GL_INVALID_OPERATION</code> error occurs if you attempt to copy data to a texture with an unsupported format. The copied data is identical for both native and non-native texture formats. </p><!--table005--><div class="table"><a name="AutoAnchor_55588701_table005"></a>Table 7-5. Depth Buffer Formats and the Corresponding Texture Format and Type </div><!--@tablewidths_2_2_1.5_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Depth Buffer Format </p>
+      </th>
+      <th>
+        <p>Texture Format </p>
+      </th>
+      <th>
+        <p>Texture Type </p>
+      </th>
+      <th>
+        <p>Components </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH24_STENCIL8_EXT</code></p>
+      </td>
+      <td>
+        <p><code>GL_RGBA</code></p>
+        <p><code>GL_RGBA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>R:  Stencil <br />G:  D [23:16] <br />B:  D [15:8] <br />A:  D [7:0] </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH_COMPONENT24_OES</code></p>
+      </td>
+      <td>
+        <p><code>GL_RGB</code></p>
+        <p><code>GL_RGB_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>R:  D [23:16] <br />G:  D [15:8] <br />B:  D [7:0] </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH_COMPONENT16</code></p>
+      </td>
+      <td>
+        <p><code>GL_HILO8_DMP</code></p>
+        <p><code>GL_HILO8_DMP_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>R:  D [15:8] <br />G:  D [7:0] </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;"><b>Note:</b> The <b>Components</b> column shows which bits of the depth value are set in each component. (For example, <b>Depth [15:8]</b> indicates that bits 8 through 15 of the depth value are set for that component.) </p>
+<p>You can call the <code>glEnable</code>, <code>glDisable</code>, and <code>glIsEnabled()</code> functions and pass <code>GL_DEPTH_STENCIL_COPY_DMP</code> as an argument to respectively enable, disable, and determine the current status of depth and stencil copy operations. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>You cannot use the <code>glCopyTexImage2D()</code> and <code>glCopyTexSubImage2D()</code> functions in block 32 mode. No errors are generated, but images are not transferred properly. For information about block mode settings, see the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div>
+</div>
+</div><!-- 7.6. レンダーターゲットへのテクスチャの指定 --><h1 class="general" id="PageId_55588702">7.6. Specifying a Texture as the Render Target </h1>
+<div class="text">
+<p>To write rendering results directly to a texture (&quot;render to texture&quot;), take a texture image allocated by <code>glTexImage2D()</code> and bind it to a framebuffer object using the <code>glFramebufferTexture2D()</code> function. Because rendering results are written directly to each of the special textures used by shadows and gases, you do not need to use this function to specify the special textures as rendering targets. </p><!--code007--><div class="code"><a name="AutoAnchor_55588702_code007"></a>Code 7-7. Definition of the glFramebufferTexture2D Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glFramebufferTexture2D</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">attachment</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">textarget</span><span class="p">,</span> 
+                            <span class="n">GLuint</span> <span class="n">texture</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">level</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>target</em></code>, you can only specify <code>GL_FRAMEBUFFER</code>. </p>
+<p>For <code><em>attachment</em></code>, specify the data to write to the texture. Specify <code>GL_COLOR_ATTACHMENT0</code> if a color buffer and <code>GL_DEPTH_ATTACHMENT</code> if a depth buffer. </p>
+<p>For <code><em>textarget</em></code> specify the same value specified in the <code>glTexImage2D()</code> function (<a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#AutoAnchor_55588696_table002','','7',1,1,1);">Table 7-2</a>). </p>
+<p>For <code><em>texture</em></code>, specify the texture object to bind to the framebuffer object. </p>
+<p>Only <code>0</code> can be specified for <code><em>level</em></code>. </p>
+<p>When a texture is specified as the render target for the depth (and stencil) buffer, the texture format to specify for each depth buffer format is set. The corresponding format is the same as that indicating in <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588701','','7',1,1,1);">7.5.3. Copying From the Depth Buffer</a> (<a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#AutoAnchor_55588701_table005','','7',1,1,1);">Table 7-5</a>). When the format of the depth buffer is <code>GL_DEPTH24_STENCIL8_EXT</code>, you can set <code>GL_DEPTH_STENCIL_ATTACHMENT</code> to <em><code>attachment</code></em>, but it is the same as setting <code>GL_DEPTH_ATTACHMENT</code>. </p>
+</div><!-- 7.7. 参照テーブルのロード --><h1 class="general" id="PageId_55588703">7.7. Loading Lookup Tables </h1>
+<div class="text">
+<p>The <code>glTexImage1D()</code> function loads one-dimensional textures in OpenGL, but it is used to load lookup tables on the 3DS system. A lookup table is a one-dimensional table accessed by procedural textures, fragment lighting, fog, and gases. It cannot be used as a texture. </p><!--code008--><div class="code"><a name="AutoAnchor_55588703_code008"></a>Code 7-8. Definition of the glTexImage1D Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">level</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">internalformat</span><span class="p">,</span> 
+                  <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">border</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">format</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">type</span><span class="p">,</span> 
+                  <span class="k">const</span> <span class="n">GLvoid</span> <span class="o">*</span><span class="n">pixels</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>target</em></code>, specify <code>GL_LUT_TEXTURE<em>i</em>_DMP</code> to specify the lookup table to load. The lookup table number is specified in <code><em>i</em></code> as a number between <code>0</code> and one less than the value obtained by passing <code>GL_MAX_LUT_TEXTURES_DMP</code> to <code><em>pname</em></code> in the <code>glGetIntegerv()</code> function. In other words, you can specify a lookup table number in the range from 0 through 31. <code>GL_LUT_TEXTURE<em>i</em>_DMP</code> is defined as <code>GL_LUT_TEXTURE0_DMP</code> + <code><em>i</em></code>. </p>
+<p>You can only specify <code>0</code> for <code><em>level</em></code>, <code>GL_FLOAT</code> for <code><em>type</em></code>, and <code>GL_LUMINANCEF_DMP</code> for <code><em>format</em></code> and <code><em>internalformat</em></code>. A <code>GL_INVALID_VALUE</code> error is generated if <code><em>level</em></code> is nonzero. A <code>GL_INVALID_ENUM</code> error is generated if <code><em>type</em></code>, <code><em>format</em></code>, or <code><em>internalformat</em></code> is not one of these values. </p>
+<p>For <code><em>width</em></code>, specify the number of table elements, and for <code><em>pixels</em></code>, specify the table elements. The maximum value that can be specified for <code><em>width</em></code> is <code>512</code>, which is the same value obtained from the <code>glGetIntegerv()</code> function when <code>GL_MAX_LUT_ENTRIES_DMP</code> is passed into <code><em>pname</em></code>. However, the various reserved fragment processes have unique restrictions on the number of table elements and on the table elements. </p>
+<p>To get the ID of the texture object bound to <code>GL_LUT_TEXTURE<em>i</em>_DMP</code>, call <code>glGetIntegerv()</code> and specify <code>GL_TEXTURE_BINDING_LUT<em>i</em>_DMP</code> for the <code><em>pname</em></code> parameter (where <code><em>i</em></code> is a value from <code>0</code> through <code>31</code>). </p>
+<p>Use the <code>glTexSubImage1D()</code> function to rewrite a subset of the lookup table data that has been loaded. </p><!--code009--><div class="code"><a name="AutoAnchor_55588703_code009"></a>Code 7-9. Definition of the glTexSubImage1D Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glTexSubImage1D</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">level</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">xoffset</span><span class="p">,</span> 
+                     <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">format</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">type</span><span class="p">,</span> 
+                     <span class="k">const</span> <span class="n">GLvoid</span> <span class="o">*</span><span class="n">pixels</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Data must be copied to a lookup table region that was allocated in advance by the <code>glTexImage1D()</code> function. </p>
+<p>This function is identical to <code>glTexImage1D</code> except for <code><em>xoffset</em></code> and <code><em>width</em></code>, which specify the starting element number and the number of elements, respectively. A <code>GL_INVALID_VALUE</code> error is generated if the sum of <code><em>width</em></code> and <code><em>xoffset</em></code> exceeds the number of table elements. </p>
+<p>The <code>glCopyTexImage1D()</code> and <code>glCopyTexSubImage1D()</code> functions have not been implemented. Texture parameter settings are also unsupported. </p>
+</div><!-- 7.8. テクスチャオブジェクトの破棄 --><h1 class="general" id="PageId_55588704">7.8. Destroying Texture Objects </h1>
+<div class="text">
+<p>You can use the <code>glDeleteTextures()</code> function to destroy texture objects that are no longer necessary. </p><!--code010--><div class="code"><a name="AutoAnchor_55588704_code010"></a>Code 7-10. Definition of the glDeleteTextures Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glDeleteTextures</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="k">const</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">textures</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 7.9. テクスチャコレクション --><h1 class="general" id="PageId_55588705">7.9. Texture Collections </h1>
+<div class="text">
+<p>Texture collections are new to the Nintendo 3DS. You can bind texture objects to textures and record them. Using texture collections, you can bind a group of texture objects to a recorded texture type in one operation. Texture collections share their namespace with texture objects and can be created, specified, and destroyed using <code>glGenTextures</code>, <code>glBindTexture</code>, and <code>glDeleteTextures</code>, respectively. </p><!-- 7.9.1. テクスチャコレクションの生成 --><h2 class="general" id="PageId_55588706">7.9.1. Creating Texture Collections </h2>
+<div class="text">
+<p>A texture collection operates as a special texture object. Consequently, use the <code>glGenTextures()</code> function to generate objects that can be used as texture collections, just as you would for texture objects. </p>
+</div><!-- 7.9.2. テクスチャコレクションの指定 --><h2 class="general" id="PageId_55588707">7.9.2. Specifying Texture Collections </h2>
+<div class="text">
+<p>Use the <code>glBindTexture()</code> function to specify a texture object to use as a texture collection. Call this function, and for the <code><em>target</em></code> parameter, specify <code>GL_TEXTURE_COLLECTION_DMP</code>. By default, the object with a name of 0 (with a value of 0 passed into <code><em>texture</em></code>) is a texture collection. </p>
+<p>After this function is called, the texture collection records the texture objects bound by <code>glBindTexture</code> to each texture type (2D texture, cube map texture, and lookup table). The function overwrites any other existing binding to the same texture. Settings recorded in the texture collection remain until the collection is switched. </p>
+<p>When the texture collection is switched, all texture objects recorded in the new texture collection are bound as the new textures. </p>
+</div><!-- 7.9.3. テクスチャコレクションの破棄 --><h2 class="general" id="PageId_55588708">7.9.3. Destroying Texture Collections </h2>
+<div class="text">
+<p>Texture collections can be destroyed with the <code>glDeleteTextures()</code> function, just like texture objects. Even if a texture collection is destroyed, it does not affect texture bindings to the texture objects recorded in that vertex state collection. </p>
+<p>The <code>glDeleteTextures()</code> function does not immediately destroy a texture collection that is in use. A texture collection remains in use until it is switched with another one. You cannot destroy the default texture collection. Calls to <code>glDeleteTextures</code> on the default texture collection are ignored. </p>
+</div>
+</div><!-- 7.10. PICA ネイティブフォーマット --><h1 class="general" id="PageId_55588709">7.10. Native PICA Format </h1>
+<div class="text">
+<p>The GPU's texture unit supports a different texture format than the OpenGL specifications. The format that is actually supported by the texture unit is called the native PICA format. Because libraries do not convert textures loaded in native PICA format, it is more efficient than the standard format. </p>
+<p>There are three major differences between this format and the OpenGL specifications. </p>
+<ul>
+  <li>Byte order <br />Bytes are written in a different order because of the way internal addresses are processed. </li>
+</ul>
+<ul>
+  <li>V-Flip <br />The two formats use v-axes that run in opposite directions, when placing texels using UV coordinates. </li>
+</ul>
+<ul>
+  <li>Addressing <br />Texels and compressed data blocks are written in different orders, because of differences between linear addressing (OpenGL) and block addressing (native PICA format). </li>
+</ul>
+<p>In the CTR system, v-flip, addressing, and byte-order conversions are run, in that order, on an uncompressed texture (loaded by <code>glTexImage2D</code>), to convert it from the OpenGL format into the native PICA format. The system converts a compressed texture (loaded by <code>glCompressedTexImage2D</code>) by running V-flip, ETC compression, addressing, and finally, byte-order conversions. Note that v-flip conversion must precede ETC compression. </p><!-- 7.10.1. バイトオーダーの違い --><h2 class="general" id="PageId_55588710">7.10.1. Byte Order Swapping </h2>
+<div class="text">
+<p>When the format uses more than one byte to represent a single texel and the texture was defined by calling <code>glTexImage2D()</code> and passing <code>GL_UNSIGNED_BYTE</code> for <code><em>type</em></code>, the number of bytes swapped (replaced) is the same as the number of bytes that represent a texel. </p>
+<p>Data in a compressed format is swapped one block (8 bytes for 4×4 texels) at a time. However, if the format has an alpha channel (the first 8 bytes), the alpha portion is not byte-swapped. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55588710_figure002"></a>Figure 7-2. Four-Byte Swap </div><!--@keyword:OpenGL ネイティブ R G B A--><p><img src="../Attachments/Attach_55588710/55806318.png" width="400" alt="OpenGL Native R G B A " /></p><!--figure003--><div class="figure"><a name="AutoAnchor_55588710_figure003"></a>Figure 7-3. Three-Byte Swap </div><!--@keyword:OpenGL ネイティブ R G B--><p><img src="../Attachments/Attach_55588710/55806321.png" width="400" alt="OpenGL Native R G B " /></p><!--figure004--><div class="figure"><a name="AutoAnchor_55588710_figure004"></a>Figure 7-4. Two-Byte Swap </div><!--@keyword:OpenGL ネイティブ L A--><p><img src="../Attachments/Attach_55588710/55806323.png" width="400" alt="OpenGL Native L A " /></p><!--figure005--><div class="figure"><a name="AutoAnchor_55588710_figure005"></a>Figure 7-5. Byte Swap in a Compressed Format (No Alpha Channel) </div><!--@keyword:B0 B1 B2 B3 B4 B5 B6 B7 ETC1 ネイティブ B8 B9 B15 B14 8バイト単位での入れ替えが行われる--><p><img src="../Attachments/Attach_55588710/55806325.png" width="500" alt="B0 B1 B2 B3 B4 B5 B6 B7 ETC1 Native B8 B9 B15 B14 Swap 8 bytes at a time " /></p><!--figure006--><div class="figure"><a name="AutoAnchor_55588710_figure006"></a>Figure 7-6. Byte Swap in a Compressed Format (With Alpha Channel) </div><!--@keyword:B0 B1 B2 B3 B4 B5 B6 B7 ETC1 ネイティブ カラー部分は 8バイト単位での入れ替えが行われる B8 B9 B10 B11 B12 B13 B14 B15 アルファ部分は入れ替えが行われない--><p><img src="../Attachments/Attach_55588710/55806327.png" width="600" alt="B0 B1 B2 B3 B4 B5 B6 B7 ETC1 Native Color portion swapped 8 bytes at a time B8 B9 B10 B11 B12 B13 B14 B15 Alpha portion not byte-swapped " /></p>
+</div><!-- 7.10.2. V フリップの違い --><h2 class="general" id="PageId_55588711">7.10.2. V-Flip Differences </h2>
+<div class="text">
+<p>In the OpenGL specifications, images are converted into data starting with the texel at UV coordinates (0.0, 0.0). In the native PICA format, images are converted into data, starting with the texel at UV coordinates (0.0, 1.0). This is the same for both uncompressed and compressed textures. </p>
+</div><!-- 7.10.3. アドレッシングの違い --><h2 class="general" id="PageId_55588712">7.10.3. Differences in Addressing </h2>
+<div class="text">
+<p>In the OpenGL specifications, texels are stored consecutively in the U direction (linear addressing). In the native PICA format, blocks of texels are stored, consecutively, in the U direction, but texels within those blocks are stored in a zigzag pattern (block addressing). </p><!-- 7.10.3.1. 非圧縮テクスチャ --><h3 class="general" id="PageId_55588713">7.10.3.1. Uncompressed Textures </h3>
+<div class="text">
+<p>Texels are stored in a zigzag pattern within each block of 8×8 texels (as shown by the red lines in the figure), but the blocks are stored consecutively in the U direction. </p><!--figure007--><div class="figure"><a name="AutoAnchor_55588713_figure007"></a>Figure 7-7. Texel Order in an Uncompressed Texture </div><!--@keyword:8x8テクセルが1ブロック（ブロック単位では u 方向に連続） 0.0 1.0--><p><img src="../Attachments/Attach_55588713/55806329.png" width="600" alt="8x8 texels = 1 block (sequence of blocks in the u direction) 0.0 1.0 " /></p>
+</div><!-- 7.10.3.2. 圧縮テクスチャ --><h3 class="general" id="PageId_55588714">7.10.3.2. Compressed Textures </h3>
+<div class="text">
+<p>A compressed texture compresses each block of 4×4 texels. In the OpenGL specifications, blocks are stored consecutively in the U direction (shown by the blue line in the figure). In the native PICA format, blocks are stored in a zigzag pattern in meta-blocks of 2&amp;times;2 blocks. The meta-blocks themselves are stored consecutively in the U direction (shown by the red line in the figure). </p><!--figure008--><div class="figure"><a name="AutoAnchor_55588714_figure008"></a>Figure 7-8. Texel Order in a Compressed Texture </div><!--@keyword:0.0 1.0--><p><img src="../Attachments/Attach_55588714/55806331.png" width="600" alt="0.0 1.0 " /></p>
+<p>For more information about compressed textures, see the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

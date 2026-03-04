@@ -1,0 +1,32 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>3. Shared Region and Application-Specific Region </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 3. 共用領域とアプリ専用領域 --><div class="pagetitle" id="PageId_57057258">3. Shared Region and Application-Specific Region </div>
+<div class="text">
+<p>An NFP tag includes two data regions: a shared region and an application-specific region. </p>
+<p>The shared region stores information about the amiibo itself, such as the character ID, and registration information. Any NFP-compatible application can read from the shared region, but only the <b>amiibo Settings</b> system application can write to the region. </p>
+<p>The application-specific region can hold up to 216 bytes of data. The application can decide what data to store. However, only one application can store data at a time. Data in the application-specific region can only be read by an application with the same access ID as the application that created the region. To overwrite the data in the application-specific region, prompt the user to delete the data using the <b>amiibo Settings</b> application and then create a new region. </p>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</div>
+</html>

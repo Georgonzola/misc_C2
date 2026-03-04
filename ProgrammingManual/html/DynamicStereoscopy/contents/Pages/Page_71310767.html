@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>6. DynamicStereoCamera Class </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 6. DynamicStereoCamera クラス --><div class="pagetitle" id="PageId_71310767">6. DynamicStereoCamera Class </div>
+<div class="text"><!-- 6.1. ウィンドウの指定 --><h1 class="general" id="PageId_71310770">6.1. Specifying the Window </h1>
+<div class="text">
+<p>When you are using a static camera, you specify the frustum. But when you are using a dynamic camera, you need to specify the window. You must also specify the near and far planes. </p><!-- 6.1.1. 仮想空間でのサイズを基にウィンドウを指定 --><h2 class="general" id="PageId_71310785">6.1.1. Setting the Window From Its Size in Virtual Space </h2>
+<div class="text">
+<p>You can specify the window width and the depth at which it is placed from the center of the camera. The resulting window is centered on the z-axis of the camera, and its height is set to match the aspect ratio of the device's upper screen. </p>
+<p>Note that the ratio of the window width and the window depth determines the FOV. </p>
+<p>This method assumes that the resulting image will be displayed on the entire upper screen. </p><!--code001--><div class="code"><a name="AutoAnchor_71310785_code001"></a>Code 6-1. SetWindowFromSize Function Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">SetWindowFromSize</span><span class="p">(</span><span class="k">const</span> <span class="kt">f32</span> <span class="n">windowWidth</span><span class="p">,</span>
+                       <span class="k">const</span> <span class="kt">f32</span> <span class="n">nearDepth</span><span class="p">,</span>
+                       <span class="k">const</span> <span class="kt">f32</span> <span class="n">windowDepth</span><span class="p">,</span>
+                       <span class="k">const</span> <span class="kt">f32</span> <span class="n">farDepth</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 6.1.2. ベースカメラ視錐体を基にウィンドウを導出 --><h2 class="general" id="PageId_71310800">6.1.2. Deriving the Window From the Base Camera Frustum </h2>
+<div class="text">
+<p>You can give left, right, bottom, and top tangent angles of the base camera frustum. The window is then defined as the intersection of this frustum and the plane at window depth. You can use this method to describe viewports that do not cover the entire screen. Compute the viewport border tangents from a standard viewing position in front of the center of the screen. It is assumed that the resulting image will be displayed on the largest area of the screen that matches the viewport description. </p><!--code002--><div class="code"><a name="AutoAnchor_71310800_code002"></a>Code 6-2. SetWindowFromTangent Function Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">SetWindowFromTangent</span><span class="p">(</span><span class="k">const</span> <span class="kt">f32</span> <span class="n">tangentLeft</span><span class="p">,</span>
+                          <span class="k">const</span> <span class="kt">f32</span> <span class="n">tangentRight</span><span class="p">,</span>
+                          <span class="k">const</span> <span class="kt">f32</span> <span class="n">tangentBottom</span><span class="p">,</span>
+                          <span class="k">const</span> <span class="kt">f32</span> <span class="n">tangentTop</span><span class="p">,</span>
+                          <span class="k">const</span> <span class="kt">f32</span> <span class="n">nearDepth</span><span class="p">,</span>
+                          <span class="k">const</span> <span class="kt">f32</span> <span class="n">windowDepth</span><span class="p">,</span>
+                          <span class="k">const</span> <span class="kt">f32</span> <span class="n">farDepth</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 6.1.3. ビューポートからウィンドウを設定 --><h2 class="general" id="PageId_71310804">6.1.3. Setting the Window From the Viewport </h2>
+<div class="text">
+<p>To deal with a viewport that only covers a portion of the screen, you need to know the location of the viewport within the screen. The following member function is useful when you are using this kind of viewport and a realistic FOV. </p><!--code003--><div class="code"><a name="AutoAnchor_71310804_code003"></a>Code 6-3. SetWindowFromViewport Function Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">SetWindowFromViewport</span><span class="p">(</span><span class="k">const</span> <span class="kt">f32</span> <span class="n">screenHorizontalHalfFOVTangent</span><span class="p">,</span>
+                           <span class="k">const</span> <span class="kt">f32</span> <span class="n">viewportLeftInUnitSceen</span><span class="p">,</span>
+                           <span class="k">const</span> <span class="kt">f32</span> <span class="n">viewportRightInUnitSceen</span><span class="p">,</span>
+                           <span class="k">const</span> <span class="kt">f32</span> <span class="n">viewportBottomInUnitSceen</span><span class="p">,</span>
+                           <span class="k">const</span> <span class="kt">f32</span> <span class="n">viewportTopInUnitSceen</span><span class="p">,</span>
+                           <span class="k">const</span> <span class="kt">f32</span> <span class="n">nearDepth</span><span class="p">,</span>
+                           <span class="k">const</span> <span class="kt">f32</span> <span class="n">windowDepth</span><span class="p">,</span>
+                           <span class="k">const</span> <span class="kt">f32</span> <span class="n">farDepth</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 6.1.4. 既存のプロジェクション行列を基にウィンドウを設定 --><h2 class="general" id="PageId_71310810">6.1.4. Setting the Window Based on an Existing Projection Matrix </h2>
+<div class="text">
+<p>You can also set the window by specifying the window depth and the projection matrix of the base camera used to calculate the frustum. </p>
+<p>However, this method can only be used for a projection matrix that targets the entire upper screen and assumes a symmetric frustum. </p><!--code004--><div class="code"><a name="AutoAnchor_71310810_code004"></a>Code 6-4. SetWindowFromProjectionMatrix Function Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">SetWindowFromProjectionMatrix</span><span class="p">(</span><span class="k">const</span> <span class="nn">nn::math::</span><span class="n">Matrix44</span> <span class="o">*</span><span class="n">proj</span><span class="p">,</span>
+                                   <span class="k">const</span> <span class="kt">f32</span> <span class="n">windowDepth</span><span class="p">);</span> 
+</pre>
+</div>
+</div>
+</div><!-- 6.2. ベースカメラビューの指定 --><h1 class="general" id="PageId_71310881">6.2. Specifying the Base Camera&rsquo;s View </h1>
+<div class="text"><!--code005--><div class="code"><a name="AutoAnchor_71310881_code005"></a>Code 6-5. SetView Function Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">SetView</span><span class="p">(</span><span class="k">const</span> <span class="nn">nn::math::</span><span class="n">MTX34</span><span class="o">*</span> <span class="n">viewMatrix</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">SetView</span><span class="p">(</span><span class="k">const</span> <span class="nn">nn::math::</span><span class="n">VEC3</span><span class="o">&amp;</span> <span class="n">position</span><span class="p">,</span>
+             <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">VEC3</span><span class="o">&amp;</span> <span class="n">upDirection</span><span class="p">,</span>
+             <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">VEC3</span><span class="o">&amp;</span> <span class="n">forwardDirection</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Either specify the view matrix created by a function such as <code>nn::math::MTX34LookAt</code>, or directly specify the parameters for the base camera&rsquo;s position. Make sure that you use the right-handed coordinate system adopted by the CTR graphics system when specifying the view matrix or the <code>nn::math::Vector3</code> arguments. </p>
+</div><!-- 6.3. 左目カメラと右目カメラの計算 --><h1 class="general" id="PageId_71310951">6.3. Computing Left and Right Cameras </h1>
+<div class="text"><!--code006--><div class="code"><a name="AutoAnchor_71310951_code006"></a>Code 6-6. ComputeViewsAndProjections Function Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">f32</span> <span class="n">ComputeViewsAndProjections</span><span class="p">(</span>
+    <span class="nn">nn::math::</span><span class="n">Matrix44</span><span class="o">*</span> <span class="n">projL</span><span class="p">,</span> <span class="nn">nn::math::</span><span class="n">Matrix34</span><span class="o">*</span> <span class="n">viewL</span><span class="p">,</span>
+    <span class="nn">nn::math::</span><span class="n">Matrix44</span><span class="o">*</span> <span class="n">projR</span><span class="p">,</span> <span class="nn">nn::math::</span><span class="n">Matrix34</span><span class="o">*</span> <span class="n">viewR</span><span class="p">,</span>
+    <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">VEC2</span><span class="o">*</span> <span class="n">leftEyeTangent</span><span class="p">,</span>
+    <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">VEC2</span><span class="o">*</span> <span class="n">rightEyeTangent</span><span class="p">,</span>
+    <span class="k">const</span> <span class="n">Setting</span><span class="o">&amp;</span> <span class="n">setting</span><span class="p">,</span>
+    <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">PivotDirection</span> <span class="n">pivot</span> <span class="o">=</span> <span class="nn">nn::math::</span><span class="n">PIVOT_UPSIDE_TO_TOP</span>
+<span class="p">)</span> <span class="k">const</span><span class="p">;</span> 
+</pre>
+</div>
+<p>This method is used to compute projection and view matrices to render left and right images for the left and right eyes. </p>
+<p>This method assumes that the user is placed at the optimal distance from the surface of the LCD screen. It can provide a realistic stereoscopic view and other non-realistic (or artistic) views based on the <code><i>setting</i></code> parameter, explained below. This method can take into account the user's head position, and adjust the dynamic perspective accordingly. </p>
+<p>The <code><i>leftEyeTangent</i></code> and <code><i>rightEyeTangent</i></code> parameters describe the position of the left and right eyes of the user relative to the screen. These values can be retrieved by a call to the <code>nn::qtm::CTR::GetTrackingData()</code> function. </p>
+<p>When either <code><i>leftEyeTangent</i></code> or <code><i>rightEyeTangent</i></code> is <code>NULL</code>, this method produces the same behavior as a static stereoscopic camera. Set these parameters to <code>NULL</code> when developing for the CTR platform. </p>
+<p>The upward direction of the camera in the generated projection matrix is the upward direction as determined by the <code><i>pivot</i></code> parameter. If <code><i>pivot</i></code> is set to <code>nn::math::PIVOT_NONE</code>, no rotation is applied. If an invalid value is specified for <code><i>pivot</i></code>, the function halts on an assertion. The default value is <code>nn::math::PIVOT_UPSIDE_TO_TOP</code>. </p>
+<p>The function returns the factor for the distance between cameras, <em>&fnof;<sub>I</sub></em><code></code>. This factor is described in the appendix. </p>
+</div><!-- 6.4. Setting クラス --><h1 class="general" id="PageId_71310943">6.4. Setting Class </h1>
+<div class="text"><!--code007--><div class="code"><a name="AutoAnchor_71310943_code007"></a>Code 6-7. Setting Class Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="k">struct</span> <span class="n">Setting</span>
+<span class="p">{</span>
+    <span class="kt">f32</span> <span class="n">StereoFactor</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">ParallaxDistanceLimit</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">DynamicPerspectiveAmplitudeX</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">DynamicPerspectiveAmplitudeY</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">DynamicPerspectiveClampingLeft</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">DynamicPerspectiveClampingRight</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">DynamicPerspectiveClampingBottom</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">DynamicPerspectiveClampingTop</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">RealisticFovFactor</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">WideFovMotionFactor</span><span class="p">;</span>
+    <span class="kt">bool</span> <span class="n">TiltEnabled</span><span class="p">;</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p>You can use the <code>Setting</code> class passed as an argument to the <code>ComputeViewsAndProjections()</code> function to adjust the behavior of the stereoscopic camera. </p><ul><li><code>StereoFactor</code> adjusts the stereoscopic effect, as described in <a href="javascript: Guideline.viewPage('../Pages/Page_71310103.html#PageId_71310556','','4',1,1,1);">4.7 3D Slider and Stereo Factor</a>. </li>
+  <li><code>ParallaxDistanceLimit</code> specifies the parallax distance limit, in millimeters. This limit is the maximum distance between the object in the image for the left eye and the object in the image for the right eye. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_71310103.html#PageId_71310547','','4',1,1,1);">4.6 Parallax Distance Limit</a>. </li>
+  <li><code>DynamicPerspectiveAmplitudeX</code> and <code>DynamicPerspectiveAmplitudeY</code> are multiplication factors for the user position. They amplify or reduce the dynamic perspective effect for a head movement. </li>
+  <li><code>DynamicPerspectiveClampingLeft</code>, <code>DynamicPerspectiveClampingRight</code>, <code>DynamicPerspectiveClampingBottom</code>, and <code>DynamicPerspectiveClampingTop</code> are used to clamp the user&rsquo;s position horizontally and vertically. They take values in the range from 0 through 1. When set to <code>1</code>, the position is clamped to the limit value obtained using <code>GetTrackingData</code>. If set to a value in the middle of the range, the position is clamped to the corresponding fraction of the limit value. If set to <code>0</code>, the camera stops moving in that direction. Note that the position is clamped before the amplitude set by <code>DynamicPerspectiveAmplitude</code> is applied. </li>
+  <li><code>RealisticFovFactor</code> is used to interpolate the camera position between the realistic camera and the base camera, as described in <a href="javascript: Guideline.viewPage('../Pages/Page_71310103.html#PageId_71310366','','4',1,1,1);">4.2 Realistic FOV Factor</a>. </li>
+  <li><code>WideFovMotionFactor</code> adjusts how the camera moves in response to movements by the user when a wide FOV is being used, as described in <a href="javascript: Guideline.viewPage('../Pages/Page_71310103.html#PageId_71310247','','4',1,1,1);">4.1 Wide FOV</a>. </li>
+  <li><code>TiltEnabled</code> indicates whether tilt is enabled or disabled. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_71310103.html#PageId_71310543','','4',1,1,1);">4.5. Tilt and Improved Static Stereoscopic Camera</a>. <br /><br /></li></ul></div><!-- 6.5. 占有領域 --><h1 class="general" id="PageId_71311039">6.5. Occupancy Volume </h1>
+<div class="text"><!--code008--><div class="code"><a name="AutoAnchor_71311039_code008"></a>Code 6-8. OccupancyVolume Structure Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="k">struct</span> <span class="n">OccupancyVolume</span>
+<span class="p">(</span>
+    <span class="nn">math::</span><span class="n">VEC3</span> <span class="n">CameraCenter</span><span class="p">;</span>
+    <span class="nn">math::</span><span class="n">VEC3</span> <span class="n">ForwardDirection</span><span class="p">;</span>
+    <span class="nn">math::</span><span class="n">VEC3</span> <span class="n">OrthoUpDirection</span><span class="p">;</span>
+    <span class="nn">math::</span><span class="n">VEC3</span> <span class="n">RightDirection</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">NearPlaneDepth</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">NearLeft</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">NearRight</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">NearBottom</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">NearTop</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">CameraLeft</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">CameraRight</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">CameraBottom</span><span class="p">;</span>
+    <span class="kt">f32</span> <span class="n">CameraTop</span><span class="p">;</span>
+<span class="p">};</span> 
+</pre>
+</div>
+<p>Use the <code>OccupancyVolume</code> structure to express the occupancy volume of the camera. To guarantee that artifacts do not appear unnatural due to the camera crossing paths with objects, make sure that no objects are located inside this volume. </p><ul><li>
+    <p><code>CameraCenter</code> is the camera position when dynamic perspective is disabled. If <code>RealisticFovFactor</code> is set to <code>0</code>, this position is the same as that specified by the <code>SetView</code> member function. For any value greater than 0, the camera position is adjusted along the axis in the forward direction, approaching the realistic FOV. The plane on which the camera moves for dynamic perspective is called the <i>camera plane</i>. </p>
+  </li>
+  <li><code>ForwardDirection</code> is the unit vector in the forward direction. The value is the same as that set by the <code>SetView</code> member function. </li>
+  <li><code>OrthoUpDirection</code> is the unit vector in the upward direction. It bisects at right angles with <code>ForwardDirection</code>. </li>
+  <li>
+    <p><code>RightDirection</code> is the unit vector in the rightward direction. Because it bisects at right angles with <code>ForwardDirection</code> and <code>OrthoUpDirection</code>, you can calculate the rightward vector from their cross product. </p>
+  </li></ul><p style="margin-left: 84.0px;"><em>RightDirection = ForwardDirection &times; OrthoUpDirection</em></p><ul><li><code>NearPlaneDepth</code> is the distance from the camera position to the near plane. </li>
+  <li><code>NearLeft</code> and <code>NearRight</code> define the range of the occupancy volume in the horizontal direction (in the direction of the rightward vector) in the near plane. </li>
+  <li><code>NearBottom</code> and <code>NearTop</code> define the range of the occupancy volume in the vertical direction (in the direction of the upward vector) in the near plane. </li>
+  <li><code>CameraLeft</code> and <code>CameraRight</code> define the range of the occupancy volume in the horizontal direction in the camera plane. </li>
+  <li><code>CameraBottom</code> and <code>CameraTop</code> define the range of the occupancy volume in the vertical direction in the camera plane. </li></ul> <!--@keyword:占有領域--><div class="figure"><a name="AutoAnchor_71311039_figure001"></a>Figure 6-1. Occupancy Volume Parameters </div>
+<p><img src="../Attachments/Attach_71311039/70750866.png" alt="Occupancy Volume pancy Volume " /></p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

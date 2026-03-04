@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>1. Introduction </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 1. はじめに --><div class="pagetitle" id="PageId_55588594">1. Introduction </div>
+<div class="text">
+<p>This document explains basic information and programming procedures necessary to use 3DS graphics features. 3D graphics features for 3DS are based on OpenGL ES 1.1. To read this document, you must have an understanding of OpenGL in addition to matrix and vector math. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Even though the 3DS system supports the use of OpenGL, for performance reasons, it is often advisable to avoid calling GL functions when you frequently employ 3D graphics features. Instead, write directly to PICA registers using 3D commands and command caches, as described in the <i>3DS Programming Manual: Advanced Graphics</i>. Please review the <i>CTR Programming Manual: Advanced Graphics</i>, which explains many other features, after you read this document. </p>
+    <p>Four libraries are provided for drawing graphics: GL, GD, GR, and the collection of graphics libraries included in NintendoWare for CTR (NW4C), distributed by Nintendo. </p>
+    <p>GL is a basic library that provides functions conforming to OpenGL ES specifications and a rich variety of features, including error handling and state delta management. Accordingly, this library places a heavy processing load on the system. We do not recommend using the GL library when high performance is required. </p>
+    <p>GD is a lighter-weight library than GL. Although it is not compatible with the GL library, it has equivalent features and provides an easy-to-use API. The GD library requires a certain amount of CPU cycles for internal processing. </p>
+    <p>GR is a library intended to support the direct creation of 3D commands. Although this library executes the fastest, its use requires in-depth knowledge of how registers are set, meaning that error handling is the responsibility of the developer. </p>
+    <p>NW4C provides libraries and source code files that use command cache-related features, so be sure to look into the possible use of NW4C. Although NW4C has been implemented to take fullest advantage of optimized performance when used without modification, developers who want to create customized processing can use the GR and GD libraries in combination with NW4C. </p>
+  </div>
+</div>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>There are alignment and size restrictions on the memory passed from the application to the graphics library. Within the programming manual you will find numerical references to the alignment and size restrictions, but they are defined by constants. For more information about the defined constants, see the API reference. </p>
+  </div>
+</div><!-- 1.1. 章の構成 --><h1 class="general" id="PageId_55588595">1.1. Document Structure </h1>
+<div class="text">
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588598.html','','2',1,1,1);">2. GPU</a> provides an overview of the GPU built into the 3DS system, in addition to a brief summary of its features. This chapter also explains the order in which graphics are processed. Read this chapter to get a grasp of what you can render using 3DS graphics, in addition to an overall picture of graphics processing. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html','','3',1,1,1);">3. LCD</a> explains the relationship between the GX library and the LCD screens built into the 3DS system. Read this chapter to understand the close connection between the GX library and the images displayed on the LCDs. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html','','4',1,1,1);">4. Command Lists</a> explains command lists, which are required to execute 3D graphics commands. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588669.html','','5',1,1,1);">5. Shader Programs</a> describes the types of shader programs and explains how to use them. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588680.html','','6',1,1,1);">6. Vertex Buffers</a> explains how to create and use vertex buffers to input batches of vertex data to the vertex shader. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html','','7',1,1,1);">7. Textures</a> describes the types of texture images that can be handled by the 3DS system, and the CTR native format. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588715.html','','8',1,1,1);">8. Vertex Shaders</a> describes input vertex data, and the vertex attributes that are output for use in later-stage processing. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588727.html','','9',1,1,1);">9. Geometry Shaders</a> provides an overview of and explains how to use the shaders provided by the SDK for generating basic geometry, such as points and lines, and for other useful features, such as silhouettes and subdivision. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588788.html','','10',1,1,1);">10. Rasterization</a> describes the processing that immediately precedes per-fragment operations. The 3DS system runs the scissor test at this stage. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html','','11',1,1,1);">11. Texture Processing</a> explains how texture units, combiners, and combiner buffers determine texel colors; how to combine lights with colors; and how to create procedural textures. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588844.html','','12',1,1,1);">12. Reserved Fragment Shaders</a> describes per-fragment operations that can be controlled using reserved uniforms, such as fragment lighting, shadows, fog, and gas rendering. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588899.html','','13',1,1,1);">13. Per-Fragment Operations</a> describes the operations performed on fragments, before they are written to the render buffer. Refer to this chapter for more information about blending, and the alpha test and other tests. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588926.html','','14',1,1,1);">14. Framebuffer Operations</a> describes framebuffer processing and explains how to clear buffers. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588934.html','','15',1,1,1);">15. Miscellaneous</a> summarizes the differences between the CTR graphics libraries and the OpenGL ES specifications. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p><i>3DS Programming Manual: Advanced Graphics</i> presents PICA register information, graphics command caching, and sample implementations of lighting models. It also introduces features that require special settings such as stereoscopic display, block mode, early depth tests, and so on. </p>
+  </div>
+</div>
+</div><!-- 1.2. グラフィックス処理のエラーについて --><h1 class="general" id="PageId_55588596">1.2. Graphics Processing Errors </h1>
+<div class="text">
+<p>3D graphics for 3DS are based on OpenGL ES. Behavior follows the same specifications as OpenGL ES if an error occurs during a call to a 3D graphics function. </p>
+<ul>
+  <li>The processing of the function is ignored, except when there is a <code>GL_OUT_OF_MEMORY</code> error. </li>
+  <li>You can get error codes with the <code>glGetError()</code> function. </li>
+  <li>Only a single error code is recorded. The error code is not updated until it is read by the <code>glGetError()</code> function, even if another error is generated in the meantime. </li>
+</ul>
+<p>The following error codes are recorded. </p><!--table001--><div class="table"><a name="AutoAnchor_55588596_table001"></a>Table 1-1. Error Code List </div><!--@tablewidths_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Conditions for Generating an Error </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INVALID_ENUM</code></p>
+      </td>
+      <td>
+        <p>An out-of-range value was specified as a <code>GLenum</code> parameter. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INVALID_VALUE</code></p>
+      </td>
+      <td>
+        <p>An out-of-range value was specified as a numeric argument (and similar cases). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INVALID_OPERATION</code></p>
+      </td>
+      <td>
+        <p>A function was called when it was prohibited to do so (and similar cases). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_OUT_OF_MEMORY</code></p>
+      </td>
+      <td>
+        <p>There is not enough memory to execute the function. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 1.3. シングルスレッドモデル --><h1 class="general" id="PageId_55588597">1.3. Single-Threaded Model </h1>
+<div class="text">
+<p>The 3D graphics library was designed under the assumption that it would be called from a single thread. Operation is not guaranteed when functions are called from multiple threads. Functions must also be called on only one rendering context. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,367 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="Content-Style-Type" content="text/css" />
+<title>Nintendo 3DS Programming Manual </title>
+<style type="text/css">
+<!--
+body {
+/*
+    font-size       : 10pt;
+*/
+    font-weight     : normal;
+    color           : #000000;
+    margin          : 8px;
+}
+
+div {
+    width           : 98%;
+    white-space     : nowrap;
+}
+
+div.title {
+    text-align      : left;
+    font-weight     : bold;
+/*
+    font-size       : 16pt;
+*/
+    font-size       : 150%;
+    color           : #202020;
+    border-style    : double;
+    border-width    : 8px;
+    /* タイトルを囲む枠線の色を指定 */
+    border-color    : #dcdcdc;
+
+    /* RVLプラットフォーム系列 */
+/*
+    border-color    : #34beed;
+*/
+
+    /* TWLプラットフォーム系列 */
+/*
+    border-color    : #ff458f;
+*/
+
+
+    /* CTR プラットフォーム系列 */
+/*
+    border-color    : #cd202c;
+*/
+
+    margin          : 4px;
+    padding         : 4px;
+}
+
+h1 {
+    font-weight     : bold;
+/*
+    font-size       : 16pt;
+*/
+    font-size       : 150%;
+    border-style    : none none solid double;
+    border-width    : 0px 0px 2px 8px;
+    /* 見出しの線の色を指定 */
+    border-color    : #dcdcdc;
+
+    /* RVLプラットフォーム系列 */
+/*
+    border-color    : #34beed;
+*/
+
+    /* TWLプラットフォーム系列 */
+/*
+    border-color    : #ff458f;
+*/
+
+    /* CTR プラットフォーム系列 */
+/*
+    border-color    : #cd202c;
+*/
+
+    margin-left     : 2px;
+    padding-left    : 4px;
+}
+
+h2 {
+    font-weight     : bold;
+/*
+    font-size       : 12pt;
+*/
+    font-size       : 120%;
+
+    border-style    : none none solid double;
+  border-width      : 0px 0px 1px 0px;
+    /* 見出しの線の色を指定 */
+    border-color    : #dcdcdc;
+
+    /* RVLプラットフォーム系列 */
+/*
+    border-color    : #34beed;
+*/
+
+    /* TWLプラットフォーム系列 */
+/*
+    border-color    : #ff458f;
+*/
+
+    /* CTR プラットフォーム系列 */
+
+    border-color    : #cd202c;
+
+
+    margin-left     : 4px;
+    padding-left    : 4px;
+}
+
+table {
+  margin-top        : 2pt;
+  margin-bottom     : 2pt;
+  margin-left       : 0pt;
+  margin-right      : 0pt;
+  padding-left      : 0pt;
+  padding-right     : 0pt;
+  position          : relative;
+  left              : 12px;
+  font-family       : Arial;
+  font-size         : 10pt;
+  border-style      : none none none none;
+}
+td,th {
+  padding           : 2pt;
+  border-width      : 2pt;
+  border-style      : none none none none;
+  font-style        : normal;
+  text-align        : left;
+}
+td {
+  background        : #e8f4f4;
+  font-weight       : normal;
+}
+th {
+  background        : #c0d8d8;
+  font-weight       : bold;
+}
+
+p {
+    margin-left     : 4px;
+}
+
+-->
+</style>
+
+</head>
+<body>
+<a name="top"></a>
+
+
+<div class="title">
+Readme-3DS_ProgrammingManual-1_6-en.html<br />
+<br />
+Nintendo 3DS Programming Manual<br />
+</div>
+
+<h1>Contents </h1>
+    <ol>
+        <li><a href="#intro">Introduction</a></li>
+        <li><a href="#platform">Platform Notation</a></li>
+        <li><a href="#notes">Notes</a></li>
+        <li><a href="#legalmatter">Comments and Notes About License Information</a></li>
+        <li><a href="#requirements">System Requirements</a></li>
+        <li><a href="#workenv">Operating Environment</a></li>
+        <li><a href="#history">Revision History</a></li>
+    </ol>
+
+<h1>1. <a name="intro">Introduction</a> </h1>
+    <p>This is the Nintendo 3DS Programming Manual package. </p>
+    <p>It contains documents that describe how to program using the CTR-SDK, grouped by feature. <br /></p>
+    <p>The content is based on CTR-SDK version 11.5.1. Please check the latest version of the programming manual when using earlier versions of the CTR-SDK. <br /></p>
+
+<div align="right"><a href="#top">Back to top</a></div>
+
+<h1>2. <a name="platform">Platform Notation</a> </h1>
+<p>The documents in this package use the platform name when differentiating between the models in the Nintendo 3DS family of systems. <br /> For platform names and the corresponding models, see the following table. <br /><table>
+      <tbody>
+        <tr>
+          <th>Location </th>
+          <th>New Nintendo 3DS </th>
+          <th>New Nintendo 3DS XL </th>
+          <th>Nintendo 3DS </th>
+          <th>Nintendo 3DS XL </th>
+          <th>Nintendo 2DS </th>
+          <th>Comments </th>
+        </tr>
+        <tr>
+          <th>3DS</th>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;">○</td>
+          <td>Applies to all platforms. </td>
+        </tr>
+        <tr>
+          <th>SNAKE</th>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td>Applies to New Nintendo 3DS and New Nintendo 3DS XL. <br />However, when CLOSER is mentioned in parallel, this only applies to New Nintendo 3DS. </td>
+        </tr>
+        <tr>
+          <th>CLOSER</th>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td>Applies only to New Nintendo 3DS XL. </td>
+        </tr>
+        <tr>
+          <th>CTR</th>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;">○</td>
+          <td>Applies to Nintendo 3DS, Nintendo 3DS XL, and Nintendo 2DS. <br />However, when SPR or FTR are mentioned in parallel, this only applies to Nintendo 3DS. </td>
+        </tr>
+        <tr>
+          <th>SPR</th>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;">○</td>
+          <td style="text-align: center;"> </td>
+          <td>Applies only to Nintendo 3DS XL. </td>
+        </tr>
+        <tr>
+          <th>FTR</th>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;"> </td>
+          <td style="text-align: center;">○</td>
+          <td>Applies only to the Nintendo 2DS system.</td>
+        </tr>
+      </tbody>
+    </table>
+</p>
+
+<div align="right"><a href="#top">Back to top</a></div>
+
+<h1>3. <a name="notes">Notes</a> </h1>
+    <p>None. <br /></p>
+
+<div align="right"><a href="#top">Back to top</a></div>
+
+<h1>4. <a name="legalmatter">Comments and Notes About License Information</a> </h1>
+    <p>None. <br /></p>
+
+<div align="right"><a href="#top">Back to top</a></div>
+
+<h1>5. <a name="requirements">System Requirements</a> </h1>
+    <p>To display PDF files, Adobe Acrobat or Adobe Acrobat Reader is required. (Acrobat 7 or later is recommended.) <br /></p>
+
+<div align="right"><a href="#top">Back to top</a></div>
+
+<h1>6. <a name="workenv">Operating Environment</a> </h1>
+<p>
+  <table border="1">
+    <tbody>
+      <tr>
+        <td width="25%" align="center"><strong>Operating System</strong></td>
+        <td width="75%">Microsoft Windows 7 Professional Service Pack 1 (64-bit) </td>
+      </tr>
+      <tr>
+        <td align="center"><strong>Browser</strong></td>
+        <td>Microsoft Internet Explorer 11.0 </td>
+      </tr>
+      <tr>
+        <td align="center"><strong>Software</strong></td>
+        <td>Adobe Acrobat 10.1.11 Standard </td>
+      </tr>
+    </tbody>
+  </table>
+</p>
+
+<div align="right"><a href="#top">Back to top</a></div>
+
+<h1>7. <a name="history">Revision History</a> </h1>
+    <dl>
+        <dt>- Version 1.6 (2016-06-24) </dt>
+        <dd>
+            <ul>
+                <li>Updated <b>System</b> to support CTR-SDK version 11.5.1.</li>
+                <li>Updated <b>Basic Graphics</b> to support CTR-SDK version 11.5.1.</li>
+                <li>Updated <b>Wireless Communication</b> to support CTR-SDK version 11.5.1.</li>
+            </ul>
+        </dd>
+        <dt>- Version 1.5 (2016-05-10) </dt>
+        <dd>
+            <ul>
+                <li>Updated <b>System</b> to support CTR-SDK version 11.5.0. </li>
+                <li>Updated <b>Basic Graphics</b> to support CTR-SDK version 11.5.0. </li>
+                <li>Updated <b>GD Library</b> to support CTR-SDK version 11.5.0. </li>
+                <li>Updated <b>Wireless Communication</b> to support CTR-SDK version 11.5.0. </li>
+                <li>Updated <b>NFP Library</b> to support CTR-SDK version 11.5.0.  </li>
+            </ul>
+        </dd>
+        <dt>- Version 1.4 (2015-11-05) </dt>
+        <dd>
+            <ul>
+                <li>Updated <b>System</b> to support CTR-SDK version 11.4.0. </li>
+                <li>Updated <b>Basic Graphics</b> to support CTR-SDK version 11.4.0. </li>
+                <li>Updated <b>Advanced Graphics</b> to support CTR-SDK version 11.4.0. </li>
+                <li>Updated <b>Wireless Communication</b> to support CTR-SDK version 11.4.0. </li>
+                <li>Updated <b>Creating Applications</b> to support CTR-SDK version 11.4.0. </li>
+                <li>Updated <b>FONT Library</b> to support CTR-SDK version 11.4.0.  </li>
+                <li>Updated <b>NFP Library</b> to support CTR-SDK version 11.4.0.  </li>
+            </ul>
+        </dd>
+        <dt>- Version 1.3 (2015-04-28) </dt>
+        <dd>
+            <ul>
+                <li>Corrected 2. Platform Notation in this file. </li>
+                <li>Updated <b>System</b> to support CTR-SDK version 11.3.0. </li>
+                <li>Updated <b>Basic Graphics</b> to support CTR-SDK version 11.3.0. </li>
+                <li>Updated <b>Advanced Graphics</b> to support CTR-SDK version 11.3.0. </li>
+                <li>Updated <b>Wireless Communication</b> to support CTR-SDK version 11.3.0. </li>
+                <li>Updated <b>Creating Applications</b> to support CTR-SDK version 11.3.0. </li>
+                <li>Updated <b>NFP Library</b> to support CTR-SDK version 11.3.0.  </li>
+            </ul>
+        </dd>
+        <dt>- Version 1.2 (2015-01-15) </dt>
+        <dd>
+            <ul>
+                <li>Added <b>Dynamic Stereoscopic Display</b>.  </li>
+                <li>Added <b>NFP Library</b>.  </li>
+                <li>Updated <b>System</b> to support CTR-SDK version 11.1.0. </li>
+                <li>Updated <b>Basic Graphics</b> to support CTR-SDK version 11.1.0. </li>
+                <li>Updated <b>Advanced Graphics</b> to support CTR-SDK version 11.1.0. </li>
+                <li>Updated <b>Creating Applications</b> to support CTR-SDK version 11.1.0. </li>
+                <li>Updated <b>Wireless Communication</b> to support CTR-SDK version 11.1.0. </li>
+            </ul>
+        </dd>
+        <dt>- Version 1.1 (2014-11-18) </dt>
+        <dd>
+            <ul>
+                <li>Updated <b>System</b> to support CTR-SDK version 10.1.0. </li>
+                <li>Updated <b>Basic Graphics</b> to support CTR-SDK version 10.1.0. </li>
+                <li>Updated <b>Wireless Communication</b> to support CTR-SDK version 10.1.0. </li>
+            </ul>
+        </dd>
+        <dt>- Version 1.0 (2014-09-04) </dt>
+        <dd>
+            <ul>
+                <li>Initial version. (Supports CTR-SDK 9.12.0.) </li>
+            </ul>
+        </dd>
+    </dl>
+
+<div align="right"><a href="#top">Back to top</a></div>
+
+
+<hr><p>CONFIDENTIAL</p></body>
+</html>

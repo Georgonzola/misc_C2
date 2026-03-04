@@ -1,0 +1,775 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>5. Supplemental Communication Libraries </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 5. 通信補助ライブラリ --><div class="pagetitle" id="PageId_55598775">5. Supplemental Communication Libraries </div>
+<div class="text">
+<p>The following libraries have been provided to assist applications using wireless communication. </p>
+<ul>
+  <li>Blocked-User List </li>
+  <li>Profanity List </li>
+  <li>Notifications </li>
+  <li>Accounts </li>
+</ul>
+<p>This chapter describes the programming procedures and information required to develop an application that uses these libraries. </p><!-- 5.1. 受信拒否リスト --><h1 class="general" id="PageId_55598776">5.1. Blocked-User List </h1>
+<div class="text">
+<p>The blocked-user list is a feature provided to prevent the wide spread of inappropriate user-generated content (UGC) over peer-to-peer (P2P) communication. </p><!-- 5.1.1. 概要 --><h2 class="general" id="PageId_55598777">5.1.1. Overview </h2>
+<div class="text">
+<p>If UGC is being managed by a particular server, the administrator checks all instances of UGC that have been registered and deletes inappropriate UGC. However, because content is directly transmitted without going through a server when using P2P communication, there is no way to handle inappropriate UGC. </p>
+<p>The blocked-user list is intended to prevent the spread of inappropriate UGC as much as possible, even when P2P communication is used. </p>
+<p>Authors of inappropriate UGC are registered in a list on the system (the local blocked-user list) by the blocked-user list feature. Inappropriate UGC is restricted by preventing UGC from authors registered in the list from being displayed. </p>
+<p>Users can perform the following operations on the local blocked-user list on the HOME Menu. </p>
+<ul>
+  <li>Delete all registered UGC author information (lift the blocked-user list restrictions) </li>
+</ul>
+<p>The blocked-user list is only used to register and access the IDs of UGC authors. Even if the system receives UGC that was created by an author on the blocked-user list, the content will not be deleted automatically. If you receive UGC that must comply with the blocked-user list, you must check whether the author ID is on the blocked-user list from within your application, and take appropriate measures (such as deleting the content). The application is also responsible for adding UGC author IDs to the blocked-user list. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The local blocked-user list is saved to the shared expanded save data region. </p>
+  </div>
+</div>
+</div><!-- 5.1.2. 初期化と終了 --><h2 class="general" id="PageId_55598778">5.1.2. Initialization and Finalization </h2>
+<div class="text">
+<p>Use the UBL library to use the blocked-user list feature in an application. Initialize and finalize the UBL library using the <code>nn::ubl::Initialize()</code> and <code>nn::ubl::Finalize()</code> functions. </p><!--code001--><div class="code"><a name="AutoAnchor_55598778_code001"></a>Code 5-1. Initializing and Finalizing the UBL Library </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::ubl::</span><span class="n">Initialize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::ubl::</span><span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 5.1.3. ローカル受信拒否リスト --><h2 class="general" id="PageId_55598779">5.1.3. Local Blocked-User List </h2>
+<div class="text">
+<p>Each system saves a single local blocked-user list that lists authors of received UGC. Users know this list as the <b>Blocked-User Settings</b>. </p>
+<p>The UGC author information of UGC that the user deems to be inappropriate is registered on the local blocked-user list. Call <code>nn::ubl::Entry</code> to register entries on the local blocked-user list. </p><!--code002--><div class="code"><a name="AutoAnchor_55598779_code002"></a>Code 5-2. Registering Entries on the Local Blocked-User List </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ubl::</span><span class="n">Entry</span><span class="p">(</span><span class="kt">u64</span> <span class="n">id</span><span class="p">,</span> <span class="nn">nn::fnd::</span><span class="n">DateTime</span> <span class="o">*</span><span class="n">dt</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the UGC author ID to register on the local blocked-user list in <code><em>id</em></code>. The function returns an error if the local author (the user of the local system) tries to register himself or herself. </p>
+<p>The UGC author ID represents the ID of the author who created the UGC. This ID is used only for the blocked-user list. Each system has a unique 8-byte ID. Although it cannot be used to identify a particular system, the same ID is used even when UGC is created with a different application. If the application allows received UGC to be edited, the ID of the user doing the editing (the editor ID) is registered for edited UGC data rather than the ID of the user who first created that UGC (the original author ID). </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>For information about what the application must support, see the Blocked-User List section of the guidelines. </p>
+  </div>
+</div>
+<p>Specify the registration date and time in <code><em>dt</em></code>. The date and time that the UGC author ID was registered on the blocked-user list as UGC author information is used to determine which information to delete if the local blocked-user list becomes full. </p>
+<p>Up to 1000 instances of UGC author information can be registered. If the number of registered entries reaches the maximum value at time of registration, entries are automatically overwritten beginning from the earliest. </p>
+</div><!-- 5.1.4. 受信拒否リスト該当チェック --><h2 class="general" id="PageId_55598780">5.1.4. Blocked-User List Check </h2>
+<div class="text">
+<p>When receiving or displaying UGC targeted by the blocked-user list (see Blocked-User List in the guidelines), make sure to check whether the UGC author ID of that UGC is registered on the local blocked-user list. </p>
+<p>You can use <code>nn::ubl::IsExist</code> to check the UGC author ID. </p><!--code003--><div class="code"><a name="AutoAnchor_55598780_code003"></a>Code 5-3. Checking the Blocked-User List </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::ubl::</span><span class="n">IsExist</span><span class="p">(</span><span class="kt">u64</span> <span class="n">authorId</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">titleId</span><span class="p">,</span> <span class="kt">u64</span> <span class="n">dataId</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the UGC author ID to check in <code><em>authorId</em></code>. If the received UGC can be edited, make sure to check both the original author ID and editor ID. </p>
+<p>The arguments <code><em>titleId</em></code> and <code><em>dataId</em></code> will be used with an extended feature in the future. Currently, their use is unsupported and they are ignored if specified. </p>
+<p>Make sure that UGC on the blocked-user list is either deleted by the application or not displayed by the application. </p>
+</div><!-- 5.1.5. UGC 閲覧モード --><h2 class="general" id="PageId_55598781">5.1.5. UGC Browse Mode </h2>
+<div class="text">
+<p>UGC browse mode is a mode (browsing window) that allows you to browse UGC content that may be displayed within an application. Applications that allow the creation of UGC must include a UGC browse mode. </p>
+<p>In UGC browse mode, users can display the UGC of authors not yet registered on the local blocked-user list within the associated application. Implement this feature so that users can register browsed UGC that they determine to be inappropriate on their local blocked-user list. </p>
+</div><!-- 5.1.6. ローカル受信拒否リスト登録の流れ --><h2 class="general" id="PageId_55598782">5.1.6. Local Blocked-User List Registration Flow </h2>
+<div class="text">
+<p>The following figure represents an example of receiving data via StreetPass. It shows the execution flow when registering an author on the local blocked-user list. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55598782_figure001"></a>Figure 5-1. Local Blocked-User List Registration Flow </div><!--@keyword:UGC データの作者 ユーザー A データ a ユーザー B データ a ユーザー C データ a ユーザー D データ a ユーザー F データ a&rsquo; ユーザー C のローカル受信拒否リスト (1) データを受信 ユーザー A の作者情報 (2) ユーザー A をローカル受信拒否リストに登録 (3) 別のユーザーを経由して受信 (5) 編集されたデータを受信した場合も削除 (4) 受信したデータの作者がユーザー A であることを検知したので、データを削除 ユーザー E データ e すれちがい通信によるデータの移動 データ a&rsquo; 編集--><p><img src="../Attachments/Attach_55598782/55807662.png" width="550" alt="UGC Data Author User A Data a User B Data a User C Data a User D Data a User F Data a' User C's local blocked-user list (1) Data received. User A's author info (2) User A registered to local blocked-user list. (3) Received via other user. (5) When edited data is received, that is also deleted. (4) Detected that author of received data is User A, so data is deleted. User E Data e Data movement via StreetPass Data a' Edit " /></p>
+<ol>
+  <li>Assume that data including UGC created by User A (<b>Data a</b>) is received by User C from User B. </li>
+  <li>User C looks at <b>Data a</b> inside an application and, deeming it inappropriate, selects <b>Data a</b> from UGC browse mode. The application then displays a message and checks whether the user is registered in the local blocked-user list. User A is registered in the local blocked-user list when <b>Yes</b> is selected. <br />&quot;Place content author on blocked-user list?  Yes. No.&quot; </li>
+  <li>Next, assume that the same <b>Data a</b> is received from User D. </li>
+  <li>When using StreetPass, the system detects that User A, the creator of <b>Data a</b>, is registered in the local blocked-user list and deletes <b>Data a</b> the next time User C opens the corresponding application after <b>Data a</b> has been received. (See the Blocked-User List section in the guidelines.) </li>
+  <li>After this, even if User A edits <b>Data a</b> to create <b>Data a&rsquo;</b>, and this <b>Data a&rsquo;</b> is then received from User F, <b>Data a&rsquo;</b> will be deleted because the author ID of <b>Data a&rsquo;</b> is registered in the local blocked-user list. </li>
+</ol>
+</div>
+</div><!-- 5.2. NG ワードリスト --><h1 class="general" id="PageId_55598783">5.2. Profanity List </h1>
+<div class="text">
+<p>Whenever UGC that contains text is received, check against the profanity list to determine whether the text contains any profanity. Run this check not only for content received via the Internet, but also when content is received via local communications such as StreetPass. </p>
+<p>Run this check not only for content received via the Internet, but also when content is received via local communications such as StreetPass. When systems with different language settings are communicating, the profanity check may be run on only the sender or only the receiver or it may be run on both sides. </p>
+<p>Nintendo provides the NGC library for the CTR-SDK to check for profanity. Unlike the DWC library prepared for the Wii system, this NGC library can check for profanity without the need for going through a server. </p><!-- 5.2.1. 初期化と終了 --><h2 class="general" id="PageId_55598784">5.2.1. Initialization and Finalization </h2>
+<div class="text">
+<p>Use the <code>nn::ngc::ProfanityFilter</code> class to check for profanity. You must initialize the FS library before using this class. </p><!--code004--><div class="code"><a name="AutoAnchor_55598784_code004"></a>Code 5-4. Initializing the nn::ngc::ProfanityFilter Class </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ngc::</span><span class="nc">ProfanityFilter</span>
+<span class="p">{</span>
+    <span class="n">ProfanityFilter</span><span class="p">();</span>
+    <span class="n">ProfanityFilter</span><span class="p">(</span><span class="k">const</span> <span class="nn">nn::</span><span class="n">WithInitialize</span><span class="o">&amp;</span><span class="p">);</span>
+    <span class="n">ProfanityFilter</span><span class="p">(</span><span class="kt">uptr</span> <span class="n">pWorkMemory</span><span class="p">);</span>
+
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">();</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="kt">uptr</span> <span class="n">pWorkMemory</span><span class="p">);</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p>The working memory used for the profanity check must be allocated either by the library from a memory block, or by the application. The size required for working memory is <code>nn::ngc::ProfanityFilter::</code><code>WORKMEMORY_SIZE</code> (65,536 bytes). </p>
+<p>If an instance is generated in an argument by the <code>nn::WithInitialize()</code> function, or if an instance is generated by a constructor without an argument, and the <code>Initialize()</code> function is called without an argument, the working memory is allocated from a memory block. In either case, note that the use of memory blocks (the <code>nn::os::MemoryBlock</code> class) must be enabled beforehand. </p>
+<p>If an instance is generated by specifying the starting address of the working memory in <code><em>pWorkMemory</em></code>, or if an instance is generated by a constructor without an argument and the <code>Initialize()</code> function is called with an argument, the working memory must be allocated by the application. For this working memory, allocate a contiguous region that is least <code>nn::ngc::ProfanityFilter::</code><code>WORKMEMORY_SIZE</code> (65,536 bytes) in size and has <code>nn::ngc::ProfanityFilter::WORKMEMORY_ALIGNMENT</code> (4 bytes) alignment. </p>
+<p>After the check is completed and the instance is no longer needed, call the <code>Finalize()</code> function to finalize the process. </p><!--code005--><div class="code"><a name="AutoAnchor_55598784_code005"></a>Code 5-5. Finalizing the nn::ngc::ProfanityFilter Class </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ngc::</span><span class="nc">ProfanityFilter</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Finalize</span><span class="p">();</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p>After finalization you can release the working memory. If the working memory was allocated from a memory block, it is released during the finalization process. </p>
+</div><!-- 5.2.2. NG ワードのチェック --><h2 class="general" id="PageId_55598785">5.2.2. Checking for Profanity </h2>
+<div class="text">
+<p>The profanity check for illegal strings is conducted by the <code>ProfanityFilter</code> class <code>CheckProfanityWords</code> member function. </p><!--code006--><div class="code"><a name="AutoAnchor_55598785_code006"></a>Code 5-6. Profanity Check </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ngc::</span><span class="nc">ProfanityFilter</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">CheckProfanityWords</span><span class="p">(</span>
+        <span class="kt">bit32</span><span class="o">*</span> <span class="n">pCheckResults</span><span class="p">,</span> <span class="k">const</span> <span class="kt">wchar_t</span><span class="o">**</span> <span class="n">ppWords</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">nWordCount</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">CheckProfanityWords</span><span class="p">(</span>
+        <span class="kt">bit32</span><span class="o">*</span> <span class="n">pCheckResults</span><span class="p">,</span> <span class="nn">nn::ngc::</span><span class="n">ProfanityFilterPatternList</span> <span class="n">nPatternCode</span><span class="p">,</span> 
+        <span class="k">const</span> <span class="kt">wchar_t</span><span class="o">**</span> <span class="n">ppWords</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">nWordCount</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">CheckProfanityWords</span><span class="p">(</span>
+        <span class="kt">bit32</span><span class="o">*</span> <span class="n">pCheckResults</span><span class="p">,</span> <span class="kt">bool</span> <span class="n">bCommunicateWithOtherRegions</span><span class="p">,</span> 
+        <span class="k">const</span> <span class="kt">wchar_t</span><span class="o">**</span> <span class="n">ppWords</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">nWordCount</span><span class="p">);</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p>Each overload is checked from the top in all regions, and all languages and pattern lists are specified and checked (for region and language combinations). Pattern lists are automatically determined and checked based on the appropriate regions of the system. </p>
+<p>The arguments <code><em>ppWords</em></code> and <code><em>nWordCount</em></code> specify the string array to check and the number of strings in that array. Specify a string terminated with a UTF16-LE <code>NULL</code> terminator. Multiple strings can be checked at the same time, and this is faster than checking them one at a time. </p>
+<p>The results of the profanity determinations are stored in <code><em>pCheckResults</em></code>. Specify a <code>bit32</code>-type array of <code><em>nWordCount</em></code> or more elements. Each determination is returned as a bit flag. If a bit flag is up (the bit is 1), the string has been judged to be profane based on one of the pattern lists. The bit in the pattern list corresponds to the value that is left-shifted by 1 bit in <code>nn::ngc::ProfanityPatternList</code>. If no problems are found in any of the pattern lists, <code>0</code> is stored in <code><i>pCheckResults</i></code>. </p>
+<p>The pattern lists that are used for profanity checks are specified in <code><em>nPatternCode</em></code> using the values defined in <code>nn::ngc::ProfanityPatternList</code>. The following pattern lists are defined in <code>nn::ngc::ProfanityPatternList</code>. </p><!--table001--><div class="table"><a name="AutoAnchor_55598785_table001"></a>Table 5-1. Pattern Lists </div><!--@tablewidths_1.2_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Region </p>
+      </th>
+      <th>
+        <p>Language </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_JAPAN_JAPANESE</code></p>
+      </td>
+      <td>
+        <p>Japan </p>
+      </td>
+      <td>
+        <p>Japanese </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_AMERICA_ENGLISH</code></p>
+      </td>
+      <td>
+        <p>Americas </p>
+      </td>
+      <td>
+        <p>American English </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_AMERICA_FRENCH</code></p>
+      </td>
+      <td>
+        <p>Americas </p>
+      </td>
+      <td>
+        <p>French (Canadian) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_AMERICA_SPANISH</code></p>
+      </td>
+      <td>
+        <p>Americas </p>
+      </td>
+      <td>
+        <p>Spanish (Latin America) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_EUROPE_ENGLISH</code></p>
+      </td>
+      <td>
+        <p>Europe </p>
+      </td>
+      <td>
+        <p>British English </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_EUROPE_FRENCH</code></p>
+      </td>
+      <td>
+        <p>Europe </p>
+      </td>
+      <td>
+        <p>French </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_EUROPE_GERMAN</code></p>
+      </td>
+      <td>
+        <p>Europe </p>
+      </td>
+      <td>
+        <p>German </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_EUROPE_ITALIAN</code></p>
+      </td>
+      <td>
+        <p>Europe </p>
+      </td>
+      <td>
+        <p>Italian </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_EUROPE_SPANISH</code></p>
+      </td>
+      <td>
+        <p>Europe </p>
+      </td>
+      <td>
+        <p>Spanish </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_EUROPE_DUTCH</code></p>
+      </td>
+      <td>
+        <p>Europe </p>
+      </td>
+      <td>
+        <p>Dutch </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_KOREA_KOREAN</code></p>
+      </td>
+      <td>
+        <p>South Korea </p>
+      </td>
+      <td>
+        <p>Korean </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_CHINA_SIMP_CHINESE</code></p>
+      </td>
+      <td>
+        <p>China </p>
+      </td>
+      <td>
+        <p>Chinese (Simplified) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_EUROPE_PORTUGUESE</code></p>
+      </td>
+      <td>
+        <p>Europe </p>
+      </td>
+      <td>
+        <p>Portuguese </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_EUROPE_RUSSIAN</code></p>
+      </td>
+      <td>
+        <p>Europe </p>
+      </td>
+      <td>
+        <p>Russian </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_AMERICA_PORTUGUESE</code></p>
+      </td>
+      <td>
+        <p>Americas </p>
+      </td>
+      <td>
+        <p>Portuguese (Brazil) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_TAIWAN_TRAD_CHINESE</code></p>
+      </td>
+      <td>
+        <p>Taiwan </p>
+      </td>
+      <td>
+        <p>Chinese (Traditional) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PATTERNLIST_TAIWAN_ENGLISH</code></p>
+      </td>
+      <td>
+        <p>Taiwan </p>
+      </td>
+      <td>
+        <p>English (Taiwan) </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>In the overload with the <code><em>bCommunicateWithOtherRegions</em></code> parameter, the system region determines which pattern lists must be used for the profanity check. For this reason, you must initialize the CFG library if this overload is being called. If <code>false</code> is specified for this parameter, the profanity check is conducted using only the pattern lists that match the system region. This parameter is not currently referenced, and the profanity check is conducted as if <code>false</code> were specified. </p>
+<p>The profanity check can sometimes block processing and take time to complete, so we recommend creating a separate thread for these checks. </p>
+</div><!-- 5.2.3. 数字のチェック --><h2 class="general" id="PageId_55598786">5.2.3. Checking Numbers </h2>
+<div class="text">
+<p>The checking performed by the <code>nn::ngc::ProfanityFilter</code> class determines whether a string includes the @ symbol, which may be used in the notation for an email address, but the checking cannot determine whether the string contains many numerals, such as might be the case for a telephone number. </p>
+<p>To check for numerals contained in strings, call the <code>nn::ngc::CountNumbers()</code> function. You do not need to initialize the <code>nn::ngc::ProfanityFilter</code> class to call this function </p><!--code007--><div class="code"><a name="AutoAnchor_55598786_code007"></a>Code 5-7. Checking Numbers Contained in Strings </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">int</span> <span class="nn">nn::ngc::</span><span class="n">CountNumbers</span><span class="p">(</span><span class="k">const</span> <span class="kt">wchar_t</span> <span class="o">*</span><span class="n">pString</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>pString</em></code> parameter specifies the string to check. Specify a string terminated with a UTF16-LE <code>NULL</code> terminator. </p>
+<p>As the return value, the function returns the number of numerals in the string. If an error occurs, the function returns a negative value. </p>
+</div><!-- 5.2.4. 文章のチェック --><h2 class="general" id="PageId_55598787">5.2.4. Text Check </h2>
+<div class="text">
+<p>The <code>nn::ngc::ProfanityFilter</code> class <code>MaskProfanityWordsInText()</code> function checks long strings (such as sentences) for profanity, and when a string thought to be problematic is found, it can be replaced with asterisks. For a profanity check on shorter strings, such as display names, use the <code>CheckProfanityWords()</code> function. </p><!--code008--><div class="code"><a name="AutoAnchor_55598787_code008"></a>Code 5-8. Checking for Profanity in Text </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ngc::</span><span class="nc">ProfanityFilter</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">MaskProfanityWordsInText</span><span class="p">(</span>
+        <span class="kt">int</span><span class="o">*</span> <span class="n">pProfanityWordCount</span><span class="p">,</span> <span class="kt">wchar_t</span><span class="o">*</span> <span class="n">pText</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">MaskProfanityWordsInText</span><span class="p">(</span>
+        <span class="kt">int</span><span class="o">*</span> <span class="n">pProfanityWordCount</span><span class="p">,</span>
+        <span class="nn">nn::ngc::</span><span class="n">ProfanityFilterPatternList</span> <span class="n">nPatternCode</span><span class="p">,</span> <span class="kt">wchar_t</span><span class="o">*</span> <span class="n">pText</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">MaskProfanityWordsInText</span><span class="p">(</span>
+        <span class="kt">int</span><span class="o">*</span> <span class="n">pProfanityWordCount</span><span class="p">,</span>
+        <span class="kt">bool</span> <span class="n">bCommunicateWithOtherRegions</span><span class="p">,</span> <span class="kt">wchar_t</span><span class="o">*</span> <span class="n">pText</span><span class="p">);</span>
+    <span class="kt">void</span> <span class="n">SetMaskMode</span><span class="p">(</span><span class="kt">bool</span> <span class="n">bOverWrite</span><span class="p">);</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p>Each overload is checked from the top in all regions, and all languages and pattern lists are specified and checked (for region and language combinations). Pattern lists are automatically determined and checked based on the appropriate regions of the system. </p>
+<p>The pointer to the text targeted for a check is passed to <code><em>pText</em></code>. When a pointer to an <code>int</code>-type variable that is not <code>NULL</code> is passed to <code><em>pProfanityWordCount</em></code>, the number of times the problem string appears in the text is returned. </p>
+<p>For more information about specifying pattern lists using <code><em>nPatternCode</em></code> and specifying <code><em>bCommunicateWithOtherRegions</em></code> see the <code>CheckProfanityWords()</code> function. </p>
+<p>The profanity check can sometimes block processing and take time to complete, so we recommend creating a separate thread for these checks. </p>
+<p>When problem strings are replaced with asterisks by the <code>MaskProfanityWordsInText()</code> function at <code><em>bOverWrite</em></code> with the <code>SetMaskMode()</code> function, it also specifies whether to replace the string with the same number of characters (<code>true</code>: default) or with only one character (<code>false</code>). Note that when the string is replaced by the same number of characters, the new string displayed in a proportional font may extend beyond the original frame due to differences in character width between the original characters and the asterisks. </p>
+</div>
+</div><!-- 5.3. おしらせ --><h1 class="general" id="PageId_55598788">5.3. Notifications </h1>
+<div class="text">
+<p>Notifications is a feature of the HOME Menu that works like the Wii Message Board to show notifications from Nintendo and from applications. Notifications can be posted from the application. </p><!-- 5.3.1. 初期化と終了 --><h2 class="general" id="PageId_55598789">5.3.1. Initialization and Finalization </h2>
+<div class="text">
+<p>To post notifications from the application you must use the NEWS library. Before posting notifications, use the <code>nn::news::Initialize()</code> function to initialize the NEWS library. After you no longer need to post notifications, call the <code>nn::news::Finalize()</code> function. </p><!--code009--><div class="code"><a name="AutoAnchor_55598789_code009"></a>Code 5-9. Initializing and Finalizing the NEWS Library </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::news::</span><span class="n">Initialize</span><span class="p">();</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::news::</span><span class="n">Finalize</span><span class="p">();</span> 
+</pre>
+</div>
+</div><!-- 5.3.2. おしらせの投稿 --><h2 class="general" id="PageId_55598790">5.3.2. Posting Notifications </h2>
+<div class="text">
+<p>To post a notification, call the <code>nn::news::PostNews()</code> function. </p><!--code010--><div class="code"><a name="AutoAnchor_55598790_code010"></a>Code 5-10. Posting Notifications </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::news::</span><span class="n">PostNews</span><span class="p">(</span>
+                    <span class="k">const</span> <span class="kt">wchar_t</span><span class="o">*</span> <span class="n">subject</span><span class="p">,</span> <span class="k">const</span> <span class="kt">wchar_t</span><span class="o">*</span> <span class="n">message</span><span class="p">,</span>
+                    <span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">picture</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">pictureSize</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+                    <span class="kt">u32</span> <span class="n">serialId</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">dataVersion</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="kt">u64</span> <span class="n">jumpParam</span> <span class="o">=</span> <span class="mi">0</span><span class="p">);</span> 
+</pre>
+</div>
+<p>You must specify both the title (<code><em>subject</em></code>) and the body (<code><em>message</em></code>) for this post. Both strings must be terminated with a UTF16-LE <code>NULL</code> terminator. Use the <code>0x000A</code> (LF) control character for line breaks. </p>
+<p>When an image is attached to the notification, the <code><em>picture</em></code> and <code><em>pictureSize</em></code> parameters specify the image data and the image size. </p>
+<p>The <code><em>serialId</em></code> and <code><em>dataVersion</em></code> parameters specify the notification's serial ID and data version number. At present, specify <code>0</code>. </p>
+<p>The <code><em>jumpParam</em></code> argument specifies the parameters when jumping from the notification list to the application. The application can call <code>nn::news::IsFromNewsList</code> to detect when the notification list is activated, and can get the parameters specified at the <code><em>jumpParam</em></code> argument. </p>
+<p>The title, body, and image attachment specified by these parameters are copied to inside the function, so they can be released after posting has completed. </p>
+<p>The following table provides specifications for the title, body, and image attachment. For more information, such as the restriction on the interval between postings, see the <i>CTR Guidelines</i>. </p><!--table002--><div class="table"><a name="AutoAnchor_55598790_table002"></a>Table 5-2. Notification Specifications </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Item </p>
+      </th>
+      <th>
+        <p>Specification </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Title </p>
+      </td>
+      <td>
+        <p>The character encoding is UTF16-LE. The total number of characters including the string terminator must be no greater than <code>nn::news::SUBJECT_LEN</code>. </p>
+        <p>The length of characters that are displayed is equal to the length of 17 characters of the system fonts at maximum width (in Japan, European, U.S. regions: &quot;%&quot;; in other regions: Japanese hiragana characters, Chinese kanji characters, Hangul characters, and so on). If the maximum display length is exceeded, the character size is reduced by up to 80%. If it still exceeds the maximum display length, the excess portion is hidden. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Body </p>
+      </td>
+      <td>
+        <p>The character encoding is UTF16-LE. The total number of characters including the string terminator must be no greater than <code>nn::news::MESSAGE_LEN</code>. </p>
+        <p>A number of characters equal in length to 18 characters of the internal font at maximum width is displayed in a single line. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Attached images </p>
+      </td>
+      <td>
+        <p>MPO format. 3D pictures are also possible. The size in bytes must be no greater than <code>nn::news::PICTURE_SIZE</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following errors are returned if the characters specified for title or body exceed the specifications, or if the specified image for attachment is in an invalid format or exceeds the data size limit. </p><!--table003--><div class="table"><a name="AutoAnchor_55598790_table003"></a>Table 5-3. Errors Returned When Posting Notification </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Cause of Error </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ResultInvalidSubjectSize</code></p>
+      </td>
+      <td>
+        <p>The specified title has too many characters. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ResultInvalidMessageSize</code></p>
+      </td>
+      <td>
+        <p>The specified body has too many characters. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ResultInvalidPictureSize</code></p>
+      </td>
+      <td>
+        <p>The image attachment exceeds the limit size. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ResultInvalidPicture</code></p>
+      </td>
+      <td>
+        <p>The image data is in an unsupported format. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 5.3.3. URL 付おしらせの投稿 --><h2 class="general" id="PageId_55598791">5.3.3. Posting Notifications With URLs </h2>
+<div class="text">
+<p>A notification with a URL is a normal notification with a URL provided. When a URL is provided along with a notification and displayed in the notification list, a button is also displayed that allows you to open your Internet browser to the page with the specified URL. </p><!--code011--><div class="code"><a name="AutoAnchor_55598791_code011"></a>Code 5-11. Functions Used With Notifications With URLs </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::news::</span><span class="n">PostNewsUrl</span><span class="p">(</span>
+                    <span class="k">const</span> <span class="kt">wchar_t</span><span class="o">*</span> <span class="n">subject</span><span class="p">,</span> <span class="k">const</span> <span class="kt">wchar_t</span><span class="o">*</span> <span class="n">message</span><span class="p">,</span>
+                    <span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">url</span><span class="p">,</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">workBuf</span><span class="p">,</span>
+                    <span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">picture</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">pictureSize</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+                    <span class="kt">u32</span> <span class="n">serialId</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">dataVersion</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="kt">u64</span> <span class="n">jumpParam</span> <span class="o">=</span> <span class="mi">0</span><span class="p">);</span>
+<span class="kt">size_t</span> <span class="nn">nn::news::</span><span class="n">GetWorkBufferSizeForNewsUrl</span><span class="p">(</span>
+                    <span class="k">const</span> <span class="kt">wchar_t</span><span class="o">*</span> <span class="n">message</span><span class="p">,</span> <span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">url</span><span class="p">);</span> 
+</pre>
+</div>
+<p>You can specify parameters other than <code><em>url</em></code> and <code><em>workBuf</em></code> in the same way as for the <code>nn:news::PostNews()</code> function. </p>
+<p>For the <code><em>url</em></code> parameter, specify the URL to be provided in UTF-8 encoding. The maximum URL length that can be provided including the <code>NULL</code> terminator is <code>nn::news::MESSAGE_URL_URL_SIZE</code> bytes. Because the URL name uses the same region where the main text is stored, use the following formula to calculate the number of characters allowed when a URL is provided. </p>
+<p style="margin-left: 54.0px;"><code>nn::news::MESSAGE_LEN</code> - (Number of characters in the URL, including the <code>NULL</code> terminator) / 2 </p>
+<p>The size of the allocated work buffer returned by the <code>GetWorkBufferSizeForNewsUrl()</code> function is specified in <code><em>workBuf</em></code>. If the main text and URL total a number of characters exceeding the allowable length, or if an illegal argument such as an illegal pointer is passed, <code>0</code> is returned. </p>
+</div>
+</div><!-- 5.4. アカウント --><h1 class="general" id="PageId_55598792">5.4. Accounts </h1>
+<div class="text">
+<p>The account library (the ACT library) enables applications to use the 3DS platform&rsquo;s account system features. For an overall picture of the account system, see the <i>CTR Account System Developer&rsquo;s Guide</i> included in the CTR-SDK. </p>
+<p>By using the ACT library, applications can access the Nintendo Network account information that is cached in the CTR system and perform authentication processes based on the registered information. </p><!-- 5.4.1. 初期化と終了 --><h2 class="general" id="PageId_55598793">5.4.1. Initialization and Finalization </h2>
+<div class="text">
+<p>Use the <code>nn::act::Initialize()</code> function to initialize the ACT library. </p>
+<p>If you are using ACT library functions that involve Internet communications, such as for the network clock or the login applet, complete a connection to the Internet with the ACT library before you call those functions. When you initialize the ACT library, you must specify a buffer for communications for these functions that perform Internet communications. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>For the ACT library functions that are currently public functions, you do not need to specify a buffer for communications. </p>
+  </div>
+</div>
+<p>The buffer you pass for communications <strong>must be allocated from outside of device memory</strong>. The starting address of the buffer must be aligned to <code>nn::act::BUFFER_ALIGNMENT</code> (4,096 bytes), and the size of the buffer must be a multiple of <code>nn::act::BUFFER_UNITSIZE</code> (4,096 bytes). </p>
+<p>The <code>nn::act::Initialize()</code> function can be called multiple times. However, for the communications buffer, the specified buffer is used when the ACT library has not been initialized, and it is not used when it has been initialized. </p>
+<p>The number of calls to the <code>nn::act::Initialize()</code> function is counted and recorded. Until you call the <code>nn::act::Finalize()</code> function as many times as the <code>nn::act::Initialize()</code> function, the ACT library is considered to be initialized. </p>
+</div><!-- 5.4.2. ニンテンドーネットワークアカウントの情報 --><h2 class="general" id="PageId_55598794">5.4.2. Nintendo Network Account Information </h2>
+<div class="text">
+<p>The application can use the ACT library to use Nintendo Network account information. </p>
+<p>Because most of the functions that get Nintendo Network account information return locally cached information, these functions do not perform communications when they execute. </p>
+<p>The table shows the correspondence between library functions and the Nintendo Network information they get. For more information, see the API reference. </p><!--table004--><div class="table"><a name="AutoAnchor_55598794_table004"></a>Table 5-4. Functions for Getting the Different Nintendo Network Account Information </div><!--@tablewidths_1_1.2_1.4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Information </p>
+      </th>
+      <th>
+        <p>Function </p>
+      </th>
+      <th>
+        <p>Comments </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Network account </p>
+      </td>
+      <td>
+        <p><code>IsNetworkAccount</code></p>
+      </td>
+      <td>
+        <p>Determines whether the system account is a network account. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Account ID </p>
+      </td>
+      <td>
+        <p><code>GetAccountId</code></p>
+      </td>
+      <td>
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Principal ID </p>
+      </td>
+      <td>
+        <p><code>GetPrincipalId</code></p>
+      </td>
+      <td>
+        <p>The principal ID obtained by the ACT library is the ID that was issued by the account server when the Nintendo Network account was registered. </p>
+        <p>Although the name is the same, the principal ID obtained by the FRIENDS library is the ID issued by the friend server and differs from the one obtained by the ACT library. Be careful not to confuse these two IDs, and make mistakes like passing the principal ID obtained by the ACT library to the functions of the FRIENDS library. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Password </p>
+      </td>
+      <td>
+        <p>― </p>
+      </td>
+      <td>
+        <p>Cannot be obtained. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Email address </p>
+      </td>
+      <td>
+        <p>― </p>
+      </td>
+      <td>
+        <p>Contact Nintendo if your plans require getting this information. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Date of birth </p>
+      </td>
+      <td>
+        <p>― </p>
+      </td>
+      <td>
+        <p>Contact Nintendo if your plans require getting this information. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Age </p>
+      </td>
+      <td>
+        <p><code>IsOverAge</code></p>
+      </td>
+      <td>
+        <p>Can only get information as to whether a user meets a specified age.  For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55598775.html#PageId_55598795','','5',1,1,1);">5.4.2.1. Age Determination</a>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Country of residence </p>
+      </td>
+      <td>
+        <p><code>GetCountry</code></p>
+      </td>
+      <td>
+        <p>Returned in the ISO 3166-1 alpha-2 format. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Region of residence </p>
+      </td>
+      <td>
+        <p><code>GetSimpleAddressId</code> <br class="atl-forced-newline" /> <code>GetWiiUSimpleAddressId</code> </p>
+      </td>
+      <td>
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Time zone </p>
+      </td>
+      <td>
+        <p><code>GetTimeZoneId</code></p>
+      </td>
+      <td>
+        <p>Returns the time zone of the region of residence in the tz database format. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Time offset </p>
+      </td>
+      <td>
+        <p><code>GetUtcOffset</code></p>
+      </td>
+      <td>
+        <p>Returns the difference between UTC time and the time in the region of residence, in seconds. </p>
+        <p>This process takes daylight savings time into account, but depending on when the information was cached, the time difference might not be accurate. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Gender </p>
+      </td>
+      <td>
+        <p>― </p>
+      </td>
+      <td>
+        <p>Contact Nintendo if your plans require getting this information. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 5.4.2.1. 年齢判定 --><h3 class="general" id="PageId_55598795">5.4.2.1. Age Determination </h3>
+<div class="text">
+<p>The <code>nn::act::IsOverAge()</code> function determines whether the Nintendo Network account user is at least the age specified in the <code><em>age</em></code> parameter.</p>
+<p>Age is determined using the birth date registered in the Nintendo Network account and the network clock. If the CTR system account is not a Nintendo Network account, or if the network clock is not enabled, this function always returns <code>false</code>. For more information about the network clock, see <a href="javascript: Guideline.viewPage('../Pages/Page_55598775.html#PageId_55598796','','5',1,1,1);">5.4.3. Network Clock</a>. </p>
+</div>
+</div><!-- 5.4.3. ネットワーク時計 --><h2 class="general" id="PageId_55598796">5.4.3. Network Clock </h2>
+<div class="text">
+<p>If the network clock is not enabled and the time is not corrected before you call functions that use the network clock, the processes of those functions will be based on the wrong time. Use the <code>nn::act:: IsNetworkTimeValidated()</code> function to check whether the network clock is available, and if it is not, call the <code>nn::act::InquireNetworkTime()</code> function. </p>
+<p>Note that the <code>nn::act::InquireNetworkTime()</code> function communicates with the account server and blocks execution of the application until its process is completed. </p>
+<p>The network clock becomes available for use after this function communicating with the account server has ended execution normally. </p>
+</div><!-- 5.4.4. ログインアプレット --><h2 class="general" id="PageId_55598797">5.4.4. Login Applet </h2>
+<div class="text">
+<p>The login applet communicates with the account server, working on behalf of the application to authenticate the account and get various service tokens and the like. Control does not return to the application until its series of processes have completed. </p>
+<p>The login applet authenticates the account, and returns an error if the system account is not a Nintendo Network account. We recommend that you check the account by calling the <code>nn::act::IsNetworkAccount()</code> function beforehand and that you not use the login applet if it is not a Nintendo Network account. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The login applet does not check the Parental Controls settings. If your application has features that can be restricted by the Parental Controls, make sure that the application appropriately reflects the setting. For example, if the Parental Controls have been set to restrict all services that are available after account authentication, do not even bother calling the login applet. </p>
+  </div>
+</div>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Like other library applets, the login applet supports preloading. You also must support and check to determine whether control returned to the applet due to the pressing of the HOME Button or the POWER Button or a software reset immediately after control was returned to the application. </p>
+  </div>
+</div><!-- 5.4.4.1. 独自サービス向けサービストークン --><h3 class="general" id="PageId_55598798">5.4.4.1. Service Tokens for Independent Services </h3>
+<div class="text">
+<p>For services that use independent servers, you can use the <code>nn::act::applet::AcquireIndependentServiceToken()</code> function to get a service token that verifies that the connected user has received Nintendo account authentication. </p><!--code012--><div class="code"><a name="AutoAnchor_55598798_code012"></a>Code 5-12. Function for Getting the Service Token for Independent Service </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::act::applet::</span><span class="n">AcquireIndependentServiceToken</span><span class="p">(</span>
+    <span class="kt">char</span><span class="o">*</span>           <span class="n">pServiceToken</span><span class="p">,</span>
+    <span class="k">const</span> <span class="kt">char</span><span class="o">*</span>     <span class="n">pClientId</span><span class="p">,</span>
+    <span class="kt">u32</span>             <span class="n">reusableRangeInSeconds</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="p">);</span> 
+</pre>
+</div>
+<p>If a nonzero value is set in the <code><em>reusableRangeInSeconds</em></code> parameter, the cached service token is returned without communicating with the account server, providing that a certain amount of time (specified as a number of seconds) has not passed since the last time a service token was obtained from the account server. If the service token is invalid, for example because time has expired or due to a denial by the independent server, specify <code>0</code> for this parameter to ensure that you can get another service token. </p>
+<p>The login applet performs communications internally. You do not need to specify a buffer for communications when you initialize the ACT library. </p><!--code013--><div class="code"><a name="AutoAnchor_55598798_code013"></a>Code 5-13. Example of Error Handling When Getting a Service Token for Independent Service </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">char</span> <span class="n">serviceToken</span><span class="p">[</span><span class="n">NN_ACT_INDEPENDENT_SERVICE_TOKEN_SIZE</span><span class="p">];</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="n">result</span> <span class="o">=</span> <span class="nn">nn::act::applet::</span><span class="n">AcquireIndependentServiceToken</span><span class="p">(</span>
+    <span class="n">serviceToken</span><span class="p">,</span> <span class="n">CLIENT_ID_INDEPENDENT</span><span class="p">,</span> <span class="n">SERVICE_TOKEN_REUSABLE_RANGE</span> <span class="p">);</span>
+
+<span class="k">if</span> <span class="p">(</span> <span class="n">result</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">()</span> <span class="p">)</span>
+<span class="p">{</span>
+    <span class="c1">// Stores the service token in serviceToken.
+</span><span class="p">}</span>
+<span class="k">else</span> <span class="k">if</span> <span class="p">(</span> <span class="nn">nn::act::ResultCanceled::</span><span class="n">Includes</span><span class="p">(</span> <span class="n">result</span> <span class="p">)</span> <span class="p">)</span>
+<span class="p">{</span>
+    <span class="c1">// Explicitly canceled by user, so go to the finalization sequence.
+</span><span class="p">}</span>
+<span class="k">else</span> <span class="k">if</span> <span class="p">(</span> <span class="nn">nn::act::ResultApplicationUpdateRequired::</span><span class="n">Includes</span><span class="p">(</span> <span class="n">result</span> <span class="p">)</span> <span class="p">)</span>
+<span class="p">{</span>
+    <span class="c1">// An application update is required, so jump to the Nintendo eShop patch page (optional).
+</span><span class="p">}</span>
+<span class="k">else</span>
+<span class="p">{</span>
+    <span class="c1">// Some error other than a cancellation has occurred, so show the error code.
+</span>    <span class="kt">u32</span> <span class="n">networkErrorCode</span> <span class="o">=</span> <span class="nn">nn::act::</span><span class="n">GetErrorCode</span><span class="p">(</span> <span class="n">result</span> <span class="p">);</span>
+
+    <span class="c1">// Initialize the configuration structure.
+</span>    <span class="nn">nn::applet::</span><span class="n">AppletWakeupState</span> <span class="n">wstate</span><span class="p">;</span>
+    <span class="nn">nn::erreula::</span><span class="n">Parameter</span> <span class="n">ere_param</span><span class="p">;</span>    <span class="c1">// Error EULA configuration structure
+</span>    <span class="n">ere_param</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="n">errorType</span> <span class="o">=</span> <span class="nn">nn::erreula::</span><span class="n">ERROR_TYPE_ERROR_CODE</span><span class="p">;</span>
+    <span class="n">ere_param</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="n">errorCode</span> <span class="o">=</span> <span class="n">networkErrorCode</span><span class="p">;</span>
+    <span class="n">ere_param</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="n">upperScreenFlag</span> <span class="o">=</span> <span class="nn">nn::erreula::</span><span class="n">UPPER_SCREEN_NORMAL</span><span class="p">;</span>
+    <span class="n">ere_param</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="n">homeButton</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
+    <span class="n">ere_param</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="n">softwareReset</span> <span class="o">=</span> <span class="kc">false</span><span class="p">;</span>
+    <span class="n">ere_param</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="n">appJump</span> <span class="o">=</span> <span class="kc">false</span><span class="p">;</span>
+
+    <span class="nn">nn::erreula::</span><span class="n">StartErrEulaApplet</span><span class="p">(</span> <span class="o">&amp;</span><span class="n">wstate</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">ere_param</span> <span class="p">);</span>
+<span class="p">}</span> 
+</pre>
+</div>
+</div><!-- 5.4.4.2. Miiverse 向けサービストークン --><h3 class="general" id="PageId_55598799">5.4.4.2. Service Tokens for Miiverse </h3>
+<div class="text">
+<p>Use the <code>nn::act::applet::AcquireOlvServiceToken()</code> function to get Miiverse service tokens. Service tokens for Miiverse are needed when using the OLV library. </p>
+<p>The login applet performs communications internally. You do not need to specify a buffer for communications when you initialize the ACT library. </p>
+<p>The errors that require handling are the same as those for <a href="javascript: Guideline.viewPage('../Pages/Page_55598775.html#PageId_55598798','','5',1,1,1);">5.4.4.1. Service Tokens for Independent Services</a>. </p>
+</div>
+</div><!-- 5.4.5. UUID の生成 --><h2 class="general" id="PageId_55598800">5.4.5. Creating UUIDs </h2>
+<div class="text">
+<p>Use the <code>nn::act::GenerateUuid()</code> function to create UUIDs (Universally Unique Identifiers) that can be allocated to automatically generated objects and the like. </p>
+<p>The created UUIDs comply with RFC 4122 - Version 1 specifications. The format might be changed in the future, but only in ways that will not compromise uniqueness of the UUIDs. For this reason, use the values returned by the <code>nn::act::GenerateUuid()</code> function as the UUIDs without making any changes to them. Do not make use of only portions of these UUIDs, and do not extract time information or other information from these UUIDs for other uses. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>3. Using Data Located in Main Memory</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 3. メインメモリに置かれたデータの使用 -->
+<div class="pagetitle" id="PageId_55575494">3. Using Data Located in Main Memory</div>
+<div class="text">
+<p>Vertex buffers and texture images can be located not just in VRAM but also in regions allocated in main memory. &quot;Main memory&quot; in this case refers more specifically to &quot;device memory,&quot; which is the portion of main memory where the operating system guarantees the integrity of the addresses accessed by peripheral devices. When specifying graphics data such as vertex buffers and textures in main memory, if you do not use the GL library to create copies of the data in main memory, you must store the data in device memory.</p>
+<div class="warning">
+  <div class="warning_left"><B>Note:</B></div>
+  <div class="warning_right">
+    <p>The alignment of addresses differs depending on buffer type (in other words, depending on the purpose of the memory region). For more information, see the Differences in Alignment Between Buffer Types table in 3.2.1.1. Allocator of the <I>3DS Programming Manual: Basic Graphics</I>. For more information about device memory, see the <I>3DS Programming Manual: System</I>.</p>
+  </div>
+</div>
+<p>The GPU can directly reference data located in main memory, but it works differently depending on the settings specified when that region was allocated. Also, the access speed of main memory is slower than VRAM, so data location can have an effect on performance. For example, if you allocated memory for vertex buffers in both VRAM and main memory, the access speed for the buffers in VRAM would decrease to match the access speed for the buffers in main memory. </p>
+<p>Pass a bitwise OR of certain specific flag values in the <code><em>target</em></code> parameter of the <code>glTexImage2D</code>, <code>glCompressedTexImage2D</code>, <code>glCopyTexImage2D</code>, and <code>glBufferData()</code> functions to configure the GPU access targets and whether to create a copy in main memory when the memory region is allocated. </p><!--table001--><div class="table"><a name="AutoAnchor_55575494_table001"></a>Table 3-1. GPU Access Target Flags </div><!--@tablewidths_1_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Flag</th>
+      <th>Access Target</th>
+    </tr>
+    <tr>
+      <td><code>NN_GX_MEM_VRAMA</code></td>
+      <td>GPU accesses VRAM-A. </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_MEM_VRAMB</code></td>
+      <td>GPU accesses VRAM-B. </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_MEM_FCRAM</code></td>
+      <td>GPU accesses main memory. </td>
+    </tr>
+  </tbody>
+</table><!--table002--><div class="table"><a name="AutoAnchor_55575494_table002"></a>Table 3-2. Copy Creation Flags </div><!--@tablewidths_1_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Flag</th>
+      <th>Copy Creation</th>
+    </tr>
+    <tr>
+      <td><code>GL_COPY_FCRAM_DMP</code></td>
+      <td>Create copy in main memory. </td>
+    </tr>
+    <tr>
+      <td><code>GL_NO_COPY_FCRAM_DMP</code></td>
+      <td>Do not create copy in main memory. </td>
+    </tr>
+  </tbody>
+</table>
+<p><br class="atl-forced-newline" /> These flags produce the following four setting combinations. </p>
+<ol>
+  <li>Access Main Memory and Create a Copy in Main Memory</li>
+  <li>Access Main Memory and Do Not Create a Copy in Main Memory</li>
+  <li>Access VRAM-A (or B) and Create a Copy in Main Memory</li>
+  <li>Access VRAM-A (or B) and Do Not Create a Copy in Main Memory</li>
+</ol>
+<p>Combination (1) is the default for the <code>glTexImage2D()</code>, <code>glCompressedTexImage2D()</code>, and <code>glBufferData()</code> functions. </p>
+<p>For just the <code>glTexImage2D()</code> function, passing <code>NULL</code> in the <em><code>pixels</code></em> parameter sets VRAM-B as the access target for combination (4). </p>
+<p>The arguments to the <code>glCopyTexImage2D()</code> function can only specify the GPU access target. The function allocates a region in the specified memory, and then transfers the color buffer contents via DMA. <code>NN_GX_MEM_FCRAM</code> (access main memory) is the default. </p>
+<p>The <code>glBufferSubData()</code> function inherits the configured GPU access target and copy creation flags from the <code>glBufferData()</code> function. </p><!-- 3.1. メインメモリにアクセスし、メインメモリにコピーを作成する --><h1 class="general" id="PageId_55575495">3.1. Access Main Memory and Create a Copy in Main Memory </h1>
+<div class="text">
+<p>This setting combination applies when you specify the bitwise OR of <code>NN_GX_MEM_FCRAM</code> and <code>GL_COPY_FCRAM_DMP</code> during a function call. </p>
+<p>The function carries out the following operations. </p>
+<ul>
+  <li>The function allocates a memory region in main memory.</li>
+  <li>The CPU copies data to the allocated region.</li>
+  <li>The GPU directly accesses main memory (the region to which the data was copied).</li>
+</ul>
+<p>The region storing the data can be released immediately after the function completes (this is immediately after data is copied by the CPU). If <code>NULL</code> is specified as the data address, a region is allocated but data is not copied. </p>
+</div><!-- 3.2. メインメモリにアクセスし、メインメモリにコピーを作成しない --><h1 class="general" id="PageId_55575496">3.2. Access Main Memory and Do Not Create a Copy in Main Memory </h1>
+<div class="text">
+<p>This setting combination applies when you specify the bitwise OR of <code>NN_GX_MEM_FCRAM</code> and <code>GL_NO_COPY_FCRAM_DMP</code> during a function call. </p>
+<p>The function carries out the following operations. </p>
+<ul>
+  <li>The GPU directly accesses main memory (the region allocated by the application). </li>
+</ul>
+<p>The region storing the data cannot be released until rendering completes. A <code>GL_INVALID_OPERATION</code> error occurs when <code>NULL</code> was specified as the data address and when textures were loaded that are not in PICA native format. </p>
+<p>With this setting combination, the application manages the memory for the vertex buffer allocated by the <code>glBufferData()</code> function, so the <code>glBufferSubData()</code> function does not update the data of the partial regions but instead only handles cache flushing of the partial regions. Updating the partial regions is the responsibility of the application. A <code>GL_INVALID_VALUE</code> error occurs if the value passed in the <code>glBufferSubData()</code> function's <code><em>data</em></code> parameter is not a sum of <code><em>offset</em></code> and the source buffer address specified in the <code>glBufferData()</code> function. </p>
+<p>When using the GPU to render data updated dynamically by the CPU and located in main memory, but without calling any GL function, you must call the <code>nngxUpdateBufferLight()</code> function. </p>
+</div><!-- 3.3. VRAM-A(B) にアクセスし、メインメモリにコピーを作成する --><h1 class="general" id="PageId_55575497">3.3. Access VRAM-A (or B) and Create a Copy in Main Memory </h1>
+<div class="text">
+<p>This setting combination applies when you specify the bitwise OR of <code>NN_GX_MEM_VRAMA</code> (or <code>NN_GX_MEM_VRAMB</code>) and <code>GL_COPY_FCRAM_DMP</code> during a function call. </p>
+<p>The function carries out the following operations. </p>
+<ul>
+  <li>The function allocates memory regions in both main memory and VRAM.</li>
+  <li>The CPU copies data to the allocated region.</li>
+  <li>Data is sent via DMA transfer from main memory (the copy region) to VRAM.</li>
+  <li>The GPU accesses VRAM.</li>
+</ul>
+<p>The region storing the data can be released immediately after the function completes (this is immediately after data is copied by the CPU). A <code>GL_INVALID_OPERATION</code> error occurs when <code>NULL</code> was specified as the data address. </p>
+</div><!-- 3.4. VRAM-A(B) にアクセスし、メインメモリにコピーを作成しない --><h1 class="general" id="PageId_55575498">3.4. Access VRAM-A (or B) and Do Not Create a Copy in Main Memory </h1>
+<div class="text">
+<p>This setting combination applies when you specify the bitwise OR of <code>NN_GX_MEM_VRAMA</code> (or <code>NN_GX_MEM_VRAMB</code>) and <code>GL_NO_COPY_FCRAM_DMP</code> during a function call. </p>
+<p>The function carries out the following operations. </p>
+<ul>
+  <li>The function allocates a memory region in VRAM.</li>
+  <li>Data is sent via DMA transfer from main memory (the region allocated by the application) to VRAM.</li>
+  <li>The GPU accesses VRAM.</li>
+</ul>
+<p>The region storing the data cannot be released until the DMA-transfer copy operation completes (that is, until completion of the DMA transfer command request is confirmed). If <code>NULL</code> is specified as the data address, a region is allocated but no DMA transfer is performed. A <code>GL_INVALID_OPERATION</code> error occurs when textures were loaded that are not in PICA native format. </p>
+<p>When you call the <code>glBufferSubData()</code> function on vertex buffers loaded with this setting combination, the application must guarantee the content of the memory region specified in <code><em>data</em></code> until the DMA transfer completes. </p>
+</div><!-- 3.5. VRAM を有効に利用するには --><h1 class="general" id="PageId_55575499">3.5. Effectively Using VRAM </h1>
+<div class="text">
+<p>VRAM-A and VRAM-B are accessed using separate channels. If a buffer is sometimes loaded and written at the same time, we recommend allocating that buffer in both VRAMs and using the buffer in one VRAM for loading and the other for writing. </p>
+<p>The following combinations can cause competing access. </p><!--table003--><div class="table"><a name="AutoAnchor_55575499_table003"></a>Table 3-3. Combinations That Cause Competing Access </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Combinations That Cause Competing Access</th>
+      <th>When It Occurs</th>
+    </tr>
+    <tr>
+      <td>Color buffer and depth (stencil) buffer</td>
+      <td>Throughout rendering</td>
+    </tr>
+    <tr>
+      <td>Color buffer and display buffer </td>
+      <td>When the <code>nngxTransferRenderImage()</code> function runs </td>
+    </tr>
+    <tr>
+      <td>Vertex buffer and index buffer </td>
+      <td>When the <code>glDrawElements()</code> function runs </td>
+    </tr>
+  </tbody>
+</table>
+<p>We strongly recommend allocating both the color buffer and depth (stencil) buffer in separate VRAM banks because these buffers are accessed throughout rendering.</p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

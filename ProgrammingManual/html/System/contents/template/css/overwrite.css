@@ -1,0 +1,49 @@
+﻿@charset "utf-8";
+
+/* TOC tab */
+DIV#globalindex_tab
+{
+/*
+  border-bottom-right-radius: 8px;
+*/
+}
+
+/* In-Page Table of Contents tab */
+DIV#autoindex_tab
+{
+  border-bottom-left-radius: 8px;
+}
+
+/* Titles in TOC tab */
+DIV#toc_title
+{
+  border-radius: 4px;
+}
+
+/* Cover title */
+DIV.doc_title
+{
+}
+
+/* Notes */
+DIV.warning
+{
+  border-radius: 4px;
+/*   box-shadow: rgba(0,0,0,0.1) 1px 1px; */
+}
+
+/* Notes */
+DIV.notice
+{
+  border-radius: 4px;
+/*   box-shadow: rgba(0,0,0,0.1) 1px 1px; */
+}
+
+DIV.info_new,
+DIV.note_new,
+DIV.warn_new
+{
+  border-radius: 4px;
+/*   box-shadow: rgba(0,0,0,0.1) 1px 1px; */
+}
+

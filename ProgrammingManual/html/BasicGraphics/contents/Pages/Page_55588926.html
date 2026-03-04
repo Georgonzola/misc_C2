@@ -1,0 +1,367 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>14. Framebuffer Operations </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 14. フレームバッファオペレーション --><div class="pagetitle" id="PageId_55588926">14. Framebuffer Operations </div>
+<div class="text">
+<p>Framebuffer operations read, copy, and otherwise manipulate framebuffer data. </p>
+<p>The features supported by the 3DS system are restricted as follows. </p>
+<ul>
+  <li>The <code>glDrawBuffer()</code> function has not been implemented. </li>
+  <li>The <code>glReadBuffer()</code> function has not been implemented. </li>
+  <li>The <code>glDrawPixels()</code> function has not been implemented. </li>
+  <li>The <code>glReadPixels()</code> function can get the contents of the color, depth, and stencil buffers. </li>
+  <li>The <code>glCopyPixels()</code> function has not been implemented. </li>
+  <li>The <code>glPixelStore*()</code> functions have not been implemented. </li>
+</ul>
+<p>&nbsp;</p><!-- 14.1. リードピクセル --><h1 class="general" id="PageId_55588927">14.1. Reading Pixels </h1>
+<div class="text">
+<p>You can use the <code>glReadPixels()</code> function to take the contents of a render buffer (the color, depth, or stencil buffer) bound to the framebuffer and place it into memory. You can also read the contents of the depth and stencil buffers into memory, using a combined format. </p><!--code001--><div class="code"><a name="AutoAnchor_55588927_code001"></a>Code 14-1. glReadPixels Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glReadPixels</span><span class="p">(</span><span class="n">GLint</span> <span class="n">x</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">y</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">,</span> 
+                  <span class="n">GLenum</span> <span class="n">format</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">type</span><span class="p">,</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pixels</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>x</em></code> and <code><em>y</em></code>, specify the starting coordinates (the lower-left corner) of the rectangular region to capture. For <code><em>width</em></code>  and <code><em>height</em></code>, specify the width and height of the rectangular region. A <code>GL_INVALID_VALUE</code> error is generated if any of these values are negative. A <code>GL_INVALID_OPERATION</code> error is generated when the sum of <code><em>x</em></code> and <code><em>width</em></code> exceeds the render buffer width, or when the sum of <code><em>y</em></code> and <code><em>height</em></code> exceeds the render buffer height. </p>
+<p>Using a combination of <code><em>format</em></code> and <code><em>type</em></code>, you can specify the format of the image to capture. </p><!--table001--><div class="table"><a name="AutoAnchor_55588927_table001"></a>Table 14-1. Formats That Can Be Specified for Reading </div><!--@tablewidths_2_2.5_1.3_0.8--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>format </p>
+      </th>
+      <th>
+        <p>type </p>
+      </th>
+      <th>
+        <p>Format </p>
+      </th>
+      <th>
+        <p>Bits </p>
+      </th>
+    </tr>
+    <tr>
+      <td rowspan="3">
+        <p><code>GL_RGBA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>RGBA8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_4_4_4_4</code></p>
+      </td>
+      <td>
+        <p>RGBA4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_5_5_1</code></p>
+      </td>
+      <td>
+        <p>RGBA5551 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>GL_RGB</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>RGB8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>24 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_6_5</code></p>
+      </td>
+      <td>
+        <p>RGB565 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="3">
+        <p><code>GL_BGRA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>BGRA8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_4_4_4_4</code></p>
+      </td>
+      <td>
+        <p>BGRA4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_5_5_1</code></p>
+      </td>
+      <td>
+        <p>BGRA5551 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE_ALPHA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>LA8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>L8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALPHA</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>A8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="4">
+        <p><code>GL_DEPTH_COMPONENT</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_INT</code></p>
+      </td>
+      <td>
+        <p>Depth </p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_INT24_DMP</code></p>
+      </td>
+      <td>
+        <p>Depth </p>
+      </td>
+      <td style="text-align: center;">
+        <p>24 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT</code></p>
+      </td>
+      <td>
+        <p>Depth </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>Depth </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_STENCIL_INDEX</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td>
+        <p>Stencil </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH24_STENCIL8_EXT</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_INT</code></p>
+      </td>
+      <td>
+        <p>Depth + Stencil </p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>A <code>GL_INVALID_ENUM</code> error is generated if you specify a combination that is not in the table. </p>
+<p>The captured image is stored in <code><em>pixels</em></code>, using the specified format. </p>
+<p>Images taken from the color buffer are stored in linear format, using a pixel byte order that is OpenGL-compliant. </p>
+<p>Images read from the depth buffer are also stored in linear format, but the pixel data is ordered starting with the least-significant bits. For example, an image captured using a 24-bit format is stored in memory one byte at a time, starting with the least-significant byte and ending with the most-significant byte. </p>
+<p>Images read from the stencil buffer are stored in linear format, with one byte per pixel. </p>
+<p>Images read from the depth and stencil buffers in a combined format are also stored in linear format, but the pixel data is ordered starting with the least-significant bits. 24 bits of depth data are stored first, one byte at a time, from the least-significant to the most-significant byte, followed by 8 bits of stencil data. </p>
+<p>A <code>GL_INVALID_FRAMEBUFFER_OPERATION</code> error is generated if an error related to the framebuffer occurs (for example, if a color buffer has not been bound to the framebuffer). A <code>GL_OUT_OF_MEMORY</code> error is generated when temporary memory fails to be allocated within the library. </p>
+</div><!-- 14.2. コピーピクセル --><h1 class="general" id="PageId_55588928">14.2. Copying Pixels </h1>
+<div class="text">
+<p>The <code>glCopyPixels()</code> function does not support copying data to other framebuffers. </p>
+<p>You can call the <code>glCopyTexImage2D()</code> and <code>glCopyTexSubImage2D()</code> functions to copy the content of the color buffer to a texture. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588699','','7',1,1,1);">7.5.1. Copying From the Color Buffer</a>. </p>
+</div><!-- 14.3. テクスチャレンダリング --><h1 class="general" id="PageId_55588929">14.3. Texture Rendering </h1>
+<div class="text">
+<p>You can bind a texture to the framebuffer as a render buffer. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588702','','7',1,1,1);">7.6. Specifying a Texture as the Render Target</a>. </p>
+</div><!-- 14.4. フレームバッファのクリア --><h1 class="general" id="PageId_55588930">14.4. Clearing the Framebuffer </h1>
+<div class="text">
+<p>In OpenGL, the scissor test and masking affect how the <code>glClear()</code> function clears (every buffer bound to) the framebuffer. On a 3DS system, however, the scissor test and masking are not included in the graphics pipeline and have no effect. </p>
+<p>You can bind three render buffers to the framebuffer, as explained in <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#PageId_55588619','','3',1,1,1);">3.3.1. Render Buffer Allocation</a>: a color buffer (which could be a texture or a buffer used to render gas), a depth buffer, and a stencil buffer. Index colors are not supported. </p>
+<p>To clear a buffer, call the <code>glClear()</code> function with the buffer's corresponding bit specified as an argument. </p>
+<p><a name="Anchor_55588930_code0002"></a></p>
+<div class="code"><a name="AutoAnchor_55588930_code002"></a>Code 14-2. Definition of the glClear Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glClear</span><span class="p">(</span><span class="n">GLbitfield</span> <span class="n">mask</span><span class="p">);</span> 
+</pre>
+</div>
+<p>You can specify the following values as a bit field in <code><em>mask</em></code>. To clear multiple buffers simultaneously, specify the bit field using bitwise OR operations. </p><!--table002--><div class="table"><a name="AutoAnchor_55588930_table002"></a>Table 14-2. Specifying the Buffers to Clear </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>mask </p>
+      </th>
+      <th>
+        <p>Buffer to Clear </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_COLOR_BUFFER_BIT</code></p>
+      </td>
+      <td>
+        <p>Color buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH_BUFFER_BIT</code></p>
+      </td>
+      <td>
+        <p>Depth buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_STENCIL_BUFFER_BIT</code></p>
+      </td>
+      <td>
+        <p>Stencil buffer. This must be specified together with <code>GL_DEPTH_BUFFER_BIT</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>You cannot clear the 3DS stencil buffer alone because it is combined with the depth buffer (<code>GL_DEPTH24_STENCIL8_EXT</code>). </p><!-- 14.4.1. クリアカラー --><h2 class="general" id="PageId_55588931">14.4.1. Clear Color </h2>
+<div class="text">
+<p>You can use the <code>glClearColor()</code> function to specify the color to use when clearing the color buffer. </p><!--code003--><div class="code"><a name="AutoAnchor_55588931_code003"></a>Code 14-3. Specifying the Clear Color </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glClearColor</span><span class="p">(</span><span class="n">GLclampf</span> <span class="n">red</span><span class="p">,</span> <span class="n">GLclampf</span> <span class="n">green</span><span class="p">,</span> <span class="n">GLclampf</span> <span class="n">blue</span><span class="p">,</span> <span class="n">GLclampf</span> <span class="n">alpha</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Each of the specified color components is clamped between 0.0 and 1.0. By default, all components are set to 0.0. </p>
+</div><!-- 14.4.2. クリアデプス --><h2 class="general" id="PageId_55588932">14.4.2. Clear Depth </h2>
+<div class="text">
+<p>You can use the <code>glClearDepthf()</code> function to specify the depth value to use when clearing the depth buffer. </p><!--code004--><div class="code"><a name="AutoAnchor_55588932_code004"></a>Code 14-4. Specifying the Clear Depth </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glClearDepthf</span><span class="p">(</span><span class="n">GLclampf</span> <span class="n">depth</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The specified values are clamped between 0.0 and 1.0. The default value is 1.0. </p>
+</div><!-- 14.4.3. クリアステンシル --><h2 class="general" id="PageId_55588933">14.4.3. Clear Stencil </h2>
+<div class="text">
+<p>You can use the <code>glClearStencil()</code> function to specify the value to use when clearing the stencil buffer. </p><!--code005--><div class="code"><a name="AutoAnchor_55588933_code005"></a>Code 14-5. Specifying the Clear Stencil </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glClearStencil</span><span class="p">(</span><span class="n">GLint</span> <span class="n">s</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify a value between <code>0</code> and <code>255</code> to use for clear operations. The default value is <code>0</code>. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

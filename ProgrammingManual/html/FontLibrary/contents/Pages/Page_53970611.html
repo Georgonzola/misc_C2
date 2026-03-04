@@ -1,0 +1,1061 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>4. Displaying Characters</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 4. 文字の表示 -->
+<div class="pagetitle" id="PageId_53970611">4. Displaying Characters</div>
+<div class="text">
+<p>There are two ways to display characters: by using glyph information obtained from the font resources, or by using the character rendering classes provided by the Font library.</p>
+
+<!-- 4.1. グリフの情報をもとに表示する -->
+<h1 class="general" id="PageId_53970612">4.1. Displaying Characters Based on Glyph Information</h1>
+<div class="text">
+<p>The <code>GetGlyph()</code> function of the <CODE>Font</CODE> class returns glyph information in a <CODE>Glyph</CODE> structure. This structure contains the information required to display glyphs as characters and is defined as follows.</p>
+<!--code001-->
+<div class="code">
+  <a name="AutoAnchor_53970612_code001"></a>Code 4-1. Glyph Structure</div>
+<div class="code_block">
+  <pre class="code"><span class="k">struct</span> <span class="n">Glyph</span>
+<span class="p">{</span>
+    <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pTexture</span><span class="p">;</span>
+    <span class="k">struct</span> <span class="n">CharWidths</span>
+    <span class="p">{</span>
+        <span class="kt">s8</span>  <span class="n">left</span><span class="p">;</span>
+        <span class="kt">u8</span>  <span class="n">glyphWidth</span><span class="p">;</span>
+        <span class="kt">s8</span>  <span class="n">charWidth</span><span class="p">;</span>
+    <span class="p">}</span> <span class="n">widths</span><span class="p">;</span>
+    <span class="kt">u8</span>      <span class="n">height</span><span class="p">;</span>
+    <span class="kt">u16</span>     <span class="n">texWidth</span><span class="p">;</span>
+    <span class="kt">u16</span>     <span class="n">texHeight</span><span class="p">;</span>
+    <span class="kt">u16</span>     <span class="n">cellX</span><span class="p">;</span>
+    <span class="kt">u16</span>     <span class="n">cellY</span><span class="p">;</span>
+    <span class="kt">u8</span>      <span class="n">isSheetUpdated</span><span class="p">;</span>
+    <span class="n">TexFmt</span>  <span class="n">texFormat</span><span class="p">;</span>
+    <span class="k">const</span> <span class="n">TextureObject</span><span class="o">*</span> <span class="n">pTextureObject</span><span class="p">;</span>
+<span class="p">};</span>
+</pre>
+</div>
+<p>The values stored in the various members are as follows. The values of the widths and heights are stored in pixel units.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970612_table001"></a>Table 4-1. Members of the Glyph Structure</div>
+<!--@tablewidths_2_8-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Member</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>
+        <code>pTexture</code>
+      </td>
+      <td>Pointer to the sheet (the texture image).</td>
+    </tr>
+    <tr>
+      <td>
+        <code>widths.left</code>
+      </td>
+      <td>Left space width.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>widths.glyphWidth</code>
+      </td>
+      <td>Glyph width.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>widths.charWidth</code>
+      </td>
+      <td>
+        <p>Character width.</p>
+        <p>The right space width can be found by this formula: [character width &ndash; glyph width &ndash; left space width].</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>height</code>
+      </td>
+      <td>Cell (glyph image) height.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>texWidth</code>
+      </td>
+      <td>Sheet width.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>texHeight</code>
+      </td>
+      <td>Sheet height.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>cellX</code>
+      </td>
+      <td>X-coordinate of the upper-left corner of the cell, taking the upper-left corner of the sheet as the origin.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>cellY</code>
+      </td>
+      <td>Y-coordinate of the upper-left corner of the cell, taking the upper-left corner of the sheet as the origin.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>isSheetUpdated</code>
+      </td>
+      <td>Sheet update flag. Referenced by the Font library.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>texFormat</code>
+      </td>
+      <td>Sheet (texture) format.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>pTextureObject</code>
+      </td>
+      <td>Texture object information and other information. Referenced by the Font library.</td>
+    </tr>
+  </tbody>
+</table>
+<p>The sheet format definitions correspond as follows to the argument values specified to the <code>glTexImage2D()</code> function.</p>
+<!--table002-->
+<div class="table">
+  <a name="AutoAnchor_53970612_table002"></a>Table 4-2. Sheet Format Definitions and Argument Values Specified to the glTexImage2D Function</div>
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Format</th>
+      <th>format</th>
+      <th>type</th>
+    </tr>
+    <tr>
+      <td>
+        <code>FONT_SHEET_FORMAT_A4</code>
+      </td>
+      <td>
+        <code>GL_ALPHA_NATIVE_DMP</code>
+      </td>
+      <td>
+        <code>GL_UNSIGNED_4BITS_DMP</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>FONT_SHEET_FORMAT_A8</code>
+      </td>
+      <td>
+        <code>GL_ALPHA_NATIVE_DMP</code>
+      </td>
+      <td>
+        <code>GL_UNSIGNED_BYTE</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>FONT_SHEET_FORMAT_LA4</code>
+      </td>
+      <td>
+        <code>GL_LUMINANCE_ALPHA_NATIVE_DMP</code>
+      </td>
+      <td>
+        <code>GL_UNSIGNED_BYTE_4_4_DMP</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>FONT_SHEET_FORMAT_LA8</code>
+      </td>
+      <td>
+        <code>GL_LUMINANCE_ALPHA_NATIVE_DMP</code>
+      </td>
+      <td>
+        <code>GL_UNSIGNED_BYTE</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>FONT_SHEET_FORMAT_RGBA4</code>
+      </td>
+      <td>
+        <code>GL_RGBA_NATIVE_DMP</code>
+      </td>
+      <td>
+        <code>GL_UNSIGNED_SHORT_4_4_4_4</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>FONT_SHEET_FORMAT_RGB5A1</code>
+      </td>
+      <td>
+        <code>GL_RGBA_NATIVE_DMP</code>
+      </td>
+      <td>
+        <code>GL_UNSIGNED_SHORT_5_5_5_1</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>FONT_SHEET_FORMAT_RGBA8</code>
+      </td>
+      <td>
+        <code>GL_RGBA_NATIVE_DMP</code>
+      </td>
+      <td>
+        <code>GL_UNSIGNED_BYTE</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>FONT_SHEET_FORMAT_RGB565</code>
+      </td>
+      <td>
+        <code>GL_RGB_NATIVE_DMP</code>
+      </td>
+      <td>
+        <code>GL_UNSIGNED_SHORT_5_6_5</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>FONT_SHEET_FORMAT_RGB8</code>
+      </td>
+      <td>
+        <code>GL_RGB_NATIVE_DMP</code>
+      </td>
+      <td>
+        <code>GL_UNSIGNED_BYTE</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following structure members are required in order to identify the location in the sheet of the glyph image to display.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970612_figure001"></a>Figure 4-1. Glyph Structure Members Required to Identify the Location of a Glyph Image</div>
+<!--@keyword:pTexture cellX texWidth texHeight cellY height widths.glyphWidth-->
+<p>
+  <img src="../Attachments/Attach_53970612/54820878.png" width="600" alt="pTexture cellX texWidth texHeight cellY height widths.glyphWidth" />
+</p>
+<p>You must note that while the 3DS texture coordinates have their origin at the lower left, the origin of the cell (glyph image) coordinates is at the upper left. Because of this, the calculation of texture coordinates is implemented as in the following sample code.</p>
+<!--code002-->
+<div class="code">
+  <a name="AutoAnchor_53970612_code002"></a>Code 4-2. Calculation of Texture Coordinates</div>
+<div class="code_block">
+  <pre class="code"><span class="n">Glyph</span> <span class="n">glyph</span><span class="p">;</span>
+<span class="n">myFont</span><span class="p">.</span><span class="n">GetGlyph</span><span class="p">(</span><span class="o">&amp;</span><span class="n">glyph</span><span class="p">,</span> <span class="n">character</span><span class="p">);</span>
+
+<span class="k">const</span> <span class="kt">f32</span> <span class="n">texLeft</span>   <span class="o">=</span> <span class="mf">1.0f</span> <span class="o">*</span> <span class="n">glyph</span><span class="p">.</span><span class="n">cellX</span> <span class="o">/</span> <span class="n">glyph</span><span class="p">.</span><span class="n">texWidth</span><span class="p">;</span>
+<span class="k">const</span> <span class="kt">f32</span> <span class="n">texRight</span>  <span class="o">=</span> <span class="mf">1.0f</span> <span class="o">*</span> <span class="p">(</span><span class="n">glyph</span><span class="p">.</span><span class="n">cellX</span> <span class="o">+</span> <span class="n">glyph</span><span class="p">.</span><span class="n">widths</span><span class="p">.</span><span class="n">glyphWidth</span><span class="p">)</span>
+                      <span class="o">/</span> <span class="n">glyph</span><span class="p">.</span><span class="n">texWidth</span><span class="p">;</span>
+<span class="c1">// Be careful about the differences between glyph image coordinates and texture coordinate origins. 
+</span><span class="k">const</span> <span class="kt">f32</span> <span class="n">texTop</span>    <span class="o">=</span> <span class="mf">1.0f</span> <span class="o">*</span> <span class="p">(</span><span class="n">glyph</span><span class="p">.</span><span class="n">texHeight</span> <span class="o">-</span> <span class="n">glyph</span><span class="p">.</span><span class="n">cellY</span><span class="p">)</span> <span class="o">/</span> <span class="n">glyph</span><span class="p">.</span><span class="n">texHeight</span><span class="p">;</span>
+<span class="k">const</span> <span class="kt">f32</span> <span class="n">texBottom</span> <span class="o">=</span> <span class="mf">1.0f</span> <span class="o">*</span> <span class="p">(</span><span class="n">glyph</span><span class="p">.</span><span class="n">texHeight</span> <span class="o">-</span> <span class="p">(</span><span class="n">glyph</span><span class="p">.</span><span class="n">cellY</span> <span class="o">+</span> <span class="n">glyph</span><span class="p">.</span><span class="n">height</span><span class="p">))</span>
+                      <span class="o">/</span> <span class="n">glyph</span><span class="p">.</span><span class="n">texHeight</span><span class="p">;</span>
+</pre>
+</div>
+</div>
+
+<!-- 4.2. FONT ライブラリのクラスを利用する -->
+<h1 class="general" id="PageId_53970613">4.2. Using the Font Library Classes</h1>
+<div class="text">
+<p>The Font library provides classes for rendering characters and strings. In addition to simply rendering single characters, it also has the following features:</p>
+<ul>
+  <li>Changing the text color</li>
+  <li>Vertical or horizontal color gradation on the per-character level</li>
+  <li>Scaling characters</li>
+  <li>Forced fixed-width (monospaced) font display</li>
+  <li>Character spacing, line spacing, and tab spacing</li>
+  <li>Left-justification or right-justification</li>
+  <li>Automatic line wrapping (newlines) in text</li>
+  <li>Rendering using format strings (<CODE>printf</CODE> equivalent)</li>
+  <li>Processing of tagged strings (customizable)</li>
+</ul>
+<p>Several classes are used to render characters with the Font library, and they cooperate as illustrated below. In this process flow, the classes denoted by orange rectangles in the figure below are classes that configure settings for rendering text, and they are instantiated by the application. Also, blue denotes base classes, while green denotes implicitly used classes.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970613_figure001"></a>Figure 4-2. Font Library Class Structure (for Text Rendering)</div>
+<!--@keyword:(Wide)TextWriter (Wide)TagProcessor TextWriterBase CharWriter TagProcessorBase CharStrmReader DispStringBuffer RectDrawer Fontを継承したクラス フォント情報の取得 タグ文字の処理 文字の読み込み 文字列表示情報の蓄積 文字列表示情報をもとに描画-->
+<p>
+  <img src="../Attachments/Attach_53970613/54820884.png" width="600" alt="(Wide)TextWriter (Wide)TagProcessor TextWriterBase CharWriter TagProcessorBase CharStrmReader DispStringBuffer RectDrawer Class derived from Font Getting font information Processing tagged text Loading text Accumulation of string display information Render on basis of string display information" />
+</p>
+<p>&nbsp;</p>
+<p>If you use Font library classes to render text, we recommend using the RectDrawer class, which directly generates 3D commands (PICA register settings).</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970613_table001"></a>Table 4-3. Processing Performed by Classes Used in Rendering</div>
+<!--@tablewidths_2_8-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Class</th>
+      <th>Processing Performed</th>
+    </tr>
+    <tr>
+      <td>CharWriter</td>
+      <td>Renders individual characters. If you do not use <CODE>TextWriter</CODE>, inherit this class and form the characters into strings, along with the other processing involved with rendering strings.</td>
+    </tr>
+    <tr>
+      <td>TextWriter</td>
+      <td>Renders strings. This class provides the basic features for generating strings.</td>
+    </tr>
+    <tr>
+      <td>TagProcessor</td>
+      <td>Processes tag characters (control characters in the range <CODE>0x0000</CODE> to <CODE>0x001F</CODE>). If you want the tag processor to support characters other than the newline character (<CODE>0x000A</CODE>) and the tab character (<CODE>0x0009</CODE>), define a custom class that inherits <CODE>TagProcessor</CODE>.</td>
+    </tr>
+    <tr>
+      <td>RectDrawer</td>
+      <td>Generates 3D commands from the string display information accumulated in a buffer by the <CODE>TextWriter</CODE> (or <CODE>CharWriter</CODE>) class. Generates 3D commands compatible with dedicated shader programs.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- 4.2.1. アプリケーションでの実装手順 -->
+<h2 class="general" id="PageId_53970614">4.2.1. Steps for Implementing in an Application</h2>
+<div class="text">
+<p>This section describes the procedures for using the Font library classes to display strings on the screen, using as an example the source code for the <CODE>ResFont</CODE> demo included in the sample demos.</p>
+
+<!-- 4.2.1.1. フォントリソースのロードと構築 -->
+<h3 class="general" id="PageId_53970615">4.2.1.1. Loading and Constructing Font Resources</h3>
+<div class="text">
+<p>First, load and construct the font resources used to render text. In the sample demo, a pointer to an instance of the <CODE>ResFont</CODE> class and the font resource filename (that has an extension of <CODE>bcfnt</CODE>) are passed to the <CODE>InitFont()</code> function.</p>
+<!--code001-->
+<div class="code">
+  <a name="AutoAnchor_53970615_code001"></a>Code 4-3. Loading and Constructing Font Resources</div>
+<div class="code_block">
+  <pre class="code"><span class="c1">//---------------------------------------------------------------------------
+//! @brief      Constructs ResFont. 
+//!
+//! @param[out] pFont:    Pointer to the font to construct. 
+//! @param[in]  filePath: Filename of the font resource to load. 
+//!
+//! @return     Returns whether ResFont was successfully constructed. 
+//---------------------------------------------------------------------------
+</span><span class="kt">bool</span>
+<span class="n">InitFont</span><span class="p">(</span>
+    <span class="nn">nn::font::</span><span class="n">ResFont</span><span class="o">*</span>  <span class="n">pFont</span><span class="p">,</span>
+    <span class="k">const</span> <span class="kt">char</span><span class="o">*</span>         <span class="n">filePath</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="c1">// Load font resources.
+</span>    <span class="nn">nn::fs::</span><span class="n">FileReader</span> <span class="n">fontReader</span><span class="p">(</span><span class="n">filePath</span><span class="p">);</span>
+
+    <span class="kt">s32</span> <span class="n">fileSize</span> <span class="o">=</span> <span class="p">(</span><span class="kt">s32</span><span class="p">)</span><span class="n">fontReader</span><span class="p">.</span><span class="n">GetSize</span><span class="p">();</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="n">fileSize</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="p">)</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+    <span class="p">}</span>
+
+   &nbsp;<span class="kt">void</span><span class="o">*</span> <span class="n">buffer</span> <span class="o">=</span> <span class="n">s_AppHeap</span><span class="p">.</span><span class="n">Allocate</span><span class="p">(</span><span class="n">fileSize</span><span class="p">,</span> <span class="nn">nn::font::</span><span class="n">GlyphDataAlignment</span><span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">buffer</span> <span class="o">==</span> <span class="nb">NULL</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="kt">s32</span> <span class="n">readSize</span> <span class="o">=</span> <span class="n">fontReader</span><span class="p">.</span><span class="n">Read</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="n">fileSize</span><span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">readSize</span> <span class="o">!=</span> <span class="n">fileSize</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="n">s_AppHeap</span><span class="p">.</span><span class="n">Free</span><span class="p">(</span><span class="n">buffer</span><span class="p">);</span>
+        <span class="k">return</span> <span class="kc">false</span><span class="p">;</span>
+    <span class="p">}</span>
+
+   &nbsp;<span class="c1">// Set font resources. 
+</span>    <span class="kt">bool</span> <span class="n">bSuccess</span> <span class="o">=</span> <span class="n">pFont</span><span class="o">-&gt;</span><span class="n">SetResource</span><span class="p">(</span><span class="n">buffer</span><span class="p">);</span>
+    <span class="n">NN_ASSERT</span><span class="p">(</span><span class="n">bSuccess</span><span class="p">);</span>
+
+   &nbsp;<span class="c1">//---Fails when resources are already set or already loaded, 
+</span>    <span class="c1">//    or when the resources are invalid. 
+</span>    <span class="k">if</span> <span class="p">(</span><span class="o">!</span> <span class="n">bSuccess</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="n">s_AppHeap</span><span class="p">.</span><span class="n">Free</span><span class="p">(</span><span class="n">buffer</span><span class="p">);</span>
+    <span class="p">}</span>
+
+   &nbsp;<span class="c1">// Set the render buffer. 
+</span>    <span class="k">const</span> <span class="kt">u32</span> <span class="n">drawBufferSize</span> <span class="o">=</span> <span class="nn">nn::font::ResFont::</span><span class="n">GetDrawBufferSize</span><span class="p">(</span><span class="n">buffer</span><span class="p">);</span>
+    <span class="kt">void</span><span class="o">*</span> <span class="n">drawBuffer</span> <span class="o">=</span> <span class="n">s_AppHeap</span><span class="p">.</span><span class="n">Allocate</span><span class="p">(</span><span class="n">drawBufferSize</span><span class="p">,</span> <span class="mi">4</span><span class="p">);</span>
+    <span class="n">NN_NULL_ASSERT</span><span class="p">(</span><span class="n">drawBuffer</span><span class="p">);</span>
+    <span class="n">pFont</span><span class="o">-&gt;</span><span class="n">SetDrawBuffer</span><span class="p">(</span><span class="n">drawBuffer</span><span class="p">);</span>
+
+   &nbsp;<span class="k">return</span> <span class="n">bSuccess</span><span class="p">;</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>In the Font library, textures are loaded with settings such that the GPU directly accesses the sheets that contain the drawn glyph images of the loaded font resources. Accordingly, font resources must be loaded into a buffer in device memory that has 128-byte alignment. Note that the only restriction on the render buffer is the requirement of 4-byte alignment, so this buffer does not need to be allocated in device memory.</p>
+<p>For more information about the restrictions that apply when using font resources other than the <a href="javascript: Guideline.viewPage('../Pages/Page_53970604.html#PageId_53970608','','3',1,1,1);">ResFont</a> class, see <a href="javascript: Guideline.viewPage('../Pages/Page_53970604.html#PageId_53970609','','3',1,1,1);">3.3. The ArchiveFont Class</a> and <a href="javascript: Guideline.viewPage('../Pages/Page_53970604.html#PageId_53970608','','3',1,1,1);">3.4. The PackedFont Class</a>.</p>
+</div>
+
+<!-- 4.2.1.2. シェーダの初期化 -->
+<h3 class="general" id="PageId_53970616">4.2.1.2. Initializing Shaders</h3>
+<div class="text">
+<p>Load the shader binary that will be used for text display, and allocate a buffer for the <CODE>RectDrawer</CODE> class. In the sample demo, a pointer to an instance of the <CODE>RectDrawer</CODE> class is passed to the <CODE>InitShaders()</code> function.</p>
+<!--code001-->
+<div class="code">
+  <a name="AutoAnchor_53970616_code001"></a>Code 4-4. Initializing the Shaders</div>
+<div class="code_block">
+  <pre class="code"><span class="c1">//---------------------------------------------------------------------------
+//!  @brief      Initializes the shaders. 
+//!
+//! @param[in,out]  pDrawer    Pointer to the instance to initialize. 
+//---------------------------------------------------------------------------
+</span><span class="kt">void</span><span class="o">*</span>
+<span class="n">InitShaders</span><span class="p">(</span><span class="nn">nn::font::</span><span class="n">RectDrawer</span><span class="o">*</span> <span class="n">pDrawer</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="nn">nn::fs::</span><span class="n">FileReader</span> <span class="n">shaderReader</span><span class="p">(</span><span class="n">s_ShaderBinaryFilePath</span><span class="p">);</span>
+
+    <span class="k">const</span> <span class="kt">u32</span> <span class="n">fileSize</span> <span class="o">=</span> <span class="p">(</span><span class="kt">u32</span><span class="p">)</span><span class="n">shaderReader</span><span class="p">.</span><span class="n">GetSize</span><span class="p">();</span>
+
+   &nbsp;<span class="kt">void</span><span class="o">*</span> <span class="n">shaderBinary</span> <span class="o">=</span> <span class="n">s_AppHeap</span><span class="p">.</span><span class="n">Allocate</span><span class="p">(</span><span class="n">fileSize</span><span class="p">);</span>
+    <span class="n">NN_NULL_ASSERT</span><span class="p">(</span><span class="n">shaderBinary</span><span class="p">);</span>
+
+<span class="cp">#ifndef NN_BUILD_RELEASE
+</span>    <span class="kt">s32</span> <span class="n">read</span> <span class="o">=</span>
+<span class="cp">#endif </span><span class="c1">// NN_BUILD_RELEASE
+</span>    <span class="n">shaderReader</span><span class="p">.</span><span class="n">Read</span><span class="p">(</span><span class="n">shaderBinary</span><span class="p">,</span> <span class="n">fileSize</span><span class="p">);</span>
+    <span class="n">NN_ASSERT</span><span class="p">(</span><span class="n">read</span> <span class="o">==</span> <span class="n">fileSize</span><span class="p">);</span>
+
+   &nbsp;<span class="k">const</span> <span class="kt">u32</span> <span class="n">vtxBufCmdBufSize</span> <span class="o">=</span>
+        <span class="nn">nn::font::RectDrawer::</span><span class="n">GetVertexBufferCommandBufferSize</span><span class="p">(</span>
+            <span class="n">shaderBinary</span><span class="p">,</span> <span class="n">fileSize</span><span class="p">);</span>
+    <span class="kt">void</span> <span class="o">*</span><span class="k">const</span> <span class="n">vtxBufCmdBuf</span> <span class="o">=</span> <span class="n">s_AppHeap</span><span class="p">.</span><span class="n">Allocate</span><span class="p">(</span><span class="n">vtxBufCmdBufSize</span><span class="p">);</span>
+    <span class="n">NN_NULL_ASSERT</span><span class="p">(</span><span class="n">vtxBufCmdBuf</span><span class="p">);</span>
+    <span class="n">pDrawer</span><span class="o">-&gt;</span><span class="n">Initialize</span><span class="p">(</span><span class="n">vtxBufCmdBuf</span><span class="p">,</span> <span class="n">shaderBinary</span><span class="p">,</span> <span class="n">fileSize</span><span class="p">);</span>
+
+   &nbsp;<span class="n">s_AppHeap</span><span class="p">.</span><span class="n">Free</span><span class="p">(</span><span class="n">shaderBinary</span><span class="p">);</span>
+
+   &nbsp;<span class="k">return</span> <span class="n">vtxBufCmdBuf</span><span class="p">;</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>In the <CODE>RectDrawer</CODE> class, two buffers are used: the vertex buffer and the command buffer. The vertex buffer contains vertex coordinates for use in rendering. The command buffer stores render commands, but also contains shader binary loading commands (programs, swizzle patterns, constant registers) and other such commands. These buffers are accessed directly by the GPU, so they must be allocated in device memory. There is no required buffer alignment, but we recommend 4-byte or 16-byte alignment.</p>
+<p>In the sample demo, the two buffers are allocated in a single region, but functions for getting the required size of each buffer and an initialization function for allocating the buffers separately are also provided. After initialization is successful, you can release the buffer that contains the shader binary.</p>
+<p>The SDK contains <CODE>nnfont_RectDrawerShader.shbin</CODE> as the shader binary used in the <CODE>RectDrawer</CODE> class. This shader assumes that an orthogonal projection matrix has been set in which the sizes of the projected screen in screen space and the LCD screen are identical, with the origin of the projection matrix at the upper left of the screen in screen space (although the directions of the y-axis and z-axis are the reverse of the 3DS axes), and also assumes that the modelview matrix is set to a unit matrix. The adjustment of the character display position and size is managed by accumulating transformation matrices in the floating-point constant registers.</p>
+</div>
+
+<!-- 4.2.1.3. 表示文字列用バッファの確保 -->
+<h3 class="general" id="PageId_53970617">4.2.1.3. Allocating a Display String Buffer</h3>
+<div class="text">
+<p>Allocate a buffer that accumulates string display information (the display string buffer). The required size of the display string buffer is calculated based on the maximum number of characters to display. When string rendering is complete, the same buffer can be used to accumulate string display information. If the font and characters to display do not change, the stored string display information can be reused unchanged. If the string has previously been rendered in a single color, you can change just the font color and do not need to accumulate the string display information again.</p>
+<!--code001-->
+<div class="code">
+  <a name="AutoAnchor_53970617_code001"></a>Code 4-5. Allocating a Display String Buffer</div>
+<div class="code_block">
+  <pre class="code"><span class="c1">//---------------------------------------------------------------------------
+//!  @brief      Allocates a display string buffer. 
+//!
+//!  @param[in]  charMax: Maximum number of characters in the string to display. 
+//!
+//!  @return     Returns a pointer to the allocated display string buffer. 
+//---------------------------------------------------------------------------
+</span><span class="nn">nn::font::</span><span class="n">DispStringBuffer</span><span class="o">*</span>
+<span class="n">AllocDispStringBuffer</span><span class="p">(</span><span class="kt">int</span> <span class="n">charMax</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="k">const</span> <span class="kt">u32</span> <span class="n">DrawBufferSize</span> <span class="o">=</span>
+        <span class="nn">nn::font::CharWriter::</span><span class="n">GetDispStringBufferSize</span><span class="p">(</span><span class="n">charMax</span><span class="p">);</span>
+    <span class="kt">void</span> <span class="o">*</span><span class="k">const</span> <span class="n">bufMem</span> <span class="o">=</span> <span class="n">s_AppHeap</span><span class="p">.</span><span class="n">Allocate</span><span class="p">(</span><span class="n">DrawBufferSize</span><span class="p">);</span>
+    <span class="n">NN_NULL_ASSERT</span><span class="p">(</span><span class="n">bufMem</span><span class="p">);</span>
+
+   &nbsp;<span class="k">return</span> <span class="nn">nn::font::CharWriter::</span><span class="n">InitDispStringBuffer</span><span class="p">(</span><span class="n">bufMem</span><span class="p">,</span> <span class="n">charMax</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>There is no need to allocate the display string buffer in device memory. There is no required buffer alignment, but we recommend 4-byte alignment.</p>
+</div>
+
+<!-- 4.2.1.4. 描画設定 -->
+<h3 class="general" id="PageId_53970618">4.2.1.4. Rendering Settings</h3>
+<div class="text">
+<p>The Font library configures the minimum level of settings required for rendering characters, so the application must appropriately set the following render pipeline stages before rendering.</p>
+<ul>
+  <li>Culling</li>
+  <li>Scissor test</li>
+  <li>Polygon offset</li>
+  <li>Early depth test</li>
+  <li>Depth test</li>
+  <li>Stencil test</li>
+  <li>Masking</li>
+  <li>Framebuffer object</li>
+</ul>
+<p>If the application makes culling or depth test settings to display 3D models or the like, the settings in effect immediately before the text is rendered are applied to the text. However, you can change these settings before rendering. <br /> In the following sample demo, the <code>InitDraw()</code> function generates commands that configure the rendering settings.</p>
+<!--code001-->
+<div class="code">
+  <a name="AutoAnchor_53970618_code001"></a>Code 4-6. Rendering Settings</div>
+<div class="code_block">
+  <pre class="code"><span class="c1">//---------------------------------------------------------------------------
+//!  @brief      Performs the initial settings for rendering. 
+//!
+//! @param[in]  width             Screen width. 
+//! @param[in]  height            Screen height. 
+//---------------------------------------------------------------------------
+</span><span class="kt">void</span>
+<span class="n">InitDraw</span><span class="p">(</span>
+    <span class="kt">int</span> <span class="n">width</span><span class="p">,</span>
+    <span class="kt">int</span> <span class="n">height</span>
+<span class="p">)</span>
+<span class="p">{</span>
+    <span class="c1">// Color buffer information.
+</span>    <span class="c1">// Align with the orientation of the LCD, and swap the width with the height.  
+</span>    <span class="k">const</span> <span class="nn">nn::font::</span><span class="n">ColorBufferInfo</span> <span class="n">colBufInfo</span> <span class="o">=</span>
+    <span class="p">{</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">PICA_DATA_DEPTH24_STENCIL8_EXT</span> <span class="p">};</span>
+
+   &nbsp;<span class="k">const</span> <span class="kt">u32</span> <span class="n">screenSettingCommands</span><span class="p">[]</span> <span class="o">=</span>
+    <span class="p">{</span>
+        <span class="c1">// Viewport settings.
+</span>        <span class="n">NN_FONT_CMD_SET_VIEWPORT</span><span class="p">(</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">colBufInfo</span><span class="p">.</span><span class="n">width</span><span class="p">,</span> <span class="n">colBufInfo</span><span class="p">.</span><span class="n">height</span> <span class="p">),</span>
+
+       &nbsp;<span class="c1">// Disable scissoring.
+</span>        <span class="n">NN_FONT_CMD_SET_DISABLE_SCISSOR</span><span class="p">(</span> <span class="n">colBufInfo</span> <span class="p">),</span>
+
+       &nbsp;<span class="c1">// Disable the w buffer.
+</span>        <span class="c1">// Depth range settings.
+</span>        <span class="c1">// Disable polygon offset.
+</span>        <span class="n">NN_FONT_CMD_SET_WBUFFER_DEPTHRANGE_POLYGONOFFSET</span><span class="p">(</span>
+            <span class="mf">0.0f</span><span class="p">,</span>   <span class="c1">// wScale : 0.0 disables the W buffer.  
+</span>            <span class="mf">0.0f</span><span class="p">,</span>   <span class="c1">// Depth range near.
+</span>            <span class="mf">1.0f</span><span class="p">,</span>   <span class="c1">// Depth range far.
+</span>            <span class="mi">0</span><span class="p">,</span>      <span class="c1">// Polygon offset units : 0.0 disables the polygon offset.
+</span>            <span class="n">colBufInfo</span><span class="p">),</span>
+    <span class="p">};</span>
+   &nbsp;<span class="n">nngxAdd3DCommand</span><span class="p">(</span><span class="n">screenSettingCommands</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">screenSettingCommands</span><span class="p">),</span> <span class="kc">true</span><span class="p">);</span>
+
+   &nbsp;<span class="k">static</span> <span class="k">const</span> <span class="kt">u32</span> <span class="n">s_InitCommands</span><span class="p">[]</span> <span class="o">=</span>
+    <span class="p">{</span>
+        <span class="c1">// Disable culling.
+</span>        <span class="n">NN_FONT_CMD_SET_CULL_FACE</span><span class="p">(</span> <span class="n">NN_FONT_CMD_CULL_FACE_DISABLE</span> <span class="p">),</span>
+
+       &nbsp;<span class="c1">// Disable stencil test.
+</span>        <span class="n">NN_FONT_CMD_SET_DISABLE_STENCIL_TEST</span><span class="p">(),</span>
+
+       &nbsp;<span class="c1">// Disable depth test.
+</span>        <span class="c1">// Enable writing of all color buffer components.
+</span>        <span class="n">NN_FONT_CMD_SET_DEPTH_FUNC_COLOR_MASK</span><span class="p">(</span>
+            <span class="kc">false</span><span class="p">,</span>  <span class="c1">// isDepthTestEnabled
+</span>            <span class="mi">0</span><span class="p">,</span>      <span class="c1">// depthFunc
+</span>            <span class="kc">true</span><span class="p">,</span>   <span class="c1">// depthMask
+</span>            <span class="kc">true</span><span class="p">,</span>   <span class="c1">// red
+</span>            <span class="kc">true</span><span class="p">,</span>   <span class="c1">// green
+</span>            <span class="kc">true</span><span class="p">,</span>   <span class="c1">// blue
+</span>            <span class="kc">true</span><span class="p">),</span>  <span class="c1">// alpha
+</span>
+       &nbsp;<span class="c1">// Disable early depth test.
+</span>        <span class="n">NN_FONT_CMD_SET_ENABLE_EARLY_DEPTH_TEST</span><span class="p">(</span> <span class="kc">false</span> <span class="p">),</span>
+
+       &nbsp;<span class="c1">// Control access to the framebuffer.
+</span>        <span class="n">NN_FONT_CMD_SET_FBACCESS</span><span class="p">(</span>
+            <span class="kc">true</span><span class="p">,</span>   <span class="c1">// colorRead
+</span>            <span class="kc">true</span><span class="p">,</span>   <span class="c1">// colorWrite
+</span>            <span class="kc">false</span><span class="p">,</span>  <span class="c1">// depthRead
+</span>            <span class="kc">false</span><span class="p">,</span>  <span class="c1">// depthWrite
+</span>            <span class="kc">false</span><span class="p">,</span>  <span class="c1">// stencilRead
+</span>            <span class="kc">false</span><span class="p">),</span> <span class="c1">// stencilWrite
+</span>    <span class="p">};</span>
+    <span class="n">nngxAdd3DCommand</span><span class="p">(</span><span class="n">s_InitCommands</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">s_InitCommands</span><span class="p">),</span> <span class="kc">true</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+</div>
+
+<!-- 4.2.1.5. 描画ごとに行う処理 -->
+<h3 class="general" id="PageId_53970619">4.2.1.5. Processing Each Time Text Is Rendered</h3>
+<div class="text">
+<p>The processing performed until now is just initialization. This section describes the processing performed each time text is rendered.</p>
+<p>The <CODE>(Wide)TextWriter</CODE> classes perform the rendering of strings that have a specified display position and font color. An instance of this class is assumed to be generated each frame, so this class has no explicit initialization function. Classes that process tag characters are also configured by default, so as long as there is no need to process custom tag characters, you can use the generated instance with no changes required. In addition, if you set no buffer to receive the fully uncompressed and formatted string, and then call a formatted <code>Printf()</code> function, 256 characters of memory is allocated from the stack. If you do not want to use the stack, or if a buffer with a capacity of more than 256 characters is needed, the application must allocate a buffer and set it using the <code>SetBuffer()</code> function. The return value is a pointer to the previously set buffer.</p>
+<p>The rendered strings are accumulated one character at a time as string display information. Use the <code>SetDispStringBuffer()</code> function to set the buffer for accumulating string information. (This buffer was allocated in <a href="javascript: Guideline.viewPage('../Pages/Page_53970611.html#PageId_53970617','','4',1,1,1);">4.2.1.3 Allocating a Display String Buffer</a>) for the <CODE>TextWriter</CODE> class. Use the <code>SetFont()</code> function to set the font resources used in rendering.</p>
+<p>The <code>SetCursor</code> or <code>MoveCursor()</code> functions are used to set the display position (that is, the cursor position). <code>SetCursor</code> sets a new display position with no reference to a previous position. <code>MoveCursor</code> specifies the display position relative to the previous position. The x, y, and z coordinates can be set individually, or they can all be set at the same time. The default is (0.0, 0.0, 0.0).</p>
+<p>The <code>SetDrawFlag()</code> function sets how the string is laid out in relation to the display position. This string layout is set by the bitwise OR of three flags: two flags (one each per vertical and horizontal axes) that specify where to place the origin of the rectangular region in which to render the string, and one flag (horizontal axis only) that specifies which direction to align or justify the string toward. The flags are defined by <code>nn::font::PositionFlag</code> enumerators. The default string layout setting is <CODE>HORIZONTAL_ALIGN_LEFT | HORIZONTAL_ORIGIN_LEFT | VERTICAL_ORIGIN_TOP</CODE>. Figure 4-3. illustrates how string layout changes as individual flags are changed from the default settings.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970619_figure001"></a>Figure 4-3. Changes in String Layout With Different Flags</div>
+<!--@keyword:あいう ghij 描画開始時のカーソル位置 描画終了時のカーソル位置 文字揃えの基準 ベースライン HORIZONTAL_ALIGN_LEFT HORIZONTAL_ALIGN_CENTER HORIZONTAL_ALIGN_RIGHT HORIZONTAL_ORIGIN_LEFT HORIZONTAL_ORIGIN_CENTER HORIZONTAL_ORIGIN_RIGHT VERTICAL_ORIGIN_TOP VERTICAL_ORIGIN_BASELINE VERTICAL_ORIGIN_MIDDLE VERTICAL_ORIGIN_BOTTOM-->
+<p>
+  <img src="../Attachments/Attach_53970619/54820981.png" width="600" alt="ABC ghij Cursor position when drawing starts Cursor position when drawing ends Character alignment standard Baseline HORIZONTAL_ALIGN_LEFT HORIZONTAL_ALIGN_CENTER HORIZONTAL_ALIGN_RIGHT HORIZONTAL_ORIGIN_LEFT HORIZONTAL_ORIGIN_CENTER HORIZONTAL_ORIGIN_RIGHT VERTICAL_ORIGIN_TOP VERTICAL_ORIGIN_BASELINE VERTICAL_ORIGIN_MIDDLE VERTICAL_ORIGIN_BOTTOM" />
+</p>
+<p>Characters are scaled up or scaled down with the <code>SetScale()</code> or <code>SetFontSize()</code> functions. <code>SetScale</code> sets the width and height of characters as a multiple of the font&rsquo;s width and height values. <code>SetFontSize</code> sets pixel values for the width and height of the characters to display. Scaling also affects the ascent and descent. For this reason, the <code>GetFontAscent</code> and <code>GetFontDescent()</code> functions might return different values than those of the font. The default scaling is 100% (no change).</p>
+<p>The <code>SetTextColor()</code> function sets the character color. In addition, the <code>SetGradationMode()</code> function can apply color gradation effects in the horizontal or vertical directions. The <code>SetColorMapping()</code> function can set a linear transform for the gradation effect, and the gradation&rsquo;s change in color can also be reversed depending on its settings. Note that the <code>SetAlpha()</code> function can set an additional alpha value separate from the character color. The default settings are: a character color of (<CODE>255</CODE>,<CODE>255</CODE>,<CODE>255</CODE>,<CODE>255</CODE>), no gradation effect, no linear transform, and an additional alpha value of <CODE>255</CODE>.</p>
+<p>The <code>SetLineHeight()</code> function sets the height of one line. This setting automatically adjusts the line spacing, not the linefeed width. Use the <code>SetLineSpace()</code> function to directly set the line spacing. Additionally, the <code>SetTabWidth()</code> and <code>SetCharSpace()</code> functions set the tab width and character spacing, respectively. The default settings are: <CODE>0</CODE> for the line spacing and character spacing, and a tab width of <CODE>4</CODE> characters wide.</p>
+<p>To forcibly render strings at a fixed width and ignore the font&rsquo;s settings, use the <code>SetFixedWidth()</code> function to set the rendering width, and use <code>EnableFixedWidth(true)</code> to enable monospaced rendering. Specify <code>false</code> in the <code>EnableFixedWidth()</code> function to again disable monospaced rendering. The default setting is <code>false</code> (disabled).</p>
+<p>The settings discussed until now are related to the display of text, and are set for the <CODE>TextWriter</CODE> class. Graphics-related settings for rendering text are set for the <CODE>RectDrawer</CODE> class.</p>
+<p>
+  The <code>DrawBegin()</code> function performs the initialization required to begin rendering. This function generates rendering commands that initialize the render mode, textures, and other items. This function also initializes internal variables, so if you plan to set the parallax with the <code>SetParallax()</code> function, you must do so after this function is called.</p>
+<p>Set the projection matrix and view matrix with the <code>SetProjectionMtx()</code> function and <code>SetViewMtxForText()</code> function, respectively. The Font library assumes that the projection matrix has its origin at the upper left, with the dimensions of the screen in screen space identical to those of the LCD screen, and the positive directions of the y-axis and z-axis are reversed from their sign conventions in the CTR coordinate system. The view matrix is assumed to be a unit matrix.</p>
+<p>Strings are rendered by the <CODE>TextWriter</CODE> class. When characters are rendered, they are temporarily accumulated in the display string buffer as string display information, and the <CODE>RectDrawer</CODE> class generates rendering commands from the accumulated information.</p>
+<p>
+  Use the <code>TextWriter::StartPrint()</code> function to declare the start of string rendering. When this is done, the display string buffer is cleared.</p>
+<p>
+  Render strings using either the <code>TextWriter::Print</code> or <code>TextWriter::Printf()</code> function. The former does not specify a format string, while the latter does specify a format string.</p>
+<p>When string rendering is complete, use the <code>TextWriter::EndPrint()</code> function to declare the end of string rendering. Thereafter, the <code>RectDrawer::BuildTextCommand()</code> function generates rendering commands based on the accumulated information and the <code>TextWriter::UseCommandBuffer()</code> function sends the rendering commands to the command buffer.</p>
+<p>Finally, call the <code>RectDrawer::DrawEnd()</code> function to kick off the rendering commands and actually render the characters in the render buffer.</p>
+<p>If there is no change to the content or display position of the string to render, you can get the same rendering results without any need to execute again the sequence of functions from the <code>TextWriter::StartPrint()</code> function to the <code>TextWriter::EndPrint()</code> and <code>RectDrawer::BuildTextCommand()</code> functions. You can also render a string again and change only the character color, as long as the string was previously rendered in a solid color. However, this is possible only if the accumulated string display information has been saved.</p>
+<p>The following code is the relevant portion of the sample demo.</p>
+<!--code002-->
+<div class="code">
+  <a name="AutoAnchor_53970619_code002"></a>Code 4-7. Matrix Settings and Drawing Strings</div>
+<div class="code_block">
+  <pre class="code"><span class="c1">//---------------------------------------------------------------------------
+//! @brief      Sets the modelview matrix and projection matrix for the display string. 
+//!
+//! @param[in]  pDrawer         Pointer to the RectDrawer object. 
+//! @param[in]  width             Screen width. 
+//! @param[in]  height            Screen height. 
+//---------------------------------------------------------------------------
+</span><span class="kt">void</span>
+<span class="n">SetupTextCamera</span><span class="p">(</span>
+    <span class="nn">nn::font::</span><span class="n">RectDrawer</span><span class="o">*</span>   <span class="n">pDrawer</span><span class="p">,</span>
+    <span class="kt">int</span>                     <span class="n">width</span><span class="p">,</span>
+    <span class="kt">int</span>                     <span class="n">height</span>
+<span class="p">)</span>
+<span class="p">{</span>
+    <span class="c1">// Set the projection matrix to orthogonal projection.
+</span>    <span class="p">{</span>
+        <span class="c1">// Set as the upper-left origin, with the y-axis and z-axis in the reverse orientation. 
+</span>        <span class="nn">nn::math::</span><span class="n">MTX44</span> <span class="n">proj</span><span class="p">;</span>
+        <span class="kt">f32</span> <span class="n">znear</span>   <span class="o">=</span> <span class="mf">0.0f</span><span class="p">;</span>
+        <span class="kt">f32</span> <span class="n">zfar</span>    <span class="o">=</span> <span class="o">-</span><span class="mf">1.0f</span><span class="p">;</span>
+        <span class="kt">f32</span> <span class="n">t</span>       <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="kt">f32</span> <span class="n">b</span>       <span class="o">=</span> <span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">(</span><span class="n">width</span><span class="p">);</span>
+        <span class="kt">f32</span> <span class="n">l</span>       <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="kt">f32</span> <span class="n">r</span>       <span class="o">=</span> <span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">(</span><span class="n">height</span><span class="p">);</span>
+        <span class="nn">nn::math::</span><span class="n">MTX44OrthoPivot</span><span class="p">(</span>
+            <span class="o">&amp;</span><span class="n">proj</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">znear</span><span class="p">,</span> <span class="n">zfar</span><span class="p">,</span> <span class="nn">nn::math::</span><span class="n">PIVOT_UPSIDE_TO_TOP</span><span class="p">);</span>
+        <span class="n">pDrawer</span><span class="o">-&gt;</span><span class="n">SetProjectionMtx</span><span class="p">(</span><span class="n">proj</span><span class="p">);</span>
+    <span class="p">}</span>
+
+   &nbsp;<span class="c1">// Set the modelview matrix to an identity matrix.
+</span>    <span class="p">{</span>
+        <span class="nn">nn::math::</span><span class="n">MTX34</span> <span class="n">mv</span><span class="p">;</span>
+        <span class="nn">nn::math::</span><span class="n">MTX34Identity</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mv</span><span class="p">);</span>
+        <span class="n">pDrawer</span><span class="o">-&gt;</span><span class="n">SetViewMtxForText</span><span class="p">(</span><span class="n">mv</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">//---------------------------------------------------------------------------
+//! @brief Draw ASCII characters.  
+//!
+//! @param[in]  pDrawer         Pointer to the RectDrawer  object. 
+//! @param[in]  pDrawStringBuf  Pointer to the DispStringBuffer object. 
+//! @param[in]  pFont             Pointer to the font. 
+//! @param[in]  width             Screen width. 
+//! @param[in]  height            Screen height. 
+//---------------------------------------------------------------------------
+</span><span class="kt">void</span>
+<span class="n">DrawAscii</span><span class="p">(</span>
+    <span class="nn">nn::font::</span><span class="n">RectDrawer</span><span class="o">*</span>       <span class="n">pDrawer</span><span class="p">,</span>
+    <span class="nn">nn::font::</span><span class="n">DispStringBuffer</span><span class="o">*</span> <span class="n">pDrawStringBuf</span><span class="p">,</span>
+    <span class="nn">nn::font::</span><span class="n">ResFont</span><span class="o">*</span>          <span class="n">pFont</span><span class="p">,</span>
+    <span class="kt">int</span>                         <span class="n">width</span><span class="p">,</span>
+    <span class="kt">int</span>                         <span class="n">height</span>
+<span class="p">)</span>
+<span class="p">{</span>
+    <span class="nn">nn::font::</span><span class="n">TextWriter</span> <span class="n">writer</span><span class="p">;</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">SetDispStringBuffer</span><span class="p">(</span><span class="n">pDrawStringBuf</span><span class="p">);</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">SetFont</span><span class="p">(</span><span class="n">pFont</span><span class="p">);</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">SetCursor</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+
+   &nbsp;<span class="c1">// The strings are not changed, so the command for drawing strings is only created once.  
+</span>    <span class="k">if</span> <span class="p">(</span><span class="o">!</span> <span class="n">s_InitAsciiString</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="n">writer</span><span class="p">.</span><span class="n">StartPrint</span><span class="p">();</span>
+            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot;DEMO:  ResFont</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+            <span class="c1">// Display ASCII character samples 
+</span>            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot;All ASCII Character listing:</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot; !</span><span class="se">\&quot;</span><span class="s">#$%&amp;'()*+,-./</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot;0123456789:;&lt;=&gt;?</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot;@ABCDEFGHIJKLMNO</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot;PQRSTUVWXYZ[</span><span class="se">\\</span><span class="s">\]^_</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot;`abcdefghijklmno</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+            <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">writer</span><span class="p">.</span><span class="n">Print</span><span class="p">(</span><span class="s">&quot;pqrstuvwxyz{|}~</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+        <span class="n">writer</span><span class="p">.</span><span class="n">EndPrint</span><span class="p">();</span>
+        <span class="n">pDrawer</span><span class="o">-&gt;</span><span class="n">BuildTextCommand</span><span class="p">(</span><span class="o">&amp;</span><span class="n">writer</span><span class="p">);</span>
+
+       &nbsp;<span class="n">s_InitAsciiString</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
+    <span class="p">}</span>
+
+   &nbsp;<span class="c1">// Character color can be changed without regenerating the string rendering commands. 
+</span>    <span class="n">writer</span><span class="p">.</span><span class="n">SetTextColor</span><span class="p">(</span><span class="nn">nn::util::</span><span class="n">Color8</span><span class="p">(</span><span class="n">s_Color</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">s_Color</span><span class="p">,</span> <span class="mi">255</span><span class="p">));</span>
+    <span class="n">s_Color</span><span class="o">++</span><span class="p">;</span>
+
+    <span class="n">pDrawer</span><span class="o">-&gt;</span><span class="n">DrawBegin</span><span class="p">();</span>
+        <span class="n">SetupTextCamera</span><span class="p">(</span><span class="n">pDrawer</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">);</span>
+        <span class="n">writer</span><span class="p">.</span><span class="n">UseCommandBuffer</span><span class="p">();</span>
+    <span class="n">pDrawer</span><span class="o">-&gt;</span><span class="n">DrawEnd</span><span class="p">();</span>
+<span class="p">}</span>
+</pre>
+</div>
+</div>
+
+<!-- 4.2.1.6. ライブラリによる GPU 設定の変化 -->
+<h3 class="general" id="PageId_53970620">4.2.1.6. Changing the GPU Settings With the Font Library</h3>
+<div class="text">
+<p>When fonts are rendered using the <CODE>RectDrawer</CODE> class, various GPU settings are changed including the texture sampler type and the vertex attribute load addresses. For this reason, after rendering fonts, have the application validate all of the GPU states and reset all of the GPU settings, although in some cases this processing might be redundant.</p>
+<p>This section describes the GPU settings configured when fonts are rendered, as reference material for reducing the cost of resetting the GPU.</p>
+<h5 id="Anchor_53970620_コンバイナの設定">Combiner Settings</h5>
+<p>Combiners 3 through 5 are used and set as follows. Some settings are different depending on whether the sheet&rsquo;s texture format has an alpha component. Note also that the character color is expressed using the vertex color settings.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970620_table001"></a>Table 4-4. Combiner 3 Settings</div>
+<!--@tablewidths_2_5_4-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Setting</th>
+      <th>Color</th>
+      <th>Alpha</th>
+    </tr>
+    <tr>
+      <td>Source 0</td>
+      <td>
+        <code>GL_TEXTURE0</code>
+      </td>
+      <td>
+        <code>GL_TEXTURE0</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Source 1</td>
+      <td>
+        <code>GL_CONSTANT</code>
+      </td>
+      <td>
+        <code>GL_CONSTANT</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Source 2</td>
+      <td>
+        <code>GL_CONSTANT</code>
+      </td>
+      <td>
+        <code>GL_CONSTANT</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Operand 0</td>
+      <td>
+        <p>(No alpha) <CODE>GL_SRC_COLOR</CODE></p>
+        <p>(With alpha) <CODE>GL_ONE_MINUS_SRC_COLOR</CODE></p>
+      </td>
+      <td>
+        <code>GL_SRC_ALPHA</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Operand 1</td>
+      <td>
+        <code>GL_SRC_COLOR</code>
+      </td>
+      <td>
+        <code>GL_SRC_ALPHA</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Operand 2</td>
+      <td>
+        <code>GL_SRC_COLOR</code>
+      </td>
+      <td>
+        <code>GL_SRC_ALPHA</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Combine</td>
+      <td>
+        <code>GL_MODULATE</code>
+      </td>
+      <td>
+        <code>GL_MODULATE</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Scale</td>
+      <td>1.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <td>Constant color</td>
+      <td colspan="2">White (<CODE>1.0</CODE>, <CODE>1.0</CODE>, <CODE>1.0</CODE>, <CODE>1.0</CODE>)</td>
+    </tr>
+  </tbody>
+</table>
+<!--table002-->
+<div class="table">
+  <a name="AutoAnchor_53970620_table002"></a>Table 4-5. Combiner 4 Settings</div>
+<!--@tablewidths_2_5_4-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Setting</th>
+      <th>Color</th>
+      <th>Alpha</th>
+    </tr>
+    <tr>
+      <td>Source 0</td>
+      <td>
+        <code>GL_TEXTURE0</code>
+      </td>
+      <td>
+        <code>GL_TEXTURE0</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Source 1</td>
+      <td>
+        <code>GL_CONSTANT</code>
+      </td>
+      <td>
+        <code>GL_CONSTANT</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Source 2</td>
+      <td>
+        <code>GL_PREVIOUS</code>
+      </td>
+      <td>
+        <code>GL_PREVIOUS</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Operand 0</td>
+      <td>
+        <p>(No alpha) <CODE>GL_ONE_MINUS_SRC_COLOR</CODE></p>
+        <p>(With alpha) <CODE>GL_SRC_COLOR</CODE></p>
+      </td>
+      <td>
+        <code>GL_ONE_MINUS_SRC_ALPHA</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Operand 1</td>
+      <td>
+        <code>GL_SRC_COLOR</code>
+      </td>
+      <td>
+        <code>GL_SRC_ALPHA</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Operand 2</td>
+      <td>
+        <code>GL_SRC_COLOR</code>
+      </td>
+      <td>
+        <code>GL_SRC_ALPHA</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Combine</td>
+      <td>
+        <code>GL_MULT_ADD_DMP</code>
+      </td>
+      <td>
+        <code>GL_MULT_ADD_DMP</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Scale</td>
+      <td>1.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <td>Constant color</td>
+      <td colspan="2">Black (<CODE>0.0</CODE>, <CODE>0.0</CODE>, <CODE>0.0</CODE>, <CODE>0.0</CODE>)</td>
+    </tr>
+  </tbody>
+</table>
+<!--table003-->
+<div class="table">
+  <a name="AutoAnchor_53970620_table003"></a>Table 4-6. Combiner 5 Settings</div>
+<!--@tablewidths_2_5_4-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Setting</th>
+      <th>Color</th>
+      <th>Alpha</th>
+    </tr>
+    <tr>
+      <td>Source 0</td>
+      <td>GL_PRIMARY_COLOR</td>
+      <td>GL_PRIMARY_COLOR</td>
+    </tr>
+    <tr>
+      <td>Source 1</td>
+      <td>GL_PREVIOUS</td>
+      <td>GL_PREVIOUS</td>
+    </tr>
+    <tr>
+      <td>Source 2</td>
+      <td>GL_PREVIOUS</td>
+      <td>GL_PREVIOUS</td>
+    </tr>
+    <tr>
+      <td>Operand 0</td>
+      <td>GL_SRC_COLOR</td>
+      <td>GL_SRC_ALPHA</td>
+    </tr>
+    <tr>
+      <td>Operand 1</td>
+      <td>GL_SRC_COLOR</td>
+      <td>GL_SRC_ALPHA</td>
+    </tr>
+    <tr>
+      <td>Operand 2</td>
+      <td>GL_SRC_COLOR</td>
+      <td>GL_SRC_ALPHA</td>
+    </tr>
+    <tr>
+      <td>Combine</td>
+      <td>GL_MODULATE</td>
+      <td>GL_MODULATE</td>
+    </tr>
+    <tr>
+      <td>Scale</td>
+      <td>1.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <td>Constant color</td>
+      <td colspan="2">Not yet set. Undefined.</td>
+    </tr>
+  </tbody>
+</table>
+<h5 id="Anchor_53970620_予約フラグメントシェーダの設定">Reserved Fragment Shader Settings</h5>
+<p>The settings of the following reserved fragment shader features are changed.</p>
+<!--table004-->
+<div class="table">
+  <a name="AutoAnchor_53970620_table004"></a>Table 4-7. Reserved Fragment Shader Settings</div>
+<!--@tablewidths_1_2-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Feature</th>
+      <th>Setting</th>
+    </tr>
+    <tr>
+      <td>Per-fragment operations mode</td>
+      <td>Standard mode (<code>GL_FRAGOP_MODE_GL_DMP</code>)</td>
+    </tr>
+    <tr>
+      <td>Fragment lighting</td>
+      <td>Disabled</td>
+    </tr>
+    <tr>
+      <td>Shadows (shadow textures)</td>
+      <td>Disabled</td>
+    </tr>
+    <tr>
+      <td>Fog ( and gas)</td>
+      <td>Disabled</td>
+    </tr>
+    <tr>
+      <td>Alpha test</td>
+      <td>Disabled</td>
+    </tr>
+    <tr>
+      <td>Blending</td>
+      <td>Enabled</td>
+    </tr>
+  </tbody>
+</table>
+<h5 id="Anchor_53970620_テクスチャの設定">Texture Settings</h5>
+<p>Only texture 0 is used, and it is set to <code>GL_TEXTURE_2D</code>. The texture image address and resolution, and filter settings and other settings are changed.</p>
+<h5 id="Anchor_53970620_シェーダの設定">Shader Settings</h5>
+<p>Data required for rendering is set in the integer register i0 and the floating-point constant registers c0 through c95.</p>
+<p>The shader program outputs the vertex coordinates, vertex color, texture coordinate 0, texture coordinate 1, and texture coordinate 2, but geometry shaders cannot be used.</p>
+</div>
+</div>
+
+<!-- 4.2.2. タグ文字の処理をカスタマイズする -->
+<h2 class="general" id="PageId_53970621">4.2.2. Customizing the Processing of Tag Characters</h2>
+<div class="text">
+<p>By customizing classes that inherit the <CODE>nn::font::TagProcessorBase</CODE> class, it is possible to implement custom processing of tag characters (<CODE>0x0000</CODE> to <CODE>0x001F</CODE>).</p>
+<p>When a tag character appears as a character to render in the middle of rendering a string, the <CODE>TextWriter</CODE> class passes the character to the <CODE>TagProcessor</CODE> class set in the <CODE>TextWriter</CODE> for processing. By default, the <CODE>TextWriter</CODE> class is configured to have a <CODE>TagProcessor</CODE> class that processes the tab character (<CODE>0x0009</CODE>) and the newline character (<CODE>0x000A</CODE>), but you can use the <CODE>SetTagProcessor()</code> function to set a customized <CODE>TagProcessor</CODE> class.</p>
+<p>When you use customized tag character processing, override the <code>Process()</code> and <code>CalcRect()</code> functions.</p>
+<!--code001-->
+<div class="code">
+  <a name="AutoAnchor_53970621_code001"></a>Code 4-8. Functions to Override When Using Customized Tag Character Processing</div>
+<div class="code_block">
+  <pre class="code"><span class="k">virtual</span> <span class="n">Operation</span> <span class="n">Process</span><span class="p">(</span> <span class="kt">u16</span>                      <span class="n">code</span><span class="p">,</span>
+                          &nbsp;<span class="n">PrintContext</span><span class="o">&lt;</span><span class="n">CharType</span><span class="o">&gt;*</span>  <span class="n">pContext</span><span class="p">);</span>
+<span class="k">virtual</span> <span class="n">Operation</span> <span class="n">CalcRect</span><span class="p">(</span><span class="nn">util::</span><span class="n">Rect</span><span class="o">*</span>              <span class="n">pRect</span><span class="p">,</span>
+                           <span class="kt">u16</span>                      <span class="n">code</span><span class="p">,</span>
+                          &nbsp;<span class="n">PrintContext</span><span class="o">&lt;</span><span class="n">CharType</span><span class="o">&gt;*</span>  <span class="n">pContext</span><span class="p">);</span>
+</pre>
+</div>
+<p>The <CODE>TextWriter</CODE> class adjusts the coordinates at which to render characters based on the values returned from these functions. Implement your application so that the <code>Process()</code> and <code>CalcRect()</code> functions both return the same value when they process the same tag character.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970621_table001"></a>Table 4-8. Definitions of Return Values of Tag Character Processing</div>
+<!--@tablewidths_1_2-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Definition</th>
+      <th>Processing Performed by TextWriter</th>
+    </tr>
+    <tr>
+      <td>
+        <code>OPERATION_DEFAULT</code>
+      </td>
+      <td>Inserts no space before the next character if it is the first character in a line, but otherwise always inserts space before the next character.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>OPERATION_NO_CHAR_SPACE</code>
+      </td>
+      <td>Never inserts a space before the next character.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>OPERATION_CHAR_SPACE</code>
+      </td>
+      <td>Always inserts a space before the next character.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>OPERATION_NEXT_LINE</code>
+      </td>
+      <td>Performs newline processing. Only adjusts the x-coordinate; the y-coordinate must be adjusted when processing tags.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>OPERATION_END_DRAW</code>
+      </td>
+      <td>Ends string rendering in the middle of a string.</td>
+    </tr>
+  </tbody>
+</table>
+<p>A pointer to the <CODE>TextWriter</CODE> class is included in the members of the <CODE>pContext</CODE> argument, so it is possible to use tag characters for special processing, such as changing the character color.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

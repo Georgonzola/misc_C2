@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>6. Packet Recording </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 6. パケットレコーディング --><div class="pagetitle" id="PageId_54693611">6. Packet Recording </div>
+<div class="text">
+<p>Using the packet recording feature, you can record a group of command packets and then replay them later. This feature is useful when the majority of an image requires repeated rendering (excluding camera, light, and other settings). This is the same as rendering a scene twice stereoscopically. </p>
+<p>The following functions control the packet recording feature. </p><!--code001--><div class="code"><a name="AutoAnchor_54693611_code001"></a>Code 6-1. Functions Used to Control the Packet Recording Feature </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::gd::System::</span><span class="n">StartRecordingPackets</span><span class="p">(</span>
+        <span class="kt">u32</span><span class="o">*</span> <span class="n">forceDirtyModuleFlag</span><span class="p">,</span>
+        <span class="nn">nn::gd::</span><span class="n">RecordingPacketUsage</span> <span class="n">usage</span> <span class="o">=</span> <span class="n">RECORD_COMMAND_LIST_COPY</span><span class="p">);</span>
+<span class="nn">nn::gd::System::</span><span class="n">StopRecordingPackets</span><span class="p">(</span><span class="nn">nn::gd::</span><span class="n">RecordedPacketId</span><span class="o">**</span> <span class="n">packetId</span><span class="p">);</span>
+<span class="nn">nn::gd::System::</span><span class="n">ReplayPackets</span><span class="p">(</span><span class="nn">nn::gd::</span><span class="n">RecordedPacketId</span><span class="o">*</span> <span class="n">packetId</span><span class="p">,</span>
+        <span class="kt">u32</span><span class="o">*</span> <span class="n">forceDirtyModuleFlag</span><span class="p">);</span>
+<span class="nn">nn::gd::System::</span><span class="n">ReleasePackets</span><span class="p">(</span><span class="nn">nn::gd::</span><span class="n">RecordedPacketId</span><span class="o">*</span> <span class="n">packetId</span><span class="p">);</span> 
+</pre>
+</div>
+<p>You can record both 3D commands output to the 3D command buffer and command requests (see <a href="javascript: Guideline.viewPage('../Pages/Page_54693615.html#PageId_54693616','','7',1,1,1);">7.1. Internal Use of nngx Functions</a>) output to the request buffer. </p>
+<p>You can use the <code>nn::gd::System::ReleasePackets()</code> function to release command packets that you no longer need. </p>
+<h5 id="Anchor_54693611_出力される3Dコマンドへの内部状態の影響">Effects of the Internal State on Outputting 3D Commands </h5>
+<p>Depending on the internal state of the GD library, functions do not necessarily output 3D commands. This may cause behavior to deviate from what was expected when the command packets were recorded. Similarly, the state of the GPU may be inconsistent with the internal state of the GD library when the command packets are replayed. To work around this problem, the <code>nn::gd::System::StartRecordingPackets()</code> and <code>nn::gd::System::ReplayRecordingPackets()</code> functions each accept flags as arguments, allowing you to indicate which modules to mark as <i>dirty</i> before the function is executed. </p>
+<p>The safest course of action is to specify the <code>MODULE_ALL</code> flag and mark all modules as dirty. This causes all 3D commands to be output and definitely prevents erroneous states. When you use this feature, if you know which module's state will be recorded and replayed and whether that particular state will cause a conflict, you can improve performance by specifying only the minimum number of necessary modules as <code><i>dirty</i></code>. </p>
+<h5 id="Anchor_54693611_コマンドパケットの編集">Editing Command Packets </h5>
+<p>You can edit recorded command packets before you replay them. To calculate the 3D command buffer position to update, combine two values: The first value is the offset for output into the 3D command buffer that is returned by the <code>nn::gd::System::GetCommandBufferOffset()</code> function while packets are being recorded (between calls to the <code>nn::gd::System::StartRecordingPackets()</code> and <code>nn::gd::System::StopRecordingPackets()</code> functions). The second value is the base address of the 3D command buffer that is returned by the <code>nn::gd::System::GetCommandBufferBaseAddress()</code> function after you have finished recording packets. However, to overwrite 3D commands, you can only use immediate functions, which output 3D commands to the 3D command buffer. </p>
+<h5 id="Anchor_54693611_引数usageによる3Dコマンドバッファのコピー指定">Using the usage Parameter to Issue an Instruction to Copy the 3D Command Buffer </h5>
+<p>To create a copy of the 3D command buffer, specify <code>Record_Command_List_Copy</code> in <code><em>usage</em></code> under the <code>nn::gd::System::StartRecordingPackets()</code> function as was done before adding the argument. The 3D command in the command packet that was recorded can be overwritten for this purpose. </p>
+<p>On the other hand, specifying <code>Record_Command_List_No_Copy</code> in <code><em>usage</em></code> means that a 3D command buffer copy will not be created. This shortens processing time, but the 3D command cannot be overwritten. In addition, clearing the 3D command buffer acting as the source of the copy renders the command packet unexecutable. </p>
+<p>When packet recording is started with <code>RECORD_3D_COMMAND_BUFFER_FOR_JUMP</code> specified in <code><em>usage</em></code>, the <code>nn::gd::System::ReplyPackets()</code> function creates a copy of the 3D command buffer, and it is executed with a jump by inserting a jump command using the <code>nngxAddSubroutineCommand()</code> function. </p>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

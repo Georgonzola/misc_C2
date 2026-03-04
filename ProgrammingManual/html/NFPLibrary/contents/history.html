@@ -1,0 +1,385 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="template/css/thickbox.css" />
+<script type="text/javascript" src="template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="template/css/template.css" />
+<title>Revision History </title>
+</head>
+<body data-reassemble="autoindex=yes,forceNoLabel=yes">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 更新履歴 --><div class="pagetitle" id="GuidelineHistoryLabel">Revision History </div>
+<div class="text"><!-- Version 1.4  2016-05-10 --><h2 class="history">Version 1.4&nbsp;(2016-05-10) </h2>
+<h3 class="history">Changes </h3>
+    <ul>
+      <li><a href="javascript: Guideline.viewPage('Pages/Page_57057209.html#PageId_57063979','','5',1,1,1);">5.1. Initialization Sequence</a></li>
+      <ul>
+        <li>Added the <code>ResultIrFunctionError</code> error value returned by<code> Initialize()</code> in the Initialization Sequence flow. </li>
+      </ul>
+    </ul><!-- Version 1.3  2015-11-05 --><h2 class="history">Version 1.3 (2015-11-05) </h2>
+<h3 class="history">Changes </h3>
+    <ul>
+      <li><a href="javascript: Guideline.viewPage('Pages/Page_57056789.html','','1',1,1,1);">1. Overview</a></li>
+      <ul>
+        <li>Added an instruction to end any other infrared communication functions in advance if they are being used. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li><a href="javascript: Guideline.viewPage('Pages/Page_57057209.html#PageId_57064311','','5',1,1,1);">5.7. Tag Mounting Sequence</a></li>
+      <ul>
+        <li>Deleted <code>ResultTagNotFound</code> from possible return values from <code>nn::nfp::GetTagInfo()</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li><a href="javascript: Guideline.viewPage('Pages/Page_57057209.html#PageId_58757070','','5',1,1,1);">5.8. Tag Restoration Sequence</a></li>
+      <ul>
+        <li>Deleted <code>ResultTagNotFound</code> from possible return values from <code>nn::nfp::GetTagInfo()</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li><a href="javascript: Guideline.viewPage('Pages/Page_57057209.html#PageId_57071476','','5',1,1,1);">5.10.5. Application-Specific Region Check Sequence</a></li>
+      <ul>
+        <li>Deleted <code>ResultTagNotFound</code> from possible return values from <code>nn::nfp::GetTagInfo()</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li><a href="javascript: Guideline.viewPage('Pages/Page_57057101.html','','6',1,1,1);">6. Using the NFP Library</a></li>
+      <ul>
+        <li>Deleted notes about not letting the state become NONE because this is no longer required due to the SDK revision. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li><a href="javascript: Guideline.viewPage('Pages/Page_57057101.html#PageId_57058357','','6',1,1,1);">6.2. Starting Tag Detection</a></li>
+      <ul>
+        <li>Added information about the restrictions on high-frequency tag detection. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li><a href="javascript: Guideline.viewPage('Pages/Page_57057101.html#PageId_57060280','','6',1,1,1);">6.3. Getting Tag Information</a></li>
+      <ul>
+        <li>Deleted <code>ResultTagNotFound</code> from possible return values from <code>nn::nfp::GetTagInfo()</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li><a href="javascript: Guideline.viewPage('Pages/Page_57057101.html#PageId_58757472','','6',1,1,1);">6.10.4. Implementation Requirements for CTR</a></li>
+      <ul>
+        <li>Fixed an error in sample code. </li>
+      </ul>
+    </ul><!-- Version 1.2  2015-04-28 --><h2 class="history">Version 1.2&nbsp;(2015-04-28) </h2>
+<h3 class="history">Additions </h3>
+    <ul>
+      <li>6.10.5. NFP Library Operation When the System Is Under Load </li>
+    </ul>
+<h3 class="history">Changes </h3>
+    <ul>
+      <li>2. NFP Library Features </li>
+      <ul>
+        <li>Added that, for tags other than amiibo, there are differences between tags that can detect Nintendo 3DS and New Nintendo 3DS. </li>
+        <li>Added that two tags cannot be used at the same time, and that problems arise if you try to do so. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>4. State Transitions </li>
+      <ul>
+        <li>Revised information about battery life when using the NFC Reader/Writer. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.3. Common Error Handling </li>
+      <ul>
+        <li>Added <code>nn::nfp::ResultConnectCanceled</code> to the common error handling. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.8. Tag Restoration Sequence </li>
+      <ul>
+        <li>Added <code>nn::nfp::ResultConnectCanceled</code> to the <code>nn::nfp::Restore</code> errors. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.10.1. Common Information Retrieval Sequence </li>
+      <ul>
+        <li>Deleted <code>nn::nfp::ResultTagNotFound</code> from the <code>nn::nfp::GetNfpCommonInfo</code> errors. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.10.2. Registration Information Retrieval Sequence </li>
+      <ul>
+        <li>Deleted <code>nn::nfp::ResultTagNotFound</code> from the <code>nn::nfp::GetNfpRegisterInfo</code> errors. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.10.4. Application-Specific Region Creation Sequence </li>
+      <ul>
+        <li>Added <code>nn::nfp::ResultConnectCanceled</code> to the <code>nn::nfp::CreateApplicationArea</code> errors. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.10.6. Application-Specific Region Read Sequence </li>
+      <ul>
+        <li>Deleted <code>nn::nfp::ResultTagNotFound</code> from the <code>nn::nfp::ReadApplicationArea</code> errors. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.10.7. Application-Specific Region Write Sequence </li>
+      <ul>
+        <li>Added <code>nn::nfp::ResultConnectCanceled</code> to the <code>nn::nfp::Flush</code> errors. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.11.3. Power Off Sequence </li>
+      <ul>
+        <li>Noted that the NFP library must be exited before displaying the POWER Menu. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.11.4. NFC Reader/Writer Connection Sequence </li>
+      <ul>
+        <li>Added information about errors due to transitions to Sleep Mode and Wireless-disabled mode. </li>
+        <li>Added handling for <code>ResultConnectCanceled</code> and <code>ResultTimeOutError</code>. </li>
+        <li>Deleted <code>ResultInvalidOperation</code> from the causes of failures in <code>nn::nfp::GetConnectResult</code> in the flowchart. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6. Using the NFP Library </li>
+      <ul>
+        <li>Added cautions about using the NFP library. </li>
+        <li>Corrected NFP library function blocking times. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.1. Initialization </li>
+      <ul>
+        <li>Corrected NFP library function blocking times. </li>
+        <li>Added <code>nn::nfp::ResultIrFunctionError</code> to the values returned by <code>nn::nfp::Initialize</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.2. Starting Tag Detection </li>
+      <ul>
+        <li>Corrected the times required for tag discovery and forfeiture. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.4. Mounting a Tag </li>
+      <ul>
+        <li>Corrected NFP library function blocking times. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.4.1. Restoring Tags </li>
+      <ul>
+        <li>Added <code>nn::nfp::ResultConnectCanceled</code> to the values returned by <code>nn::nfp::Restore</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.6.2.1. Creating the Application-Specific Region </li>
+      <ul>
+        <li>Added <code>nn::nfp::ResultConnectCanceled</code> to the values returned by <code>nn::nfp::CreateApplicationArea</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.6.2.2. Reading the Application-Specific Region </li>
+      <ul>
+        <li>Added <code>nn::nfp::ResultSleep</code> and <code>nn::nfp::ResultWifiOff</code> to the values returned by <code>nn::nfp::ReadApplicationArea()</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.6.2.3. Writing to the Application-Specific Region </li>
+      <ul>
+        <li>Added <code>nn::nfp::ResultConnectCanceled</code> and <code>nn::nfp::ResultOperationFailed</code> to the values returned by <code>nn::nfp::Flush()</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.8. Stopping Tag Detection </li>
+      <ul>
+        <li>Added <code>nn::nfp::ResultConnectCanceled</code> and <code>nn::nfp::ResultIrFunctionError</code> to the values returned by <code>nn::nfp::StopDetection()</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.10.1. Handling the HOME Button </li>
+      <ul>
+        <li>Added a description of the behavior when transitioning to the HOME Menu without exiting the NFP library. </li>
+        <li>Noted sample code for exiting the NFP library when transitioning to the HOME Menu. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.10.4. Implementation Requirements for CTR </li>
+      <ul>
+        <li>Added a list of values obtained when acquiring the connection status. </li>
+        <li>Added a list of values obtained from the causes of failures. </li>
+        <li>Added a note to refer to the NFC Reader/Writer Connection Sequence for information about error handling. </li>
+      </ul>
+    </ul><!-- Version 1.1  2015-01-15 --><h2 class="history">Version 1.1&nbsp;(2015-01-15) </h2>
+<h3 class="history">Additions </h3>
+    <ul>
+      <li>5.11.4. NFC Reader/Writer Connection Sequence </li>
+    </ul>
+<h3 class="history">Changes </h3>
+    <ul>
+      <li>1. Overview </li>
+      <ul>
+        <li>Noted that the error code list includes sample error messages. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>4. State Transitions </li>
+      <ul>
+        <li>Added a note that the battery life when using the NFC Reader/Writer is currently being evaluated. </li>
+        <li>Added information about the SNAKE battery life. </li>
+        <li>Added information about the state transitions when the NFC Reader/Writer is disconnected. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.3. Common Error Handling </li>
+      <ul>
+        <li>Removed the comment about needing to notify the user when a <code>ResultInvalidOperation</code> error occurs. </li>
+        <li>Added information about handling errors when using the NFC Reader/Writer. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.4. Tag Check Sequence </li>
+      <ul>
+        <li>Noted that the <code>Mount()</code> and <code>MountRom()</code> functions can return <code>ResultInvalidFormatVersion</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.7. Tag Mounting Sequence </li>
+      <ul>
+        <li>Noted that the <code>Mount()</code> and <code>MountRom()</code> functions can return <code>ResultInvalidFormatVersion</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.8. Tag Restoration Sequence </li>
+      <ul>
+        <li>Noted that the <code>Restore()</code> function can return <code>ResultBackupError</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.10.2. Registration Information Retrieval Sequence </li>
+      <ul>
+        <li>Modified the description so that owner registration and nickname registration are not required. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.10.3. Application-Specific Region Access Start Sequence </li>
+      <ul>
+        <li>Removed the requirement to notify the user if <code>ResultNeedCreate</code> is returned when accessing the application-specific region. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.10.5. Application-Specific Region Check Sequence </li>
+      <ul>
+        <li>Removed the text that states the <code>OpenApplicationArea()</code> function returns <code>ResultNotSupported</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.11.1. HOME Menu Transition Sequence </li>
+      <ul>
+        <li>Noted that the NFP library must be finalized when transitioning to the HOME Menu. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.11.2. Sleep Mode Transition Sequence </li>
+      <ul>
+        <li>Removed unnecessary function calls. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>5.11.3. Power Off Sequence </li>
+      <ul>
+        <li>Added the transition to the POWER Menu to the figure. </li>
+        <li>Noted that tag detection must be stopped before transitioning to the POWER Menu.  </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6. Using the NFP Library </li>
+      <ul>
+        <li>Added text indicating that <code>Finalize</code> must be called when transitioning to the HOME Menu or an applet. </li>
+        <li>Removed the explicit requirement to stop tag detection when transitioning to Sleep Mode. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.2. Starting Tag Detection </li>
+      <ul>
+        <li>Noted that the touch panel cannot be used during tag detection. </li>
+        <li>Added information about the tag recognition range (x, y: ±10 mm, z: +5 mm) for SNAKE and CLOSER. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.4. Mounting a Tag </li>
+      <ul>
+        <li>Revised the descriptions of the table tag state and the tag states of the return values of each function. </li>
+        <li>Noted that the <code>Mount()</code> and <code>MountRom()</code> functions can return <code>ResultInvalidFormatVersion</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.4.1. Restoring Tags </li>
+      <ul>
+        <li>Noted that the <code>Restore()</code> function can return <code>ResultBackupError</code>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.5. Starting amiibo Settings </li>
+      <ul>
+        <li>Updated the descriptions to note that a tag can no longer be initialized by jumping to <b>amiibo Settings</b>. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.6.2.1. Creating the Application-Specific Region </li>
+      <ul>
+        <li>Modified the sentence that recommends converting the data to write to big-endian. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.10.1. Handling the HOME Button </li>
+      <ul>
+        <li>Noted that the touch panel cannot be used during tag detection. </li>
+        <li>Noted that the NFP library must be finalized when transitioning to the HOME Menu. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.10.2. Handling Sleep Mode Requests </li>
+      <ul>
+        <li>Removed unnecessary function calls.  </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.10.3. Handling the POWER Button </li>
+      <ul>
+        <li>Noted that the touch panel cannot be used during tag detection. </li>
+      </ul>
+    </ul>
+    <ul>
+      <li>6.10.4. Implementation Requirements for CTR </li>
+      <ul>
+        <li>Modified the description to reflect the change in the method of checking the connection status. </li>
+        <li>Modified the times required for function calls. </li>
+        <li>Added a description of the timeout period for the connection status to become disconnected. </li>
+        <li>Added descriptions of function behavior when called on SNAKE. </li>
+        <li>Removed the warning that recommended caching the connection status. </li>
+        <li>Added text about how to update the status of the LED that indicates the remaining battery life of the NFC Reader/Writer. </li>
+      </ul>
+    </ul><!-- Version 1.0  2014-10-15 --><h2 class="history">Version 1.0&nbsp;(2014-10-15) </h2>
+<h3 class="history">Additions and Changes </h3>
+      <ul>
+        <li>Initial version. </li>
+      </ul>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

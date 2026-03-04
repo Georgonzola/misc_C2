@@ -1,0 +1,290 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>1. Introduction </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 1. はじめに --><div class="pagetitle" id="PageId_54693503">1. Introduction </div>
+<div class="text">
+<p>This document describes programming using the CTR-SDK's GD library. It assumes that the reader is already familiar with basic graphics concepts and how to use some of the libraries (such as the GX library), and focuses specifically on the GD library. </p>
+<p>This document also assumes that the reader has an understanding of the content in the <i>3DS Programming Manual: Basic Graphics</i> and the <i>CTR Programming Manual: Advanced Graphics</i>. Please read those documents first. </p><!-- 1.1. GD ライブラリとは --><h1 class="general" id="PageId_54693504">1.1. The GD Library </h1>
+<div class="text">
+<p>The GD library is one of the CTR-SDK graphics libraries. It is mainly used to generate 3D commands. </p>
+<p>The library generates only the 3D commands necessary to synchronize its internal state with the GPU state, allowing you to implement graphics processing without keeping track of the GPU state. The API is structured in a way that is tightly linked with the 3DS graphics hardware. It has been designed to achieve high performance while at the same time making it easy for applications to use. </p>
+<p>The GD library is incompatible with DMPGL (<code>gl()</code> functions). You must use the GX library (<code>nngx()</code> functions) for command list management and some other system-related features. In addition, only a C++ interface is provided. </p><!-- 1.1.1. コマンドリスト --><h2 class="general" id="PageId_54693505">1.1.1. Command Lists </h2>
+<div class="text">
+<p>As already mentioned, the GD library does not manage command list operations; the features provided by the GX library are used for that. In other words, applications are solely responsible for implementing ways of preparing, using, and synchronizing command lists. </p>
+<div class="notice">
+  <div class="notice_left">Notes: </div>
+  <div class="notice_right">
+    <p>The function issuing command requests can only be called in the application core (Core 0). </p>
+  </div>
+</div>
+</div><!-- 1.1.2. イミディエート関数と非イミディエート関数 --><h2 class="general" id="PageId_54693506">1.1.2. Immediate and Non-Immediate Functions </h2>
+<div class="text">
+<p>GD library functions are classified as either immediate or non-immediate functions, depending on when they write 3D commands to the 3D command buffer specified by the current command list object. </p>
+<p><i>Immediate functions</i> write data directly to the 3D command buffer when they are called. This has the advantage of allowing you to directly edit recorded packets when you use the packet recording feature (see <a href="javascript: Guideline.viewPage('../Pages/Page_54693611.html','','6',1,1,1);">6. Packet Recording</a>). </p>
+<p><i>Non-immediate functions</i> update the internal state of the GD library without writing to the 3D command buffer. These internal states are loaded when rendering functions (nn<code>::gd::System::Draw</code> or <code>nn::gd::System::DrawIndexed</code>) are called and data is written to the 3D command buffer as necessary. </p>
+<p>Some functions have the characteristics of both immediate and non-immediate functions and update the GD library's internal state while continuing to write to the 3D command buffer. </p>
+</div><!-- 1.1.3. エラーハンドリング --><h2 class="general" id="PageId_54693507">1.1.3. Error Handling </h2>
+<div class="text">
+<p>Functions that may fail internally are implemented to return an <code>nnResult</code> object. In other words, when an error occurs a corresponding error value is returned. </p>
+<p>There are two ways to handle errors with the GD library. The first is to always check the return values from GD functions. The second is to call the <code>nn::gd::System::SetCallbackFunctionError()</code> function to register a callback function for handling errors. You can use both of these methods at the same time, getting errors from the return values of the GD functions after the callback is invoked. </p><!--code001--><div class="code"><a name="AutoAnchor_54693507_code001"></a>Code 1-1. Setting Callback Functions for Error Handling </div>
+<div class="code_block">
+  <pre class="code"><span class="k">typedef</span> <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="nn">nn::gd::System::</span><span class="n">gdCallbackfunctionErrorPtr</span><span class="p">)(</span>
+            <span class="n">nnResult</span> <span class="n">result</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">functionName</span><span class="p">);</span>
+<span class="k">static</span> <span class="kt">void</span> <span class="nn">nn::gd::System::</span><span class="n">SetCallbackFunctionError</span><span class="p">(</span>
+            <span class="nn">nn::gd::System::</span><span class="n">gdCallbackfunctionErrorPtr</span> <span class="n">callbackFunctionError</span><span class="p">);</span> 
+</pre>
+</div>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The build type (Debug/Development/Release) determines the granularity of error checking within GD functions. </p>
+  </div>
+</div>
+<p>You can also use the <code>nn::gd::System::GetErrorStringFromResult()</code> function for debugging purposes to get a message that corresponds to the error for a given <code>nnResult</code> object. </p><!--code002--><div class="code"><a name="AutoAnchor_54693507_code002"></a>Code 1-2. Getting an Error Message (Only for Debugging) </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="kt">char</span><span class="o">*</span> <span class="nn">nn::gd::System::</span><span class="n">GetErrorStringFromResult</span><span class="p">(</span><span class="n">nnResult</span> <span class="n">result</span><span class="p">);</span> 
+</pre>
+</div>
+</div>
+</div><!-- 1.2. モジュール --><h1 class="general" id="PageId_54693508">1.2. Module </h1>
+<div class="text">
+<p>Modules bundle related processing within the 3DS rendering pipeline. </p>
+<p>The following modules are defined by the GD library. </p><!--table001--><div class="table"><a name="AutoAnchor_54693508_table001"></a>Table 1-1. List of Modules </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Module </th>
+      <th>Definition Name </th>
+    </tr>
+    <tr>
+      <td>Vertex Input Stage </td>
+      <td><code>nn::gd::System::MODULE_VERTEX_INPUT</code></td>
+    </tr>
+    <tr>
+      <td>Shader Stage </td>
+      <td><code>nn::gd::System::MODULE_SHADER</code></td>
+    </tr>
+    <tr>
+      <td>Rasterizer Stage </td>
+      <td><code>nn::gd::System::MODULE_RASTERIZER</code></td>
+    </tr>
+    <tr>
+      <td>Texture Stage </td>
+      <td><code>nn::gd::System::MODULE_TEXTURE</code></td>
+    </tr>
+    <tr>
+      <td>Procedural Texture Stage </td>
+      <td><code>nn::gd::System::MODULE_TEXTURE_PROCEDURAL</code></td>
+    </tr>
+    <tr>
+      <td>Lighting Stage </td>
+      <td><code>nn::gd::System::MODULE_LIGHTING</code></td>
+    </tr>
+    <tr>
+      <td>Combiner Stage </td>
+      <td><code>nn::gd::System::MODULE_TEXTURE_COMBINER</code></td>
+    </tr>
+    <tr>
+      <td>Fog Stage </td>
+      <td><code>nn::gd::System::MODULE_GAS_FOG</code></td>
+    </tr>
+    <tr>
+      <td>Output Stage </td>
+      <td><code>nn::gd::System::MODULE_OUTPUT</code></td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Pipeline processing is sometimes split into stages. Modules are also sometimes called <i>stages</i>. </p>
+  </div>
+</div><!-- 1.2.1. Static クラスによる定義 --><h2 class="general" id="PageId_54693509">1.2.1. Static Class Definitions </h2>
+<div class="text">
+<p>Most GD library functions are accessed through <code>static</code> classes defined in each module. These stateless classes only have <code>static()</code> functions and are never instantiated. In other words, these classes are simply used to group function definitions for each feature. </p>
+<p>Each module has one or more classes, as shown in the following table. </p><!--table002--><div class="table"><a name="AutoAnchor_54693509_table002"></a>Table 1-2. Modules and Their Classes </div>
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Module </th>
+      <th>Classes </th>
+      <th>Processing </th>
+    </tr>
+    <tr>
+      <td>Vertex Input Stage </td>
+      <td><code>VertexInputStage</code></td>
+      <td>Vertex buffer input. </td>
+    </tr>
+    <tr>
+      <td>Shader Stage </td>
+      <td><code>ShaderStage</code></td>
+      <td>Attaching shader programs. </td>
+    </tr>
+    <tr>
+      <td>Rasterizer Stage </td>
+      <td><code>RasterizerStage</code></td>
+      <td>Culling, clipping, viewport settings, scissoring, and early depth tests. </td>
+    </tr>
+    <tr>
+      <td>Texture Stage </td>
+      <td><code>TextureStage</code></td>
+      <td>Texture unit settings. </td>
+    </tr>
+    <tr>
+      <td>Procedural Texture Stage </td>
+      <td><code>ProceduralTextureStage</code></td>
+      <td>Procedural texture settings. </td>
+    </tr>
+    <tr>
+      <td>Lighting Stage </td>
+      <td><code>LightingStage</code></td>
+      <td>Fragment lighting settings. </td>
+    </tr>
+    <tr>
+      <td>Combiner Stage </td>
+      <td><code>CombinerStage</code></td>
+      <td>Texture combiner settings. </td>
+    </tr>
+    <tr>
+      <td>Fog Stage </td>
+      <td><code>FogStage</code></td>
+      <td>Fog and gas settings. </td>
+    </tr>
+    <tr>
+      <td>Output Stage </td>
+      <td><code>OutputStage</code></td>
+      <td>Depth tests, stencil tests, alpha tests, logical operations, blending, write masks, render target settings, and fragment operation settings. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 1.2.2. モジュールの状態管理 --><h2 class="general" id="PageId_54693510">1.2.2. Managing Module States </h2>
+<div class="text">
+<p>The library manages its internal state in several modules. If the internal state does not change for two rendering passes, commands related to those modules are not resent. This prevents unnecessary command packets from being generated and can improve performance. If, however, some GD function call has modified the internal state, the corresponding module is considered to be &quot;dirty&quot; (in other words, the module contains changes). Commands that reference the internal state of any module considered to be dirty are sent the next time rendering occurs. </p>
+<p>The library tracks whether modules are dirty and automatically processes them. Accordingly, applications that use the GD library normally do not need to track which modules are dirty. However, sometimes it is advantageous to ensure that all the commands related to a module are re-sent. To that end, the GD library provides the following function to explicitly mark modules as dirty. </p><!--code003--><div class="code"><a name="AutoAnchor_54693510_code003"></a>Code 1-3. Function for Explicitly Marking Modules as Dirty </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::gd::System::</span><span class="n">ForceDirty</span><span class="p">(</span><span class="kt">u32</span> <span class="n">moduleFlag</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the modules to mark as dirty to <code><em>moduleFlag</em></code> using a bitwise OR of the definitions in <a href="javascript: Guideline.viewPage('../Pages/Page_54693503.html#AutoAnchor_54693508_table001','','1',1,1,1);">Table 1-1</a>. </p>
+<p>This function is useful when the hardware state has been updated (after prepared command packets are executed, for example) or when another graphics library (such as NintendoWare, DMPGL, and GR) is used, and you want to ensure that the entire GD library state is applied. </p>
+</div>
+</div><!-- 1.3. ステートオブジェクトとリソースオブジェクト --><h1 class="general" id="PageId_54693511">1.3. State Objects and Resource Objects </h1>
+<div class="text">
+<p>State objects are immutable objects that are never modified after they are created. They are typically created during initialization and then used to set a state when necessary at run time. Although the act of creating an object involves memory allocation and data processing time, after a state is created it can be simply output to the 3D command buffer, to minimize later processing. There is no way to directly access the content of these state objects. </p>
+<p>When the GD library receives a request to create a state object, it first determines whether it has already created an object that has the exact same settings. If it finds an object with the same settings, it simply returns a pointer to that object rather than creating a new one. </p>
+<p>The following are defined as state objects. </p><!--table003--><div class="table"><a name="AutoAnchor_54693511_table003"></a>Table 1-3. State Objects </div><!--@tablewidths_1_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>State Object </th>
+      <th>Stage Used </th>
+      <th>Bundled Settings </th>
+    </tr>
+    <tr>
+      <td><code>CombinerState</code></td>
+      <td>Combiner Stage </td>
+      <td>Combiner and combiner buffer. </td>
+    </tr>
+    <tr>
+      <td><code>BlendState</code></td>
+      <td>Output Stage </td>
+      <td>Logical operations and blending. </td>
+    </tr>
+    <tr>
+      <td><code>DepthStencilState</code></td>
+      <td>Output Stage </td>
+      <td>Depth and stencil tests. </td>
+    </tr>
+    <tr>
+      <td><code>InputLayout</code></td>
+      <td>Vertex Input Stage </td>
+      <td>Vertex buffers. </td>
+    </tr>
+    <tr>
+      <td><code>SamplerState</code></td>
+      <td>Texture Stage </td>
+      <td>Texture parameters. </td>
+    </tr>
+  </tbody>
+</table>
+<p>Apart from state objects, there are also the following resource objects. These are used in the same way in the sense that the necessary processing is almost entirely finished when the objects are created. </p><!--table004--><div class="table"><a name="AutoAnchor_54693511_table004"></a>Table 1-4. Resource Objects </div><!--@tablewidths_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Resource Objects </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>ShaderBinary</code></td>
+      <td>Saves and loads shader binaries. </td>
+    </tr>
+    <tr>
+      <td><code>Shader</code></td>
+      <td>Loads floating-point constants into the GPU and sets input and output registers. </td>
+    </tr>
+    <tr>
+      <td><code>ShaderPipeline</code></td>
+      <td>Attaches shader programs to the shader pipeline. </td>
+    </tr>
+    <tr>
+      <td><code>VertexBufferResource</code></td>
+      <td>Maintains vertex buffer data. </td>
+    </tr>
+    <tr>
+      <td><code>Texture2DResource</code></td>
+      <td>Maintains resources that have a width and height, such as textures and color buffers. </td>
+    </tr>
+    <tr>
+      <td><code>Texture2D</code></td>
+      <td>Handles a <code>Texture2DResource</code> object as a 2D texture. </td>
+    </tr>
+    <tr>
+      <td><code>TextureCube</code></td>
+      <td>Handles six <code>Texture2DResource</code> objects as a cube-map texture. </td>
+    </tr>
+    <tr>
+      <td><code>RenderTarget</code></td>
+      <td>Handles a <code>Texture2DResource</code> object as a color buffer. </td>
+    </tr>
+    <tr>
+      <td><code>DepthStencilTarget</code></td>
+      <td>Handles a <code>Texture2DResource</code> object as a depth (stencil) buffer. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The memory required to create state and resource objects is allocated as a system buffer (<code>NN_GX_MEM_SYSTEM</code>) from device memory (<code>NN_GX_MEM_FCRAM</code>) through the allocator specified when the GX library was initialized. We recommend that you consider how much memory is used by this library and leave extra space in device memory. </p>
+    <p>For more information about how much memory is allocated, see <a href="javascript: Guideline.viewPage('../Pages/Page_54693625.html#PageId_54693627','','9',1,1,1);">9.2. Size of Memory Allocated Within Functions</a>. </p>
+  </div>
+</div><!-- 1.3.1. デスクリプタクラス --><h2 class="general" id="PageId_54693512">1.3.1. Descriptor Classes </h2>
+<div class="text">
+<p>Pass a descriptor class that defines the necessary settings to functions that create objects, such as state and resource objects, which are used to configure the pipeline. </p>
+<p>All of a descriptor class's member variables are defined to be <code>public</code>. Descriptor classes also sometimes define member functions for easily setting multiple member variables. </p>
+</div>
+</div><!-- 1.4. データの流れ --><h1 class="general" id="PageId_54693513">1.4. Data Flow </h1>
+<div class="text">
+<p>The following figure describes each stage of the GD library pipeline from a data perspective and shows how functions are split into classes. </p><!--figure001--><div class="figure"><a name="AutoAnchor_54693513_figure001"></a>Figure 1-1. Data Flow in the GD Library </div><!--@keyword:3D Pipeline Each stage is a class VertexInputStage ShaderStage RasterizerStage Fixed Fragment Pipeline ProceduralTextureStage TextureStage LightingStage CombinerStage FogStage OutputStage System functions System:: class Utility functions Utils:: class Memory resources Resources:: class Vertex Buffer Resource Texture Resource Memory functions Memory:: class Memory Operations fill copy filter--><p><img src="../Attachments/Attach_54693513/54821637.png" width="600" alt="3D Pipeline Each stage is a class VertexInputStage ShaderStage RasterizerStage Fixed Fragment Pipeline ProceduralTextureStage TextureStage LightingStage CombinerStage FogStage OutputStage System functions System:: class Utility functions Utils:: class Memory resources Resources:: class Vertex Buffer Resource Texture Resource Memory functions Memory:: class Memory Operations fill copy filter " /></p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

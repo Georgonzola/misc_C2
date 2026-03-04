@@ -1,0 +1,239 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>9. Threads </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 9. スレッド --><div class="pagetitle" id="PageId_55582677">9. Threads </div>
+<div class="text">
+<p>The <code>nn::os::Thread</code> class defined in the SDK only defines the basic functions for dealing with threads, such as how to start them, join them, get parameters, and change parameters. Threads used by applications must inherit from this thread class. </p><!-- 9.1. 初期化と開始 --><h1 class="general" id="PageId_55582678">9.1. Initializing and Starting </h1>
+<div class="text">
+<p>After the constructor creates a thread, the thread has yet to be either initialized or started. If you are managing the stack in your application, call the <code>Start()</code> function to initialize and start a thread; to have the library automatically manage stack memory, call <code>StartUsingAutoStack()</code>. Calling the member functions that start with <code>Try</code> (<code>TryStart()</code> and <code>TryStartUsingAutoStack()</code>) returns an error if the functions fail, such as due to insufficient resources. </p>
+<p>If the application manages stack memory, a <code>GetStackBottom</code> member function (that returns the bottom of the stack as an <code>uptr</code> value) must be defined for the object passed as a stack region to the member functions. Both the <code>nn::os::StackMemoryBlock</code> class, which allocates stack memory blocks, and the <code>nn::os::StackBuffer</code> class, which can be located within static memory and structures, satisfy this condition and can be safely passed as arguments. Make sure that the application does not allow the stack memory to become invalid (released) until after the threads have terminated. </p><!-- 9.1.1. システムコアでのアプリケーションのスレッドの実行 --><h2 class="general" id="PageId_55582679">9.1.1. Running Application Threads in the System Core </h2>
+<div class="text">
+<p>You can allocate some of the system core&rsquo;s CPU time for applications to run application threads in the system core. </p>
+<p>To start a thread in the system core, use the <code>nn::os::SetApplicationCpuTimeLimit()</code> function to specify the percentage of CPU time to allocate, and then specify <code>1</code> for <code><em>coreNo</em></code>. You must allocate CPU time before you start a thread on the system core; failure to do so results in an error. </p><!--code001--><div class="code"><a name="AutoAnchor_55582679_code001"></a>Code 9-1. Functions for Allocating CPU Time on the System Core for an Application </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::os::</span><span class="n">SetApplicationCpuTimeLimit</span><span class="p">(</span><span class="kt">s32</span> <span class="n">limitPercent</span><span class="p">);</span>
+<span class="kt">s32</span>        <span class="nn">nn::os::</span><span class="n">GetApplicationCpuTimeLimit</span><span class="p">();</span> 
+</pre>
+</div>
+<p>Use the <code><em>limitPercent</em></code> parameter to specify the percentage of the system core&rsquo;s CPU time to allocate to your application. You can specify values in the range from 5 to 30. The specified percentage of CPU time is allocated from the beginning of each 2-millisecond cycle. In other words, specifying a value of 25 causes 0.5 milliseconds (2 * 25 / 100) to be allocated to the application and the remaining 1.5 milliseconds to be allocated to the system. </p>
+<p>You can use the <code>nn::os::GetApplicationCpuTimeLimit()</code> function to get the current ratio of CPU allocation. This returns 0 by default because no CPU time is initially allocated to the application. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>After you have allocated CPU time for your application, you cannot restore this setting to 0. </p>
+    <p>Even if no application threads are running, the system will not use the time allocated to the application. As a result, wireless communication and other system core processes slow down after CPU time is allocated to the application. </p>
+  </div>
+</div>
+</div><!-- 9.1.2. ManagedThread クラス --><h2 class="general" id="PageId_55582680">9.1.2. ManagedThread Class </h2>
+<div class="text">
+<p>The <code>ManagedThread</code> class adds functionality to the <code>Thread</code> class. Basic operation for the two classes is the same, except that the functions for initialization and execution are separated. The following table details the distinction. </p><!--table001--><div class="table"><a name="AutoAnchor_55582680_table001"></a>Table 9-1. Functions Added to the ManagedThread Class </div><!--@tablewidths_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Added Features </p>
+      </th>
+      <th>
+        <p>Associated Functions </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Retrieving information related to the stack </p>
+      </td>
+      <td>
+        <p><code>GetStackBufferBegin, GetStackBufferEnd, GetStackBufferSize, GetStackBottom, GetStackSize</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Name retention </p>
+      </td>
+      <td>
+        <p><code>GetName, SetName</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Acceleration of ID retrieval </p>
+      </td>
+      <td>
+        <p><code>GetId, GetCurrentId</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Retrieving the instance corresponding to the current thread </p>
+      </td>
+      <td>
+        <p><code>GetCurrentThread</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Enumuration of the thread </p>
+      </td>
+      <td>
+        <p><code>Enumerate</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Searching the thread </p>
+      </td>
+      <td>
+        <p><code>FindById, FindByStackAddress</code></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>When sharing resources with the <code>Thread</code> class, the total number of <code>ManagedThread</code> class threads is subject to the restriction of the number of threads that can be created. Also, twice the local storage is consumed to use <code>ManagedThread</code> when the <code>nn::os::ManagedThread::InitializeEnvironment()</code> function is called. </p>
+</div>
+</div><!-- 9.2. スレッド関数 --><h1 class="general" id="PageId_55582681">9.2. Thread Functions </h1>
+<div class="text">
+<p>The operations performed by a thread are implemented in the thread function passed to the member function that initializes and starts the thread. Declare a thread function that takes one or no arguments and does not return a value (a <code>void</code> return type). </p>
+<p>Some of the <code>Start()</code> functions of the <code>Thread</code> class can be used by a thread function that does not take any arguments, and there is an overloaded version that allows you to use a template to specify the type of argument that is passed to a thread function. Note that because the arguments passed in are copied to the thread's stack, the template must specify arguments of types that can be copied and the amount of space available in the stack will be reduced by an equivalent amount. </p>
+</div><!-- 9.3. 終了と破棄 --><h1 class="general" id="PageId_55582682">9.3. Completion and Destruction </h1>
+<div class="text">
+<p>A thread completes when its thread function completes or when it is released from the blocked state by the parent <code>nn::os::WaitObject</code> class's <code>Wait*()</code> functions. The <code>Join()</code> function waits for thread completion unconditionally. If you need more fine-grained control (for example, to wait with a timeout), wait for the thread to exit using the <code>nn::os::WaitObject::WaitOne()</code> function and then call <code>Join</code>. Follow this same approach if you need to avoid thread blocking due to the <code>Join()</code> function. </p>
+<p>Call the <code>IsAlive()</code> function to check whether a thread is still alive (not yet completed). </p>
+<p>Call the <code>Finalize()</code> function to destroy an unneeded thread. When doing so, you must use the following procedure. </p>
+<p>If the thread was started using the <code>Start</code> or <code>TryStart()</code> functions, you must explicitly call the <code>Join()</code> function before destroying the thread. Do not call <code>Detach</code>. </p>
+<p>If the thread was started using the <code>StartUsingAutoStack</code> or <code>TryStartUsingAutoStack()</code> functions, you must explicitly call the <code>Join</code> or <code>Detach()</code> functions before destroying the thread. After calling <code>Detach</code>, you can only call the <code>Finalize()</code> function or the destructor for that thread. </p>
+</div><!-- 9.4. スケジューリング --><h1 class="general" id="PageId_55582683">9.4. Scheduling </h1>
+<div class="text">
+<p>Threads are scheduled according to their priority, and you can set the priority of any thread. Thread priorities can be specified as integers between 0 and 31, with 0 indicating the highest priority and 31 the lowest. Standard threads specify the <code>DEFAULT_THREAD_PRIORITY</code> of 16. </p>
+<p>Call the <code>Yield()</code> function to yield execution to other threads of the same priority. This has no effect if there are no threads with the same priority. </p>
+<p>Call the <code>Sleep()</code> function to put threads into a sleep state for a specified time. </p>
+<p>When scheduling occurs as a result of an interrupt to a currently executing thread, the interrupted thread is placed at the top of the thread queue and scheduling is controlled so there is as little thread switching as possible. If you try to create and execute a new thread with a priority lower than or equal to the currently executing thread, thread switching may not occur if an interrupt from a system process prevents immediate scheduling. We recommend using events to wait for thread switching if you need to ensure thread switching. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Specifying a short time and repeatedly calling <code>Sleep()</code> places a heavy load on the system core, and reduces the overall system performance. </p>
+  </div>
+</div>
+</div><!-- 9.5. パラメータの取得と変更 --><h1 class="general" id="PageId_55582684">9.5. Getting and Setting Parameters </h1>
+<div class="text">
+<p>Each thread has its own parameters: a thread ID and a priority. </p>
+<p>To get a parameter, call the <code>Get*</code> member function to get the instance parameter; to get the parameter for the current thread, call the <code>GetCurrent*</code> member function. Similarly, call the <code>Change*</code> or <code>ChangeCurrent*()</code> functions to set a parameter. </p>
+<p>Call the <code>GetMainThread()</code> function to get the current thread (main thread) object. </p>
+<h5 id="Anchor_55582684_スレッドID">Thread ID </h5>
+<p>Each thread is assigned its own ID as a <code>bit32</code> type. You can get these IDs by calling the <code>GetId</code> or <code>GetCurrentId()</code> functions, but the IDs cannot be changed. </p>
+<h5 id="Anchor_55582684_優先度">Priority </h5>
+<p>You can set the priority for each thread as an <code>s32</code> type. Use the <code>GetPriority</code> or <code>GetCurrentPriority()</code> functions to get the current priority. Call the <code>ChangePriority</code> or <code>ChangeCurrentPriority()</code> functions to change the priority. </p>
+</div><!-- 9.6. スレッドローカルストレージ --><h1 class="general" id="PageId_55582687">9.6. Thread-Local Storage </h1>
+<div class="text">
+<p>Each thread for storing <code>uptr</code> types has 16 slots of thread-local storage. You can reserve thread-local storage for use by generating an instance of the <code>nn::os::ThreadLocalStorage</code> class, but attempting to reserve more than 16 slots will fail, and the application will be forcibly halted by a <code>PANIC</code>. </p>
+<p>To set a value in thread-local storage, call the <code>SetValue()</code> function; to get a value, call the <code>GetValue()</code> function. All thread-local storage slots are set to 0 when a thread is started. </p>
+<p>Use the <code>nn::os::ThreadLocalStorage</code> class constructor with parameters to register a callback function to be called when ending a thread. The thread-local storage value is passed as an argument when the callback function is called. </p>
+</div><!-- 9.7. 同期オブジェクト --><h1 class="general" id="PageId_55582688">9.7. Synchronization Objects </h1>
+<div class="text">
+<p>Access to non-thread-safe libraries or shared resources must be handled by means of the application synchronizing between threads. The SDK provides synchronization objects such as the <code>CriticalSection</code> class. </p><!-- 9.7.1. クリティカルセクション --><h2 class="general" id="PageId_55582689">9.7.1. Critical Sections </h2>
+<div class="text">
+<p>A <code>CriticalSection</code> is a synchronization object used to provide mutual exclusion. Allowing only one thread at a time to enter a <code>CriticalSection</code> object effectively prohibits multiple threads from accessing the same resource at the same time. <code>CriticalSection</code> objects require more memory than mutexes (described below), but are faster in most cases. There is no upper limit on how many can be created as long as there is memory available. </p>
+<p><code>CriticalSection</code> objects are defined by the <code>nn::os::CriticalSection</code> class. Generate an instance and call the <code>Initialize</code> or <code>TryInitialize()</code> function to initialize, and then call the <code>Enter</code> or <code>TryEnter()</code> functions to enter the <code>CriticalSection</code> and lock its resources. If you call <code>Enter</code> to lock a <code>CriticalSection</code> object that is already locked, execution of the thread that called the function is blocked until the existing lock is released. These objects allow recursive locks. A lock request from the thread that has the original lock will be nested (the nesting level will be incremented) without the thread being blocked. If you call <code>TryEnter</code> instead, the function returns only whether it succeeded in entering the object, and the thread is not blocked. </p>
+<p>Call the <code>Leave()</code> function to release a lock on a <code>CriticalSection</code> object. If this function is called from the locking thread, the nesting level is decremented and the lock is released when the nesting level reaches 0. </p>
+<p>Call the <code>Finalize()</code> function to explicitly destroy an instance. </p>
+<p>Use the <code>nn::os::CriticalSection::ScopedLock</code> object to lock a <code>CriticalSection</code> object. The lock is automatically released when the object goes out of scope. </p><!-- 9.7.1.1. スレッド優先度の逆転 --><h3 class="general" id="PageId_55582690">9.7.1.1. Thread Priority Inversion </h3>
+<div class="text">
+<p><code>CriticalSection</code> objects do not inherit the priority of the thread that generates them. Consequently, if low-priority thread A has a lock on a <code>CriticalSection</code> object and then high-priority thread B requests a lock on that object, thread B may be blocked by some thread C, which has a priority higher than A, but lower than B. In other words, B's priority is effectively lowered, with B's and C's relative priority levels being inverted. </p>
+</div>
+</div><!-- 9.7.2. ミューテックス --><h2 class="general" id="PageId_55582691">9.7.2. Mutexes </h2>
+<div class="text">
+<p>Mutexes are synchronization objects used for providing mutual exclusion. Much like <code>CriticalSection</code> objects, these objects effectively prohibit multiple threads from accessing the same resource at the same time. Unlike <code>CriticalSection</code> objects, they implement thread priority inheritance, and there is a limit of 32 on how many can be created. Due to priority inheritance, if a high-priority thread requests a lock on a mutex object that is already locked by a low-priority thread, the locking thread's priority is temporarily increased to match the priority of the thread that requested a lock. </p>
+<p>Mutex objects are defined by the <code>nn::os::Mutex</code> class. Generate an instance and call the <code>Initialize</code> or <code>TryInitialize()</code> function to initialize, and then call the <code>Lock</code> or <code>TryLock()</code> functions to lock a mutex object. If you call <code>Lock</code> to lock a mutex object that is already locked, execution of the thread that called the function will be blocked until the existing lock is released. Mutex objects allow recursive locks. Requesting another lock from the same thread causes the new lock request to be nested. If you call <code>TryLock</code> instead, the function returns only whether it succeeded in locking the object within the timeout period, and the thread will not be blocked. </p>
+<p>Call the <code>Unlock()</code> function to release the lock on a locked mutex object. <code>Unlock</code> can only be called from the thread that has the current lock. The object will not be unlocked until all recursive locks have been released. </p>
+<p>Call the <code>Finalize()</code> function to explicitly destroy an instance. </p>
+<p>Use the <code>nn::os::Mutex::ScopedLock</code> class to lock a mutex object. The lock begins when the <code>ScopedLock</code> object is created. The lock is automatically released when the object goes out of scope. </p>
+</div><!-- 9.7.3. イベント --><h2 class="general" id="PageId_55582692">9.7.3. Events </h2>
+<div class="text">
+<p>Events are simple synchronization objects that send notification that an event has occurred. An event object may be in the signaled or non-signaled state, and transitions from the non-signaled to the signaled state when the specified event has occurred. You can synchronize threads by having them wait for an event to occur. You can only have 32 instances of the <code>Event</code> class at any one time. </p>
+<p>Event objects are defined by the <code>nn::os::Event</code> class. Generate an instance and then call the <code>Initialize()</code> function to initialize. During initialization, you can choose whether the event is a manually resetting event or an automatically resetting event. When manually resetting events enter the signaled state, they remain in that state until manually cleared, during which time all threads waiting for that event are released. When automatically resetting events enter the signaled state, only the highest priority thread of all those threads waiting for it to enter the signaled state is released, after which the object resets itself to the non-signaled state. </p>
+<p>Call the <code>Wait()</code> function to cause threads to wait until an event enters the signaled state. You can specify the length of the timeout period and also check to determine whether an event has occurred during the timeout period. If you set the timeout period to 0, control returns immediately, allowing you to check for event occurrence without execution being blocked. </p>
+<p>Call the <code>Signal()</code> function to put an event in the signaled state. When a manually resetting event enters the signaled state, it remains in that state until manually cleared by calling the <code>ClearSignal()</code> function. If one or more threads are waiting when an automatically resetting event enters the signaled state, only the highest priority thread of all those threads waiting for it to enter the signaled state will be released, after which the object resets itself to the non-signaled state. If no threads are waiting for events, the object remains in the signaled state. </p>
+<p>Call the <code>Finalize()</code> function to explicitly destroy an instance. </p><!-- 9.7.3.1. ライトイベント --><h3 class="general" id="PageId_55582693">9.7.3.1. Light Events </h3>
+<div class="text">
+<p>Light events are simple synchronization objects that send flag notifications between threads. They are functionally no different from standard events. </p>
+<p>Light events are defined using the <code>nn::os::LightEvent</code> class. The <code>nn::os::LightEvent</code> class is better than the <code>nn::os::Event</code> class in most respects. The only exception is that it cannot wait for multiple synchronization objects like <code>nn::os::WaitObject::WaitAny()</code> can. We recommend the use of the <code>nn::os::LightEvent</code> class whenever possible. There is no upper limit on how many can be created as long as there is memory available. </p>
+<p>You must call the <code>Initialize()</code> function on instances that were created using the constructor that has no arguments. During initialization, you can choose whether the event is a manually resetting event or an automatically resetting event. The behavior is the same as the <code>nn::os::Event</code> class in either case. You can also specify the type of event using the non-default constructor. There is no need to call the <code>Initialize()</code> function on instances that were created using the constructor that takes arguments. </p>
+<p>With the exception that the <code>Wait()</code> member function of the <code>nn::os::LightEvent</code> class does not allow you to specify a timeout, the <code>Wait()</code>, <code>Signal()</code>, <code>ClearSignal()</code>, and <code>Finalize()</code> member functions of this class work just like the corresponding functions in the <code>nn::os::Event</code> class. </p>
+<p>The <code>nn::os::LightEvent</code> class adds the following member functions. </p>
+<p>You can check the flag using the <code>TryWait()</code> member function. This function only returns the flag's status and does not block execution of the thread. For <code>LightEvent</code>s that are configured as automatically resetting events, the flag is only cleared (that is, set to <code>false</code> to indicate the &quot;non-signaled&quot; state) if the flag had previously been set (set to <code>true</code> to indicate the &quot;signaled&quot; state). You can use the <code>TryWait()</code> function to specify a timeout time. </p>
+<p>The <code>Pulse()</code> member function releases threads that are waiting for the flag to be set. For automatically resetting <code>LightEvent</code> objects, it only releases the single highest-priority thread and clears the flag. Unlike the <code>Signal()</code> member function, it clears the flag even if no threads are waiting. For manually resetting events, it releases all threads that are waiting, and then clears the flag. </p>
+</div>
+</div><!-- 9.7.4. セマフォ --><h2 class="general" id="PageId_55582694">9.7.4. Semaphores </h2>
+<div class="text">
+<p>Semaphores are synchronization objects that have counters. Every time there is a request to acquire a semaphore, the semaphore counter decrements by 1, while the thread that requested the semaphore waits for the counter to be greater than 0. When a semaphore is released, its counter is incremented by 1. After its counter is greater than 0, the semaphore is passed to the highest-priority thread of those threads that are waiting on the semaphore. Semaphores can be used to manage resources by limiting the number of threads that can access those resources at the same time. You can only have eight instances of the <code>Semaphore</code> class at any one time. </p>
+<p>Semaphore objects are defined by the <code>nn::os::Semaphore</code> class. Generate an instance and then call the <code>Initialize</code> or <code>TryInitialize()</code> function to initialize. When initializing, specify the counter's initial and maximum values. </p>
+<p>Call the <code>Acquire</code> or <code>TryAcquire()</code> functions to acquire a semaphore. If the counter is less than 0 when <code>Acquire</code> is called, the calling thread blocks until the semaphore can be obtained. You can specify the length of the timeout period when calling <code>TryAcquire()</code> and also check to determine whether the semaphore was obtained during the timeout period. If you set the timeout period to 0, control returns immediately, allowing you to check for semaphore acquisition without execution being blocked. </p>
+<p>Call the <code>Release()</code> function to release an obtained semaphore. You can specify either 1 or something other than 1 for the counter increment value; this value is used to assign the initial value of instances that were created with an initial value of 0. When releasing a semaphore, call the function with no arguments so that the counter increment is 1. </p>
+<p>Call the <code>Finalize()</code> function to explicitly destroy an instance. </p><!-- 9.7.4.1. ライトセマフォ --><h3 class="general" id="PageId_55582695">9.7.4.1. Light Semaphores </h3>
+<div class="text">
+<p>Light semaphores are synchronization objects that have the same features as standard semaphores. Light semaphores are defined using the <code>nn::os::LightSemaphore</code> class. The <code>nn::os::LightSemaphore</code> class is better than the <code>nn::os::Semaphore</code> class in most respects. The only exception is that it cannot wait for multiple synchronization objects like <code>nn::os::WaitObject::WaitAny()</code> can. We recommend the use of <code>nn::os::LightSemaphore</code> class whenever possible. There is no upper limit on how many can be created as long as there is memory available. </p>
+<p>The difference between light semaphores and standard semaphores is that light semaphores do not define a <code>TryInitialize</code> member function. The member functions of the <code>nn::os::LightSemaphore</code> class work just like the corresponding functions in the <code>nn::os::Semaphore</code> class. </p>
+</div>
+</div><!-- 9.7.5. ブロッキングキュー --><h2 class="general" id="PageId_55582696">9.7.5. Blocking Queues </h2>
+<div class="text">
+<p>Blocking queues are synchronization objects used for safely passing messages between threads. Thread execution is blocked when attempting to either insert more elements into a queue than the buffer size allows or extract an element from an empty queue. When a thread is waiting for messages from multiple other threads, blocking queues can be used to pass messages from one to many, or from many to many. These blocking queues are equivalent to the &quot;message queue&quot; feature in the NITRO, TWL, and Revolution SDKs. </p>
+<p>Two classes define blocking queues: <code>nn::os::BlockingQueue</code> and <code>nn::os::SafeBlockingQueue</code>. <code>nn::os::BlockingQueue</code> uses <code>CriticalSection</code> objects internally for synchronizing between threads, which could lead to deadlocks in situations where priorities might be inverted. If this problem is a possibility, use <code>nn::os::SafeBlockingQueue</code>, which uses mutexes to avoid such issues. The member variables and functions are the same for both classes. </p>
+<p>Generate an instance and then call the <code>Initialize</code> or <code>TryInitialize()</code> function to initialize. When initializing, specify an array of type <code>uptr</code> and the number of array elements to use as the queue buffer. </p>
+<p>Call the <code>Enqueue</code> or <code>TryEnqueue()</code> functions to add an element (of type <code>uptr</code>) to the end of the queue. If the queue is full when <code>Enqueue</code> is called, the calling thread is blocked until an element can be added to the queue. When calling <code>TryEnqueue</code>, control is returned whether or not an element was successfully added, allowing you to attempt to add an element without execution being blocked. </p>
+<p>Call the <code>Jam</code> or <code>TryJam()</code> functions to insert an element at the beginning of the queue. If the queue is full when <code>Jam</code> is called, the calling thread is blocked until an element can be added to the queue. When calling <code>TryJam</code>, control is returned regardless of whether an element was successfully added, allowing you to attempt to add an element without execution being blocked. </p>
+<p>Call the <code>Dequeue</code> or <code>TryDequeue()</code> functions to remove an element from the beginning of the queue. If the queue is empty when <code>Dequeue</code> is called, the calling thread is blocked until an element can be removed from the queue. When calling <code>TryDequeue</code>, control is returned regardless of whether an element was successfully removed, allowing you to attempt to remove an element without execution being blocked. </p>
+<p>Call the <code>GetFront</code> or <code>TryGetFront()</code> functions to get the first element in a queue without removing the element. If the queue is empty when <code>GetFront</code> is called, the calling thread is blocked until an element can be obtained from the queue (that is, until an element is added to the queue). When calling <code>TryGetFront</code>, control is returned regardless of whether an element was successfully obtained, allowing you to attempt to remove an element without execution being blocked. </p>
+<p>Call the <code>Finalize()</code> function to explicitly destroy an instance. </p>
+</div><!-- 9.7.6. ライトバリア --><h2 class="general" id="PageId_55582697">9.7.6. Light Barriers </h2>
+<div class="text">
+<p>Light barriers are synchronization objects that wait for the arrival of multiple threads. Until the number of threads specified during initialization is met, any threads that arrive early are made to wait. However, this class cannot be used to wait for the arrival of M out of N threads (M &lt; N). </p>
+<p>Light barriers are defined using the <code>nn::os::LightBarrier</code> class. You must call the <code>Initialize()</code> function on instances that were created using the constructor that has no arguments. During initialization, you specify how many threads to wait for. You can also specify the number of threads to wait for using the version of the constructor that takes arguments. There is no need to call the <code>Initialize()</code> function on instances that were created using the constructor that takes arguments. There is no upper limit on how many light barriers can be created as long as there is memory available. </p>
+<p>The <code>Await</code> member function waits for other threads to arrive. Thread execution is blocked until the number of threads specified when this function was called have arrived. </p>
+</div><!-- 9.7.7. デッドロック --><h2 class="general" id="PageId_55582698">9.7.7. Deadlocks </h2>
+<div class="text">
+<p>You must make sure to avoid deadlocking when using critical sections, mutexes, and semaphores for mutual exclusion between multiple threads. </p>
+<p>For example, assume two threads A and B, which need mutex objects X and Y to access resources. If A locks X and B locks Y, both threads A and B will be permanently blocked. This situation is known as being deadlocked. </p>
+<p>One simple method to avoid deadlocks is to have all threads that need to access resources request mutex locks in the same predetermined order. </p>
+</div>
+</div><!-- 9.8. リソースの上限 --><h1 class="general" id="PageId_55582699">9.8. Upper Limit of Resources </h1>
+<div class="text">
+<p>The number of instances that can be generated at the same time for threads, synchronous objects, and timers is restricted. </p>
+<p>The number of instances that can be generated is restricted for the following classes. </p>
+<ul>
+  <li><code>nn::os::Thread</code> class (see <a href="javascript: Guideline.viewPage('../Pages/Page_55582677.html#PageId_55582678','','9',1,1,1);">9.1. Initializing and Starting</a> through <a href="javascript: Guideline.viewPage('../Pages/Page_55582677.html#PageId_55582687','','9',1,1,1);">9.6. Thread-Local Storage</a>.) </li>
+  <li><code>nn::os::Event</code> class (see <a href="javascript: Guideline.viewPage('../Pages/Page_55582677.html#PageId_55582692','','9',1,1,1);">9.7.3. Events</a>.) </li>
+  <li><code>nn::os::Mutex</code> class (see <a href="javascript: Guideline.viewPage('../Pages/Page_55582677.html#PageId_55582691','','9',1,1,1);">9.7.2. Mutexes</a>.) </li>
+  <li><code>nn::os::Semaphore</code> class (see <a href="javascript: Guideline.viewPage('../Pages/Page_55582677.html#PageId_55582694','','9',1,1,1);">9.7.4. Semaphores</a>.) </li>
+  <li><code>nn::os::Timer</code> class (see <a href="javascript: Guideline.viewPage('../Pages/Page_55582667.html#PageId_55582670','','8',1,1,1);">8.3. Timers</a>.) </li>
+</ul>
+<p>The following sample shows the member functions that are defined to get that number of resources and the upper limit. </p><!--code002--><div class="code"><a name="AutoAnchor_55582699_code002"></a>Code 9-2. Member Functions to Get Number of Resources Used and Upper Limit </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="kt">s32</span> <span class="n">GetCurrentCount</span><span class="p">();</span>
+<span class="k">static</span> <span class="kt">s32</span> <span class="n">GetMaxCount</span><span class="p">();</span> 
+</pre>
+</div>
+<p>The <code>GetCurrentCount()</code> function returns the number of instances currently being used. </p>
+<p>The <code>GetMaxCount()</code> function returns the upper limit value for the number of instances that can be generated. </p>
+<p>Because the library and other functions begin generating these instances as soon as the application has started, further restrictions to the number of resources the application can use might occur. For more information, see 8. Upper Limit of Resources in the <i>CTR System Programming Guide</i>, and the explanations for each library. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

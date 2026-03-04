@@ -1,0 +1,319 @@
+﻿<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="Content-Style-Type" content="text/css" />
+<title>3DS Programming Manual</title>
+
+<style type="text/css">
+<!--
+body {
+/*
+    font-size           : 10pt;
+*/
+    font-weight         : normal;
+    color               : #000000;
+    margin-left         : 0px;
+}
+
+div {
+    width               : 98%;
+    white-space         : nowrap;
+}
+
+div.folderBtn {
+}
+
+span.expandBtn {
+    text-align          : left;
+    position            : absolute;
+    top                 : 50%;
+    left                : 2px;
+}
+
+div.frontpagetitle {
+    text-align          : left;
+    font-weight         : bold;
+    font-size           : 14pt;
+/*
+    font-size           : 120%;
+*/
+    color               : #8c8c8c;
+/*
+    width:              : 100px;
+*/
+}
+
+div.frontpage {
+    text-align          : left;
+    font-weight         : bold;
+    font-size           : 10pt;
+/*
+    font-size           : 83%;
+*/
+    color               : #8c8c8c;
+/*
+    width:              : 100px;
+*/
+}
+
+div.title {
+    text-align          : left;
+    font-weight         : bold;
+/*
+    font-size           : 12pt;
+*/
+    font-size           : 120%;
+    color               : #202020;
+
+    margin              : 4px;
+}
+
+div.openitem {
+    text-align          : left;
+    font-weight         : normal;
+    color               : #000000;
+    position            : relative;
+    left                : 0px;
+    display             : block;
+    margin              : 0px;
+}
+div.closeitem {
+    text-align          : left;
+    font-weight         : normal;
+    color               : #000000;
+    position            : relative;
+    left                : 0px;
+    /* JavaScriptがOFFにされている環境でも表示されるように考慮 */
+    display             : block;
+    margin              : 0px;
+}
+
+ul {
+    margin-top          : 2px;
+    margin-bottom       : 0px;
+}
+
+li {
+    margin-bottom       : 2px;
+    font-weight         : normal;
+    padding-left        : 4px;
+    list-style-image    : none;
+    list-style-position : outside;
+}
+
+li.file {
+    list-style-image    : url(img/icon_file_3ds.png);
+}
+
+li.closefolder {
+    font-weight         : bold;
+    /* JavaScriptがOFFにされている環境でも表示されるように考慮 */
+    list-style-image    : url(img/icon_folder_open_3ds.png);
+}
+
+li.openfolder {
+    font-weight         : bold;
+    list-style-image    : url(img/icon_folder_open_3ds.png);
+}
+
+div.header {
+/*
+    font-size           : 10pt;
+*/
+    font-weight         : bold;
+    border-style        : none none solid double;
+    border-width        : 0px 0px 2px 8px;
+    /* フォルダを開いたときに表示される区切り線の色はここで指定します */
+    border-color        : #dcdcdc;
+
+    /* RVLプラットフォーム系列 */
+/*
+    border-color        : #34beed;
+*/
+
+    /* TWLプラットフォーム系列 */
+/*
+    border-color        : #ff458f;
+*/
+
+    position            : relative;
+    left                : 28px;
+    margin              : 0px;
+    padding             : 2px 2px 2px 4px;
+}
+
+-->
+</style>
+
+<!-- JavaScriptの部分は書き換えないでください -->
+<script language="JavaScript">
+<!--
+function init() {
+    if (!document.getElementsByTagName) { return; }
+    var objs = document.getElementsByTagName("div");
+    for (i = 0; i < objs.length; i++) {
+        if (objs[i].className == "openitem") {
+            objs[i].style.display = "block";
+        } else
+        if (objs[i].className == "closeitem") {
+            objs[i].style.display = "none";
+        }
+    }
+    objs = document.getElementsByTagName("li");
+    for (i = 0; i < objs.length; i++) {
+        if (objs[i].className == "openfolder") {
+            objs[i].style.listStyleImage = "url(img/icon_folder_open_3ds.png)";
+        } else
+        if (objs[i].className == "closefolder") {
+            objs[i].style.listStyleImage = "url(img/icon_folder_close_3ds.png)";
+        }
+    }
+    var cnts = parent.document.getElementsByName("FPT_frame");
+    if (cnts == null) {
+        document.getElementById("expandBtn").style.display = "none";
+    }
+    if ((navigator.appName == "Netscape") && (navigator.appVersion.indexOf("5.0") != -1))
+    {
+        document.getElementById("expandBtn").style.position = "fixed";
+    }
+
+}
+
+function expand(id, objCaller) {
+    if (!document.getElementsByTagName) { return false; }
+    var obj = document.getElementById(id);
+    if (obj.style.display == "block") {
+        obj.style.display = "none";
+        objCaller.className = "closefolder";
+        objCaller.style.listStyleImage = "url(img/icon_folder_close_3ds.png)";
+    } else {
+        obj.style.display = "block";
+        objCaller.className = "openfolder";
+        objCaller.style.listStyleImage = "url(img/icon_folder_open_3ds.png)";
+    }
+    return false;
+}
+
+var visibleLR = true;
+var cntWidth = "300,*";
+
+function clickBtnLR() {
+    var cnts = parent.document.getElementsByName("FPT_frame");
+    if (cnts == null) return;
+    if (visibleLR) {
+        cntWidth = cnts[0].cols;
+        cnts[0].cols = "40,*";
+        document.getElementById("btn_lr").src = "img/icon_open_gray.png";
+        visibleLR = false;
+    } else {
+        cnts[0].cols = cntWidth;
+        document.getElementById("btn_lr").src = "img/icon_close_gray.png";
+        visibleLR = true;
+    }
+}
+
+function openAll() {
+    if (!document.getElementsByTagName) { return; }
+    var objs = document.getElementsByTagName("div");
+    for (i = 0; i < objs.length; i++) {
+        if (objs[i].className == "closeitem") {
+            objs[i].style.display = "block";
+        }
+    }
+    objs = document.getElementsByTagName("li");
+    for (i = 0; i < objs.length; i++) {
+        if (objs[i].className == "closefolder") {
+            objs[i].className = "openfolder";
+            objs[i].style.listStyleImage = "url(img/icon_folder_open_3ds.png)";
+        }
+    }
+}
+
+function closeAll() {
+    if (!document.getElementsByTagName) { return; }
+    var objs = document.getElementsByTagName("div");
+    for (i = 0; i < objs.length; i++) {
+        if (objs[i].className == "closeitem") {
+            objs[i].style.display = "none";
+        }
+    }
+    objs = document.getElementsByTagName("li");
+    for (i = 0; i < objs.length; i++) {
+        if (objs[i].className == "openfolder") {
+            objs[i].className = "closefolder";
+            objs[i].style.listStyleImage = "url(img/icon_folder_close_3ds.png)";
+        }
+    }
+}
+
+function reposition() {
+    if (navigator.appName == "Microsoft Internet Explorer")
+    {
+        var halfH = (document.body.clientHeight + document.body.clientHeight % 2) / 2;
+        var offset = document.body.scrollTop + halfH;
+        document.getElementById("expandBtn").style.top = offset + "px";
+    }
+}
+
+-->
+</script> 
+
+<base target="FPT_main" />
+</head>
+<body onLoad="init();" onScroll="reposition();" onResize="reposition();">
+
+<form name="contents" method="POST" action="#" target="_self">
+
+<div style="position: relative;">
+    <img src="img/frontpage_bnr_wii.jpg" width="280" height="68">
+        <!-- 以下はタイトル枠内での位置調整です。個別タイトルの長さに応じて位置を調整してください。 -->
+        <div class="frontpagetitle" style="position:absolute; top:15px; left:15px;">
+            3DS Programming Manual</div>
+        <!-- 共通タイトル（書き換えないでください） -->
+        <div class="frontpage" style="position:absolute; top:45px; left:15px;">Document Library</div>
+</div>
+<hr/>
+<!-- フォルダすべてを開閉するボタン（書き換えないでください） -->
+<div class="folderBtn">
+&nbsp;Contents:
+<input type="button" value="Open" onClick="openAll();" />&nbsp;
+<input type="button" value="Close" onClick="closeAll();" />
+</div>
+<hr />
+<!-- ツリー表示 -->
+<div class="openitem">
+    <ul>
+        <li class="file"><a href="../../Readme-3DS_ProgrammingManual-1_6-en.html">Readme</a></li>
+    </ul>
+
+    <ul>
+        <li class="closefolder" onClick="expand('ProgrammingManual_HTML',this);">Programming Manual (HTML) </li>
+    </ul>
+    <div class="closeitem" id="ProgrammingManual_HTML">
+        <div class="header">
+            <ul>
+                <li class="file"><a href="../ProgrammingManual/html/System/index.html">System</a></li>
+                <li class="file"><a href="../ProgrammingManual/html/BasicGraphics/index.html">Basic Graphics</a></li>
+                <li class="file"><a href="../ProgrammingManual/html/AdvancedGraphics/index.html">Advanced Graphics</a></li>
+                <li class="file"><a href="../ProgrammingManual/html/GDLibrary/index.html">GD Library</a></li>
+                <li class="file"><a href="../ProgrammingManual/html/Wireless/index.html">Wireless Communication</a></li>
+                <li class="file"><a href="../ProgrammingManual/html/FontLibrary/index.html">Font Library</a></li>
+                <li class="file"><a href="../ProgrammingManual/html/MakingApp/index.html">Creating Applications</a></li>
+                <li class="file"><a href="../ProgrammingManual/html/NFPLibrary/index.html">NFP Library</a></li>
+                <li class="file"><a href="../ProgrammingManual/html/DynamicStereoscopy/index.html">Dynamic Stereoscopic Display</a></li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+<!-- コンテンツ表示フレームの開閉ボタン（書き換えないでください） -->
+<span class="expandBtn" id="expandBtn">
+    <img class="expandBtn" id="btn_lr" src="img/icon_close_gray.png" width="16px" height="16px" onClick="clickBtnLR();">
+</span>
+
+<br />
+
+</form>
+
+</body>
+</html>

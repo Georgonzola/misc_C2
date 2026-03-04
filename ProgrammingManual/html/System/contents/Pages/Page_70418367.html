@@ -1,0 +1,388 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>12. Applets </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 12. アプレット --><div class="pagetitle" id="PageId_70418367">12. Applets </div>
+<div class="text">
+<p>This chapter describes the libraries that are required in order to use the applets provided by the 3DS system. </p>
+<p>The library provided by each applet can be used to start the applet from an application and use its features.  The system generally allocates the memory required to start applets, but some applets require that the application pass the working memory.  In addition, the application effectively stops while applets are running because they use the same CPU as the application after the operations of the called thread are stopped. </p><!-- 12.1. ライブラリアプレット --><h1 class="general" id="PageId_55582768">12.1. Library Applets </h1>
+<div class="text">
+<p>Features often used by applications are provided with 3DS as the following library applets. </p>
+<ul>
+  <li>Software Keyboard Applet </li>
+  <li>Photo Selection Applet </li>
+  <li>Mii Selection Applet </li>
+  <li>Sound Selection Applet </li>
+  <li>Error/EULA Applet </li>
+  <li>Circle Pad Pro Calibration Applet </li>
+  <li>EC Applet </li>
+  <li>Login Applet </li>
+</ul>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The Mii Selection applet is provided in the CTR Face Library package. </p>
+  </div>
+</div><!-- 12.1.1. 各ライブラリアプレットに共通する情報 --><h2 class="general" id="PageId_55582769">12.1.1. Information Common to All Library Applets </h2>
+<div class="text">
+<p>The processing required to start and return from a library applet is basically the same as that used to start and return from the HOME Menu. Likewise, while a library applet is running, there are similar restrictions on using devices such as getting key input and rendering, and only the thread that called the library applet will stop it. Try not to execute unnecessary threads while library applets are executing. When creating threads that will continue to operate even while a library applet is running, note that the library applet creates threads with the priority settings shown in the following table. Set your thread priority so that it does not affect these thread processes. </p><!--table001--><div class="table"><a name="AutoAnchor_55582769_table001"></a>Table 12-1. Priorities of Threads Created by Library Applets </div><!--@tablewidths_1.3_1_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Library Applet </p>
+      </th>
+      <th>
+        <p>Priority </p>
+      </th>
+      <th>
+        <p>Comments </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>(Common to all) </p>
+      </td>
+      <td style="text-align: center;">
+        <p>15 </p>
+      </td>
+      <td>
+        <p>Used for notifications such as sleep notifications. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Software Keyboard Applet </p>
+      </td>
+      <td style="text-align: center;">
+        <p>17 to 20 </p>
+      </td>
+      <td>
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Photo Selection Applet </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16, 18, 20, 21, 25 </p>
+      </td>
+      <td>
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Mii Selection Applet </p>
+      </td>
+      <td style="text-align: center;">
+        <p>17 </p>
+      </td>
+      <td>
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Sound Selection Applet </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16, 18 </p>
+      </td>
+      <td>
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Error/EULA Applet </p>
+      </td>
+      <td style="text-align: center;">
+        <p>17, 20 </p>
+      </td>
+      <td>
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Circle Pad Pro Calibration Applet </p>
+      </td>
+      <td style="text-align: center;">
+        <p>17 to 19 </p>
+      </td>
+      <td>
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>EC Applet </p>
+      </td>
+      <td style="text-align: center;">
+        <p>17, 22 </p>
+      </td>
+      <td>
+        <p>Used for communication and related functions. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1">Login Applet </td>
+      <td colspan="1" style="text-align: center;">17, 22 </td>
+      <td colspan="1">Used for communication and related functions. </td>
+    </tr>
+  </tbody>
+</table>
+<p>The application must support close processing when <code>nn::applet::IsExpectedToCloseApplication()</code> returns <code>true</code> after control returns to the application in the same way as it returns to the application when <code>nn::applet::WaitForStarting()</code> returns <code>true</code> while calling the function after the HOME Menu starts. However, when the POWER Button is pressed while the library applet is being displayed, the application transitions to a state where it has no rendering rights and at the same time where <code>nn::applet::IsExpectedToProcessPowerButton</code> returns <code>true</code>. If the application responds to the close request in this case, the screen refresh will halt during close processing. Please  handle the POWER Button first in your implementation. </p><!-- 12.1.1.1. ライブラリアプレットからの復帰 --><h3 class="general" id="PageId_55582770">12.1.1.1. Recovering From Library Applets </h3>
+<div class="text">
+<p>When the HOME Button, the POWER Button, or the software reset button combination (L + R + START) is pressed while a library applet is starting, the application immediately recovers and the following behavior results. </p><!--table002--><div class="table"><a name="AutoAnchor_55582770_table002"></a>Table 12-2. Behavior When Recovering From Library Applets </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Button </p>
+      </th>
+      <th>
+        <p>Behavior </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>HOME Button </p>
+      </td>
+      <td>
+        <p>Returns a value as the return code indicating that the HOME Button was pressed. After recovery, <code>nn::applet::IsExpectedToProcessHomeButton</code> returns <code>true</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>POWER Button </p>
+      </td>
+      <td>
+        <p>Returns a value as the return code indicating that the POWER Button was pressed. After recovery, the <code>nn::applet::IsExpectedToProcessPowerButton()</code> function returns <code>true</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Software Reset </p>
+      </td>
+      <td>
+        <p>Returns a value as the return code indicating that there was a software reset. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 12.1.1.2. プリロード --><h3 class="general" id="PageId_55582771">12.1.1.2. Preloading </h3>
+<div class="text">
+<p>Library applets that support preloading can perform processes such as loading in advance. As a result, you can shorten the time that the screen freezes between the function call that starts the library applet and its display on the screen. </p>
+<p>The names of the functions for preloading differ for each library applet, but they follow the same basic standards. Functions that begin the preloading process start with <code>Preload</code>. Functions that wait for preloading to complete start with <code>WaitForPreload</code>. And functions that cancel the preloading process start with <code>CancelPreload</code>. </p>
+<p>When starting a preloaded library applet, you must wait for preloading to complete before starting. Note also that if you call a function that waits for completing without having first called a function that begins preloading, control never returns. However, this caution applies when both function calls take place on one thread. If the waiting-for-completion thread is different from the thread that begins preloading, control returns even if the order of the calls is reversed. Displaying the HOME Menu using <code>nn::applet::ProcessHomeButton</code> cancels preloading. If you navigate to the HOME Menu between calls to <code>Preload</code> and <code>WaitForPreload</code>, control does not return from <code>WaitForPreload</code>. </p>
+<p>You cannot preload multiple library applets at the same time. To start a library applet other than one you have preloaded, you must first cancel the preload. Otherwise, after a library applet is started the preload is released, so there is no need to cancel the preload after recovery from a library applet. </p>
+</div>
+</div><!-- 12.1.2. ソフトウェアキーボードアプレット --><h2 class="general" id="PageId_55582772">12.1.2. Software Keyboard Applet </h2>
+<div class="text">
+<p>This library applet is called when an application requires text input from the user, such as for a user name or password. It displays a software keyboard on the lower screen. It includes several features such as entering passwords, restricting the number and type of characters that can be entered, and filtering prohibited words. On the upper screen, you can darken or continue displaying the application screen that is displayed when the software keyboard was started. </p>
+<p>To use this library applet, you must include the <code>nn/swkbd.h</code> header file and add the <code>libnn_swkbd</code> library file. </p>
+<p>Parameters passed when starting the library applet are defined by the <code>nn::swkbd::Parameter</code> data structure. Detailed operational settings are made with the config (<code>nn::swkbd::Config</code>) member of parameters. However, initialization is required before configuration. </p><!--code001--><div class="code"><a name="AutoAnchor_55582772_code001"></a>Code 12-1. Initializing Software Keyboard Operational Settings </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::swkbd::</span><span class="n">InitializeConfig</span><span class="p">(</span><span class="nn">nn::swkbd::</span><span class="n">Config</span><span class="o">*</span> <span class="n">pConfig</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>Config</code> structure passed in <code><em>pConfig</em></code> is initialized to the default settings. For operational settings that can be made in members of the <code>Config</code> structure, see the <i>Applet Specifications</i>. </p>
+<p>The application must allocate work memory for this library applet. The size of the work memory required differs depending on the operational settings, and can be obtained using the <code>nn::swkbd::GetSharedMemorySize()</code> function. </p><!--code002--><div class="code"><a name="AutoAnchor_55582772_code002"></a>Code 12-2. Getting the Work Memory Size for the Software Keyboard </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::swkbd::</span><span class="n">GetSharedMemorySize</span><span class="p">(</span>
+                <span class="k">const</span> <span class="nn">nn::swkbd::</span><span class="n">Config</span><span class="o">*</span> <span class="n">pConfig</span><span class="p">,</span>
+                <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pInitialStatusData</span> <span class="o">=</span> <span class="nb">DELETEME</span><span class="p">,</span>
+                <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pInitialLearningData</span> <span class="o">=</span> <span class="nb">DELETEME</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Pass a pointer to the <code>Config</code> structure used to make operational settings in <code><em>pConfig</em></code>. </p>
+<p>If the operational settings of the software keyboard being used the last time it was run have been saved, you can restore that previous state by passing the start address for that data in <code><em>pInitialStatusData</em></code>. If this data does not need to be restored or it was not saved, specify <code>NULL</code>. </p>
+<p>If training data for predictive text input has been saved with the operational settings of the software keyboard that were used the last time it was run, the training state last in effect can be restored by passing the start address for that data in <code><em>pInitialLearningData</em></code>. If this data does not need to be restored or it was not saved, specify <code>NULL</code>. </p>
+<p>The start address of work memory must be allocated with <code>nn::swkbd::MEMORY_ALIGNMENT</code> (4096-byte) alignment and its size must be a multiple of <code>nn::swkbd::MEMORY_UNITSIZE</code> (4096 bytes). <b>Memory allocated from device memory must not be specified for the work memory.</b> </p>
+<p>After parameters have been set and work memory allocated, you can start the software keyboard using the <code>nn::swkbd::StartKeyboardApplet()</code> function. </p><!--code003--><div class="code"><a name="AutoAnchor_55582772_code003"></a>Code 12-3. Starting the Software Keyboard Applet </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::swkbd::</span><span class="n">StartKeyboardApplet</span><span class="p">(</span>
+                <span class="nn">nn::applet::</span><span class="n">AppletWakeupState</span><span class="o">*</span> <span class="n">pWakeupState</span><span class="p">,</span>
+                <span class="nn">nn::swkbd::</span><span class="n">Parameter</span><span class="o">*</span> <span class="n">pParameter</span><span class="p">,</span>
+                <span class="kt">void</span><span class="o">*</span> <span class="n">pSharedMemoryAddr</span><span class="p">,</span>
+                <span class="kt">size_t</span> <span class="n">sharedMemorySize</span><span class="p">,</span>
+                <span class="k">const</span> <span class="kt">wchar_t</span><span class="o">*</span> <span class="n">pInitialInputText</span> <span class="o">=</span> <span class="nb">DELETEME</span><span class="p">,</span>
+                <span class="k">const</span> <span class="nn">nn::swkbd::</span><span class="n">UserWord</span><span class="o">*</span> <span class="n">pUserWordArray</span> <span class="o">=</span> <span class="nb">DELETEME</span><span class="p">,</span>
+                <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pInitialStatusData</span> <span class="o">=</span> <span class="nb">DELETEME</span><span class="p">,</span>
+                <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pInitialLearningData</span> <span class="o">=</span> <span class="nb">DELETEME</span>
+                <span class="nn">nn::applet::</span><span class="n">AppTextCheckCallback</span> <span class="n">callback</span> <span class="o">=</span> <span class="nb">DELETEME</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In <code><em>pParameter</em></code>, specify a pointer to the <code>Parameter</code> structure, which has the <code>Config</code> structure used to configure operational settings as one of its members. Information such as the input text string is stored in the structure specified by this argument. </p>
+<p>Specify the start address and size of work memory in <code><em>pSharedMemoryAddr</em></code> and <code><em>PSharedMemorySize</em></code>. </p>
+<p>If a UTF-16LE text string that is not <code>NULL</code> is passed in <code><em>pInitialInputText</em></code>, the software keyboard is run with the specified text string set in the input field. </p>
+<p>In <code><em>pUserWordArray</em></code>, specify an array of words to register in the user dictionary. </p>
+<p>Specify the same value obtained for the work memory size in <code><em>pInitialStatusData</em></code> and <code><em>pInitialLearningData</em></code>. </p>
+<p>In <code><em>callback</em></code>, specify the callback function to use when the application is checking an input string. When the application does not perform a check due to its operation settings, this argument is ignored. </p>
+<p>Startup fails if the return value of this function is <code>false</code>. Startup succeeds if the return value is <code>true</code>. </p>
+<p>The software keyboard thread operates at a priority between 17 and 20. So even while the software keyboard is running, attention must be paid to the priority settings of threads that continue to operate. </p>
+</div><!-- 12.1.3. 写真選択アプレット --><h2 class="general" id="PageId_55582773">12.1.3. Photo Selection Applet </h2>
+<div class="text">
+<p>This library applet is used to select the data for one photo from among those registered in the Nintendo 3DS camera album for use by the application. You can specify extraction conditions such as the capture time and type when starting the applet. You can also filter the data to be listed. Note that the applet can only select photos that are saved on an SD card. </p>
+<p>To use this library applet, you must include the <code>nn/phtsel.h</code> header file and add the <code>libnn_phtsel</code> library file. </p>
+<p>Parameters to be passed when this library applet is started are defined in the <code>nn::phtsel::Parameter</code> structure. Basic operational settings are made in the <code>m_config</code> member (<code>nn::phtsel::Config</code> structure). Detailed settings such as extraction conditions are made in the <code>m_input</code> member (<code>nn::phtsel::PhtselInput</code> structure). The execution result is stored in the <code>m_output</code> member (<code>nn::phtself::PhtselOutput</code> structure). For the available settings and other information, see the sample demo. </p>
+<p>The application must allocate work memory when the applet background displays images captured by the application. The size required by work memory can be obtained using the <code>nn::phtsel::GetWorkBufferSize()</code> function. </p><!--code004--><div class="code"><a name="AutoAnchor_55582773_code004"></a>Code 12-4. Getting the Work Memory Size for Photo Selections </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">size_t</span> <span class="nn">nn::phtsel::</span><span class="n">GetWorkBufferSize</span><span class="p">();</span> 
+</pre>
+</div>
+<p>The start address of work memory must be allocated with 4096-byte alignment and its size must be a multiple of 4096 bytes. <strong>Memory allocated from device memory must not be specified for the work memory.</strong> </p>
+<p>After the parameters have been set and the work memory allocated, you can start the photo selection library applet using the <code>nn::phtsel::StartPhtsel()</code> function. Call the <code>nn::phtsel::StartPhtselNoCapture()</code> function if the applet background does not display images captured by the application. </p><!--code005--><div class="code"><a name="AutoAnchor_55582773_code005"></a>Code 12-5. Starting the Photo Selection Library Applet </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::applet::</span><span class="n">AppletWakeupState</span> <span class="nn">nn::phtsel::</span><span class="n">StartPhtsel</span><span class="p">(</span>
+                <span class="nn">nn::phtsel::</span><span class="n">Parameter</span><span class="o">*</span> <span class="n">pParameter</span><span class="p">,</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pWorkBuffer</span><span class="p">);</span>
+<span class="nn">nn::applet::</span><span class="n">AppletWakeupState</span> <span class="nn">nn::phtsel::</span><span class="n">StartPhtselNoCapture</span><span class="p">(</span>
+                <span class="nn">nn::phtsel::</span><span class="n">Parameter</span><span class="o">*</span> <span class="n">pParameter</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In <code><em>pParameter</em></code>, specify the pointer to the <code>Parameter</code> structure for which settings were performed. Specify the start address of work memory in <code><em>pWorkBuffer</em></code>. </p>
+<p>Execution results are stored in the <code>m_output</code> member of <code><em>pParameter</em></code> upon return to the application. </p>
+</div><!-- 12.1.4. Mii 選択アプレット --><h2 class="general" id="PageId_55582774">12.1.4. Mii Selection Applet </h2>
+<div class="text">
+<p>This library applet is called when using Mii characters in an application to select from among registered Mii characters. You can select only one registered Mii or one guest Mii. (Six are available by default.) You can also select whether to display a list of guest Mii characters and whether to display the operating screen in the upper or lower screen. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>To use the Mii Selection applet from inside your application, you must use the CTR Face Library (middleware). </p>
+    <p>For instructions on using this library, see the CTR Face Library documentation. </p>
+  </div>
+</div>
+</div><!-- 12.1.5. 音声選択アプレット --><h2 class="general" id="PageId_55582775">12.1.5. Sound Selection Applet </h2>
+<div class="text">
+<p>This library applet is called when selecting sound data recorded using Nintendo 3DS Sound for a sound to be used, such as an application sound effect. Only one instance of sound data can be selected. This applet cannot be used to record sounds, sort data, delete data, or otherwise manipulate data. Note that the applet can only select sound data that is saved on an SD card. </p>
+<p>To use this library applet, you must include the header file (<code>nn/voicesel.h</code>) and add the library file (<code>libnn_voicesel</code>). </p>
+<p>The <code>nn::voicesel::Parameter</code> structure defines the parameters to pass into the library applet when starting it. Use the parameter's <code>config</code> member (<code>nn::voicesel::Config</code> structure) to configure basic operations, and the input member (<code>nn::voicesel::Input</code> structure) to configure advanced features, such as extraction conditions. The results are stored in the <code>output</code> member (<code>nn::voicesel::Output</code> structure). For the available settings and other information, see the sample demo. </p>
+<p>After you are finished configuring the parameters, you can start the sound selection library applet by calling <code>nn::voicesel::StartVoiceSel</code>. </p><!--code006--><div class="code"><a name="AutoAnchor_55582775_code006"></a>Code 12-6. Starting the Sound Selection Applet </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::applet::</span><span class="n">AppletWakeupState</span> <span class="nn">nn::voicesel::</span><span class="n">StartVoiceSel</span><span class="p">(</span>
+                <span class="nn">nn::voicesel::</span><span class="n">Parameter</span><span class="o">*</span> <span class="n">pParameter</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In <code><em>pParameter</em></code>, specify the pointer to the <code>Parameter</code> structure for which settings were performed. </p>
+<p>When control returns to the application, <code><em>pParameter</em></code> 's <code>output</code> member will store the results of execution. </p>
+</div><!-- 12.1.6. エラー・EULA アプレット --><h2 class="general" id="PageId_55582776">12.1.6. Error/EULA Applet </h2>
+<div class="text">
+<p>When using wireless-based communication features such as StreetPass, you must check the EULA (the licensing agreement related to Nintendo 3DS network services) and gain the consent of the user. If an application that uses these communication features has not confirmed that the user has agreed to the latest EULA and gained the user&rsquo;s consent, you can use this library applet to display the EULA and get consent. Acceptance of the EULA is required in order to use communication features, but applications are not required to display the EULA. If the application does not display the EULA, display an error at the time of communication and guide the user to System Settings. </p>
+<p>Not only does this library applet display the EULA, it can also display error messages. As long as infrastructure communication-related libraries (such as AC and FRIENDS) are being used, the correct corresponding error message is displayed when an error code is passed to the applet. You can also display proprietary error messages from the application. </p>
+<p>To use this library applet, you must include the <code>nn/erreula.h</code> header file and add the <code>libnn_erreula</code> library file. </p>
+<p>Parameters to be passed when this library applet is started are defined in the <code>nn::erreula::Parameter</code> structure. Error codes, error messages, and operational settings are made in the <code>config</code> member (<code>nn::erreula::Config</code> structure). Be sure to configure the setting after initializing with the <code>nn::erreula::InitializeConfig()</code> function. For more information about parameter settings, see the <i>Applet Specifications</i> and sample demos. </p>
+<p>After you set the parameters and allocate the work memory, you can start the Error/EULA applet using the <code>nn::erreula::StartErrEulaApplet()</code> function. </p><!--code007--><div class="code"><a name="AutoAnchor_55582776_code007"></a>Code 12-7. Starting the Error/EULA Applet </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::erreula::</span><span class="n">StartErrEulaApplet</span><span class="p">(</span>
+                <span class="nn">nn::applet::</span><span class="n">AppletWakeupState</span><span class="o">*</span> <span class="n">pWakeupState</span><span class="p">,</span>
+                <span class="nn">nn::erreula::</span><span class="n">Parameter</span><span class="o">*</span> <span class="n">pParameter</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In <code><em>pParameter</em></code>, specify the pointer to the <code>Parameter</code> structure for which settings were performed. </p>
+<p>If the EULA display is made by the setting, the agreement sequence of the Network Services Agreement is displayed and the result of agreement or disagreement to the Network Services Agreement is returned to the application. </p>
+<p>All of the infrastructure communication features associated with the application, and StreetPass communication, return the EULA disagreement error if the user does not agree to the Network Services Agreement in the version that the application requires. NEX login, registration of download tasks, creation of StreetPass box, etc., will all be subject to the agreement. The version of the Network Services Agreement that requires an agreement will automatically be embedded in ROM. Be sure to confirm whether the Network Services Agreement is required with the <code>nn::cfg::IsAgreedEula()</code> function, and call back this applet if the agreement is not accepted. Only when the applet is called back in the state of not agreeing to the Network Services Agreement, will &quot;EULA agreement&quot; or &quot;EULA disagreement&quot; be returned correctly. </p>
+</div><!-- 12.1.7. 拡張スライドパッド補正アプレット --><h2 class="general" id="PageId_55582777">12.1.7. Circle Pad Pro Calibration Applet </h2>
+<div class="text">
+<p>This library applet is used for calibrating the feel of controls on the Right Circle Pad installed in the Circle Pad Pro. Applications supporting the Circle Pad Pro must provide a start scene for this applet so that users can calibrate the feel of controls on the Right Circle Pad. </p>
+<div class="platform_3DS platform_SNAKE">
+  <div class="notice">
+    <div class="notice_left"><b>Note:</b> </div>
+    <div class="notice_right">
+      <p>The C Stick on SNAKE functions like the Right Circle Pad on a permanently connected Circle Pad Pro. If an application running on SNAKE calls the Circle Pad Pro Calibration Applet, a message describing how to calibrate the C Stick is displayed. </p>
+    </div>
+  </div>
+</div>
+<p>To use this library applet, you must include the header file (<code>nn/extrapad.h</code>). In addition, if you are using CTR-SDK 11.3.x or earlier, you must also add the library file (<code>libnn_extrapad</code>). </p>
+<p>The parameter passed when the library applet is started is defined by the <code>nn::extrapad::Parameter</code> structure. Operating settings are performed in the <code><i>config</i></code> parameter member variables (<code>nn::extrapad::Config</code> structure). Always perform initialization with the <code>nn::extrapad::InitializeConfig()</code> function before performing settings for whether to support the HOME Button and software reset. </p>
+<p>When parameter setting procedures are complete, you can start the library applet with the <code>nn::extrapad::StartExtraPadApplet()</code> function. </p><!--code008--><div class="code"><a name="AutoAnchor_55582777_code008"></a>Code 12-8. Starting the Circle Pad Pro Calibration Applet </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::extrapad::</span><span class="n">StartExtraPadApplet</span><span class="p">(</span>
+                <span class="nn">nn::applet::</span><span class="n">AppletWakeupState</span><span class="o">*</span> <span class="n">pWakeupState</span><span class="p">,</span>
+                <span class="nn">nn::extrapad::</span><span class="n">Parameter</span><span class="o">*</span> <span class="n">pParameter</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In <code><em>pParameter</em></code>, specify the pointer to the <code>Parameter</code> structure for which settings were performed. </p>
+</div><!-- 12.1.8. EC アプレット --><h2 class="general" id="PageId_55582778">12.1.8. EC Applet </h2>
+<div class="text">
+<p>The EC applet is a library applet for purchasing and managing downloadable content and service items. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>For more information about EC features, see the <i>CTR-SDK API Reference</i>. </p>
+  </div>
+</div>
+</div><!-- 12.1.9. ログインアプレット --><h2 class="general" id="PageId_97485649">12.1.9. Login Applet </h2>
+<div class="text">
+<p>This library applet communicates with the account server, working on behalf of the application to authenticate the account and get various service tokens and the like. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For more information about the login applet, see the <i>3DS Programming Manual: Wireless Communication</i>. </p>
+  </div>
+</div>
+</div>
+</div><!-- 12.2. システムアプレット --><h1 class="general" id="PageId_71303276">12.2. System Applets </h1>
+<div class="text">
+<p>A system applet is generally an applet that is started from the HOME Menu, but libraries are provided to start and use the applets from an application.  The processing required to start and return from a system applet from an application is basically the same as that used to start and return from the HOME Menu. </p><!-- 12.2.1. インターネットブラウザーアプレット --><h2 class="general" id="PageId_55582793">12.2.1. Internet Browser Applet </h2>
+<div class="text">
+<p>The WEBBRS library allows you to start the built-in Internet browser by specifying a URL from an application. The startup method is similar to that of a library applet, but it differs in that closing the Internet browser that was started results in returning to the HOME Menu with the application suspended. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Depending on which system updates have been applied, there may be systems that do not have the Internet browser installed. For this reason, you must check whether the Internet browser is installed on the system before starting it. </p>
+  </div>
+</div>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>For more information about the WEBBRS library, see the <i>CTR-SDK API Reference</i>. </p>
+  </div>
+</div>
+</div><!-- 12.2.2. Miiverse アプリ、投稿アプリ --><h2 class="general" id="PageId_68586017">12.2.2. Miiverse Application and Post App </h2>
+<div class="text">
+<p>The OLV library enables the use of Miiverse features in an application. This makes it possible to start the Miiverse application or Post app and receive post data from within an application. These are referred to as &quot;applications&quot; but are actually included with the system applets. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>&nbsp;For more information about the OLV library, see the <i>CTR-SDK API Reference</i>. </p>
+  </div>
+</div><!-- 12.2.2.1. Miiverse 投稿ページからのアプリケーション起動 --><h3 class="general" id="PageId_70405380">12.2.2.1. Starting an Application From the Miiverse Post Page </h3>
+<div class="text">
+<p>Applications can be started from a post in Miiverse. </p>
+<p>The application must be configured as follows to enable this feature. </p>
+<ul>
+  <li>Specify <code>EnableMiiverseJumpArgs:True</code> in the BSF file. </li>
+  <li>Specify <code>FLAG_APP_STARTABLE</code> flag with the <code>nn::olv::UploadPostDataByPostApp()</code> function when posting. </li>
+</ul>
+<p><strong>Operation in the Miiverse Application</strong></p>
+<p>When you view a post with this flag set in the Miiverse application, a <b>Launch</b> button appears in the post. Any user who owns the application can use this button to start it. Users who do not own the application can view the post but cannot start the application. </p>
+<p><a name="Anchor_70405380_@figure001"></a></p>
+<div class="figure"><a name="AutoAnchor_70405380_figure001"></a>Figure 12-1. Starting an Application From the Post Page </div><!--@keyword:Miiverse投稿アプリ Miiverse 投稿 投稿アプリ--><p><img src="../Attachments/Attach_70405380/79200286.png" alt="Miiverse Post App Miiverse Post Post App " /></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

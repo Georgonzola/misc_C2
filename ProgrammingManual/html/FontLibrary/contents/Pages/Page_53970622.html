@@ -1,0 +1,846 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>5. Creating Fonts</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 5. フォントの作成 -->
+<div class="pagetitle" id="PageId_53970622">5. Creating Fonts</div>
+<div class="text">
+<p>Font resources used by the Font library can be created using <CODE>ctr_FontConverter</CODE> (or the command-line version <CODE>ctr_FontConverterConsole</CODE>) from fonts installed on a PC or from image data.</p>
+<div class="warning">
+  <div class="warning_left"><B>Warning:</B></div>
+  <div class="warning_right">
+    <p>CTR-SDK does not include a license to any font.</p>
+    <p>The <CODE>ctr_FontConverter</CODE> program uses fonts installed on a PC or image data to create font resources for the display of text using the font library. However, a license to use these fonts is needed to sell software that uses these fonts. You must always obtain all the appropriate licenses for each of your software titles.</p>
+  </div>
+</div>
+<p>Not only can <CODE>ctr_FontConverter</CODE> create font resources, but it also can output fonts as image data. The possible image data formats are BMP format and TGA format. Image data in these formats can be used to create font resources. In other words, you can output image data, revise or tweak it, and recreate the font resource from that data, and you can combine image data to create a font resource that contains multiple fonts.</p>
+
+<!-- 5.1. 作成に利用するファイル -->
+<h1 class="general" id="PageId_53970623">5.1. Files Used to Create Font Resources</h1>
+<div class="text">
+<p>The following files are used when <CODE>ctr_FontConverter</CODE> creates font resources.</p>
+<ul>
+  <li>Character filter files</li>
+  <li>Glyph group files</li>
+  <li>Character order files</li>
+</ul>
+<p>These files are all written in XML (eXtensible Markup Language), and generally share a common structure.</p>
+
+<!-- 5.1.1. 共通する構造 -->
+<h2 class="general" id="PageId_53970624">5.1.1. Common Structures</h2>
+<div class="text">
+<p>Although the name of the root element is different in the three types of files, each file has a common structure that contains the version attribute, the head element, and the body element. Although the structure of the head element is common among the files, the structure of the body element differs for each of the files.</p>
+<p>Table 5-1 below lists the elements in the common portions. The elements and attributes indicated in <B>bold</B> are required.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970624_table001"></a>Table 5-1. Elements in the Common Portions of the XML Files</div>
+<!--@tablewidths_1.5_2.5_6-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Element</th>
+      <th>
+        <p>Elements It May Contain (Top Cell)</p>
+        <p>Attributes (Bottom Cell)</p>
+      </th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>Root element</strong>
+      </td>
+      <td>HEAD, BODY</td>
+      <td rowspan="2">
+        <p>For the root element, the name of the element is different in each file.</p>
+        <p>The elements it may contain and its attributes are common to all files.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>version</strong>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">HEAD</td>
+      <td>CREATE, TITLE, COMMENT, GENERATOR</td>
+      <td rowspan="2">
+        <p>Contains the information describing the file itself (the header).</p>
+        <p>This element has a common structure in all files.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">CREATE</td>
+      <td>None.</td>
+      <td rowspan="2">
+        <p>Contains information set when the file was created.</p>
+        <p>The <B>user</B> attribute contains the user name on the PC where the file was created. The <B>host </B>attribute contains the name of the PC. The <B>date</B> attribute contains the file creation date and time in ISO 8601 extended format.</p>
+        <p>The <B>source </B>attribute contains the filename of the source data file if a source data file exists.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>user, host, date, source</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><CODE>TITLE</CODE></td>
+      <td>None.</td>
+      <td rowspan="2">
+        <p>Contains the title of the file.</p>
+        <p>This title is sometimes displayed as a selectable item in the GUI version of <CODE>ctr_FontConverter</CODE>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">COMMENT</td>
+      <td>None.</td>
+      <td rowspan="2">Contains comments from the creator of the file.</td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">GENERATOR</td>
+      <td>None.</td>
+      <td rowspan="2">
+        <p>Contains information about the application that created the file.</p>
+        <p>The <B>name</B> attribute contains a string that identifies the application.The <B>version</B> attribute contains the application version string.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>
+          name, version</p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>body</strong>
+      </td>
+      <td>Depends on the file</td>
+      <td rowspan="2">Contains information comprising the body of the file.</td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+  </tbody>
+</table>
+<p>Figure 5-4 illustrates the hierarchy of elements.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970624_figure001"></a>Figure 5-1. Hierarchy of Elements in the Common Portions of the XML Files</div>
+<!--@keyword:要素 属性 最上位の要素 version head create user host date source title comment generator name body-->
+<p>
+  <img src="../Attachments/Attach_53970624/54821511.png" width="600" alt="Element Attribute Uppermost element version head create user host date source title comment generator name body" />
+</p>
+</div>
+
+<!-- 5.1.2. 文字フィルタファイル -->
+<h2 class="general" id="PageId_53970625">5.1.2. Character Filter Files</h2>
+<div class="text">
+<p>The character filter file (extension <CODE>.xllt</CODE>) is used for the creation of a compact font resource that contains only the required characters. When the font resource is converted into a font, it is possible to suppress the output of all characters except those specified in this file. This file is unnecessary when all characters contained in the pre-conversion data are to be included in the font.</p>
+<p>The root element is LETTER-LIST and <CODE>1.0</CODE> is stored in the <B>version</B> attribute. The BODY element contains only one element: letter.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970625_table001"></a>Table 5-2. Elements in the Character Filter File (Excluding the Common Portions)</div>
+<!--@tablewidths_1.5_2.5_6-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Element</th>
+      <th>
+        <p>Elements It May Contain (Top Cell)</p>
+        <p>Attributes (Bottom Cell)</p>
+      </th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>LETTER-LIST</strong>
+      </td>
+      <td>HEAD, BODY</td>
+      <td rowspan="2">
+        <p>The root element.</p>
+        <p>The <B>version</B> attribute contains <CODE>1.0</CODE>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>version</strong>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>BODY</strong>
+      </td>
+      <td>
+        <strong>LETTER</strong>
+      </td>
+      <td rowspan="2">
+        <p>Contains information comprising the body of the file.</p>
+        <p>The only element it can contain is the single element LETTER.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>LETTER</strong>
+      </td>
+      <td>None.</td>
+      <td rowspan="2">
+        <p>Defines the characters to output.</p>
+        <p>The characters to output are specified by directly coding those characters. However, white-space characters (half-width spaces and tab characters) are ignored, and the half-width space is always included in the conversion results.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+  </tbody>
+</table>
+<p>Figure 5-4 illustrates the hierarchy of elements.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970625_figure001"></a>Figure 5-2. Hierarchy of Elements in the Character Filter File</div>
+<!--@keyword:要素 属性 letter-list version head body letter-->
+<p>
+  <img src="../Attachments/Attach_53970625/54821514.png" width="600" alt="Element Attribute letter-list version head body letter" />
+</p>
+<p>The code below is the content of a sample character filter file (<CODE>sample.xllt</CODE>).</p>
+<!--code001-->
+<div class="code">
+  <a name="AutoAnchor_53970625_code001"></a>Code 5-1. Sample Character Filter File (sample.xllt)</div>
+<div class="code_block">
+  <pre class="code"><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; ?&gt;</span>
+<span class="cp">&lt;!DOCTYPE letter-list SYSTEM &quot;letter-list.dtd&quot;&gt;</span>
+<span class="nt">&lt;letter-list</span> <span class="na">version=</span><span class="s">&quot;1.0&quot;</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;head&gt;</span>
+        <span class="nt">&lt;create</span> <span class="na">user=</span><span class="s">&quot;sample&quot;</span> <span class="na">date=</span><span class="s">&quot;2005-02-18T10:51:13&quot;</span> <span class="nt">/&gt;</span>
+        <span class="nt">&lt;title&gt;</span>XLLT Sample<span class="nt">&lt;/title&gt;</span>
+        <span class="nt">&lt;comment&gt;</span>Sample Character Filter File<span class="nt">&lt;/comment&gt;</span>
+    <span class="nt">&lt;/head&gt;</span>
+    <span class="nt">&lt;body&gt;</span>
+        <span class="nt">&lt;letter&gt;</span>
+            FontConverter
+            あいうえかきくけ
+            任天堂
+        <span class="nt">&lt;/letter&gt;</span>
+    <span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/letter-list&gt;</span>
+</pre>
+</div>
+</div>
+
+<!-- 5.1.3. グリフグループファイル -->
+<h2 class="general" id="PageId_53970626">5.1.3. Glyph Group Files</h2>
+<div class="text">
+<p>The glyph group file (extension <CODE>.xggp</CODE>) is used for the creation of archived fonts (compressed fonts). By specifying a group set (or specifying a file using the command argument <CODE>&ndash;op</CODE> in the command-line version), you can create a font resource containing the group information set in this file.</p>
+<p>The root element is GLYPH-GROUPS and <CODE>1.0</CODE> is stored in the version attribute. The BODY element contains only one element: letter.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970626_table001"></a>Table 5-3. Elements in the Glyph Group File (Excluding the Common Portions)</div>
+<!--@tablewidths_1.5_2.5_6-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Element</th>
+      <th>
+        <p>Elements It May Contain (Top Cell)</p>
+        <p>Attributes (Bottom Cell)</p>
+      </th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>GLYPH-GROUPS</strong>
+      </td>
+      <td>HEAD, BODY</td>
+      <td rowspan="2">
+        <p>The root element.</p>
+        <p>The <B>version</B> attribute contains <CODE>1.0</CODE>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>version</strong>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>BODY</strong>
+      </td>
+      <td>
+        <strong>GROUP</strong>
+      </td>
+      <td rowspan="2">
+        <p>Contains information comprising the body of the file.</p>
+        <p>The only element it may contain is the single element group.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>GROUP</strong>
+      </td>
+      <td>SP, GROUP</td>
+      <td rowspan="2">
+        <p>Defines the glyph group.</p>
+        <p>The enumerated characters are contained in a glyph group having the name specified in the <B>name</B> attribute. Multiple group elements can be nested in a GROUP element.</p>
+        <p>The only characters that can be used in the <B>name</B> attribute are the half-width alphanumeric characters (0&ndash;9, a&ndash;z, A&ndash;Z) and the underscore character (_). Within the same file, all GROUP elements must have unique <B>name</B> attributes.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>name</strong>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">SP</td>
+      <td>None.</td>
+      <td rowspan="2">Half-width spaces coded directly within GROUP elements are ignored, so this element is used to specify the half-width space within GROUP elements.</td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+  </tbody>
+</table>
+<p>Figure 5-4 illustrates the hierarchy of elements.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970626_figure001"></a>Figure 5-3. Hierarchy of Elements in the Glyph Group File</div>
+<!--@keyword:要素 属性 glyph-groups version head body group name sp group （複数の入れ子が可能）-->
+<p>
+  <img src="../Attachments/Attach_53970626/54821517.png" width="600" alt="Element attribute glyph-groups version head body group name sp group  (can be nested multiple times)" />
+</p>
+<p>The code below is excerpted from a sample glyph group file (<CODE>sample.xggp</CODE>).</p>
+<!--code001-->
+<div class="code">
+  <a name="AutoAnchor_53970626_code001"></a>Code 5-2. Sample Glyph Group File (sample.xggp)</div>
+<div class="code_block">
+  <pre class="code"><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; ?&gt;</span>
+<span class="cp">&lt;!DOCTYPE glyph-groups SYSTEM &quot;glyph-groups.dtd&quot;&gt;</span>
+<span class="nt">&lt;glyph-groups</span> <span class="na">version=</span><span class="s">&quot;1.0&quot;</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;head&gt;</span>
+        <span class="nt">&lt;create</span> <span class="na">user=</span><span class="s">&quot;sample&quot;</span> <span class="na">date=</span><span class="s">&quot;2006-09-05T14:50:23&quot;</span> <span class="nt">/&gt;</span>
+        <span class="nt">&lt;title&gt;</span>sample<span class="nt">&lt;/title&gt;</span>
+    <span class="nt">&lt;/head&gt;</span>
+    <span class="nt">&lt;body&gt;</span>
+        <span class="nt">&lt;group</span> <span class="na">name=</span><span class="s">&quot;all&quot;</span><span class="nt">&gt;</span>
+            <span class="nt">&lt;group</span> <span class="na">name=</span><span class="s">&quot;ascii&quot;</span><span class="nt">&gt;</span>
+                <span class="nt">&lt;sp/&gt;</span> ! &quot; # $ % <span class="err">&amp;</span> ' ( ) * + , - . /
+                (omitted)
+                p q r s t u v w x y z { | } ~
+            <span class="nt">&lt;/group&gt;</span>
+            <span class="nt">&lt;group</span> <span class="na">name=</span><span class="s">&quot;european&quot;</span><span class="nt">&gt;</span>
+                € &sbquo; ƒ &bdquo; ... &dagger; &Dagger;
+                &circ; &permil; &Scaron; &lsaquo; &OElig; Ž
+                (omitted)
+            <span class="nt">&lt;/group&gt;</span>
+        (omitted)
+        <span class="nt">&lt;/group&gt;</span>
+    <span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/glyph-groups&gt;</span>
+</pre>
+</div>
+</div>
+
+<!-- 5.1.4. 文字順序ファイル -->
+<h2 class="general" id="PageId_53970627">5.1.4. Character Order Files</h2>
+<div class="text">
+<p>The character order file (extension <CODE>.xlor</CODE>) is necessary when creating a font resource from image data or when outputting a font as image data. When used for input of image data, the order of the characters rendered in the image data must match the order of characters set in this file. When used for output of image data, the characters are rendered in the order set in this file, so this file also serves as a filter.</p>
+<p>The root element is LETTER-ORDER and <CODE>1.0</CODE> or <CODE>1.1</CODE> is stored in the version attribute. The BODY element contains the AREA and ORDER elements.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970627_table001"></a>Table 5-4. Elements in the Character Order File (Excluding the Common Portions)</div>
+<!--@tablewidths_1.5_2.5_6-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Element</th>
+      <th>
+        <p>Elements It May Contain (Top Cell)</p>
+        <p>Attributes (Bottom Cell)</p>
+      </th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>LETTER-ORDER</strong>
+      </td>
+      <td>HEAD, BODY</td>
+      <td rowspan="2">
+        <p>The root element.</p>
+        <p>The <B>version</B> attribute contains <CODE>1.0</CODE>.</p>
+        <p>If <CODE>1.0</CODE> is specified as the version attribute, no error results if multiple characters that have the same character code are coded within the ORDER element. However, if multiple glyphs that have the same character code are present, the first-coded glyph among them is used. Accordingly, edits to the other glyph images might not be reflected in the font resource. If <CODE>1.1</CODE> is specified as the <B>version</B> attribute, an error results if multiple characters that have the same character code are coded within the ORDER element, so we normally recommend that <CODE>1.1</CODE> be specified.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <strong>version</strong>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>body</strong>
+      </td>
+      <td>AREA, ORDER</td>
+      <td rowspan="2">
+        <p>Contains information comprising the body of the file.</p>
+        <p>It can contain the AREA element and the ORDER element.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>None.</p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">AREA</td>
+      <td>None.</td>
+      <td rowspan="2">
+        <p>Defines the font image contained in the image data using the number of characters in the horizontal and vertical directions.</p>
+        <p>The <B>width</B> attribute defines the number of characters in the horizontal direction. If this attribute is omitted, the default is <CODE>16</CODE>.</p>
+        <p>The <B>height</B> attribute defines the number of characters in the vertical direction. If this attribute is omitted, the default is a value sufficient to output all the characters specified in the ORDER element.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>width, height</td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <strong>ORDER</strong>
+      </td>
+      <td>SP, NULL</td>
+      <td rowspan="2">
+        <p>Defines the characters to output and their order.</p>
+        <p>The characters enumerated in this element are output to the font resource in the order defined within it.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">SP</td>
+      <td>None.</td>
+      <td rowspan="2">Half-width spaces coded directly within the ORDER element are ignored, so this element is used to specify half-width spaces in the ORDER element.</td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+    <tr>
+      <td rowspan="2">NULL</td>
+      <td>None.</td>
+      <td rowspan="2">This element causes the output position to skip forward by one character. Use this element if you do not want to output the block in that position to the font resource.</td>
+    </tr>
+    <tr>
+      <td>None.</td>
+    </tr>
+  </tbody>
+</table>
+<p>Figure 5-4 illustrates the hierarchy of elements.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970627_figure001"></a>Figure 5-4. Hierarchy of Elements in the Character Order File</div>
+<!--@keyword:要素 属性 letter-order version head body area width height order sp null-->
+<p>
+  <img src="../Attachments/Attach_53970627/54821519.png" width="600" alt="Element attribute letter-order version head body area width height order sp null" />
+</p>
+<p>The code below is excerpted from a sample character order file (<CODE>cp1252.xlor</CODE>).</p>
+<!--code001-->
+<div class="code">
+  <a name="AutoAnchor_53970627_code001"></a>Code 5-3. Sample Character Order File (cp1252.xlor)</div>
+<div class="code_block">
+  <pre class="code"><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;no&quot; ?&gt;</span>
+<span class="cp">&lt;!DOCTYPE letter-order SYSTEM &quot;letter-order.dtd&quot;&gt;</span>
+<span class="nt">&lt;letter-order</span> <span class="na">version=</span><span class="s">&quot;1.1&quot;</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;head&gt;</span>
+        <span class="nt">&lt;create</span> <span class="na">user=</span><span class="s">&quot;sample&quot;</span> <span class="na">date=</span><span class="s">&quot;2005-02-18T10:51:13&quot;</span> <span class="nt">/&gt;</span>
+        <span class="nt">&lt;title&gt;</span>European Language (CodePage 1252 / Latin-1)<span class="nt">&lt;/title&gt;</span>
+        <span class="nt">&lt;comment&gt;</span>Windows Code Page 1252 character set. It is super set of ISO 8859-1 (Latin-1).<span class="nt">&lt;/comment&gt;</span>
+    <span class="nt">&lt;/head&gt;</span>
+    <span class="nt">&lt;body&gt;</span>
+        <span class="nt">&lt;area</span> <span class="na">width=</span><span class="s">&quot;16&quot;</span> <span class="nt">/&gt;</span>
+        <span class="nt">&lt;order&gt;</span>
+            <span class="nt">&lt;sp/&gt;</span> ! &quot; # $ % <span class="err">&amp;</span> ' ( ) * + , - . /
+            0 1 2 3 4 5 6 7 8 9 : ; <span class="err">&lt;</span> = &gt; ?
+            (omitted)
+            € <span class="nt">&lt;null/&gt;</span> &sbquo; ƒ &bdquo; ... &dagger;
+            &Dagger; &circ; &permil; &Scaron; &lsaquo; &OElig; <span class="nt">&lt;null/&gt;</span>
+            Ž <span class="nt">&lt;null/&gt;</span>
+            (omitted)
+        <span class="nt">&lt;/order&gt;</span>
+    <span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/letter-order&gt;</span>
+</pre>
+</div>
+
+<!-- 5.1.4.1. 記述上の注意 -->
+<h3 class="general" id="PageId_53970628">5.1.4.1. Notes on Coding</h3>
+<div class="text">
+<p><CODE>ctr_FontConverter</CODE> uses Unicode as the character encoding for its internal processing. Accordingly, it uses Unicode to determine whether character codes are identical. For example, in CP1252 and Shift-JIS, the ASCII character codes match, and some extended Latin characters and half-width Japanese katakana characters are assigned to the same character code in these two different encodings. In contrast, in Unicode different character codes are allocated to the extended Latin characters and half-width Japanese katakana characters, so <CODE>ctr_FontConverter</CODE> determines them to not be the same character. Yet for the 16 characters listed in <a href="javascript: Guideline.viewPage('../Pages/Page_53970622.html#AutoAnchor_53970628_table001','','5',1,1,1);">Table 5-5</a>, although different character codes are allocated to these characters in CP1252 and Shift-JIS, the same character code is allocated in Unicode, so <CODE>ctr_FontConverter</CODE> unfortunately determines them to be identical. To avoid this problem, in the character order files <CODE>cp1252_JIS_X0201_X0208_012.xlor</CODE> and <CODE>cp1252_JIS_X0201_X0208_012_94.xlor</CODE> provided with the SDK, these 16 characters on the Shift-JIS side are replaced with <CODE>&lt;null/&gt;</CODE>.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970628_table001"></a>Table 5-5. Characters Mapped to the Same Character Code in Unicode</div>
+<!--@tablewidths_1_3_3_3-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Glyph</th>
+      <th>Character Code in CP1252</th>
+      <th>Character Code in Shift-JIS</th>
+      <th>Character Code in Unicode</th>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&acute;</td>
+      <td>0xB4</td>
+      <td>0x814C</td>
+      <td>U+00B4</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&uml;</td>
+      <td>0xA8</td>
+      <td>0x814E</td>
+      <td>U+00A8</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&hellip;</td>
+      <td>0x85</td>
+      <td>0x8163</td>
+      <td>U+2026</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">'</td>
+      <td>0x91</td>
+      <td>0x8165</td>
+      <td>U+2018</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">'</td>
+      <td>0x92</td>
+      <td>0x8166</td>
+      <td>U+2019</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&quot;</td>
+      <td>0x93</td>
+      <td>0x8167</td>
+      <td>U+201C</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&quot;</td>
+      <td>0x94</td>
+      <td>0x8168</td>
+      <td>U+201D</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&plusmn;</td>
+      <td>0xB1</td>
+      <td>0x817D</td>
+      <td>U+00B1</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&times;</td>
+      <td>0xD7</td>
+      <td>0x817E</td>
+      <td>U+00D7</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&divide;</td>
+      <td>0xF7</td>
+      <td>0x8180</td>
+      <td>U+00F7</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&deg;</td>
+      <td>0xB0</td>
+      <td>0x818B</td>
+      <td>U+00B0</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&sect;</td>
+      <td>0xA7</td>
+      <td>0x8198</td>
+      <td>U+00A7</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&permil;</td>
+      <td>0x89</td>
+      <td>0x81F1</td>
+      <td>U+2030</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&dagger;</td>
+      <td>0x86</td>
+      <td>0x81F5</td>
+      <td>U+2020</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&Dagger;</td>
+      <td>0x87</td>
+      <td>0x81F6</td>
+      <td>U+2021</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">&para;</td>
+      <td>0xB6</td>
+      <td>0x81F7</td>
+      <td>U+00B6</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- 5.2. PC にインストールされているフォントから作成する -->
+<h1 class="general" id="PageId_53970629">5.2. Creating Font Resources From Fonts Installed on a PC</h1>
+<div class="text">
+<p><CODE>ctr_FontConverter</CODE> can create font resources from fonts installed on a PC. To exclude the possibility of using unlicensed fonts in products, the font resources are created using automatic font linking disabled, so that characters not included in the specified font are not included in the font resource.</p>
+<p>When text is viewed in an ordinary text editor, automatic font linking enables characters not included in the font to sometimes be supplemented by characters from another font. The Windows application Character Map can be used to confirm exactly what characters are actually contained in a font.</p>
+</div>
+
+<!-- 5.3. 画像データから作成する -->
+<h1 class="general" id="PageId_53970630">5.3. Creating Font Resources From Image Data</h1>
+<div class="text">
+<p><CODE>ctr_FontConverter</CODE> can create font resources from the combination of character order files and image data on which the font images have been rendered. The image data that can be used as input to <CODE>ctr_FontConverter</CODE> must be in the following format.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970630_table001"></a>Table 5-6. Formats of Image Data Supported by ctr_FontConverter</div>
+<!--@tablewidths_2_5-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Format</th>
+      <th>Scope of Support</th>
+    </tr>
+    <tr>
+      <td>Indexed color BMP</td>
+      <td>Per pixel: 1, 4, or 8 bits (2, 16, or 256 colors)</td>
+    </tr>
+    <tr>
+      <td>Direct color BMP</td>
+      <td>Per pixel: 24 bits (RGB8) or 32 bits (RGBA8).</td>
+    </tr>
+    <tr>
+      <td>ColorMap type TGA</td>
+      <td>Per pixel: index is 8 or 16 bits (256 or 65,536 colors), and palette is 24 bits (RGB8) or 32 bits (RGBA8). Run-length encoding compressed data is also supported.</td>
+    </tr>
+    <tr>
+      <td>TrueColor type TGA</td>
+      <td>Per pixel: 24 bits (RGB8) or 32 bits (RGBA8). Run-length encoding compressed data is also supported.</td>
+    </tr>
+  </tbody>
+</table>
+<p><CODE>ctr_FontConverter</CODE> performs the following conversions depending on the color format and image data format specified as image data input options. Note that in intensity-format fonts, <CODE>ctr_FontConverter</CODE> inverts the luminance values of the image data. In other words, the closer a pixel is to black the higher its luminance value becomes, and the closer a pixel is to white the lower its luminance value becomes.</p>
+<!--table002-->
+<div class="table">
+  <a name="AutoAnchor_53970630_table002"></a>Table 5-7. Color Formats and Processing Performed in Conversion</div>
+<!--@tablewidths_1_8-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Color</th>
+      <th>Conversion Processes</th>
+    </tr>
+    <tr>
+      <td>A4</td>
+      <td>
+        <p>In the case of indexed color, the index value is converted to 4 bits.</p>
+        <p>In the case of direct color, the average of the RGB components is converted to 16-level grayscale.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>A8</td>
+      <td>
+        <p>In the case of indexed color, the index value is converted to 8 bits.</p>
+        <p>In the case of direct color, the average of the RGB components is converted to 256-level grayscale.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>LA4</td>
+      <td>
+        <p>In the case of indexed color, the index value converted to 4 bits is used as the luminance value.</p>
+        <p>In the case of direct color, the average of the RGB components converted to 16-level grayscale is used as the luminance value.</p>
+        <p>Regardless of the color format of the image data, the per-pixel alpha component converted to 4 bits is used as the alpha value.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>LA8</td>
+      <td>
+        <p>In the case of indexed color, the index value converted to 8 bits is used as the luminance value.</p>
+        <p>In the case of direct color, the average of the RGB components converted to 256-level grayscale is used as the luminance value.</p>
+        <p>Regardless of the color format of the image data, the per-pixel alpha component converted to 8 bits is used as the alpha value.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>RGB565</td>
+      <td>The RGB components are converted to 5, 6, and 5 bits, respectively, and the alpha component is not used.</td>
+    </tr>
+    <tr>
+      <td>RGB5A1</td>
+      <td>The RGB components are converted to 5 bits each, and only the most significant bit of the alpha component is used.</td>
+    </tr>
+    <tr>
+      <td>RGBA4</td>
+      <td>The RGBA components are converted to 4 bits each.</td>
+    </tr>
+    <tr>
+      <td>RGB8</td>
+      <td>The RGB components are converted to 8 bits each, and the alpha component is not used.</td>
+    </tr>
+    <tr>
+      <td>RGBA8</td>
+      <td>The RGBA components are converted to 8 bits each.</td>
+    </tr>
+  </tbody>
+</table>
+<h5 id="Anchor_53970630_線形補間対策処理">Linear Interpolation Correction</h5>
+<p>When the Font library renders characters, glyphs are displayed as textures applied to polygons. This enables hardware-based texture linear interpolation to be used to scale up characters. However, if the font format has an alpha channel and the pixel&rsquo;s alpha value is <CODE>0</CODE>, texture linear interpolation looks up the pixel color instead, which sometimes causes unintended display results.</p>
+<p>With <CODE>ctr_FontConverter</CODE>, you can apply linear interpolation correction when you convert image data into a font resource. In linear interpolation correction, the color of pixels that are completely transparent (have an alpha value of <CODE>0</CODE>) is overwritten with the average pixel color of all pixels that are not completely transparent (have a nonzero alpha value) among the eight adjacent pixels. The alpha value is not overwritten. Correcting glyphs in this manner resolves the unintended display problems caused by linear interpolation.</p>
+
+<!-- 5.3.1. ブロック -->
+<h2 class="general" id="PageId_53970632">5.3.1. Blocks</h2>
+<div class="text">
+<p>A <I>block</I> is a subsection of the image data that contains a cell in which a glyph image has been rendered and a <I>width-line region</I> that indicates the character width. Each character coded in the character order file corresponds to one block, and the image data used for input to <CODE>ctr_FontConverter</CODE> must have these blocks packed one after another with no gaps in between.</p>
+<p>The following limitations apply to the image data used for input.</p>
+<p style="margin-left: 54.0px;">width of one block &times; number of blocks in the horizontal direction = width of the image</p>
+<p style="margin-left: 54.0px;">height of one block &times; number of blocks in the vertical direction = height of the image</p>
+<p>In other words, the blocks in the image are aligned with no gaps in between, and there must be no empty space or spacing between blocks.</p>
+<p>In fact, the number of blocks in the horizontal (or vertical) directions are defined in the character order file. The tool compares these numbers to the dimensions of the image as determined from the image data, and calculates the dimensions of the individual blocks. These calculated block dimensions must be integers or the image data cannot be used for input.</p>
+<p>The figure below is an example of image data.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970632_figure001"></a>Figure 5-5. Example of Image Data (Number of Blocks: 16×6)</div>
+<p>
+  <img src="../Attachments/Attach_53970632/54821531.bmp" />
+</p>
+<p>Each block contains a cell, which is the region in which the glyph image has been rendered. Below the cell, there is a one-pixel blank area, and below that there is a <I>width-line region</I> having a height of one pixel. The width-line in this region defines the character width and the relative position of the glyph image within the cell. There is a one-pixel-wide blank frame surrounding the cell and the width-line region, and a one-pixel-wide grid frame surrounding the blank frame. Accordingly, the block boundary is the boundary of that grid frame against the grid frame of the adjacent block. The grid frames are not checked when image data is converted, but the blank frames must contain a solid color or the tool will determine that a glyph image has overlapped the edge of the cell.</p>
+<p>The height of the width-line region and the number of pixels in the blank frame and grid frame are fixed, so the size of a cell is always determined as follows.</p>
+<p style="margin-left: 54.0px;">cell width = block width &ndash; 4 pixels</p>
+<p style="margin-left: 54.0px;">cell height = block height &ndash; 6 pixels</p>
+<p>   </p>
+<p>Figure 5-6 below is a schematic drawing of a block.</p>
+<!--figure002-->
+<div class="figure">
+  <a name="AutoAnchor_53970632_figure002"></a>Figure 5-6. Schematic Drawing of a Block</div>
+<!--@keyword:セル グリッドエリア 余白エリア 幅線領域-->
+<p>
+  <img src="../Attachments/Attach_53970632/54821527.png" width="500" alt="Cell grid area margin area width width-line region" />
+</p>
+</div>
+
+<!-- 5.3.2. セルと幅線領域 -->
+<h2 class="general" id="PageId_53970633">5.3.2. Cells and Width-Line Regions</h2>
+<div class="text">
+<p>Only the glyph image is placed within the cell. <CODE>ctr_FontConverter</CODE> detects the smallest rectangle present within the cell that contains all pixels with nonzero alpha values and all pixels whose color is not white (255, 255, 255), and handles it as the glyph image. For this reason, even if the cell itself is large, the white transparent spaces surrounding the glyph image are ignored and have no effect on the created font. If the image data does not include an alpha channel, the smallest rectangle containing non-white pixels is handled as the glyph image.</p>
+<p>Only a single line segment called the <I>width-line</I> is drawn in the width-line region. The width-line defines the character width and the width of the spaces to the left and right of the character. The length of the width-line is taken as exactly equivalent to the character width, and any abnormality in this line (such as being discontinuous and broken into more than one segment) causes an error. The character width can be made smaller than the width of the glyph image, and in this case the character is displayed on 3DS overlapping with the previous character. You can move the glyph image left or right within the cell without affecting the output font as long as the width-line is also moved and maintains the same positional relationship with the glyph image.</p>
+<p>If the size of the glyph image is <CODE>0</CODE> and the length of the width-line is also <CODE>0</CODE>, or if the interior of the cell is a solid single color and the length of the width-line is <CODE>0</CODE>, that glyph is not output. You can use this fact to control what glyphs are output instead of using a character filter file. Conversely, if a glyph is not passed for output despite being specified for output in the character filter file, the character may have been dropped unintentionally, and a warning is displayed.</p>
+
+<!-- 5.3.2.1. 配置情報 -->
+<h3 class="general" id="PageId_53970634">5.3.2.1. Layout Information</h3>
+<div class="text">
+<p>The block at the upper-left corner of the image data contains several single-pixel points that specify parameters for string layout when strings are rendered. These single-pixel dots are the layout information. The four values serving as the parameters for layout are the baseline, the ascender line, the descender line, and the font width. These four values are specified with five points. These values are common to the entire font and cannot be specified for individual characters.</p>
+<p>All of the dots are located in the grid frame and are white (255, 255, 255) if a grid has been rendered, or are rendered in the grid color if no grid has been rendered. Although the pixel that indicates the baseline position must always be present, the remaining four pixels may be omitted.</p>
+<p>The single pixel at the extreme upper-left corner of the image is reserved for future use and must always be white (255, 255, 255). In addition, this single pixel can also be used as a color key for transparent color. If an alpha value is entered for this pixel, the transparent color is determined to be the color containing the alpha value.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970634_figure001"></a>Figure 5-7. Block Layout Information</div>
+<!--@keyword:文字幅 グリフ幅 フォント幅 左スペース幅 右スペース幅 アセンダライン ディセンダライン ベースライン フォントの高さ 予約済みのピクセル フォント幅の左端を表すピクセル（省略可能） フォント幅の右端を表すピクセル（省略可能） アセンダライン位置を表すピクセル（省略可能） ベースライン位置を表すピクセル ディセンダライン位置を表すピクセル（省略可能）-->
+<p>
+  <img src="../Attachments/Attach_53970634/54821532.png" width="500" alt="Character width, glyph width, font width, left space width, right space width, ascender line, descender line, base line, font height, reserved pixel, pixel indicating the left edge of the font width (optional),  pixel indicating the right edge of the font width (optional), pixel indicating the position of the ascender line (optional), pixel indicating the position of the base line, pixel indicating the position of the descender line (optional)" />
+</p>
+<h5 id="Anchor_53970634_ベースライン">Baseline</h5>
+<p>The point indicating the baseline position is rendered in the left edge of the grid frame. The upper edge of this pixel indicates the baseline position. In other words, the baseline lies on the boundary between pixels. The baseline serves as the vertical reference position when different fonts are used together or when characters are scaled.</p>
+<h5 id="Anchor_53970634_アセンダライン、ディセンダライン">Ascender Line and Descender Line</h5>
+<p>The points indicating the ascender line and descender line positions are also rendered on the left edge of the grid frame. Like the baseline, the ascender line and descender line lie on the boundary between pixels, with the lower edge of the ascender line&rsquo;s pixel indicating the position of the ascender line, and the upper edge of the descender line&rsquo;s pixel indicating the position of the descender line. The ascender line is treated as the upper edge of the string, while the descender line is treated as the lower edge of the string. The distance between the ascender line and descender line is called the font height, which is the reference size when scaling characters in the vertical direction.</p>
+<p>The ascender line must always be positioned above the baseline, and the descender line must always be positioned below the baseline. However, it is possible for the baseline and the descender line to be specified by the same pixel, and in this case the descent is <CODE>0</CODE>.</p>
+<p>The two points indicating the ascender line position and the descender line position are optional and may be omitted, with the remaining points being interpreted as illustrated in <a href="javascript: Guideline.viewPage('../Pages/Page_53970622.html#AutoAnchor_53970634_table001','','5',1,1,1);">Table 5-8</a>. If no ascender line position or descender line position is specified, the upper edge of the cell is treated as the ascender line and the lower edge of the cell is treated as the descender line.</p>
+<p>When <CODE>ctr_FontConverter</CODE> is used to output image data, the pixels indicating the ascender line position and the descender line position are sometimes rendered and sometimes not rendered. They are never rendered in conversions where Windows fonts are used as input. If image data is used as input, they are rendered if the input image contains pixels indicating the ascender line position and the descender line position, but are not rendered if not. When conditions are right to render the pixels indicating the ascender line position and descender line position, but the cell is too small to represent these pixels, the cell is automatically enlarged.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970634_table001"></a>Table 5-8. Number of Points and Their Interpretation</div>
+<!--@tablewidths_1_3_3_3-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Number of Points</th>
+      <th>First Point from Top</th>
+      <th>Second Point from Top</th>
+      <th>Third Point from Top</th>
+    </tr>
+    <tr>
+      <td>0</td>
+      <td colspan="3">Error</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>Baseline</td>
+      <td colspan="2">&ndash;</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Ascender line</td>
+      <td>Baseline and descender line</td>
+      <td>&ndash;</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Ascender line</td>
+      <td>Baseline</td>
+      <td>Descender line</td>
+    </tr>
+    <tr>
+      <td>4 or more</td>
+      <td colspan="3">Error</td>
+    </tr>
+  </tbody>
+</table>
+<h5 id="Anchor_53970634_フォント幅">Font Width</h5>
+<p>The two points indicating the font width are rendered in the top edge of the grid frame. The two points represent the left edge and right edge of the width, respectively, so the number of pixels between these two pixels is the font width. These two points can be moved left or right with no effect on output as long as there is no change in the number of pixels between them. If the points indicating the font width are omitted, the width of the cell is taken as the font width. If used, both points must always be present (that is, you cannot omit just one of these points). The font width serves as the reference size for the tab width and for scaling characters in the horizontal direction.</p>
+<p>When <CODE>ctr_FontConverter</CODE> is used to output image data, the pixels indicating the font width are sometimes rendered and sometimes not rendered. They are never rendered in conversions where Windows fonts are used as input. They are always rendered in conversions where font resources are used as input. If image data is used as input, they are rendered if the input image contains pixels indicating the font width, but are not rendered if not. When conditions are right to render the pixels indicating the font width but the cell is too small to represent these pixels, the cell is automatically enlarged.</p>
+</div>
+</div>
+</div>
+
+<!-- 5.4. 既存のフォントリソースから作成する -->
+<h1 class="general" id="PageId_53970635">5.4. Creating Font Resources From Existing Font Resources</h1>
+<div class="text">
+<p>Font resources can also be created and image data can also be output from BCFNT or BCFNA files. This capability can be used for filtering or investigating the characters contained in the font resources, or for checking or editing their glyph images.</p>
+<div class="warning">
+  <div class="warning_left"><B>Warning:</B></div>
+  <div class="warning_right">
+    <p>Be sure to obtain licenses to the fonts contained in the source font resources.</p>
+  </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,668 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>7. Description of the ETC1 Compressed Texture Format</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 7. ETC1 圧縮テクスチャのフォーマット解説 -->
+<div class="pagetitle" id="PageId_55575548">7. Description of the ETC1 Compressed Texture Format</div>
+<div class="text">
+<p>ETC1 compressed textures are compressed using the Ericsson Texture Compression (ETC) algorithm. This format is well suited to hardware decompression, allowing for higher-speed processing than conventional textures. This algorithm can compress each 4x4 texel block of a 24-bit color image (RGB8) down to just 8 bytes (64 bits), helping reduce texture memory requirements. However, the compression method applied by this algorithm assumes that the colors within each individual block tend to be similar, making it more suited to compression of photographs of landscapes or people than to images that have very different RGB component values (such as both red and blue areas) within the same blocks.</p>
+<p>That said, this compression method works well for the 3DS system's own image format that adds a 4-bit alpha value to each texel (for 128 bits in total).</p>
+<p>This chapter describes the ETC1 compressed texture format and the format conversions needed for use in the 3DS system.</p>
+
+<!-- 7.1. ETC フォーマット -->
+<h1 class="general" id="PageId_55575549">7.1. ETC Format</h1>
+<div class="text">
+<p>The ETC format splits each 4x4 texel block into 4x2 or 2x4 sub-blocks. For each sub-block it stores a table containing the sub-block's base color (an RGB value) and delta values as compared to that base color. The format has two modes, individual mode and differential mode, but the only difference is in the format of the base color contained in the first 32 bits. The latter 32 bits are the same in both modes, and the decompression algorithm is also the same, aside from how it decodes the base color.</p>
+<p>The following figure shows the ETC1 compressed texture bit layout. The data is arranged with the alpha channel coming before the color channel.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_55575549_figure001"></a>Figure 7-1. Bit Layout in ETC1 Compressed Textures</div>
+<p>
+  <a name="Anchor_55575549_@kyword: Color channel Individual mode Diffbit BaseColor1 BaseColor2 TableCW1 TableCW2 Flipbit R1 R2 G1 G2 B1 B2 Differential mode R1' dR2 G1' dG2 B1' dB2 In both cases Most significant pixel index bits (MSB) Least significant pixel index bits (LSB) Alpha channel"></a>
+</p>
+<p>
+  <img src="../Attachments/Attach_55575549/55804215.png" width="600" />
+</p>
+
+<!-- 7.1.1. テクセルの配置とブロックの分割 -->
+<h2 class="general" id="PageId_55575550">7.1.1. Texel Layout and Sub-Blocks</h2>
+<div class="text">
+<p>The latter 32 bits are further subdivided into MSB (most significant bit) and LSB (least significant bit) regions, of 16 bits each. In each region, the upper-left texel corresponds to the least significant bit. Bits increase in significance as you move from top to bottom down the texels, and the lower-right texel corresponds to the most significant bit. In other words, the least significant bits in each region (bits 0 and 16) correspond to the texel in the upper left, with the next texel down corresponding to the next-most-significant bit. Upon reaching the bottom of this column of texels, the next texel is at the top of the next column to the right, until reaching the most significant bits (bits 15 and 31) corresponding to the texel in the lower right of the block.</p>
+<p>Depending on the flipbit (bit 32) value, the blocks are subdivided either vertically (2x4) or horizontally (4x2). These groups of eight subdivided texels are called <I>sub-blocks</I>, with either the left or top sub-block designated as sub-block 1, and the right or bottom sub-block as sub-block 2. The texel layout order differs depending on which way the block was subdivided.</p>
+<!--figure002-->
+<div class="figure">
+  <a name="AutoAnchor_55575550_figure002"></a>Figure 7-2. Texel and sub-block Layout</div>
+<!--@keyword:Texel layout Sub block layout Sub block 1 Sub block 2 Flipbit-->
+<p>
+  <img src="../Attachments/Attach_55575550/55804217.png" width="300" alt="Texel layout / sub-block layout / sub-block 1 / sub-block 2 / Flipbit" />
+</p>
+</div>
+
+<!-- 7.1.2. ベースカラーの決定 -->
+<h2 class="general" id="PageId_55575551">7.1.2. Determining the Base Color</h2>
+<div class="text">
+<p>The base color is determined separately for each sub-block, and the method for determining the format and base color depends on the diffbit value (bit 33).</p>
+<p>With a diffbit value of <CODE>0</CODE>, the format is individual mode and the R, G, and B components of the base color for each sub-block are assigned 4 bits each. Sub-block 1 is (R1, G1, B1) and sub-block 2 is (R2, G2, B2). The base color is the 8-bit value that results from concatenating this 4-bit value twice. (This binary operation is equivalent to multiplying the decimal value of the original 4 bits by 17.) With an R1 value of 1001b (9), the red component of the base color for sub-block 1 would be 10011001b (153).</p>
+<p>With a diffbit value of <CODE>1</CODE> the format is differential mode. In this mode, the R, G, and B components for sub-block 1 are assigned 5 bits each. For sub-block 2, 3 bits are assigned to each component, with the values being the difference (delta values) as compared to the 5-bit values for sub-block 1. For sub-block 1 values (R1', G1', B1'), the sub-block 2 values are (R1'+dR2, G1'+dG2, B1'+dB2). The sub-block 1 base color is determined by concatenating the most-significant 3 bits of each component value after the initial 5 bits, for a total of 8 bits (effectively multiplying the original 5-bit value by 8.25). The sub-block 2 base color is determined by adding the 3-bit delta, expressed as a two's complement value (between +3 and -4), to the 5 bits of the sub-block 1 value, and then concatenating the most-significant 3 bits of each component value after the initial 5 bits. So for an R1' value of 11001b (25) and a dR2 value of 100b (-4), the base color red component of sub-block 1 is 11001110b (206), and the base color red component of sub-block 2 is 11001b (25) - 100b (4) = 10101b (21), which then becomes 10101101b (173). Combinations where the result of adding the delta value falls outside the range from <CODE>0</CODE> through <CODE>31</CODE> cause unstable operations. Such combinations must be avoided during compression.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_55575551_table001"></a>Table 7-1. Bit Arrays and Post-Concatenation Values in Individual Mode</div>
+<!--@tablewidths_1.5_1_1.5_1_1.5_1_1.5_1-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Bit Arrays</th>
+      <th>Values</th>
+      <th>Bit Arrays</th>
+      <th>Values</th>
+      <th>Bit Arrays</th>
+      <th>Values</th>
+      <th>Bit Arrays</th>
+      <th>Values</th>
+    </tr>
+    <tr>
+      <td style="text-align: center;">0000b</td>
+      <td style="text-align: center;">0</td>
+      <td style="text-align: center;">0100b</td>
+      <td style="text-align: center;">68</td>
+      <td style="text-align: center;">1000b</td>
+      <td style="text-align: center;">136</td>
+      <td style="text-align: center;">1100b</td>
+      <td style="text-align: center;">204</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">0001b</td>
+      <td style="text-align: center;">17</td>
+      <td style="text-align: center;">0101b</td>
+      <td style="text-align: center;">85</td>
+      <td style="text-align: center;">1001b</td>
+      <td style="text-align: center;">153</td>
+      <td style="text-align: center;">1101b</td>
+      <td style="text-align: center;">221</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">0010b</td>
+      <td style="text-align: center;">34</td>
+      <td style="text-align: center;">0110b</td>
+      <td style="text-align: center;">102</td>
+      <td style="text-align: center;">1010b</td>
+      <td style="text-align: center;">170</td>
+      <td style="text-align: center;">1110b</td>
+      <td style="text-align: center;">238</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">0011b</td>
+      <td style="text-align: center;">51</td>
+      <td style="text-align: center;">0111b</td>
+      <td style="text-align: center;">119</td>
+      <td style="text-align: center;">1011b</td>
+      <td style="text-align: center;">187</td>
+      <td style="text-align: center;">1111b</td>
+      <td style="text-align: center;">255</td>
+    </tr>
+  </tbody>
+</table>
+<!--table002-->
+<div class="table">
+  <a name="AutoAnchor_55575551_table002"></a>Table 7-2. Bit Arrays, Post-Concatenation Values, and Values+Delta in Differential Mode</div>
+<!--@tablewidths_1.1_1_1_1_1_1_1_1_1_1-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Bit Arrays</th>
+      <th>Values</th>
+      <th>
+        <p>100b <br class="atl-forced-newline" /> (&ndash;4)</p>
+      </th>
+      <th>
+        <p>101b <br class="atl-forced-newline" /> (&ndash;3)</p>
+      </th>
+      <th>
+        <p>110b <br class="atl-forced-newline" /> (&ndash;2)</p>
+      </th>
+      <th>
+        <p>111b <br class="atl-forced-newline" /> (&ndash;1)</p>
+      </th>
+      <th>
+        <p>000b <br class="atl-forced-newline" /> (0)</p>
+      </th>
+      <th>
+        <p>001b <br class="atl-forced-newline" /> (+1)</p>
+      </th>
+      <th>
+        <p>010b <br class="atl-forced-newline" /> (+2)</p>
+      </th>
+      <th>
+        <p>011b <br class="atl-forced-newline" /> (+3)</p>
+      </th>
+    </tr>
+    <tr>
+      <td style="text-align: center;">00000b</td>
+      <td style="text-align: center;">0</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">0</td>
+      <td style="text-align: center;">8</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">24</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">00001b</td>
+      <td style="text-align: center;">8</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">0</td>
+      <td style="text-align: center;">8</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">24</td>
+      <td style="text-align: center;">33</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">00010b</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">0</td>
+      <td style="text-align: center;">8</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">24</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">41</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">00011b</td>
+      <td style="text-align: center;">24</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">0</td>
+      <td style="text-align: center;">8</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">24</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">41</td>
+      <td style="text-align: center;">49</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">00100b</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">0</td>
+      <td style="text-align: center;">8</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">24</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">41</td>
+      <td style="text-align: center;">49</td>
+      <td style="text-align: center;">57</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">00101b</td>
+      <td style="text-align: center;">41</td>
+      <td style="text-align: center;">8</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">24</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">41</td>
+      <td style="text-align: center;">49</td>
+      <td style="text-align: center;">57</td>
+      <td style="text-align: center;">66</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">00110b</td>
+      <td style="text-align: center;">49</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">24</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">41</td>
+      <td style="text-align: center;">49</td>
+      <td style="text-align: center;">57</td>
+      <td style="text-align: center;">66</td>
+      <td style="text-align: center;">74</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">00111b</td>
+      <td style="text-align: center;">57</td>
+      <td style="text-align: center;">24</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">41</td>
+      <td style="text-align: center;">49</td>
+      <td style="text-align: center;">57</td>
+      <td style="text-align: center;">66</td>
+      <td style="text-align: center;">74</td>
+      <td style="text-align: center;">82</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">01000b</td>
+      <td style="text-align: center;">66</td>
+      <td style="text-align: center;">33</td>
+      <td style="text-align: center;">41</td>
+      <td style="text-align: center;">49</td>
+      <td style="text-align: center;">57</td>
+      <td style="text-align: center;">66</td>
+      <td style="text-align: center;">74</td>
+      <td style="text-align: center;">82</td>
+      <td style="text-align: center;">90</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">01001b</td>
+      <td style="text-align: center;">74</td>
+      <td style="text-align: center;">41</td>
+      <td style="text-align: center;">49</td>
+      <td style="text-align: center;">57</td>
+      <td style="text-align: center;">66</td>
+      <td style="text-align: center;">74</td>
+      <td style="text-align: center;">82</td>
+      <td style="text-align: center;">90</td>
+      <td style="text-align: center;">99</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">01010b</td>
+      <td style="text-align: center;">82</td>
+      <td style="text-align: center;">49</td>
+      <td style="text-align: center;">57</td>
+      <td style="text-align: center;">66</td>
+      <td style="text-align: center;">74</td>
+      <td style="text-align: center;">82</td>
+      <td style="text-align: center;">90</td>
+      <td style="text-align: center;">99</td>
+      <td style="text-align: center;">107</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">01011b</td>
+      <td style="text-align: center;">90</td>
+      <td style="text-align: center;">57</td>
+      <td style="text-align: center;">66</td>
+      <td style="text-align: center;">74</td>
+      <td style="text-align: center;">82</td>
+      <td style="text-align: center;">90</td>
+      <td style="text-align: center;">99</td>
+      <td style="text-align: center;">107</td>
+      <td style="text-align: center;">115</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">01100b</td>
+      <td style="text-align: center;">99</td>
+      <td style="text-align: center;">66</td>
+      <td style="text-align: center;">74</td>
+      <td style="text-align: center;">82</td>
+      <td style="text-align: center;">90</td>
+      <td style="text-align: center;">99</td>
+      <td style="text-align: center;">107</td>
+      <td style="text-align: center;">115</td>
+      <td style="text-align: center;">123</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">01101b</td>
+      <td style="text-align: center;">107</td>
+      <td style="text-align: center;">74</td>
+      <td style="text-align: center;">82</td>
+      <td style="text-align: center;">90</td>
+      <td style="text-align: center;">99</td>
+      <td style="text-align: center;">107</td>
+      <td style="text-align: center;">115</td>
+      <td style="text-align: center;">123</td>
+      <td style="text-align: center;">132</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">01110b</td>
+      <td style="text-align: center;">115</td>
+      <td style="text-align: center;">82</td>
+      <td style="text-align: center;">90</td>
+      <td style="text-align: center;">99</td>
+      <td style="text-align: center;">107</td>
+      <td style="text-align: center;">115</td>
+      <td style="text-align: center;">123</td>
+      <td style="text-align: center;">132</td>
+      <td style="text-align: center;">140</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">01111b</td>
+      <td style="text-align: center;">123</td>
+      <td style="text-align: center;">90</td>
+      <td style="text-align: center;">99</td>
+      <td style="text-align: center;">107</td>
+      <td style="text-align: center;">115</td>
+      <td style="text-align: center;">123</td>
+      <td style="text-align: center;">132</td>
+      <td style="text-align: center;">140</td>
+      <td style="text-align: center;">148</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">10000b</td>
+      <td style="text-align: center;">132</td>
+      <td style="text-align: center;">99</td>
+      <td style="text-align: center;">107</td>
+      <td style="text-align: center;">115</td>
+      <td style="text-align: center;">123</td>
+      <td style="text-align: center;">132</td>
+      <td style="text-align: center;">140</td>
+      <td style="text-align: center;">148</td>
+      <td style="text-align: center;">156</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">10001b</td>
+      <td style="text-align: center;">140</td>
+      <td style="text-align: center;">107</td>
+      <td style="text-align: center;">115</td>
+      <td style="text-align: center;">123</td>
+      <td style="text-align: center;">132</td>
+      <td style="text-align: center;">140</td>
+      <td style="text-align: center;">148</td>
+      <td style="text-align: center;">156</td>
+      <td style="text-align: center;">165</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">10010b</td>
+      <td style="text-align: center;">148</td>
+      <td style="text-align: center;">115</td>
+      <td style="text-align: center;">123</td>
+      <td style="text-align: center;">132</td>
+      <td style="text-align: center;">140</td>
+      <td style="text-align: center;">148</td>
+      <td style="text-align: center;">156</td>
+      <td style="text-align: center;">165</td>
+      <td style="text-align: center;">173</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">10011b</td>
+      <td style="text-align: center;">156</td>
+      <td style="text-align: center;">123</td>
+      <td style="text-align: center;">132</td>
+      <td style="text-align: center;">140</td>
+      <td style="text-align: center;">148</td>
+      <td style="text-align: center;">156</td>
+      <td style="text-align: center;">165</td>
+      <td style="text-align: center;">173</td>
+      <td style="text-align: center;">181</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">10100b</td>
+      <td style="text-align: center;">165</td>
+      <td style="text-align: center;">132</td>
+      <td style="text-align: center;">140</td>
+      <td style="text-align: center;">148</td>
+      <td style="text-align: center;">156</td>
+      <td style="text-align: center;">165</td>
+      <td style="text-align: center;">173</td>
+      <td style="text-align: center;">181</td>
+      <td style="text-align: center;">189</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">10101b</td>
+      <td style="text-align: center;">173</td>
+      <td style="text-align: center;">140</td>
+      <td style="text-align: center;">148</td>
+      <td style="text-align: center;">156</td>
+      <td style="text-align: center;">165</td>
+      <td style="text-align: center;">173</td>
+      <td style="text-align: center;">181</td>
+      <td style="text-align: center;">189</td>
+      <td style="text-align: center;">198</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">10110b</td>
+      <td style="text-align: center;">181</td>
+      <td style="text-align: center;">148</td>
+      <td style="text-align: center;">156</td>
+      <td style="text-align: center;">165</td>
+      <td style="text-align: center;">173</td>
+      <td style="text-align: center;">181</td>
+      <td style="text-align: center;">189</td>
+      <td style="text-align: center;">198</td>
+      <td style="text-align: center;">206</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">10111b</td>
+      <td style="text-align: center;">189</td>
+      <td style="text-align: center;">156</td>
+      <td style="text-align: center;">165</td>
+      <td style="text-align: center;">173</td>
+      <td style="text-align: center;">181</td>
+      <td style="text-align: center;">189</td>
+      <td style="text-align: center;">198</td>
+      <td style="text-align: center;">206</td>
+      <td style="text-align: center;">214</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">11000b</td>
+      <td style="text-align: center;">198</td>
+      <td style="text-align: center;">165</td>
+      <td style="text-align: center;">173</td>
+      <td style="text-align: center;">181</td>
+      <td style="text-align: center;">189</td>
+      <td style="text-align: center;">198</td>
+      <td style="text-align: center;">206</td>
+      <td style="text-align: center;">214</td>
+      <td style="text-align: center;">222</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">11001b</td>
+      <td style="text-align: center;">206</td>
+      <td style="text-align: center;">173</td>
+      <td style="text-align: center;">181</td>
+      <td style="text-align: center;">189</td>
+      <td style="text-align: center;">198</td>
+      <td style="text-align: center;">206</td>
+      <td style="text-align: center;">214</td>
+      <td style="text-align: center;">222</td>
+      <td style="text-align: center;">231</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">11010b</td>
+      <td style="text-align: center;">214</td>
+      <td style="text-align: center;">181</td>
+      <td style="text-align: center;">189</td>
+      <td style="text-align: center;">198</td>
+      <td style="text-align: center;">206</td>
+      <td style="text-align: center;">214</td>
+      <td style="text-align: center;">222</td>
+      <td style="text-align: center;">231</td>
+      <td style="text-align: center;">239</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">11011b</td>
+      <td style="text-align: center;">222</td>
+      <td style="text-align: center;">189</td>
+      <td style="text-align: center;">198</td>
+      <td style="text-align: center;">206</td>
+      <td style="text-align: center;">214</td>
+      <td style="text-align: center;">222</td>
+      <td style="text-align: center;">231</td>
+      <td style="text-align: center;">239</td>
+      <td style="text-align: center;">247</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">11100b</td>
+      <td style="text-align: center;">231</td>
+      <td style="text-align: center;">198</td>
+      <td style="text-align: center;">206</td>
+      <td style="text-align: center;">214</td>
+      <td style="text-align: center;">222</td>
+      <td style="text-align: center;">231</td>
+      <td style="text-align: center;">239</td>
+      <td style="text-align: center;">247</td>
+      <td style="text-align: center;">255</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">11101b</td>
+      <td style="text-align: center;">239</td>
+      <td style="text-align: center;">206</td>
+      <td style="text-align: center;">214</td>
+      <td style="text-align: center;">222</td>
+      <td style="text-align: center;">231</td>
+      <td style="text-align: center;">239</td>
+      <td style="text-align: center;">247</td>
+      <td style="text-align: center;">255</td>
+      <td style="text-align: center;">-</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">11110b</td>
+      <td style="text-align: center;">247</td>
+      <td style="text-align: center;">214</td>
+      <td style="text-align: center;">222</td>
+      <td style="text-align: center;">231</td>
+      <td style="text-align: center;">239</td>
+      <td style="text-align: center;">247</td>
+      <td style="text-align: center;">255</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">11111b</td>
+      <td style="text-align: center;">255</td>
+      <td style="text-align: center;">222</td>
+      <td style="text-align: center;">231</td>
+      <td style="text-align: center;">239</td>
+      <td style="text-align: center;">247</td>
+      <td style="text-align: center;">255</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- 7.1.3. 差分テーブルとテクセルカラーの決定 -->
+<h2 class="general" id="PageId_55575552">7.1.3. Determining the Delta Tables and Texel Colors</h2>
+<div class="text">
+<p>The final texel colors are determined by adding delta values selected from the delta table to the base color.</p>
+<p>The delta table is specified by a &quot;table codeword&quot; (TableCW) section for each sub-block. Bits 37 through 39 are used for TableCW1 for sub-block 1, and bits 34 through 36 are used for TableCW2 for sub-block 2, with each 3-bit region allowing for 8 different bit values. Four delta values are given by the delta table. The delta values for each texel are determined using these in combination with the MSB and LSB. The selected delta value is added to all the RGB components of the base color, and the resulting values are clamped to the 0 through 255 range. For example, given a delta table value of 011b, an MSB of  1, and an LSB of 1, -42 is added to all components of the base color. Assuming a base color of (33, 198, 99), the resulting texel color is (0, 156, 57).</p>
+<!--table003-->
+<div class="table">
+  <a name="AutoAnchor_55575552_table003"></a>Table 7-3. TableCW, MSB, and LSB Combinations and Delta Values</div>
+<!--@tablewidths_2_1_1_1_1-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>TableCW</th>
+      <th>MSB=1<br />LSB=1</th>
+      <th>MSB=1<br />LSB=0</th>
+      <th>MSB=0<br />LSB=0</th>
+      <th>MSB=0<br />LSB=1</th>
+    </tr>
+    <tr>
+      <td style="text-align: center;">000b</td>
+      <td style="text-align: center;">-8</td>
+      <td style="text-align: center;">-2</td>
+      <td style="text-align: center;">+2</td>
+      <td style="text-align: center;">+8</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">001b</td>
+      <td style="text-align: center;">-17</td>
+      <td style="text-align: center;">-5</td>
+      <td style="text-align: center;">+5</td>
+      <td style="text-align: center;">+17</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">010b</td>
+      <td style="text-align: center;">-29</td>
+      <td style="text-align: center;">-9</td>
+      <td style="text-align: center;">+9</td>
+      <td style="text-align: center;">+29</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">011b</td>
+      <td style="text-align: center;">-42</td>
+      <td style="text-align: center;">-13</td>
+      <td style="text-align: center;">+13</td>
+      <td style="text-align: center;">+42</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">100b</td>
+      <td style="text-align: center;">-60</td>
+      <td style="text-align: center;">-18</td>
+      <td style="text-align: center;">+18</td>
+      <td style="text-align: center;">+60</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">101b</td>
+      <td style="text-align: center;">-80</td>
+      <td style="text-align: center;">-24</td>
+      <td style="text-align: center;">+24</td>
+      <td style="text-align: center;">+80</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">110b</td>
+      <td style="text-align: center;">-106</td>
+      <td style="text-align: center;">-33</td>
+      <td style="text-align: center;">+33</td>
+      <td style="text-align: center;">+106</td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">111b</td>
+      <td style="text-align: center;">-183</td>
+      <td style="text-align: center;">-47</td>
+      <td style="text-align: center;">+47</td>
+      <td style="text-align: center;">+183</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+
+<!-- 7.2. PICA ネイティブフォーマットでの圧縮テクスチャ -->
+<h1 class="general" id="PageId_55575553">7.2. PICA Native Format Compressed Textures</h1>
+<div class="text">
+<p>When using ETC1 compressed textures on the 3DS system, the format must be PICA native format. PICA native format follows the OpenGL ES standard specification, except for differences in the lookup origin and block layout for texels, and in the byte order.</p>
+
+<!-- 7.2.1. V フリップ -->
+<h2 class="general" id="PageId_55575554">7.2.1. V-Flipping</h2>
+<div class="text">
+<p>The texel lookup origin in the OpenGL ES specification is (u, v) = (0.0, 0.0), but on the 3DS system, this is (u, v) = (0.0, 1.0). You must first flip a texture image in the v coordinate direction (V-flip) before compressing it.</p>
+</div>
+
+<!-- 7.2.2. ブロックフォーマット -->
+<h2 class="general" id="PageId_55575555">7.2.2. Block Format</h2>
+<div class="text">
+<p>ETC1-compressed textures define a metablock as two 4x4 texel blocks each in the u and v directions, for a total of 8x8 texels. Blocks within a metablock are laid out in a zigzag pattern, with the metablocks themselves laid out consecutively in the u direction.</p>
+<!--figure003-->
+<div class="figure">
+  <a name="AutoAnchor_55575555_figure003"></a>Figure 7-3. Block Lookup Order in ETC1 Compressed Textures</div>
+<!--@keyword:Original u v 0.0 1.0 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63-->
+<p>
+  <img src="../Attachments/Attach_55575555/55804219.png" width="550" alt="Original u v 0.0 1.0 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63" />
+</p>
+</div>
+
+<!-- 7.2.3. バイトオーダー -->
+<h2 class="general" id="PageId_55575556">7.2.3. Byte Order</h2>
+<div class="text">
+<p>The 3DS byte order differs from the OpenGL ES specification, due to differing endianness. Looking at the bit layout in terms of the actual byte order reveals the following points.</p>
+<!--figure004-->
+<div class="figure">
+  <a name="AutoAnchor_55575556_figure004"></a>Figure 7-4. Bit Layout In Terms of Actual Byte Order</div>
+<!--@keyword:Color channel In both cases Diffbit +0 byte +1 byte +2 byte +3 byte Least significant pixel index bits (LSB) Most significant pixel index bits (MSB) Individual mode +4 byte +5 byte +6 byte +7 byte TableCW1 TableCW2 Flipbit BaseColor1 BaseColor2 B1 B2 G1 G2 R1 R2 DiffColor2 B1' dB2 G1' dG2 R1' dR2 Alpha channel-->
+<p>
+  <img src="../Attachments/Attach_55575556/55804221.png" width="600" alt="Color channel In both cases Diffbit +0 byte +1 byte +2 byte +3 byte Least significant pixel index bits (LSB) Most significant pixel index bits (MSB) Individual mode +4 byte +5 byte +6 byte +7 byte TableCW1 TableCW2 Flipbit BaseColor1 BaseColor2 B1 B2 G1 G2 R1 R2 DiffColor2 B1' dB2 G1' dG2 R1' dR2 Alpha channel" />
+</p>
+<p>The color channel data is byte-swapped in units of 8 bytes, but alpha channel data is not byte-swapped. Alpha channel data still comes before color channel data.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

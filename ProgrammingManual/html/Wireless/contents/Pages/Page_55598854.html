@@ -1,0 +1,219 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>9. Appendix: StreetPass Relay </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 9. 付録：すれちがい通信中継 --><div class="pagetitle" id="PageId_55598854">9. Appendix: StreetPass Relay </div>
+<div class="text">
+<p>StreetPass Relay is a mechanism similar to packet relay for passing StreetPass data among users connected to certain access points using the StreetPass Relay server. It creates opportunities for StreetPass to more users than just those who happen to be in the same place at the same time. </p>
+<p>StreetPass Relay takes place for users connected to the following kinds of access points. </p>
+<ul>
+  <li>Nintendo Zone </li>
+  <li>Nintendo 3DS Station </li>
+  <li>FREE SPOT (see <b>Note</b>) </li>
+  <li>Wi-Fi (see <b>Note</b>) </li>
+</ul>
+<p style="margin-left: 54.0px;">May not be available in some facilities. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>SteetPass Relay does not operate when the CTR system is connected to an access point registered in its Internet settings. </p>
+  </div>
+</div><!-- 9.1. 通常のすれちがい通信との違い --><h1 class="general" id="PageId_55598855">9.1. Differences From Normal StreetPass </h1>
+<div class="text">
+<p>The following sections describe ways in which the communications processes of StreetPass Relay differ from those of normal StreetPass. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>If StreetPass Relay will cause problems for your planned application, contact Nintendo to add the application to the list of unsupported titles. </p>
+  </div>
+</div><!-- 9.1.1. すべてのすれちがいデータが処理の対象となる --><h2 class="general" id="PageId_55598856">9.1.1. All StreetPass Data Is a Target of Processing </h2>
+<div class="text">
+<p>With standard StreetPass, transmissions do not take place if the communication partners do not have StreetPass data for the same title. But with StreetPass Relay, all of the StreetPass data registered in a system is a subject of transmission. As a result, StreetPass communications take place once for each title for a maximum of 12 times. </p>
+<p>If the StreetPass Relay server has StreetPass data for the same title that is in a 3DS system, the process is just like standard StreetPass, in that the StreetPass data is both sent and received. But if the StreetPass Relay server does not have StreetPass data for the same title, the only process that takes place is the sending (the uploading) of StreetPass data to the StreetPass Relay server. </p>
+</div><!-- 9.1.2. フレンド向けのデータは送受信されない --><h2 class="general" id="PageId_55598857">9.1.2. Data Just for Friends Is Not Sent or Received </h2>
+<div class="text">
+<p>StreetPass Relay operates on the premise that StreetPass communications are taking place between users who are not friends. For this reason, if <code>MESSAGE_TYPEFLAG_FRIEND</code> is the only flag specified for the <code><em>messageTypeFlag</em></code> parameter when some StreetPass data is created, that data is not uploaded to the StreetPass Relay server. </p>
+<p>Note that depending on your application&apos;s specifications, the StreetPass data that is passed between friends via direct StreetPass may differ from the StreetPass data that is passed via StreetPass Relay. </p>
+</div><!-- 9.1.3. 交換の相手が異なる --><h2 class="general" id="PageId_55598858">9.1.3. Exchange Peers Differ </h2>
+<div class="text">
+<p>Given the StreetPass Relay specifications, StreetPass data set with a transmission mode of Exchange is not necessarily exchanged among StreetPass users. </p>
+<p>Assume that data has been exchanged between three users in the order A &rarr; B &rarr; C via StreetPass Relay. The process works as follows. </p>
+<ul>
+  <li>User A sends data to the StreetPass Relay server. (StreetPass does not take place.) </li>
+  <li>User B sends (user B) data to the StreetPass Relay server and receives user A&apos;s data from the server. </li>
+  <li>User C sends (user C) data to the StreetPass Relay server and receives user B&apos;s data from the server. </li>
+</ul>
+<p>In other words, user B receives user A&apos;s data, but user A does not receive user B&apos;s data. </p>
+</div>
+</div><!-- 9.2. すれちがい通信中継のテスト --><h1 class="general" id="PageId_55598859">9.2. Testing StreetPass Relay </h1>
+<div class="text">
+<p>Use the BossLotcheckTool to test StreetPass Relay with the development hardware. For more information, see the reference for the <code>BossLotcheckTool</code> tool in the CTR documentation. To test StreetPass Relay, you must prepare several units of the development hardware (a minimum of two, but three or more is recommended). </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The development hardware will not perform the StreetPass Relay processes even if it is connected to one of the kinds of access points mentioned in <a href="javascript: Guideline.viewPage('../Pages/Page_55598854.html','','9',1,1,1);">9. Appendix: StreetPass Relay</a>. The StreetPass Relay server distinguishes between data received from retail devices and from development hardware, so that StreetPass communications do not take place between retail devices and development hardware. </p>
+    <p>The StreetPass Relay test feature is supported by the BossLotcheckTool included in CRT-SDK. </p>
+  </div>
+</div>
+<p>The objective of testing StreetPass Relay is to determine whether your design can tolerate the changes in functionality that may arise due to the differences described in <a href="javascript: Guideline.viewPage('../Pages/Page_55598854.html#PageId_55598855','','9',1,1,1);">9.1. Differences From Normal StreetPass</a>. If you have implemented standard StreetPass correctly, there will be no problems or errors in the sending and receiving of StreetPass data, so you do not need to check whether StreetPass Relay can also do this normally. </p>
+</div><!-- 9.3. BossLotcheckTool を使用したテスト手順 --><h1 class="general" id="PageId_55598860">9.3. Testing Procedure Using BossLotcheckTool </h1>
+<div class="text">
+<p>Follow this procedure to test StreetPass relay. </p>
+<ol>
+  <li>Register some StreetPass data. </li>
+  <li>Start BossLotcheckTool on the development hardware used in step (1), and from the menu select <b>Check functions</b> &gt; <b>SPRelay</b> &gt; <b>Forced Task Start</b>. </li>
+  <li>Wait for the message on the upper screen to change from &quot;Executing SPRelay...&quot; </li>
+  <li>Confirm that the changed message says &quot;Executed(HttpStatus:200)&quot; <br />If another message displays, StreetPass Relay has not completed normally. For more information about the displayed messages, see <a href="javascript: Guideline.viewPage('../Pages/Page_55598854.html#PageId_55598861','','9',1,1,1);">9.3.1. Execution Results of Forced Task Start</a>. </li>
+  <li>Execute steps 1 through 4 on the other development hardware units. </li>
+</ol>
+<p>&nbsp;</p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Selecting <b>Forced Task Start</b> in the test procedure forces the StreetPass Relay process to run. The limitation of a maximum of 8 hours without transmissions between communication partners is ignored. The process runs via the access point that the development hardware is connected to, so you can perform the testing without preparing a special communications environment like Nintendo Zone. The StreetPass Relay process runs even if no StreetPass data is registered in the CTR system or if the Parental Controls have been set to restrict the process. However, the execution result of <b>Forced Task Start</b> in an error. </p>
+    <p>When you conduct this test for the first time (when you connect to the StreetPass Relay server for the first time), only the sending of StreetPass data occurs. In subsequent tests using different development hardware, the StreetPass data is both sent and received, and when data is received the notification LED illuminates green, just like for regular StreetPass. </p>
+  </div>
+</div>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Do not select <b>Enable</b> in the menu that appears after you have selected <b>SPRelay</b>. Selecting this option sets the StreetPass Relay process to occur when the Nintendo Zone beacon is detected, which could hinder the testing of standard StreetPass. </p>
+  </div>
+</div><!-- 9.3.1. Forced Task Start の実行結果 --><h2 class="general" id="PageId_55598861">9.3.1. Execution Results of Forced Task Start </h2>
+<div class="text">
+<p>The result of executing <b>Forced Task Start</b> is displayed in the following format. </p>
+<div class="code_block">
+  <pre class="code">$TaskResult(HttpStatus:$HttpStatusCode) 
+</pre>
+</div>
+<p>The $TaskResult portion shows the execution result of the BOSS process (the StreetPass Relay task) that was performed for StreetPass Relay. The table explains the execution that can be shown here. </p><!--table001--><div class="table"><a name="AutoAnchor_55598861_table001"></a>Table 9-1. StreetPass Relay Task Execution Results </div><!--@tablewidths_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Execution Results </p>
+      </th>
+      <th>
+        <p>Description of Execution Result </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Executed </p>
+      </td>
+      <td>
+        <p>The StreetPass Relay task executed normally. The value 200 is always shown for the $HttpStatusCode portion of the result. </p>
+        <p>Even if the task executes normally, data sometimes is not exchanged for the following reasons. </p>
+        <ul>
+          <li>StreetPass Relay was performed consecutively using the same access point and the same development hardware. (If the uploaded StreetPass data is not passed to another system, the upload process itself will not work.) </li>
+          <li>StreetPass Relay was run for the first time on the access point. (In this case, StreetPass data is only uploaded.) </li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Error </p>
+      </td>
+      <td>
+        <p>A nonretryable error occurred when the StreetPass Relay task executed. </p>
+        <p>If this execution result is displayed, check the HTTP status code displayed for $HttpStatusCode in addition to the following settings. </p>
+        <ul>
+          <li>Is StreetPass restricted in the Parental Controls settings? </li>
+          <li>Is StreetPass data registered on the system? </li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Retry </p>
+      </td>
+      <td>
+        <p>A retryable error occurred when the StreetPass Relay task executed. </p>
+        <p>If this execution result displays, check the following settings. </p>
+        <ul>
+          <li>Is hardware connected to the network? </li>
+          <li>Is the wireless signal weak? </li>
+          <li>Was the system opened and closed or was the wireless switch manipulated during StreetPass Relay execution? </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The <code>$HttpStatusCode</code> portion of the execution result shows the HTTP status code returned from the StreetPass Relay server. The following table lists these HTTP status codes and explains their meanings. </p><!--table002--><div class="table"><a name="AutoAnchor_55598861_table002"></a>Table 9-2. HTTP Status Codes Returned From the StreetPass Relay Server </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>HTTP Status Code </p>
+      </th>
+      <th>
+        <p>Meaning of HTTP Status Code </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>200 </p>
+      </td>
+      <td>
+        <p>StreetPass Relay succeeded. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>400 </p>
+      </td>
+      <td>
+        <p>StreetPass Relay failed. </p>
+        <p>There was a problem with the client request (development hardware setting). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>500 </p>
+      </td>
+      <td>
+        <p>StreetPass Relay failed. </p>
+        <p>There was an error on the StreetPass relay server. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>503 </p>
+      </td>
+      <td>
+        <p>StreetPass Relay failed. </p>
+        <p>The StreetPass relay server is down for maintenance. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The HTTP status codes returned by the StreetPass Relay server may change in the future. </p>
+  </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

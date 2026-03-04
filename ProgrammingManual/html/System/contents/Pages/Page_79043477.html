@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>17. Appendix: Testing the Operations of Standard Applications on SNAKE </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 17. 付録：標準アプリの SNAKE での動作確認について --><div class="pagetitle" id="PageId_79043477">17. Appendix: Testing the Operations of Standard Applications on SNAKE </div>
+<div class="text">
+<p>SNAKE has new features, including Super-Stable 3D, an additional input device, and better camera performance. To realize these features, the SNAKE hardware is partially incompatible with CTR. System processes also differ. For more information about SNAKE's added features, see the <i>3DS Overview</i>. </p>
+<p>There may be differences in behavior when running standard applications on CTR and when running them on SNAKE, so <strong>please test standard applications on both CTR and SNAKE</strong>. </p>
+<p>When testing your titles, note the following. </p><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <td>Performance-pursuing scenes </td>
+      <td>
+        <p>SNAKE has a higher memory access latency than the CTR, so waiting for memory access could cause some application processes to take longer.  Application processing has been found to take as much as around 5% longer in some scenes.  If your application has been tuned to the limits on the CTR, there is a chance of processing slowdowns on SNAKE. <br /><br />You can handle this in your application in two ways: lighten the processing burden, or build the application as an extended application that runs three times faster (at 804 MHz) on SNAKE. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582480.html#PageId_56758514','','4',1,1,1);">4.2. Standard and Extended Applications</a>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>Local communication </td>
+      <td>SNAKE processes local communications differently from the CTR, so unexpected behaviors are possible when local communications take place among a mix of the two systems. <br />To verify the operations of local communications, use a mix of CTR and SNAKE systems and test operations with each acting as the host. </td>
+    </tr>
+    <tr>
+      <td>Starting and ending the cameras </td>
+      <td>The Super-Stable 3D feature of SNAKE uses input from the cameras, so this feature is disabled when the application uses the cameras. <br />Note that on SNAKE, initializing and finalizing the camera library involves the processes to disable and enable the Super-Stable 3D feature, so it takes a little longer to initialize and finalize the library. </td>
+    </tr>
+    <tr>
+      <td>HOME Menu </td>
+      <td>On SNAKE, the HOME Menu operates in extended mode. When a standard application is started, the mode switches to standard mode. <br />Strictly speaking, the standard application runs in extended mode until <code>nn::applet::Enable()</code> is called, at which time the application switches to standard mode. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582480.html#PageId_56759330','','4',1,1,1);">4.2.4. When the Operating Mode Changes</a>. <br /><br />Note that when the HOME Button is pressed, the entire system including the suspended application operates in extended mode. </td>
+    </tr>
+    <tr>
+      <td>Input interface differences </td>
+      <td>
+        <ul>
+          <li>The inner camera on SNAKE has a wider angle than the inner camera on CTR systems. </li>
+          <li>The inner and outer cameras on SNAKE have less noise than those on the CTR systems. </li>
+          <li>SNAKE has an automatic LCD brightness adjustment function. (Because the auto-brightness adjustment feature uses camera input, it is disabled when an application is using the camera; the immediately prior screen brightness level is maintained.) </li>
+          <li>Using the C Stick on SNAKE has a different feel than the Circle Pad on the Circle Pad Pro. </li>
+          <li>The C Stick on SNAKE and the Circle Pad on the Circle Pad Pro change their state differently upon waking up from Sleep. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582546.html#PageId_57066847','','6',1,1,1);">6.2.7.2. Differences From the Circle Pad Pro</a>. </li>
+          <li>The SNAKE NFC has a different feel than the NFC Reader/Writer. </li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,801 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>11. System Settings </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 11. 本体設定 --><div class="pagetitle" id="PageId_55582740">11. System Settings </div>
+<div class="text">
+<p>This chapter describes how applications can get settings, such as user information and sound settings, from the system settings. </p><!-- 11.1. 初期化 --><h1 class="general" id="PageId_55582741">11.1. Initialization </h1>
+<div class="text">
+<p>Use the CFG library to access information handled by System Settings or about the 3DS system itself. </p>
+<p>You must call the <code>nn::cfg::Initialize()</code> function to initialize the CFG library before you can use its functionality, with the exception of a few functions not bound by this restriction. After initialization, CFG library functions can be called up until finalization occurs. </p><!--code001--><div class="code"><a name="AutoAnchor_55582741_code001"></a>Code 11-1. Initializing the CFG Library </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::cfg::</span><span class="n">Initialize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 11.2. 情報の取得 --><h1 class="general" id="PageId_55582742">11.2. Getting Information </h1>
+<div class="text">
+<p>After initializing the library, call the provided functions to access various kinds of information. </p><!-- 11.2.1. ユーザー名 --><h2 class="general" id="PageId_55582743">11.2.1. User Name </h2>
+<div class="text">
+<p>You can get the user name configured in the system settings. </p><!--code002--><div class="code"><a name="AutoAnchor_55582743_code002"></a>Code 11-2. Getting the User Name </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::cfg::</span><span class="n">GetUserName</span><span class="p">(</span><span class="nn">nn::cfg::</span><span class="n">UserName</span><span class="o">*</span> <span class="n">pUserName</span><span class="p">);</span>
+
+<span class="k">struct</span> <span class="nn">nn::cfg::</span><span class="n">UserName</span>
+<span class="p">{</span>
+    <span class="kt">wchar_t</span> <span class="n">userName</span><span class="p">[</span><span class="n">CFG_USER_NAME_LENGTH</span><span class="p">];</span>
+    <span class="kt">bool</span> <span class="n">isNgUserName</span><span class="p">;</span>
+    <span class="n">NN_PADDING1</span><span class="p">;</span>
+<span class="p">};</span>
+</pre>
+</div>
+<p>For the <code><em>pUserName</em></code> parameter, specify a pointer to an <code>nn::cfg::UserName</code> structure for storing the user name. </p>
+<p>The user name is stored as a wide-character string in the <code>userName</code> member of the <code>nn::cfg::UserName</code> structure, and <code>true</code> is stored in the <code>isNgUserName</code> member if the user&rsquo;s name includes any words that fail a profanity check. </p>
+<p>In the Japan region, the profanity check uses Japanese, in the North American region it uses American English and the System Settings language, and in Europe it uses British English and the System Settings language. </p>
+</div><!-- 11.2.2. 誕生日 --><h2 class="general" id="PageId_55582744">11.2.2. Birthday </h2>
+<div class="text">
+<p>You can get the user&rsquo;s birthday configured in the system settings. </p><!--code003--><div class="code"><a name="AutoAnchor_55582744_code003"></a>Code 11-3. Getting the User&rsquo;s Birthday </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::cfg::</span><span class="n">GetBirthday</span><span class="p">(</span><span class="nn">nn::cfg::</span><span class="n">Birthday</span><span class="o">*</span> <span class="n">pBirthday</span><span class="p">);</span>
+
+<span class="k">struct</span> <span class="nn">nn::cfg::</span><span class="n">Birthday</span>
+<span class="p">{</span>
+    <span class="kt">s8</span>  <span class="n">month</span><span class="p">;</span>
+    <span class="kt">s8</span>  <span class="n">day</span><span class="p">;</span>
+<span class="p">};</span>
+</pre>
+</div>
+<p>For the <code><em>pBirthday</em></code> parameter, specify a pointer to an <code>nn::cfg:Birthday</code> structure for storing the birthday. </p>
+</div><!-- 11.2.3. 国コード --><h2 class="general" id="PageId_55582745">11.2.3. Country Code </h2>
+<div class="text">
+<p>You can get the country code for the user&rsquo;s country and region of residence configured in the system settings. </p><!--code004--><div class="code"><a name="AutoAnchor_55582745_code004"></a>Code 11-4. Getting the Country Code </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::cfg::</span><span class="n">CfgCountryCode</span> <span class="nn">nn::cfg::</span><span class="n">GetCountry</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For more information about the country codes defined in the system, see the <code>nn/cfg/CTR/cfg_CountryCode.h</code> header file. </p>
+<p>Use the following function to make conversions between country codes and country name codes (ISO 3166-1 alpha-2 format). </p><!--code005--><div class="code"><a name="AutoAnchor_55582745_code005"></a>Code 11-5. Converting Between Country Codes and Country Name Codes </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::cfg::</span><span class="n">ConvertCountryCodeToIso3166a2</span><span class="p">(</span>
+    <span class="kt">char</span><span class="o">*</span> <span class="n">iso3166a2</span><span class="p">,</span> <span class="nn">nn::cfg::</span><span class="n">CfgCountryCode</span> <span class="n">countryCode</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::cfg::</span><span class="n">ConvertIso3166a2ToCountryCode</span><span class="p">(</span>
+    <span class="nn">nn::cfg::</span><span class="n">CfgCountryCode</span><span class="o">*</span> <span class="n">pCountryCode</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">iso3166a2</span><span class="p">);</span> 
+</pre>
+</div>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>The <code>nn::cfg::GetCountryCodeA2()</code> function will be removed from CTR-SDK. </p>
+  </div>
+</div>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Applications that use the function for converting between country codes and country name codes must be sure to handle the <code>nn::cfg::ResultNotFound</code> return value if it is returned. </p>
+  </div>
+</div>
+</div><!-- 11.2.4. 言語コード --><h2 class="general" id="PageId_55582746">11.2.4. Language Code </h2>
+<div class="text">
+<p>You can get the language code for the language used for display configured in the system settings. </p><!--code006--><div class="code"><a name="AutoAnchor_55582746_code006"></a>Code 11-6. Getting the Language Code </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::cfg::</span><span class="n">CfgLanguageCode</span> <span class="nn">nn::cfg::</span><span class="n">GetLanguage</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The following table shows the language codes defined in the system. </p><!--table001--><div class="table"><a name="AutoAnchor_55582746_table001"></a>Table 11-1. Language Codes </div><!--@tablewidths_1.7_1_1.3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Values </p>
+      </th>
+      <th>
+        <p>Language </p>
+      </th>
+      <th>
+        <p>Language Name (ISO 639-1 alpha-2) </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_JAPANESE</code></p>
+      </td>
+      <td>
+        <p>Japanese </p>
+      </td>
+      <td style="text-align: center;">
+        <p>ja</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_ENGLISH</code></p>
+      </td>
+      <td>
+        <p>English </p>
+      </td>
+      <td style="text-align: center;">
+        <p>en</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_FRENCH</code></p>
+      </td>
+      <td>
+        <p>French </p>
+      </td>
+      <td style="text-align: center;">
+        <p>fr </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_GERMAN</code></p>
+      </td>
+      <td>
+        <p>German </p>
+      </td>
+      <td style="text-align: center;">
+        <p>de </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_ITALIAN</code></p>
+      </td>
+      <td>
+        <p>Italian </p>
+      </td>
+      <td style="text-align: center;">
+        <p>it </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_SPANISH</code></p>
+      </td>
+      <td>
+        <p>Spanish </p>
+      </td>
+      <td style="text-align: center;">
+        <p>es </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_SIMP_CHINESE</code></p>
+      </td>
+      <td>
+        <p>Chinese (Simplified) </p>
+      </td>
+      <td style="text-align: center;">
+        <p>zh </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_KOREAN</code></p>
+      </td>
+      <td>
+        <p>Korean </p>
+      </td>
+      <td style="text-align: center;">
+        <p>ko</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_DUTCH</code></p>
+      </td>
+      <td>
+        <p>Dutch </p>
+      </td>
+      <td style="text-align: center;">
+        <p>nl</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_PORTUGUESE</code></p>
+      </td>
+      <td>
+        <p>Portuguese </p>
+      </td>
+      <td style="text-align: center;">
+        <p>pt</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_RUSSIAN</code></p>
+      </td>
+      <td>
+        <p>Russian </p>
+      </td>
+      <td style="text-align: center;">
+        <p>ru</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_LANGUAGE_TRAD_CHINESE</code></p>
+      </td>
+      <td>
+        <p>Chinese (Traditional) </p>
+      </td>
+      <td style="text-align: center;">
+        <p>zh</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Use the following function to covert the obtained language code to a language name in ISO 639-1 alpha-2 format. </p><!--code007--><div class="code"><a name="AutoAnchor_55582746_code007"></a>Code 11-7. Converting From Language Code to Language Name </div>
+<div class="code_block">
+  <pre class="code"><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="nn">nn::cfg::</span><span class="n">GetLanguageCodeA2</span><span class="p">(</span><span class="n">CfgLanguageCode</span> <span class="n">cfgLanguageCode</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The function returns <code>NULL</code> if there is no string corresponding to the language code specified in the <code><em>cfgLanguageCode</em></code> parameter. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>This function can be called without initialization occurring beforehand. </p>
+  </div>
+</div>
+</div><!-- 11.2.5. 簡易アドレス情報 --><h2 class="general" id="PageId_55582747">11.2.5. Simple Address Information </h2>
+<div class="text">
+<p>You can get the user&rsquo;s simple address information (country, region, latitude, longitude) configured in System Settings. </p><!--code008--><div class="code"><a name="AutoAnchor_55582747_code008"></a>Code 11-8. Getting Simple Address Information </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::cfg::</span><span class="n">GetSimpleAddress</span><span class="p">(</span><span class="nn">nn::cfg::</span><span class="n">SimpleAddress</span><span class="o">*</span> <span class="n">pSimpleAddress</span><span class="p">);</span>
+
+<span class="k">struct</span> <span class="nn">nn::cfg::</span><span class="n">SimpleAddress</span>
+<span class="p">{</span>
+    <span class="kt">u32</span> <span class="n">id</span><span class="p">;</span>
+    <span class="kt">wchar_t</span> <span class="n">countryName</span><span class="p">[</span><span class="n">CFG_SIMPLE_ADDRESS_NUM_LANGUAGES</span><span class="p">]</span>
+                       <span class="p">[</span><span class="n">CFG_SIMPLE_ADDRESS_NAME_LENGTH</span><span class="p">];</span>
+    <span class="kt">wchar_t</span> <span class="n">regionName</span><span class="p">[</span><span class="n">CFG_SIMPLE_ADDRESS_NUM_LANGUAGES</span><span class="p">]</span>
+                      <span class="p">[</span><span class="n">CFG_SIMPLE_ADDRESS_NAME_LENGTH</span><span class="p">];</span>
+    <span class="kt">u16</span> <span class="n">latitude</span><span class="p">;</span>
+    <span class="kt">u16</span> <span class="n">longitude</span><span class="p">;</span>
+<span class="p">};</span> 
+</pre>
+</div>
+<p>For the <code><em>pSimpleAddress</em></code> parameter, specify a pointer to an <code>nn::cfg::SimpleAddress</code> structure for storing the simple address information. </p>
+<p>The  <code>countryName</code> and <code>regionName</code> members of the <code>nn::cfg::SimpleAddress</code> structure store the country name and region name as wide-character strings, and the <code>latitude</code> and <code>longitude</code> members store the latitude and longitude. </p>
+<p>The <code>latitude</code> and <code>longitude</code> member values are displayed in increments of 360&deg; ÷ 65546 (approximately 0.005&deg;). Northern latitudes from 0&deg; through 90&deg; are stored as values from <CODE>0x0000</CODE> through <CODE>0x4000</CODE>, southern latitudes from 0.005&deg; through 90&deg; as values from <CODE>0xFFFF</CODE> through <CODE>0xC000</CODE>, eastern longitudes from 0&deg; through 179.995&deg; as values from <CODE>0x0000</CODE> through <CODE>0x7FFF</CODE>, and western longitudes from 0.005&deg; through 180&deg; as values from <CODE>0xFFFF</CODE> through <CODE>0x8000</CODE>. </p><!-- 11.2.5.1. 簡易アドレス情報の ID --><h3 class="general" id="PageId_55582748">11.2.5.1. Simple Address Information ID </h3>
+<div class="text">
+<p>The following function gets only the simple address information ID. </p><!--code009--><div class="code"><a name="AutoAnchor_55582748_code009"></a>Code 11-9. Getting Simple Address Information ID </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::cfg::</span><span class="n">GetSimpleAddressId</span><span class="p">(</span><span class="nn">nn::cfg::</span><span class="n">SimpleAddressId</span><span class="o">*</span> <span class="n">pSimpleAddressId</span><span class="p">);</span>
+
+<span class="k">struct</span> <span class="nn">nn::cfg::</span><span class="n">SimpleAddressId</span>
+<span class="p">{</span>
+    <span class="kt">u32</span> <span class="n">id</span><span class="p">;</span>
+
+    <span class="nn">nn::cfg::</span><span class="n">CfgCountryCode</span> <span class="n">GetCountryCode</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+    <span class="kt">u8</span> <span class="n">GetRegionCode</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+<span class="p">};</span> 
+</pre>
+</div>
+<p>For the <code><em>pSimpleAddressId</em></code> parameter, specify a pointer to an <code>nn::cfg::SimpleAddressId</code> structure. </p>
+<p>The <code>nn::cfg::SimpleAddressId</code> structure has a <code>GetCountryCode</code> member function to get the country code and a <code>GetRegionCode</code> member function to get the region code. For the values available from these respective member functions, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582745','','11',1,1,1);">11.2.3. Country Code</a>. </p>
+</div><!-- 11.2.5.2. ID による簡易アドレス情報の取得 --><h3 class="general" id="PageId_55582749">11.2.5.2. Getting the Simple Address Information From the ID </h3>
+<div class="text">
+<p>The simple address information can be obtained from the simple address information ID </p><!--code010--><div class="code"><a name="AutoAnchor_55582749_code010"></a>Code 11-10. Getting Simple Address Information From the ID </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::cfg::</span><span class="n">GetSimpleAddress</span><span class="p">(</span><span class="nn">nn::cfg::</span><span class="n">SimpleAddress</span><span class="o">*</span> <span class="n">pSimpleAddress</span><span class="p">,</span> 
+                                     <span class="nn">nn::cfg::</span><span class="n">SimpleAddressId</span> <span class="n">simpleAddressId</span><span class="p">,</span> 
+                                     <span class="kt">uptr</span> <span class="n">pWorkMemory</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">workMemorySize</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The simple address information obtained based on the ID specified in <code>simpleAddressId</code> is stored in <code><em>pSimpleAddress</em></code>. </p>
+<p>Working memory is needed for operation of this function. A memory region at least as large as <code>nn::cfg::CFG_SIMPLE_ADDRESS_WORKMEMORY_SIZE</code> must be reserved and the memory location and size specified in <code><em>pWorkMemory</em></code> and <code><em>workMemorySize</em></code> respectively. </p>
+</div><!-- 11.2.5.3. 簡易アドレス情報の ID の 3DS と Wii U 間での相互変換 --><h3 class="general" id="PageId_55582750">11.2.5.3. Converting Simple Address Information IDs Between 3DS and Wii U </h3>
+<div class="text">
+<p>Use the following function to convert simple address information IDs between 3DS and Wii U. </p><!--code011--><div class="code"><a name="AutoAnchor_55582750_code011"></a>Code 11-11. Converting Simple Address IDs Between 3DS and Wii U </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::cfg::</span><span class="n">SimpleAddressId</span> <span class="nn">nn::cfg::</span><span class="n">ConvertToWiiUSimpleAddressId</span><span class="p">(</span>
+    <span class="nn">nn::cfg::</span><span class="n">SimpleAddressId</span> <span class="n">ctrSimpleAddressId</span><span class="p">);</span>
+<span class="nn">nn::cfg::</span><span class="n">SimpleAddressId</span> <span class="nn">nn::cfg::</span><span class="n">ConvertToCtrSimpleAddressId</span><span class="p">(</span>
+    <span class="nn">nn::cfg::</span><span class="n">SimpleAddressId</span> <span class="n">wiiUSimpleAddressId</span><span class="p">);</span> 
+</pre>
+</div>
+</div>
+</div><!-- 11.2.6. リージョンコード --><h2 class="general" id="PageId_55582751">11.2.6. Region Codes </h2>
+<div class="text">
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>The region codes here are those set in the 3DS system at the time of shipment. Region codes set in Game Cards are specified in a BSF file, and applications will not run if the system and card region codes do not match or if the card does not have a set region code. For more information about BSF files, see the reference manual for the CTR-SDK tool <CODE>ctr_makebanner</CODE>. </p>
+  </div>
+</div>
+<p>You can get the region code for the system&rsquo;s target market. </p><!--code012--><div class="code"><a name="AutoAnchor_55582751_code012"></a>Code 11-12. Getting the Region Code </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::cfg::</span><span class="n">CfgRegionCode</span> <span class="nn">nn::cfg::</span><span class="n">GetResion</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The following table shows the region codes defined in the system. </p><!--table002--><div class="table"><a name="AutoAnchor_55582751_table002"></a>Table 11-2. Region Codes </div><!--@tablewidths_1.5_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Values </p>
+      </th>
+      <th>
+        <p>Target Market </p>
+      </th>
+      <th>
+        <p>3-Letter Code </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_REGION_JAPAN</code></p>
+      </td>
+      <td>
+        <p>Japan </p>
+      </td>
+      <td style="text-align: center;">
+        <p>JPN </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_REGION_AMERICA</code></p>
+      </td>
+      <td>
+        <p>Americas </p>
+      </td>
+      <td style="text-align: center;">
+        <p>USA </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_REGION_EUROPE</code></p>
+      </td>
+      <td>
+        <p>Europe and Australia </p>
+      </td>
+      <td style="text-align: center;">
+        <p>EUR </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_REGION_CHINA</code></p>
+      </td>
+      <td>
+        <p>China </p>
+      </td>
+      <td style="text-align: center;">
+        <p>CHN </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_REGION_KOREA</code></p>
+      </td>
+      <td>
+        <p>South Korea </p>
+      </td>
+      <td style="text-align: center;">
+        <p>KOR </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_REGION_TAIWAN</code></p>
+      </td>
+      <td>
+        <p>Taiwan </p>
+      </td>
+      <td style="text-align: center;">
+        <p>TWN </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Use the following function to covert the obtained region code to a three-letter string. </p><!--code013--><div class="code"><a name="AutoAnchor_55582751_code013"></a>Code 11-13. Converting From Region Code to 3-Letter String </div>
+<div class="code_block">
+  <pre class="code"><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="nn">nn::cfg::</span><span class="n">GetRegionCodeA3</span><span class="p">(</span><span class="n">CfgRegionCode</span> <span class="n">cfgRegionCode</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The function returns <code>NULL</code> if there is no string corresponding to the language code specified in the <code><em>cfgRegionCode</em></code> parameter. </p>
+</div><!-- 11.2.7. サウンド出力モード --><h2 class="general" id="PageId_55582752">11.2.7. Sound Output Mode </h2>
+<div class="text">
+<p>You can get the sound output mode configured in System Settings. </p><!--code014--><div class="code"><a name="AutoAnchor_55582752_code014"></a>Code 11-14. Getting the Sound Output Mode </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::cfg::</span><span class="n">CfgSoundOutputMode</span> <span class="nn">nn::cfg::</span><span class="n">GetSoundOutputMode</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The following table shows the sound output modes defined in the system. </p><!--table003--><div class="table"><a name="AutoAnchor_55582752_table003"></a>Table 11-3. Sound Output Modes </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Values </p>
+      </th>
+      <th>
+        <p>Sound Output Mode </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_SOUND_OUTPUT_MODE_MONO</code></p>
+      </td>
+      <td>
+        <p>Monaural </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_SOUND_OUTPUT_MODE_STEREO</code></p>
+      </td>
+      <td>
+        <p>Stereo </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CFG_SOUND_OUTPUT_MODE_SURROUND</code></p>
+      </td>
+      <td>
+        <p>3D Surround Sound </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 11.2.8. RTC 改変オフセット値 --><h2 class="general" id="PageId_55582753">11.2.8. RTC Modification Offset Value </h2>
+<div class="text">
+<p>You can get the offset value saved to the hardware as the cumulative total of user changes to the RTC time. </p><!--code015--><div class="code"><a name="AutoAnchor_55582753_code015"></a>Code 11-15. Getting the RTC Modification Offset Value </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="nn">nn::cfg::</span><span class="n">GetUserTimeOffset</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The function returns the modification offset in seconds. This is the cumulative total of the absolute values of all user changes made to the clock with the system settings. For more information about how to handle these values, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582667.html#PageId_55582675','','8',1,1,1);">8.5.3. Handling Time Modification Offset Values</a>. </p>
+</div><!-- 11.2.9. ペアレンタルコントロール --><h2 class="general" id="PageId_55582754">11.2.9. Parental Controls </h2>
+<div class="text">
+<p>An application must check whether restrictions are enabled in Parental Controls before photographs and images can be exchanged or friends added. Call <code>nn::cfg::IsParentalControlEnabled</code> to check whether the parental controls are enabled. </p><!--code016--><div class="code"><a name="AutoAnchor_55582754_code016"></a>Code 11-16. Checking Whether Parental Controls Are Enabled </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">IsParentalControlEnabled</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div><!--table004--><div class="table"><a name="AutoAnchor_55582754_table004"></a>Table 11-4. Parental Controls Settings and Restricted Functionality </div><!--@tablewidths_4_3_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Item </p>
+      </th>
+      <th>
+        <p>Restricted Application Functionality </p>
+      </th>
+      <th>
+        <p>Section </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Age Restriction </p>
+      </td>
+      <td>
+        <p>N/A (restricted to the system side) </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Use of Internet Browser </p>
+      </td>
+      <td>
+        <p>N/A (restricted to the system side) </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Using Nintendo e-Shopping to Purchase Merchandise and Services </p>
+      </td>
+      <td>
+        <p>Purchasing Content Using ECDK </p>
+      </td>
+      <td style="text-align: center;">
+        <p><a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582760','','11',1,1,1);">11.2.9.6</a></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>3D Image Display </p>
+      </td>
+      <td>
+        <p>N/A (restricted to the system side) </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Use of Miiverse </p>
+      </td>
+      <td>
+        <p>Posting to Miiverse and Viewing Miiverse </p>
+      </td>
+      <td style="text-align: center;">
+        <p><a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582761','','11',1,1,1);">11.2.9.7</a></p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p>Sending and Receiving Photos, Images, Voice Recordings, Videos, or Text </p>
+      </td>
+      <td>
+        <p>Sending and Receiving Rich UGC </p>
+      </td>
+      <td style="text-align: center;">
+        <p><a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582756','','11',1,1,1);">11.2.9.2</a></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Uploading Rich UGC (North America) </p>
+      </td>
+      <td style="text-align: center;">
+        <p><a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582765','','11',1,1,1);">11.2.12</a></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Internet Communication With Other Users </p>
+      </td>
+      <td>
+        <p>Data Exchange With Other Users </p>
+      </td>
+      <td style="text-align: center;">
+        <p><a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582758','','11',1,1,1);">11.2.9.4</a></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>StreetPass Communication With Other Users </p>
+      </td>
+      <td>
+        <p>Using StreetPass </p>
+      </td>
+      <td style="text-align: center;">
+        <p><a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582759','','11',1,1,1);">11.2.9.5</a></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Friend Registration </p>
+      </td>
+      <td>
+        <p>Friend Registration Within the Application </p>
+      </td>
+      <td style="text-align: center;">
+        <p><a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582757','','11',1,1,1);">11.2.9.3</a></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Use of DS Download Play </p>
+      </td>
+      <td>
+        <p>N/A </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Viewing Distributed Videos </p>
+      </td>
+      <td>
+        <p>Viewing videos obtained by communication </p>
+      </td>
+      <td style="text-align: center;">
+        <p><a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582762','','11',1,1,1);">11.2.9.8</a></p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 11.2.9.1. 暗証番号の入力による制限の一時的な解除 --><h3 class="general" id="PageId_55582755">11.2.9.1. Temporarily Suspending Parental Controls by Entering a PIN </h3>
+<div class="text">
+<p>When Parental Controls are in force, applications can temporarily suspend Parental Controls by having the user input a PIN. Parental Controls are then suspended if the entered PIN matches the PIN in the Parental Controls settings. Note that neither the PIN entered by the user nor the PIN in the Parental Controls settings are ever displayed on the screen. </p>
+<p>You can compare to the PIN in the Parental Controls settings by calling the <code>nn::cfg::CheckParentalControlPinCode()</code> function. </p><!--code017--><div class="code"><a name="AutoAnchor_55582755_code017"></a>Code 11-17. Comparing to the Parental Controls PIN </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">CheckParentalControlPinCode</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">input</span><span class="p">);</span> 
+</pre>
+</div>
+<p>This function returns <code>true</code> if the string passed to <code><em>input</em></code> matches the PIN (four single-byte digits). </p>
+<p>The software keyboard applet includes a mode for temporarily suspending Parental Controls. When started in this mode, the software keyboard applet operates according to a specialized sequence. The application can then determine whether to suspend Parental Controls based on the return value from the applet. </p>
+</div><!-- 11.2.9.2. 個人情報を含む可能性のあるデータの送受信に対する制限 --><h3 class="general" id="PageId_55582756">11.2.9.2. Restrictions on the Transmission of Data That May Include Personal Information </h3>
+<div class="text">
+<p>Call the <code>nn::cfg::IsRestrictPhotoExchange()</code> function to check whether photo exchanges (Sending and Receiving Photos, Images, Voice Recordings, Videos, or Text) are restricted. If restricted, and so long as Parental Controls are not temporarily suspended, the application cannot exchange photos or other images with any other system. This restriction includes not only the sending and receiving of photos, but also screen images, voice recordings, videos, and text; or any data that could include private information. </p><!--code018--><div class="code"><a name="AutoAnchor_55582756_code018"></a>Code 11-18. Confirmation of Restrictions on the Transmission of Data That May Include Personal Information </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">IsRestrictPhotoExchange</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Be careful, as <code>true</code> is returned when the restriction is active. </p>
+</div><!-- 11.2.9.3. フレンド追加の制限 --><h3 class="general" id="PageId_55582757">11.2.9.3. Restrictions on Adding Friends </h3>
+<div class="text">
+<p>Call the <code>nn::cfg::IsRestrictAddFriend()</code> function to check whether adding friends is restricted by the Parental Controls settings. If restricted, friend registration from within an application will end in an error. In principle, the application is not permitted to temporarily cancel this restriction. </p><!--code019--><div class="code"><a name="AutoAnchor_55582757_code019"></a>Code 11-19. Checking Whether Adding Friends Is Restricted </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">IsRestrictAddFriend</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Be careful, as <code>true</code> is returned when the restriction is active. </p>
+</div><!-- 11.2.9.4. ほかのユーザーとのインターネット通信の制限 --><h3 class="general" id="PageId_55582758">11.2.9.4. Restrictions on Internet Communication With Other Users </h3>
+<div class="text">
+<p>The <code>nn::cfg::IsRestrictP2pInternet()</code> function can be used to confirm whether exchanging data or online play with other players through Internet communication has been restricted by Parental Controls. If restriction on Internet communication has been enabled, Internet communication must not be performed for the purpose of downloading user-created content or engaging in online play with other players unless the restriction is temporarily lifted. </p><!--code020--><div class="code"><a name="AutoAnchor_55582758_code020"></a>Code 11-20. Confirmation of Restrictions of Internet Communication With Other Users </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">IsRestrictP2pInternet</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Be careful, as <code>true</code> is returned when the restriction is active. </p>
+</div><!-- 11.2.9.5. すれちがい通信の制限 --><h3 class="general" id="PageId_55582759">11.2.9.5. Restrictions on Communication via StreetPass </h3>
+<div class="text">
+<p>The <code>nn::cfg::IsRestrictP2pCec()</code> function can be used to confirm whether exchanging data with other players through StreetPass has been restricted by Parental Controls. If restriction on communication through StreetPass has been enabled, StreetPass does not work at all, and an error will occur if an attempt is made to register StreetPass data. The application cannot temporarily cancel this restriction. </p><!--code021--><div class="code"><a name="AutoAnchor_55582759_code021"></a>Code 11-21. Checking Restrictions on Communication via StreetPass </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">IsRestrictP2pCec</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Be careful, as <code>true</code> is returned when the restriction is active. </p>
+</div><!-- 11.2.9.6. ニンテンドーeショップ等の利用の制限 --><h3 class="general" id="PageId_55582760">11.2.9.6. Restrictions on Nintendo 3DS Shopping Services </h3>
+<div class="text">
+<p>You can use the <code>nn::cfg::IsRestrictShopUse()</code> function to determine whether Nintendo 3DS Shopping Services have been restricted by Parental Controls. When they have been restricted, applications cannot add to their balance, purchase content, or take other similar actions unless the restriction is temporarily revoked. </p><!--code022--><div class="code"><a name="AutoAnchor_55582760_code022"></a>Code 11-22. Checking Restrictions on Nintendo 3DS Shopping Services </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">IsRestrictShopUse</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Be careful, as <code>true</code> is returned when the restriction is active. </p>
+</div><!-- 11.2.9.7. Miiverseの使用の制限 --><h3 class="general" id="PageId_55582761">11.2.9.7. Miiverse Restrictions </h3>
+<div class="text">
+<p>Nintendo provides a function to check whether viewing or posting to Miiverse is restricted in Parental Controls. Call <code>nn::cfg::IsRestrictMiiverseBrowse</code> to check whether viewing Miiverse is restricted. 
+Call <code>nn::cfg::IsRestrictMiiversePost</code> to check whether posting to Miiverse is restricted. </p>
+<p>The device Parental Controls configuration values correspond to the function's return values are described below. </p><!--table005--><div class="table"><a name="AutoAnchor_55582761_table005"></a>Table11-2. Relationship Between Miiverse Restrictions Configuration and Return Values </div><!--@tablewidths_1_1.3_1.3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Restriction Name in Device Configuration </p>
+      </th>
+      <th>
+        <p>IsRestrictMiiverseBrowse </p>
+      </th>
+      <th>
+        <p>IsRestrictMiiversePost </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>&quot;Restrict Posting and Browsing&quot; </p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>true</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>true</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>&quot;Posting only&quot; </p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>false</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>true</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>&quot;Do Not Restrict&quot; </p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>false</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>false</code></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The application cannot get Miiverse posts from other users, or post to Miiverse unless these restrictions are temporarily lifted. </p>
+</div><!-- 11.2.9.8. 通信を介して取得した映像コンテンツの視聴の制限 --><h3 class="general" id="PageId_55582762">11.2.9.8. Restriction of Video Content Acquired Through Communication </h3>
+<div class="text">
+<p>Call <code>nn::cfg::IsRestrictWatchVideo</code> to check whether Parental Controls is restricting viewing of video content acquired through communication. An application may not play back video acquired through communication when this restriction is active, unless the restriction is temporarily lifted. </p><!--code023--><div class="code"><a name="AutoAnchor_55582762_code023"></a>Code 11-23. Check for Restriction of Video Content Acquired Through Communication </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">IsRestrictWatchVideo</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Be careful, as <code>true</code> is returned when the restriction is active. </p>
+</div>
+</div><!-- 11.2.10. EULA への同意の確認 --><h2 class="general" id="PageId_55582763">11.2.10. Checking for EULA Acceptance </h2>
+<div class="text">
+<p>Users must first accept the terms of the End-User Licensing Agreement (EULA) before the application can use the Nintendo 3DS Network Service, which includes Nintendo Network and StreetPass. Call the <code>nn::cfg::IsAgreedEula()</code> function to check whether the user has accepted the EULA terms. If they have not, the application must not use these networking features. </p><!--code024--><div class="code"><a name="AutoAnchor_55582763_code024"></a>Code 11-24. Checking for EULA Acceptance </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">IsAgreedEula</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The function returns <code>true</code> if the user has accepted the terms of the EULA. The FS library must be initialized before calling this function. </p>
+<p>For more information about which features require EULA acceptance, see the Guidelines. </p>
+</div><!-- 11.2.11. 本体固有 ID --><h2 class="general" id="PageId_55582764">11.2.11. System-Specific ID </h2>
+<div class="text">
+<p>You can get the system-specific ID used to identify the system. </p><!--code025--><div class="code"><a name="AutoAnchor_55582764_code025"></a>Code 11-25. Getting the System-Specific ID </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bit64</span> <span class="nn">nn::cfg::</span><span class="n">GetTransferableId</span><span class="p">(</span><span class="kt">bit32</span> <span class="n">uniqueId</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>uniqueId</em></code> parameter, specify the unique 20-bit ID assigned to the application. </p>
+<p>The system-specific ID is a 64-bit value that is guaranteed to be unique to a certain degree. This ID is also transferable in cases such as when a new replacement system has been bought. However, this ID cannot be recovered if the system was lost, stolen, or broken. The system&ndash;specific ID is changed when the user runs format system memory, and the original ID cannot thereafter be recovered. </p>
+<p>Possible uses of this system ID include the following. </p><ul><li>Ensuring that initial values of application parameters are different for each system. </li>
+  <li>Creating data accessible only from one specific system. </li>
+  <li>The identifier or its seed for use in local communication. </li></ul><p>&nbsp;</p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>When save data is created, the system-specific ID is saved, and subsequently the use of that saved system-specific ID in the save data can support changes such as those resulting from repairs. In addition, upon saving, a 128-bit value that matches the current time is saved, which can prevent the same data from being saved to multiple cards. </p>
+  </div>
+</div>
+<p>If you are using the ID to create data accessible only from that system, note that this data will be inaccessible if the system is formatted with format system memory, lost, or stolen. </p>
+</div><!-- 11.2.12. COPPACS による制限 --><h2 class="general" id="PageId_55582765">11.2.12. Restrictions Based on COPPACS </h2>
+<div class="text">
+<p>The COPPA Compliance System (COPPACS) is a system provided by Nintendo to enable applications created for North America (if the system region is North America, and the country setting is U.S. or Canada) to comply with the Children&rsquo;s Online Privacy Protection Act (COPPA). </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>For a list of applications subject to COPPACS, see the UGC section of the guidelines. Plans are to provide details about COPPACS in the future in the System Application and Applet Specifications. </p>
+  </div>
+</div>
+<p>You can determine whether restrictions based on COPPACS are in effect. </p><!--code026--><div class="code"><a name="AutoAnchor_55582765_code026"></a>Code 11-26. Getting Restrictions Based on COPPACS </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::cfg::</span><span class="n">IsCoppacsSupported</span><span class="p">();</span>
+<span class="nn">nn::cfg::</span><span class="n">CfgCoppacsRestriction</span> <span class="nn">nn::cfg::</span><span class="n">GetCoppacsRestriction</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>You can confirm the support method for COPPACS by calling the <code>nn::cfg::GetCoppacsRestriction()</code> function. </p>
+<p>When <code>CFG_COPPACS_RESTRICTION_NONE</code> is returned, no restrictions are in effect, so COPPACS support is unnecessary. </p>
+<p>When <code>CFG_COPPACS_RESTRICTION_NEED_PARENTAL_PIN_CODE</code> or <code>CFG_COPPACS_RESTRICTION_NEED_PARENTAL_AUTHENTICATION</code> is returned, restrictions are in effect, so COPPACS support must be provided. </p>
+<p>The former can be released by entering the parental control authentication number. Enter and check the authentication number within the application. If the correct authentication number is entered, a temporary suspension can be performed (see <a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582755','','11',1,1,1);">11.2.9.1. Temporarily Suspending Parental Controls by Entering a PIN</a>). The latter cannot be released from within the application. The COPPACS authentication procedure within the system settings must be used. </p>
+<p>Note that you must temporarily exit the application when performing the authentication procedure for this setting. You can confirm the setting by restarting the application when returning to the application from System Settings. When continuing a process which was being performed before jumping to System Settings, always reconfirm the support method for COPPACS. In some cases, when reconfirming, you may be asked to perform the authentication procedure within System Settings. </p>
+<p>To simply confirm which countries are subject to COPPACS with the current System Settings, you can use the <code>nn::cfg::IsCoppacsSupported()</code> function. Note that if the system setting is for one of the countries on the list, the value <code>true</code> is returned even if COPPACS restrictions have not been enabled. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>A description of how to jump to the COPPACS authentication procedure screen (<code>PARENTAL_CONTROLS_COPPACS</code>) is provided in <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#PageId_55582506','','5',1,1,1);">5.3.7. Jump to System Settings</a>. For implementation examples, see the sample demo (<CODE>coppacs</CODE> in <CODE>cfg</CODE>). </p>
+  </div>
+</div>
+</div>
+</div><!-- 11.3. 終了処理 --><h1 class="general" id="PageId_55582766">11.3. Finalizing </h1>
+<div class="text">
+<p>Call the <code>nn::cfg::Finalize()</code> function when done using the CFG library. </p><!--code027--><div class="code"><a name="AutoAnchor_55582766_code027"></a>Code 11-27. Finalizing the CFG Library </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::cfg::</span><span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>If this function is called before initialization, nothing will happen. </p>
+<p>The number of times the library&rsquo;s initialization function has been called is recorded. Until the finalize function is called the same number of times, the library remains in use. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

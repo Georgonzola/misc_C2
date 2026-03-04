@@ -1,0 +1,1580 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>6. Using the NFP Library </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 6. NFP ライブラリの利用方法 --><div class="pagetitle" id="PageId_57057101">6. Using the NFP Library </div>
+<div class="text">
+<p>Note the following cautions when implementing an application that uses the NFP library. </p>
+<ul>
+  <li>The NFP library may behave differently on SNAKE and CTR. Make sure that you check operation on both SNAKE and CTR. </li>
+  <li>The NFP library operating mode on SNAKE uses only the on-board NFC. This is the same as when CRT-compatibility mode is forced by the debugger. Have CRT available when using the NFC Reader/Writer. </li>
+  <li>The NFP library does not support multithreaded processes. Do not call NFP library functions simultaneously from multiple threads. </li>
+  <li>A successful function call generally returns <code>nn::ResultSuccess</code>, but uses the <code>IsSuccess()</code> function or the <code>IsFailure()</code> function to determine whether execution succeeded. </li>
+  <li>Return values belonging to <code>nn::nfp::ResultInvalidUsage</code> are implementation errors (<code>nn::nfp::ResultInvalidArgument</code>, <code>nn::nfp::ResultInvalidPointer</code>, and <code>nn::nfp::ResultBufferIsSmall</code>). Fix your implementation during development so that these errors are not returned. </li>
+  <li>Many of the functions provided by the NFP library need a long time to finish. In particular, initializing the library can take upwards of five seconds and writing to an NFP tag can take one to two seconds. For this reason, we recommend calling the functions in the NFP library from a separate thread rather than from the main loop. </li>
+  <li>After a tag is detected, if communication is lost because, for example, the tag is moved too far away from the reader, a loss-of-tag notification is sent to the application. At this point, the NFP library transitions to the <code>RW_DEACTIVE</code> state, and the mounted tag is unmounted. <br />If you call an NFP library function in this state, most functions will return <code>nn::nfp::ResultInvalidOperation</code>. Be sure to have your application handle the tag loss notification and verify that the detected tag is still accessible before calling any NFP library functions. </li>
+  <li>If the system enters Sleep Mode or wireless-disabled mode during the execution of an NFP library function, most functions will return <code>nn::nfp::ResultSleep</code> or <code>nn::nfp::ResultWifiOff</code>. When these values are returned, the NFP library reverts to the <code>INIT</code> state, tag detection stops, and the mounted tag is unmounted. This state is the same as the one that is entered when the <code>nn::nfp::Unmount()</code> and <code>nn::nfp::StopDetection()</code> functions are called. <br />Even if the system wakes from Sleep Mode or transitions back to wireless-enabled mode, the NFP library does not automatically return to its previous state. The application must resume tag detection by calling <code>nn::nfp::StartDetection</code> again. </li>
+  <li>Before transitioning to the HOME Menu or Sleep Mode, if the <code>nn::nfp::Flush()</code> function has not yet been called when writing to the application-specific region, you can delay the transition to the HOME Menu or Sleep Mode until the write operation has been completed by calling <code>nn::nfp::Flush</code>. An alternative approach is to display the HOME Menu Disabled icon and prevent transitioning to the HOME Menu while writing to the NFP tag. </li>
+  <li>Before transitioning to the HOME Menu or an applet, call <code>nn::nfp::Finalize</code> to put the NFP library into the <code>NONE</code> state. </li>
+</ul>
+<p>&nbsp;</p>
+<p>The NFP library includes functions that access backup data and NFP tags. Calling these functions excessively can shorten the life of the hardware and NFP tag. </p>
+<p>Implement your application so that it does not call the following functions too often, unless the user intentionally repeats an operation that requires them. </p>
+<div class="table"><a name="AutoAnchor_57057101_table001"></a>Table 6-1. Functions That Access Backup Data or NFP Tags </div><!--@tablewidths_5_2_2_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Function </th>
+      <th>Read From Backup Data </th>
+      <th>Write to Backup Data </th>
+      <th>Write to NFP Tag </th>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::Initialize</code></td>
+      <td>Always </td>
+      <td>When there is no save data for backups </td>
+      <td>None </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::Mount</code></td>
+      <td>Always </td>
+      <td>When mounting a tag for the first time, or when mounting a tag that was overwritten by another device </td>
+      <td>None </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::Restore</code></td>
+      <td>Always </td>
+      <td>None </td>
+      <td>Always </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::Flush</code></td>
+      <td>None </td>
+      <td>Always </td>
+      <td>Always </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::CreateApplicationArea</code></td>
+      <td>None </td>
+      <td>Always </td>
+      <td>Always </td>
+    </tr>
+  </tbody>
+</table><!-- 6.1. 初期化 --><h1 class="general" id="PageId_57057098">6.1. Initialization </h1>
+<div class="text">
+<p>Call the <code>nn::nfp::Initialize()</code> function to initialize the NFP library. Nintendo strongly recommends calling this function outside of the main thread because it usually takes about several hundred milliseconds to execute, and about five seconds when run for the first time on the system. We also recommend calling this function after the application is ready to update the screen instead of during startup. </p>
+<p>Almost all of the functions in the NFP library return <code>nn::nfp::ResultInvalidOperation</code> if called before the library is initialized. If you call <code>nn::nfp::Initialize</code> when the library is already initialized, it returns <code>nn::nfp::ResultInvalidOperation</code>, but you can handle this result as a success in this case. </p>
+<p>If initialization of the NFP library fails, sometimes <code>nn::nfp::ResultNeedRetry</code> is returned. When this occurs, call <code>nn::nfp::Initialize</code> again. You can increase the chance of success on the first try if you wait around one second before calling. </p>
+<div class="table"><a name="AutoAnchor_57057098_table001"></a>Table 6-2. Possible Return Values From nn::nfp::Initialize </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>Initialization successful. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>Already initialized. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNeedRetry</code></td>
+      <td>Try again. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultIrFunctionError</code></td>
+      <td colspan="1">The IrDA module may have been damaged. </td>
+    </tr>
+  </tbody>
+</table><!-- 6.1.1. タグ検知に関する通知を受け取るイベントの設定 --><h2 class="general" id="PageId_57063254">6.1.1. Setting Events to Receive Tag Detection Notifications </h2>
+<div class="text">
+<p>Before starting tag detection, you must set events so the application can receive tag detection notifications from the NFP library. </p>
+<p>The NFP library sends tag detection notifications to the application at the following times. </p>
+<ul>
+  <li>A tag was detected within the range of communication of the NFC module (tag detection notification). </li>
+  <li>The detected tag left the range of communication (tag loss notification). </li>
+  <li>The <code>nn::nfp::StopDetection</code>, <code>nn::nfp::Disconnect</code> or <code>nn::nfp::Finalize()</code> function was called when a tag had been detected (tag loss notification). </li>
+</ul>
+<p>Use the <code>nn::nfp::SetActivateEvent()</code> function to set the event for tag detection notifications and the <code>nn::nfp::SetDeactivateEvent()</code> function for tag loss notifications. </p>
+<p>Each of these functions takes a pointer to an instance of the <code>nn::os::Event</code> class as an argument. The NFP library manages the events, so the application does not need to initialize or finalize the instances that are passed. </p>
+<p>These functions must be called before starting tag detection (while the state is <code>INIT</code>). </p>
+<div class="table"><a name="AutoAnchor_57063254_table001"></a>Table 6-3. Possible Return Values From nn::nfp::SetActivateEvent and nn::nfp::SetDeactivateEvent </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The event was successfully set. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidPointer</code></td>
+      <td>The pointer passed as an argument is invalid. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+  </tbody>
+</table><!-- 6.1.1.1. タグ発見通知に対する処理 --><h3 class="general" id="PageId_57058634">6.1.1.1. Handling Tag Detection Notifications </h3>
+<div class="text">
+<p>When the NFP library detects a tag, the application is notified by putting the event object set with <code>nn::nfp::SetActivateEvent</code> into a signaled state. </p>
+<p>When a tag is detected, the following processes become available. </p>
+<ul>
+  <li><a href="javascript: Guideline.viewPage('../Pages/Page_57057101.html#PageId_57060280','','6',1,1,1);">Getting Tag Information</a></li>
+  <li><a href="javascript: Guideline.viewPage('../Pages/Page_57057101.html#PageId_57059984','','6',1,1,1);">Mounting a Tag</a></li>
+</ul>
+</div><!-- 6.1.1.2. タグ喪失通知に対する処理 --><h3 class="general" id="PageId_57060044">6.1.1.2. Handling Tag Loss Notifications </h3>
+<div class="text">
+<p>When the NFP library loses a tag because the tag leaves the range of communication, the application is notified by putting the event object set with <code>nn::nfp::SetDeactivateEvent</code> into a signaled state. The NFP library transitions to the <code>RW_DEACTIVE</code> state as soon as the notification is received. To continue tag detection, you must call the <code>nn::nfp::StartDetection()</code> function again. </p>
+<p>You can determine the cause of the tag loss based on the tag connection status that can be retrieved using <code>nn::nfp::GetConnectionStatus</code>. The tag connection status is defined with the <code>nn::nfp::ConnectionStatus</code> structure. A pointer to the structure must be passed to <code>nn::nfp::GetConnectionStatus</code>. </p>
+<p>If <code>nn::nfp::GetConnectionStatus</code> succeeds, the connection status of the current tag will be stored in the structure that was passed as an argument. The detailed connection status (reason for disconnect) is defined by the <code>nn::nfp::DeactivateReason</code> enumerator and stored in the <code>deactivateReason</code> member of the structure. </p>
+<div class="table"><a name="AutoAnchor_57060044_table001"></a>Table 6-4. Detailed Connection Status (Reason for Disconnect) </div><!--@tablewidths_1_0.5_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Definition </th>
+      <th>Connection Status </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>BEFORE_ACTIVATION</code></td>
+      <td style="text-align: center;">Not found </td>
+      <td>A tag has not been detected yet. </td>
+    </tr>
+    <tr>
+      <td><code>TAG_IS_ACTIVE</code></td>
+      <td style="text-align: center;">Connected </td>
+      <td>The tag can be accessed. </td>
+    </tr>
+    <tr>
+      <td><code>DETECT_ERROR</code></td>
+      <td style="text-align: center;">Connection failure </td>
+      <td>Not recognized as a valid tag. The tag data may be corrupted. </td>
+    </tr>
+    <tr>
+      <td><code>CONNECTION_LOST</code></td>
+      <td style="text-align: center;">Disconnected </td>
+      <td>Could not maintain the connection because the tag left the range of communication or the signal is too weak. </td>
+    </tr>
+    <tr>
+      <td><code>UNKNOWN_DEACTIVATE_REASON</code></td>
+      <td style="text-align: center;">Disconnected </td>
+      <td>The connection was lost for a reason not recognized by the library. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="table"><a name="AutoAnchor_57060044_table002"></a>Table 6-5. Possible Return Values From nn::nfp::GetConnectionStatus </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The connection status was successfully retrieved. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidPointer</code></td>
+      <td>The process failed due to a problem in the argument that was specified. This result is an implementation error that must be fixed in the development phase. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div><!-- 6.2. タグ検知の開始 --><h1 class="general" id="PageId_57058357">6.2. Starting Tag Detection </h1>
+<div class="text">
+<p>Call the <code>nn::nfp::StartDetection()</code> function to start tag detection. </p>
+<p>While tag detection is running, the NFP library periodically checks whether any tags have been detected and whether it can communicate with any detected tags. There is a time lag (up to 500 milliseconds on the SNAKE system or up to about one second on the CTR system) between the occurrence of the event that causes the tag detection state to change and when the application is notified of the tag detection. There also is a time lag of up to about two seconds until the application is notified of a tag loss. Do not implement your application in a way that requires careful timing when applying and removing tags. This assumes that the tag is placed in the center of the lower screen on the SNAKE system. Specifically, the tag can be accurately recognized within &plusmn;10 mm in the horizontal and vertical directions from the center of the LCD screen, and within 5 mm of the surface.  This is the same with CLOSER. Avoid gameplay and user interface designs that encourage the user to place a tag away from the center of the LCD screen. </p>
+<p>Also note that the electromagnetic waves used for tag detection on the SNAKE system cause the input from the touch panel to become unstable. Use of the touch panel for input during detection is restricted on SNAKE due to the potential for unintended operations in an application. Specifically, the <code>status</code> member of <code>nn::hid::CTR::TouchPanelStatus</code> is always <code>0</code> (pen up) from the time the <code>nn::nfp::StartDetection()</code> function is called until the <code>nn::nfp::StopDetection()</code> or <code>nn::nfp::Finalize()</code> function is called to stop tag detection. </p>
+<p>There is no such restriction on the CTR because the NFC Reader/Writer is used for tag detection. However, if your application uses the touch panel on the CTR during tag detection, make sure that the application can also be controlled on the SNAKE by providing a different UI or other method. </p>
+<p>In the NFP library, the power consumption and heat generated is greatest at the moment that the tag is detected.  If <code>nn::nfp::StartDetection()</code> and <code>nn::nfp::StopDetection()</code> are repeated when the tag is placed, tag detection will occur repeatedly over a short period. This can cause SNAKE to generate more heat than it is designed to handle and may destabilize the system.  This problem does not occur on CTR, but the power consumption is still high. For this reason, restrictions have been put in place for both SNAKE and CTR to prevent high-frequency execution of <code> nn::nfp::StartDetection()</code>. Specifically, <code>nn::nfp::StartDetection()</code> can be executed 10 times at any point during a 10-second period, but it cannot be executed 11 or more times during that period. This has been implemented by blocking the execution of <code>nn::nfp::StartDetection()</code> until 10 seconds have passed since the 10th previous execution of <code>nn::nfp::StartDetection()</code>. Execution is not blocked if 10 seconds have already passed, or if the function has not yet been executed 10 times. </p>
+<div class="table"><a name="AutoAnchor_57058357_table002"></a>Table 6-6. Possible Return Values From nn::nfp::StartDetection </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>Tag detection has started. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.3. タグ情報の取得 --><h1 class="general" id="PageId_57060280">6.3. Getting Tag Information </h1>
+<div class="text">
+<p>Call the <code>nn::nfp::GetTagInfo()</code> function to get tag information. Tag information is defined with the <code>nn::nfp::TagInfo</code> structure. A pointer to the structure must be passed to <code>nn::nfp::GetTagInfo</code>. </p>
+<div class="table"><a name="AutoAnchor_57060280_table001"></a>Table 6-7. Possible Return Values From nn::nfp::GetTagInfo </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The tag information was successfully retrieved. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidPointer</code></td>
+      <td>The process failed due to a problem in the argument that was specified. This result is an implementation error that must be fixed in the development phase. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The NFP library can only get the tag UID from the tag information. We recommend using <code>nn::nfp::GetTagInfo</code> to get the tag information in advance for applications that access the application-specific region of the NFP tag. </p>
+    <p>Because the tag information only contains information that can be retrieved from any tag type that is accessible to the NFP library, there is no way to determine whether the detected tag is an NFP tag. </p>
+  </div>
+</div>
+</div><!-- 6.4. タグのマウント --><h1 class="general" id="PageId_57059984">6.4. Mounting a Tag </h1>
+<div class="text">
+<p>To access the information in an NFP tag, you must first call <code>nn::nfp::Mount</code> or <code>nn::nfp::MountRom</code> to mount the detected tag. </p>
+<p>Neither function will mount a tag that is not an NFP tag, but the <code>nn::nfp::MountRom()</code> function can mount a tag even if it has corrupted data, although there are limitations on the information that can be accessed. </p>
+<p>You can use the return value to determine whether a tag is an NFP tag, as described below. </p>
+<div class="table"><a name="AutoAnchor_57059984_table001"></a>Table 6-8. Tag Statuses and Function Return Values </div><!--@tablewidths_1.5_1.3_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>Tag Status </th>
+      <th><code>nn::nfp::Mount</code></th>
+      <th><code>nn::nfp::MountRom</code></th>
+    </tr>
+    <tr>
+      <td>Not an NFP tag </td>
+      <td colspan="2" style="text-align: center;"><code>nn::nfp::ResultNotSupported</code></td>
+    </tr>
+    <tr>
+      <td colspan="1">NFP tag with unknown format version </td>
+      <td colspan="2" style="text-align: center;"><code>nn::nfp::ResultInvalidFormatVersion</code></td>
+    </tr>
+    <tr>
+      <td><span>NFP tag with normal data</span></td>
+      <td colspan="2" style="text-align: center;"><code>nn::ResultSuccess</code></td>
+    </tr>
+    <tr>
+      <td>
+        <p>NFP tag with corrupted data </p>
+        <p>(No backup data for the tag) </p>
+      </td>
+      <td><code>nn::nfp::ResultNeedFormat</code></td>
+      <td><code>nn::ResultSuccess</code></td>
+    </tr>
+    <tr>
+      <td>
+        <p>NFP tag with corrupted data </p>
+        <p>(Backup data for the tag is available) </p>
+      </td>
+      <td><code>nn::nfp::ResultNeedRestore</code></td>
+      <td><code>nn::ResultSuccess</code></td>
+    </tr>
+  </tbody>
+</table>
+<p>If the detected tag is not an NFP tag, a value of <code>nn::nfp::ResultNotSupported</code> is returned. </p>
+<p>If the detected tag is an NFP tag but cannot be mounted because the format version is unknown, a value of <code><code>nn::nfp::ReultInvalidFormatVersion</code></code> is returned. </p>
+<p>If the detected tag is an NFP tag and is successfully mounted, a value of <code>nn::nfp::ResultSuccess</code> is returned. </p>
+<p>If the detected tag is an NFP tag and the data is corrupted, a value of <code>nn::nfp::ResultNeedRestore</code> or <code>nn::nfp::ResultNeedFormat</code> is returned. If the first value is returned, you can restore the tag data in the application by calling <code>nn::nfp::Restore</code>. If the second value is returned, you cannot restore the tag data within the application, so the NFP tag must be reset in <b>amiibo Settings</b>. </p>
+<p>When <code>nn::nfp::ResultTagNotFound</code> is returned, the NFP library transitions to the <code>RW_DEACTIVE</code> state as soon as the notification is received. To continue tag detection, you must call the <code>nn::nfp::StartDetection()</code> function again. </p>
+<p>When <code>nn::nfp::ResultNeedRetry</code> is returned, the mounting process might succeed if <code>nn::nfp::Mount</code> is called again. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Up to about 500 milliseconds is needed to mount a tag. </p>
+    <p>If you want to try again, we recommend a retry interval of around 100 milliseconds. </p>
+  </div>
+</div>
+<div class="table"><a name="AutoAnchor_57059984_table002"></a>Table 6-9. Possible Return Values From nn::nfp::Mount </div><!--@tablewidths_2.4_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The tag was successfully mounted. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNotSupported</code></td>
+      <td>The tag is not an NFP tag. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNeedRestore</code></td>
+      <td>The tag data is corrupted. Call <code>nn::nfp::Restore</code> to restore the tag data. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNeedFormat</code></td>
+      <td>The tag data is corrupted and must be reset in <b>amiibo Settings</b>. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultTagNotFound</code></td>
+      <td>The tag could not be found. This result is caused by the tag leaving the range of communication or being swapped with a different tag. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNeedRetry</code></td>
+      <td>An error occurred during mounting. The process might succeed if tried again. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultInvalidFormatVersion</code></td>
+      <td colspan="1">The tag version is not supported. Inform the user that the tag is not supported. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="table"><a name="AutoAnchor_57059984_table003"></a>Table 6-10. Possible Return Values From nn::nfp::MountRom </div><!--@tablewidths_2.4_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The tag was successfully mounted. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNotSupported</code></td>
+      <td>The tag is not an NFP tag. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultTagNotFound</code></td>
+      <td>The tag could not be found. This result is caused by the tag leaving the range of communication or being swapped with a different tag. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultInvalidFormatVersion</code></td>
+      <td colspan="1">The tag version is not supported. Inform the user that the tag is not supported. </td>
+    </tr>
+  </tbody>
+</table><!-- 6.4.1. タグの復旧 --><h2 class="general" id="PageId_57903506">6.4.1. Restoring Tags </h2>
+<div class="text">
+<p>When the <code>nn::nfp::Mount()</code> function returns <code>nn::nfp::ResultNeedRestore</code>, you can restore the NFP tag from the application by calling the <code>nn::nfp::Restore()</code> function. </p>
+<p>If a value of <code>nn::nfp::ResultNeedRetry</code> is returned, the tag restoration process might succeed if <code>nn::nfp::Restore</code> is called again. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Restoring a tag can take longer than a second. </p>
+    <p>If you want to try again, we recommend a retry interval of around 100 milliseconds. </p>
+  </div>
+</div>
+<p>The tag is restored using the data that was backed up by the NFP library when mounting the tag or immediately before writing to the tag. Consequently, the restored data is the data that the application is attempting to write, and not the data that was in the tag before the write process failed. </p>
+<div class="table"><a name="AutoAnchor_57903506_table001"></a>Table 6-11. Possible Return Values From nn::nfp::Restore </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The tag was successfully restored. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNotSupported</code></td>
+      <td>The tag is not an NFP tag. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNotBroken</code></td>
+      <td>Restoration is unnecessary because the tag is not corrupted. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultTagNotFound</code></td>
+      <td colspan="1">The tag could not be found. This result is caused by the tag leaving the range of communication or being swapped with a different tag. &nbsp;</td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultOperationFailed</code></td>
+      <td>An error occurred during writing. The tag data might not have been restored correctly. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultNeedRetry</code></td>
+      <td colspan="1">An error occurred during the write process. The function must be called again. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultConnectCanceled</code></td>
+      <td colspan="1">The NFC Reader/Writer was disconnected due to an internal error. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultBackupError</code></td>
+      <td colspan="1">Failed to access the backup data. This NFP tag cannot be restored. </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 6.5. 「amiibo設定」の起動 --><h1 class="general" id="PageId_57903933">6.5. Starting amiibo Settings </h1>
+<div class="text">
+<p>The following steps are required when starting <b>amiibo Settings</b>. </p>
+<ol>
+  <li>Configure the information required to start <b>amiibo Settings</b>. </li>
+  <li>Finalize the NFP library. </li>
+  <li>Start <b>amiibo Settings.</b> </li>
+</ol>
+<p>Start by configuring the <code>nn::nfp::Parameter</code> structure with the information required to start <b>amiibo Settings</b>. </p>
+<p>Call <code>nn::nfp::InitializeParameter</code> to initialize the structure and then configure the <code>input</code> member (<code>nn::nfp::Input</code> structure) with the information required when starting <b>amiibo Settings</b> from an application. </p>
+<p>When <b>amiibo Settings</b> detects the tag, it must determine whether it is the same tag specified by the application. Be sure to specify the tag information previously retrieved using <code>nn::nfp::GetTagInfo</code> in the <code>tagInfo</code> member. </p>
+<p>Configure the other members (<code>mode</code>, <code>isRegistered</code>, <code>registerInfo</code>, and <code>commonInfo</code>) with the following values based on the use case. </p>
+<div class="table"><a name="AutoAnchor_57903933_table001"></a>Table 6-12. Values to Use When Starting amiibo Settings by Use Case </div><!--@tablewidths_3_2_1_2_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Use Case </th>
+      <th>mode </th>
+      <th>isRegistered </th>
+      <th>registerInfo </th>
+      <th>commonInfo </th>
+    </tr>
+    <tr>
+      <td>The <code>nn::nfp::Mount()</code> function returned <code>nn::nfp::ResultNeedRestore</code>. </td>
+      <td><code>AMIIBO_SETTINGS_RESTORE</code></td>
+      <td><code>false</code></td>
+      <td><code>NULL</code></td>
+      <td><code>NULL</code></td>
+    </tr>
+    <tr>
+      <td>The <code>nn::nfp::GetNfpRegisterInfo()</code> function returned <code>nn::nfp::ResultNeedRegister</code>. </td>
+      <td><code>AMIIBO_SETTINGS_NICKNAME_OWNER</code></td>
+      <td><code>false</code></td>
+      <td><code>NULL</code></td>
+      <td>Information retrieved using <code>nn::nfp::GetNfpCommonInfo</code> </td>
+    </tr>
+    <tr>
+      <td>The <code>nn::nfp::GetNfpRegisterInfo()</code> function returned <code>nn::nfp::ResultSuccess</code>, but the nickname was an empty string. </td>
+      <td><code>AMIIBO_SETTINGS_NICKNAME_OWNER</code></td>
+      <td><code>true</code></td>
+      <td>Information retrieved using <code>nn::nfp::GetNfpRegisterInfo</code> </td>
+      <td>Information retrieved using <code>nn::nfp::GetNfpCommonInfo</code> </td>
+    </tr>
+    <tr>
+      <td>The <code>nn::nfp::OpenApplicationArea()</code> function returned <code>nn::nfp::ResultAccessIdMisMatch</code>, so you want to delete the application-specific region. </td>
+      <td><code>AMIIBO_SETTINGS_ERASE_GAMEDATA</code></td>
+      <td><code>true</code></td>
+      <td>Information retrieved using <code>nn::nfp::GetNfpRegisterInfo</code> </td>
+      <td>Information retrieved using <code>nn::nfp::GetNfpCommonInfo</code> </td>
+    </tr>
+  </tbody>
+</table>
+<p>The <code>mode</code> member takes an enumerator of the <code>nn::nfp::AmiiboSettingsMode</code> enumeration and specifies the mode to use when starting <b>amiibo Settings</b>. </p>
+<div class="table"><a name="AutoAnchor_57903933_table002"></a>Table 6-13. amiibo Settings Startup Modes </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Definition </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>AMIIBO_SETTINGS_RESTORE</code></td>
+      <td>Restores a tag. </td>
+    </tr>
+    <tr>
+      <td><code>AMIIBO_SETTINGS_NICKNAME_OWNER</code></td>
+      <td>Registers the owner and sets a nickname. </td>
+    </tr>
+    <tr>
+      <td><code>AMIIBO_SETTINGS_ERASE_GAMEDATA</code></td>
+      <td>Erases the application-specific region. </td>
+    </tr>
+  </tbody>
+</table>
+<p>Call the <code>nn::nfp::StartAmiiboSettings()</code> function to start <b>amiibo Settings</b>. Before calling this function, you must finalize the NFP library by calling <code>nn::nfp::Finalize</code>. Consequently, the NFP library must be reinitialized before use after returning from <b>amiibo Settings</b>. </p>
+<p>If the <code>nn::nfp::StartAmiiboSettings</code> returns <code>false</code>, the startup of <b>amiibo Settings</b> failed. This result could be caused by the following factors. </p>
+<ul>
+  <li>The NFP library was not finalized (by calling <code>nn::nfp::Finalize</code>). </li>
+  <li>The <b>amiibo Settings</b> applet is not installed (<code>nn::nfp::IsAmiiboSettingsAvailable</code> returns <code>false</code>). </li>
+  <li>The parameter settings are incorrect. </li>
+  <li>The applet failed to start. </li>
+</ul>
+<p>The <code>Parameter.output.result</code> object stores whether any changes were made to the NFP tag in <b>amiibo Settings</b>. A value of <code>nn::nfp::AMIIBO_SETTINGS_RESULT_SUCCESS</code> in this member indicates that changes were made to the NFP tag in <b>amiibo Settings</b>, while any other value indicates that no changes were made because the operation was canceled by the user or other reason. </p>
+<p>Similar to other library applets, when control returns from <code>nn::nfp::StartAmiiboSettings()</code>, use the <code>nn::applet::IsExpectedToProcessPowerButton()</code> and <code>nn::applet::IsExpectedToCloseApplication()</code> functions to check whether the application has been requested to close because the POWER Button was pressed while the applet was running. </p>
+</div><!-- 6.6. NFP タグへのアクセス --><h1 class="general" id="PageId_57059941">6.6. Accessing the NFP Tag </h1>
+<div class="text">
+<p>When a tag is successfully mounted, you can access the following information in the NFP tag. </p>
+<ul>
+  <li>Shared region </li>
+  <li>Application-specific region </li>
+</ul>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The application cannot access the application-specific region unless it has the same access ID as the application that created the region. </p>
+    <p>If the tag was mounted with <code>nn::nfp::MountRom</code>, the application can only access part of the shared region. </p>
+  </div>
+</div><!-- 6.6.1. 共用領域へのアクセス --><h2 class="general" id="PageId_57060268">6.6.1. Accessing the Shared Region </h2>
+<div class="text">
+<p>Before using the information in the mounted NFP tag, use <code>nn::nfp::GetNfpCommonInfo</code> or <code>nn::nfp::GetNfpRomInfo</code> to get the information in the shared region to determine whether the NFP tag is compatible with the application. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If the tag was mounted with <code>nn::nfp::MountRom</code>, the <code>nn::nfp::GetNfpCommonInfo()</code> function returns <code>nn::nfp::ResultInvalidOperation</code>. </p>
+  </div>
+</div>
+<p>The shared region information retrieved by <code>nn::nfp::GetNfpCommonInfo</code> is defined with the <code>nn::nfp::CommonInfo</code> structure. A pointer to this structure must be passed to the function. </p>
+<p>The shared region information retrieved by <code>nn::nfp::GetNfpRomInfo</code> is defined with the <code>nn::nfp::RomInfo</code> structure. A pointer to this structure must be passed to the function. </p>
+<p>Only use the character ID (<code>characterId</code>) to determine compatibility of the NFP tag. You must prepare a list of compatible character IDs in your application. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Using any information other than the character ID in an application is currently prohibited. </p>
+  </div>
+</div>
+<div class="table"><a name="AutoAnchor_57060268_table001"></a>Table 6-14. Possible Return Values From nn::nfp::GetNfpCommonInfo </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The information was successfully retrieved. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidPointer</code></td>
+      <td>The pointer passed as an argument is invalid. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="table"><a name="AutoAnchor_57060268_table0011"></a>Table 6-15. Possible Return Values From nn::nfp::GetNfpRomInfo </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The information was successfully retrieved. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidPointer</code></td>
+      <td>The pointer passed as an argument is invalid. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+  </tbody>
+</table>
+<p>The shared region includes registration information that is retrieved using the <code>nn::nfp::GetNfpRegisterInfo()</code> function in addition to the information that is retrieved using <code>nn::nfp:GetNfpCommonInfo()</code> and <code>nn::nfp::GetNfpRomInfo()</code>. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If the tag was mounted with <code>nn::nfp::MountRom</code>, the <code>nn::nfp::GetNfpRegisterInfo()</code> function returns <code>nn::nfp::ResultInvalidOperation</code>. </p>
+  </div>
+</div>
+<p>Registration information is defined with the <code>nn::nfp::RegisterInfo</code> structure. A pointer to the structure must be passed to <code>nn::nfp::GetNfpRegisterInfo</code>. </p>
+<p>If a value of <code>nn::nfp::ResultNeedRegister</code> is returned, an owner has not yet been registered for the NFP tag in <b>amiibo Settings</b>. Start <b>amiibo Settings</b> if your application requires pairing information. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_57057101.html#PageId_57903933','','6',1,1,1);">6.5. Starting amiibo Settings</a>. </p>
+  </div>
+</div>
+<p>The registration information includes data about the Mii that is registered as the owner (<code>miiData</code>), the nickname of the amiibo (<code>nickName</code>), and the font region required to display the nickname (<code>fontRegion</code>). </p>
+<p>To use the Mii data inside your application, you must include the Face Library. For more information about how to display Mii characters in your application, see the Face Library documentation. </p>
+<p>Nicknames are stored using UTF-16 BE, so convert the endianness and encoding as required. The terminating character is NULL (<code>0x0000</code>). When displaying a nickname in your application, handle the display of unsupported characters in a way that does not corrupt the display or prevent the application from proceeding. For example, you can use the system font specified in the font region or display substitute characters for characters that are not included in the application font. </p>
+<p>If an owner is registered, Mii data is definitely available, but in some cases a nickname might not be set (it might be an empty string). If your application requires a nickname, start <b>amiibo Settings</b> using the same procedure described for <code>nn::nfp::ResultNeedRegister</code>. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Applications that display the nickname must take care in the handling of amiibo nicknames and Mii nicknames. In particular, avoid displaying the nickname in a manner that implies it is the name of the owner Mii. Also make sure that you display a substitute string such as &quot;(owner name)'s amiibo,&quot; &quot;(amiibo character name),&quot; or just &quot;amiibo&quot; if the nickname is not set. </p>
+  </div>
+</div>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Using country information (<code>country</code>) in an application is currently prohibited. </p>
+  </div>
+</div>
+<div class="table"><a name="AutoAnchor_57060268_table002"></a>Table 6-16. Possible Return Values From nn::nfp::GetNfpRegisterInfo </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The information was successfully retrieved. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidPointer</code></td>
+      <td>The pointer passed as an argument is invalid. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNeedRegister</code></td>
+      <td>The owner has not been registered in <b>amiibo Settings</b>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.6.2. アプリ専用領域へのアクセス --><h2 class="general" id="PageId_57073665">6.6.2. Accessing the Application-Specific Region </h2>
+<div class="text">
+<p>Access privileges for the application-specific region are controlled by the access ID. Before opening access to the application-specific region, you must first call <code>nn::nfp::OpenApplicationArea()</code> and check whether the application has access privileges. </p>
+<p>If a value of <code>nn::nfp::ResultAccessIdMisMatch</code> is returned, the application does not have access privileges because the application-specific area was created by a different access ID. In this case, both reading and writing are restricted. There is no way to delete the application-specific region from an application. If you want to use this region for your application, you must use <b>amiibo Settings</b> to delete it. </p>
+<p>A return value of <code>nn::nfp::ResultNeedCreate</code> means the mounted NFP tag does not have an application-specific region. Your application must create one. </p>
+<div class="table"><a name="AutoAnchor_57073665_table001"></a>Table 6-17. Possible Return Values From nn::nfp::OpenApplicationArea </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The process was successful. The application-specific region can be accessed. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultAccessIdMisMatch</code></td>
+      <td>The application-specific area cannot be accessed because it was created by a different access ID. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNeedCreate</code></td>
+      <td>The application-specific region has not been created. </td>
+    </tr>
+  </tbody>
+</table><!-- 6.6.2.1. アプリ専用領域の作成 --><h3 class="general" id="PageId_57073787">6.6.2.1. Creating the Application-Specific Region </h3>
+<div class="text">
+<p>The application-specific region is created by calling the <code>nn::nfp::CreateApplicationArea()</code> function. </p>
+<p>Use the <code>nn::nfp::InitializeCreateInfo()</code> function to initialize the <code>nn::nfp::ApplicationAreaCreateInfo</code> structure that is passed to this function before setting the member variables. </p>
+<p>If the data written to the application-specific region will also be read by Cafe, we recommend standardizing the byte order because the Cafe and CTR/SNAKE architectures have different endianness. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Creating the application-specific region can take longer than a second. </p>
+    <p>If you want to try the operation again, we recommend a retry interval of around 100 milliseconds. </p>
+    <p>Because the function performs the same operations as <code>nn::nfp::Flush</code>, you do not need to call <code>nn::nfp::Flush</code> after calling <code>nn::nfp::CreateApplication</code>. </p>
+  </div>
+</div>
+<div class="table"><a name="AutoAnchor_57073787_table001"></a>Table 6-18. Possible Return Values From nn::nfp::CreateApplicationArea </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The process was successful. The application-specific region has been created. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidArgument</code></td>
+      <td>The process failed due to a problem in the argument that was specified. This result is an implementation error that must be fixed in the development phase. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidPointer</code></td>
+      <td>The process failed due to a problem in the argument that was specified. This result is an implementation error that must be fixed in the development phase. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNotSupported</code></td>
+      <td>The tag is not supported. The tag may have been switched with a different tag. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultAlreadyCreated</code></td>
+      <td>The application-specific region has already been created. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultTagNotFound</code></td>
+      <td>The tag could not be found. This result is caused by the tag leaving the range of communication or being swapped with a different tag. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNeedRetry</code></td>
+      <td>An error occurred during writing. The process might succeed if tried again. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultOperationFailed</code></td>
+      <td>An error occurred during writing. The tag content may be corrupted. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultConnectCanceled</code></td>
+      <td colspan="1">The NFC Reader/Writer was disconnected due to an internal error. </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following sample code retries the operation up to three times. </p>
+<div class="code"><a name="AutoAnchor_57073787_code001"></a>Code 6-1. Creating the Application-Specific Region </div>
+<div class="code_block">
+  <pre class="code"><span class="cp">#define MY_ACCESS_ID 0x12345678
+#define MY_APPLICATION_AREA_SIZE 128
+</span><span class="nn">nn::</span><span class="n">Result</span> <span class="n">result</span><span class="p">;</span>
+<span class="kt">bit8</span> <span class="n">writeData</span><span class="p">[</span><span class="n">MY_APPLICATION_AREA_SIZE</span><span class="p">];</span>
+
+<span class="c1">// First, initialize the settings information.
+</span><span class="nn">nn::nfp::</span><span class="n">ApplicationAreaCreateInfo</span> <span class="n">createInfo</span><span class="p">;</span>
+<span class="n">result</span> <span class="o">=</span> <span class="nn">nn::nfp::</span><span class="n">InitializeCreateInfo</span><span class="p">(</span><span class="o">&amp;</span><span class="n">createInfo</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">IsFailure</span><span class="p">())</span>
+<span class="p">{</span>
+    <span class="c1">// Error.
+</span>    <span class="k">return</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Prepare the initialization data.
+</span><span class="p">{</span>
+    <span class="n">memset</span><span class="p">(</span><span class="n">writeData</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">writeData</span><span class="p">));</span>
+    <span class="c1">// Write the data with big-endian byte order. 
+</span>    <span class="n">writeData</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="sc">'I'</span><span class="p">;</span>
+    <span class="n">writeData</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="sc">'N'</span><span class="p">;</span>
+    <span class="n">writeData</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="sc">'I'</span><span class="p">;</span>
+    <span class="n">writeData</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="sc">'T'</span><span class="p">;</span>
+    <span class="n">writeData</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="mh">0x00</span><span class="p">;</span>
+    <span class="n">writeData</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="mh">0x00</span><span class="p">;</span>
+    <span class="n">writeData</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="mh">0x00</span><span class="p">;</span>
+    <span class="n">writeData</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mh">0x01</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="c1">// Set the data required for initialization.
+</span><span class="n">createInfo</span><span class="p">.</span><span class="n">accessId</span> <span class="o">=</span> <span class="n">MY_ACCESS_ID</span><span class="p">;</span>
+<span class="n">createInfo</span><span class="p">.</span><span class="n">pInitialData</span> <span class="o">=</span> <span class="n">writeData</span><span class="p">;</span>
+<span class="n">createInfo</span><span class="p">.</span><span class="n">initialDataSize</span> <span class="o">=</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">writeData</span><span class="p">);</span>
+
+<span class="c1">// Create the application-specific region.
+</span><span class="kt">int</span> <span class="n">retryCount</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">while</span> <span class="p">(</span><span class="kc">true</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="nn">nn::nfp::</span><span class="n">CreateApplicationArea</span><span class="p">(</span><span class="n">createInfo</span><span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">())</span> <span class="k">break</span><span class="p">;</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">IsFailure</span><span class="p">())</span>
+    <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultNeedRetry::</span><span class="n">Includes</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="c1">// Retry up to 3 times.
+</span>            <span class="n">retryCount</span><span class="o">++</span><span class="p">;</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">retryCount</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">)</span>
+            <span class="p">{</span>
+                <span class="c1">// Wait 0.1 seconds before retrying.
+</span>                <span class="nn">nn::os::Thread::</span><span class="n">Sleep</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
+                <span class="k">continue</span><span class="p">;</span>
+            <span class="p">}</span>
+            <span class="c1">// Process failed. Handle by starting over from tag detection or a similar measure.
+</span>       &nbsp;<span class="p">}</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultAlreadyCreated::</span><span class="n">Includes</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="c1">// The application-specific region has already been created.
+</span>            <span class="c1">// Make sure the data is valid. The process succeeded if no problems are found.
+</span>        <span class="p">}</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultNotSupported::</span><span class="n">Includes</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="c1">// The tag might have been switched.
+</span>        <span class="p">}</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultOperationFailed::</span><span class="n">Includes</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="c1">// The tag might be corrupted.
+</span>        <span class="p">}</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultTagNotFound::</span><span class="n">Includes</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="c1">// The tag might have been removed from the reader.
+</span>        <span class="p">}</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultInvalidOperation::</span><span class="n">Includes</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="c1">// Entered a state where the function cannot be called.
+</span>        <span class="p">}</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultWifiOff::</span><span class="n">Includes</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="c1">// Failed because the system is in wireless-disabled mode.
+</span>        <span class="p">}</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultSleep::</span><span class="n">Includes</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="c1">// Failed because the system is in Sleep Mode.
+</span>         <span class="p">}</span>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultConnectCanceled::</span><span class="n">Includes</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+        <span class="p">{</span>
+            <span class="c1">// Failed because NFC Reader/Writer was disconnected
+</span>        <span class="p">}</span>
+        <span class="k">else</span>
+        <span class="p">{</span>
+            <span class="c1">// Other error
+</span>        <span class="p">}</span>
+       &nbsp;<span class="k">return</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="c1">// nn::nfp::Flush does not need to be called.  
+</span></pre>
+</div>
+</div><!-- 6.6.2.2. アプリ専用領域の読み込み --><h3 class="general" id="PageId_57903228">6.6.2.2. Reading the Application-Specific Region </h3>
+<div class="text">
+<p>To read the data that is written to the application-specific region, call the <code>nn::nfp::ReadApplicationArea()</code> function. </p>
+<p>This allows you to read the specified number of bytes from the beginning of the application-specific region. The maximum size of the data that can be read from the application-specific region can be retrieved from the <code>applicationAreaSize</code> member of the <code>CommonInfo</code> structure that can be retrieved using the <code>nn::nfp::GetCommonInfo()</code> function. </p>
+<div class="table"><a name="AutoAnchor_57903228_table001"></a>Table 6-19. Possible Return Values From nn::nfp::ReadApplicationArea </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The process was successful. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultInvalidArgument</code></td>
+      <td colspan="1">The process failed due to a problem in the argument that was specified. This result is an implementation error that must be fixed in the development phase. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultInvalidPointer</code></td>
+      <td colspan="1">The process failed due to a problem in the argument that was specified. This result is an implementation error that must be fixed in the development phase. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.6.2.3. アプリ専用領域への書き込み --><h3 class="general" id="PageId_57903422">6.6.2.3. Writing to the Application-Specific Region </h3>
+<div class="text">
+<p>The application-specific region is written to by calling the <code>nn::nfp::WriteApplicationArea()</code> function, followed by the <code>nn::nfp::Flush()</code> function. </p>
+<p>The UID of the target NFP tag is required when calling <code>nn::nfp::WriteApplicationArea</code>. Take the value of the <code>tagId</code> member of the <code>TagInfo</code> structure that was retrieved using <code>nn::nfp::GetTagInfo</code> beforehand and pass it as an argument. We recommend encoding the data to be written to the application-specific region using the same big-endian encoding as the information written to the tag by the NFP library. </p>
+<p>The data is not actually written to the application-specific region when <code>nn::nfp::WriteApplicationArea</code> finishes executing. It is stored in a cache in the NFP library. The data is actually written to the application-specific region of the NFP tag when the <code>nn::nfp::Flush()</code> function is called. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Writing to the application-specific region of the NFP tag can take longer than a second. </p>
+    <p>If you want to try the operation again, we recommend a retry interval of around 100 milliseconds. </p>
+  </div>
+</div>
+<div class="table"><a name="AutoAnchor_57903422_table001"></a>Table 6-20. Possible Return Values From nn::nfp::WriteApplicationArea </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The process was successful. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidArgument</code></td>
+      <td>The process failed due to a problem in the argument that was specified. This result is an implementation error that must be fixed in the development phase. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidPointer</code></td>
+      <td>The process failed due to a problem in the argument that was specified. This result is an implementation error that must be fixed in the development phase. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultUidMisMatch</code></td>
+      <td>The tag UID does not match the specified UID. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="table"><a name="AutoAnchor_57903422_table002"></a>Table 6-21. Possible Return Values From nn::nfp::Flush </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The process was successful. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNotSupported</code></td>
+      <td>The tag is not supported. The tag may have been switched with a different tag. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultTagNotFound</code></td>
+      <td>The tag could not be found. This result is caused by the tag leaving the range of communication or being swapped with a different tag. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultOperationFailed</code></td>
+      <td colspan="1">An error occurred during writing. The tag content may be corrupted. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultNeedRetry</code></td>
+      <td>An error occurred during writing. The process might succeed if tried again. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultConnectCanceled</code></td>
+      <td colspan="1">The NFC Reader/Writer was disconnected due to an internal error. </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div><!-- 6.7. タグのマウント解除 --><h1 class="general" id="PageId_57063423">6.7. Unmounting a Tag </h1>
+<div class="text">
+<p>Tags are unmounted by calling the <code>nn::nfp::Unmount()</code> function. </p>
+<div class="table"><a name="AutoAnchor_57063423_table001"></a>Table 6-22. Possible Return Values From nn::nfp::Unmount </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The process was successful. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.8. タグ検知の終了 --><h1 class="general" id="PageId_57063418">6.8. Stopping Tag Detection </h1>
+<div class="text">
+<p>Call the <code>nn::nfp::StopDetection()</code> function to stop tag detection. </p>
+<p>If this function is called while a tag is mounted, the NFP library unmounts the tag. </p>
+<p>If the tag is in a detected state when <code>nn::nfp::StopDetection</code> is called, the application receives a tag loss notification. </p>
+<div class="table"><a name="AutoAnchor_57063418_table001"></a>Table 6-23. Possible Return Values From nn::nfp::StopDetection </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The process was successful. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library is not in an appropriate state for calling this function. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultSleep</code></td>
+      <td>The process failed because the system is entering Sleep Mode. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultWifiOff</code></td>
+      <td>The process failed because the system is in wireless-disabled mode. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultConnectCanceled</code></td>
+      <td colspan="1">The NFC Reader/Writer was disconnected due to an internal error. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultIrFunctionError</code></td>
+      <td colspan="1">The IrDA module may have been damaged. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.9. 終了 --><h1 class="general" id="PageId_57063795">6.9. Finalization </h1>
+<div class="text">
+<p>Call the <code>nn::nfp::Finalize()</code> function to finalize the NFP library. This function unmounts the tag, stops tag detection, and, if a tag had been detected, issues a tag loss notification. </p>
+<div class="table"><a name="AutoAnchor_57063795_table001"></a>Table 6-24. Possible Return Values From nn::nfp::Finalize </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Return Value </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>The process was successful. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultInvalidOperation</code></td>
+      <td>The library has already been finalized. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.10. 3DS のアプリケーションで利用する場合 --><h1 class="general" id="PageId_58756511">6.10. Using in 3DS Applications </h1>
+<div class="text">
+<p>To use the NFP library in a 3DS application, you must implement code to support various 3DS features such as the HOME Button, Sleep Mode, and the POWER Button. </p>
+<p>In addition, the NFC Reader/Writer for CTR uses the infrared port on the CTR system. This necessitates the handling of notifications from the reader and when the reader is connected and disconnected. </p>
+<p>A problem that affects both SNAKE and CTR is that NFP library operation develops problems when the system is under a load. </p><!-- 6.10.1. HOMEボタンへの対処 --><h2 class="general" id="PageId_58000769">6.10.1. Handling the HOME Button </h2>
+<div class="text">
+<p>When a HOME Button press is detected, call  <code>nn::nfp::Finalize</code> to put the NFP library into the <code>NONE</code> state before transitioning to the HOME Menu. The same operation is required before starting an applet. If you forget to do this, the system automatically puts the NFP library in NONE status in the Release build. However, an assertion occurs in the Debug or Development build and causes the program to stop operating. </p>
+<p>You can display the HOME Menu Disabled icon and not transition to the HOME Menu if it is necessary to protect the integrity of the tag data because, for example, the application is in the middle of writing data to the application-specific region. Data writing usually finishes in about one to two seconds. </p>
+<div class="code"><a name="AutoAnchor_58000769_code001"></a>Code 6-2. Handling the HOME Button </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Check if transitioning to the HOME Menu.</span>
+<span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToProcessHomeButton</span><span class="p">())</span>
+<span class="p">{</span>
+ <span class="c1">   // Do not transition to the HOME Menu if writing to the NFP tag.</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">_isNfpTagWritingInProgress</span><span class="p">())</span>
+    <span class="p">{</span>
+        <span class="c1">// Display the HOME Menu Disabled icon.</span>
+        <span class="n">_displyHomeNixSign</span><span class="p">();</span>
+        <span class="nn">nn::applet::</span><span class="n">ClearHomeButtonState</span><span class="p">();</span>
+    <span class="p">}</span>
+    <span class="k">else</span>
+    <span class="p">{</span>
+        <span class="c1">// Stop access to the NFP tag.</span>
+        <span class="c1">// Call nn::nfp::Finalize to enter</span> <span class="c1">the NONE state before transitioning to the HOME Menu.</span>
+       <span class="n"> _stopNfpTagAccess</span><span class="p">();</span>
+        <span class="n">_finalizeNfpTagAccess</span><span class="p">();</span>
+        <span class="c1">// Processes to run before transitioning to the HOME Menu.</span>
+        <span class="n">_prepareHomeMenu</span><span class="p">();</span>
+       &nbsp;<span class="c1">// Transition to the HOME Menu.</span>
+        <span class="nn">nn::applet::</span><span class="n">ProcessHomeButtonAndWait</span><span class="p">();</span>
+        <span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToCloseApplication</span><span class="p">())</span>
+        <span class="p">{</span>
+            <span class="c1">// Close the application.</span>
+  <span class="n">_closeApplication</span><span class="p">();</span>
+        <span class="p">}</span>
+        <span class="c1">// Processes after returning from the HOME Menu.</span>
+        <span class="n">_returnFromHomeMenu</span><span class="p">();</span>
+        <span class="c1">// Start tag detection here if resuming immediately. (Call nn::nfp::StartDetection.)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">_needRestartNfpTagAccess</span><span class="p">())</span> <span class="n">_startNfpTagAccess</span><span class="p">();</span>
+    <span class="p">}</span>
+<span class="p">}</span> 
+</pre>
+</div>
+</div><!-- 6.10.2. スリープ要求への対処 --><h2 class="general" id="PageId_58753455">6.10.2. Handling Sleep Mode Requests </h2>
+<div class="text">
+<p>The NFP library automatically changes the state to <code>INIT</code> when the system transitions to Sleep Mode. However, we recommend having the application handle the transition if it is necessary to protect the integrity of the NFP tag data because, for example, the application is in the middle of writing to the application-specific region. </p>
+<div class="code"><a name="AutoAnchor_58753455_code001"></a>Code 6-3. Handling Sleep Mode Requests </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Handling Sleep Mode Requests
+// Assumes the sleep query callback function will wait for the reply.
+</span><span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToReplySleepQuery</span><span class="p">())</span>
+<span class="p">{</span>
+    <span class="c1">// Check whether the NFP tag is being written to.
+</span>    <span class="k">if</span> <span class="p">(</span><span class="n">_isNfpTagWritingInProgress</span><span class="p">())</span>
+    <span class="p">{</span>
+        <span class="c1">// Do not enter Sleep Mode if the NFP tag is being written to.
+</span>    <span class="p">}</span>
+    <span class="k">else</span>
+    <span class="p">{</span>
+        <span class="c1">// Processes to run before Sleep Mode.
+</span>        <span class="n">_prepareSleep</span><span class="p">();</span>
+        <span class="c1">// Allow transition to Sleep Mode.
+</span>        <span class="nn">nn::applet::</span><span class="n">ReplySleepQuery</span><span class="p">(</span><span class="nn">nn::applet::</span><span class="n">REPLY_ACCEPT</span><span class="p">);</span>
+        <span class="c1">// Wait for the event to be signaled by the wakeup callback, etc.
+</span>        <span class="n">_waitAwakeEvent</span><span class="p">();</span>
+        <span class="c1">// Processes for returning from Sleep Mode.
+</span>        <span class="n">_returnFromSleep</span><span class="p">();</span>
+        <span class="c1">// Start tag detection here if resuming immediately. (Call nn::nfp::StartDetection.)
+</span>        <span class="k">if</span> <span class="p">(</span><span class="n">_needRestartNfpTagAccess</span><span class="p">())</span> <span class="n">_startNfpTagAccess</span><span class="p">();</span>
+    <span class="p">}</span>
+<span class="p">}</span> 
+</pre>
+</div>
+</div><!-- 6.10.3. 電源ボタンへの対処 --><h2 class="general" id="PageId_58753544">6.10.3. Handling the POWER Button </h2>
+<div class="text">
+<p>When the POWER Button is pressed, the application must quickly display the POWER Menu. Before transitioning to the HOME Menu or an applet, call <code>nn::nfp::Finalize</code> to put the NFP library into the <code>NONE</code> state. If you forget to do this, the system automatically puts the NFP library in NONE status in the Release build. However, an assertion occurs in the Debug or Development build and causes the program to stop operating. </p>
+<p>However, the application can wait for the writing process to complete before displaying the POWER Menu if it is necessary to protect the integrity of the NFP tag data because, for example, the application is in the middle of writing data to the application-specific region. Data writing usually finishes in about one to two seconds. </p>
+<div class="code"><a name="AutoAnchor_58753544_code001"></a>Code 6-4. Handling the POWER Button </div>
+<div class="code_block">
+  <pre class="code">// Handling the POWER Button
+if (nn::applet::IsExpectedToProcessPowerButton())
+{
+    // Check whether the NFP tag is being written to.
+    if (_isNfpTagWritingInProgress())
+    {
+        // Do not handle the POWER Button until finished writing to the NFP tag.
+    }
+    else
+    {
+        // Stop access to the NFP tag.
+          // Before transitioning to the POWER menu, nn::nfp::Finalize must be called to 
+        // transition to the NONE state. 
+        _stopNfpTagAccess();
+        _finalizeNfpTagAccess();
+       &nbsp;// Processes to run before transitioning to the POWER Menu.
+        _preparePowerButtonMenu();
+        // Display the POWER Menu.
+        nn::applet::ProcessPowerButtonAndWait();
+        if (nn::applet::IsExpectedCloseApplication())
+        {
+            // Application finalization process.
+                       _closeApplication();
+        }
+        else
+        {
+            // Return from the POWER Menu.
+            _returnFromPowerButtonMenu();
+        }
+    }
+} 
+</pre>
+</div>
+</div><!-- 6.10.4. CTR 対応に必要な実装 --><h2 class="general" id="PageId_58757472">6.10.4. Implementation Requirements for CTR </h2>
+<div class="text">
+<p>If your application uses the NFC Reader/Writer for CTR, you must explicitly connect to the device from the application. Your application also must handle the connected and disconnected states of the device, in addition to the tag detection and loss notifications. </p>
+<p>The following four functions are related to using the NFC Reader/Writer </p>
+<ul>
+  <li><code>nn::nfp::Connect</code></li>
+  <li><code>nn::nfp::GetTargetConnectionStatus</code></li>
+  <li><code>nn::nfp::GetConnectResult</code></li>
+  <li><code>nn::nfp::Disconnect</code></li>
+</ul>
+<p>The <code>nn::nfp::Connect()</code> function requests that the NFP library establish a connection to the reader. This function is asynchronous. The <code>nn::nfp::GetTargetConnectionStatus()</code> function returns a value <code>nn::nfp::TARGET_CONNECTED</code> if the connection succeeded or&nbsp;<code>nn::nfp::TARGET_DISCONNECTED</code> if the connection failed. </p>
+<p>If the NFC reader/write and CTR are correctly oriented, the connection process takes several hundred milliseconds to complete. However, the connection can take a full second to complete if the system attempts to connect immediately after the NFC Reader/Writer is turned on due to an internal initialization process. If the NFC Reader/Writer and CTR system are not correctly oriented, the system attempts to connect for one second until it times out, after which the state becomes <code>nn::nfp::TARGET_DISCONNECTED</code> . </p>
+<p>If the <code>nn::nfp::GetTargetConnectionStatus()</code> function is called on SNAKE hardware, it always returns <code>nn::nfp::TARGET_CONNECTED</code>. </p>
+<div class="table"><a name="AutoAnchor_58757472_table001"></a>Table 6-25. Values Obtained With nn::nfp::GetTargetConnectionStatus </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>Obtained Value </th>
+      <th>Connection to NFC Reader/Writer </th>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::TARGET_DISCONNECTED</code></td>
+      <td>Disconnected </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::TARGET_CONNECTING</code></td>
+      <td>Connected </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::TARGET_CONNECTED</code></td>
+      <td>Connected </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Consequently, if the CTR is pointed away from the NFC Reader/Writer while the user is playing, the disconnect is detected in a relatively short amount of time. <br />If you do not want the user to be aware of the disconnection, you can implement in the application to keep track of the connection state and automatically call <code>nn::nfp::Connect</code> if the state is <code>nn::nfp::TARGET_DISCONNECTED</code>. </p>
+  </div>
+</div>
+<p>If the connection fails, the <code>nn::nfp::GetConnectResult()</code> function is called to get the cause of the failure. Call this function after the <code>nn::nfp::GetTargetConnectionStatus()</code> function returns <code>nn::nfp::TARGET_DISCONNECTED</code>. </p>
+<p>If the <code>nn::nfp::GetConnectResult()</code> function is called on SNAKE hardware, it always returns <code>nn::ResultSuccess</code>. </p>
+<div class="table"><a name="AutoAnchor_58757472_table002"></a>Table 6-26. Values Acquired With nn::nfp::GetConnectResult </div><!--@tablewidths_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Get Failure Cause </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>nn::ResultSuccess</code></td>
+      <td>Connection succeeded, or a disconnect occurred unrelated to calling <code>Connect</code>. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultConnectCanceled</code></td>
+      <td>Connection processing was canceled, or failed due to an internal error. </td>
+    </tr>
+    <tr>
+      <td><code>nn::nfp::ResultTimeOutError</code></td>
+      <td>The process timed out without successful connection. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultUpdateRequired</code></td>
+      <td colspan="1">NFC Reader/Writer must be updated. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultIrFunctionError</code></td>
+      <td colspan="1">The IrDA module may have been damaged. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>nn::nfp::ResultNfcTargetError</code></td>
+      <td colspan="1">The NFC Reader/Writer may have been damaged. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For information about error handling when connection to the NFC Reader/Writer has failed, see <a href="javascript: Guideline.viewPage('../Pages/Page_57057209.html#PageId_70413674','','5',1,1,1);">5.11.4. NFC Reader/Writer Connection Sequence</a>. </p>
+  </div>
+</div>
+<p>The <code>nn::nfp::Disconnect()</code> function is called by the application when you explicitly want to disconnect from the reader. This process takes between 10 and 100 milliseconds to complete. If tag detection is currently in progress (<code>nn::nfp::StartDetection</code> was called), the <code>nn::nfp::StopDetection()</code> function is called internally to stop tag detection. The entire process takes around 100 milliseconds to complete. </p>
+<p>This function returns <code>nn::nfp::ResultInvalidOperation</code> if called when the NFC Reader/Writer is already disconnected. We recommend calling the <code>nn::nfp::GetTargetConnectionStatus()</code> function to accurately keep track of the connection status to the NFC Reader/Writer. </p>
+<p>When <code> nn::nfp::Disconnect</code> is called on SNAKE, only <code>nn::nfp::StopDetection</code> is executed internally to stop tag detection. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The remaining battery life of the NFC Reader/Writer is only checked once, immediately after it is connected to the CTR using the <code>nn::nfp::Connect()</code> function. It is not checked again until the device is disconnected. <br />Consequently, if the NFC Reader/Writer continuously detects and writes tags for several minutes without updating the connection state, it might suddenly turn off without the red remaining battery life warning LED turning on. </p>
+    <p>If your application continuously detects and writes tags, we recommend calling the  <code>nn::nfp::Disconnect and nn::nfp::Connect()</code> functions on a regular basis (for example, once per minute). </p>
+    <p>For some battery types, the LED might light up blue when the power is turned back on after the device loses power as described above. This is by design. <br />If you continue to use the NFC Reader/Writer without changing the batteries, the LED will turn red before the device loses power again. &nbsp;</p>
+  </div>
+</div>
+<p>The following sample code shows how to start and stop tag detection. </p>
+<div class="code"><a name="AutoAnchor_58757472_code001"></a>Code 6-5. Starting and Stopping Tag Detection </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="n">_willTerminate</span> <span class="o">=</span> <span class="kc">false</span><span class="p">;</span>
+<span class="kt">bool</span> <span class="n">_connected</span> <span class="o">=</span> <span class="kc">false</span><span class="p">;</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="n">_lastResult</span> <span class="o">=</span> <span class="nn">nn::</span><span class="n">ResultSuccess</span><span class="p">();</span>
+<span class="nn">nn::nfp::</span><span class="n">TargetConnectionStatus</span> <span class="n">_targetConnectionStatus</span><span class="p">;</span>
+
+<span class="c1">// Tag detection notification event, set in nn::nfp::SetActivateEvent()
+</span><span class="nn">nn::os::</span><span class="n">Event</span> <span class="n">_eventActivate</span><span class="p">;</span>
+
+<span class="c1">// Tag loss notification event, set in nn::nfp::SetDeactivateEvent()
+</span><span class="nn">nn::os::</span><span class="n">Event</span> <span class="n">_eventDeactivate</span><span class="p">;</span>
+
+<span class="c1">// Start tag detection
+</span><span class="nn">nn::</span><span class="n">Result</span> <span class="n">_startDetection</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="c1">// CTR-specific implementation
+</span>    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nn">nn::os::</span><span class="n">IsRunOnSnake</span><span class="p">())</span>
+    <span class="p">{</span>
+        <span class="c1">// External NFC connection
+</span>        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">_connected</span><span class="p">)</span>
+        <span class="p">{</span>
+            <span class="n">_lastResult</span> <span class="o">=</span> <span class="nn">nn::nfp::</span><span class="n">Connect</span><span class="p">();</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">_lastResult</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">())</span>
+            <span class="p">{</span>
+                <span class="c1">// Wait for connection processing to complete.
+</span>                <span class="k">while</span> <span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+                <span class="p">{</span>
+                    <span class="nn">nn::os::Thread::</span><span class="n">Sleep</span><span class="p">(</span><span class="nn">nn::fnd::TimeSpan::</span><span class="n">FromMilliSeconds</span><span class="p">(</span><span class="mi">500</span><span class="p">));</span>
+                    <span class="nn">nn::nfp::</span><span class="n">GetTargetConnectionStatus</span><span class="p">(</span><span class="o">&amp;</span><span class="n">_targetConnectionStatus</span><span class="p">);</span>
+                    <span class="k">if</span> <span class="p">(</span><span class="n">_targetConnectionStatus</span> <span class="o">==</span> <span class="nn">nn::nfp::</span><span class="n">TARGET_CONNECTED</span><span class="p">)</span>
+                    <span class="p">{</span>
+                        <span class="c1">// Successful connection
+</span>                        <span class="n">_connected</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
+                        <span class="k">break</span><span class="p">;</span>
+                    <span class="p">}</span>
+                    <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">_targetConnectionStatus</span> <span class="o">==</span> <span class="nn">nn::nfp::</span><span class="n">TARGET_DISCONNECTED</span><span class="p">)</span>
+                    <span class="p">{</span>
+                        <span class="c1">// Connection failed or connection timeout
+</span>                        <span class="n">_connected</span> <span class="o">=</span> <span class="kc">false</span><span class="p">;</span>
+                        <span class="nn">nn::nfp::</span><span class="n">GetConnectResult</span><span class="p">(</span><span class="o">&amp;</span><span class="n">_lastResult</span><span class="p">);</span>
+                        <span class="k">return</span> <span class="n">_lastResult</span><span class="p">;</span>
+                    <span class="p">}</span>
+                <span class="p">}</span>
+            <span class="p">}</span>
+            <span class="k">else</span>
+            <span class="p">{</span>
+                <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultInvalidOperation::</span><span class="n">Includes</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">))</span>
+                <span class="p">{</span>
+                    <span class="c1">// Abnormal state
+</span>                <span class="p">}</span>
+                <span class="k">else</span>
+                <span class="p">{</span>
+                    <span class="c1">// Other errors stopped with PANIC
+</span>                    <span class="n">NN_PANIC_WITH_RESULT</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">);</span>
+                <span class="p">}</span>
+                <span class="k">return</span> <span class="n">_lastResult</span><span class="p">;</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="c1">// Start detection
+</span>    <span class="n">_lastResult</span> <span class="o">=</span> <span class="nn">nn::nfp::</span><span class="n">StartDetection</span><span class="p">();</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">_lastResult</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">())</span>
+    <span class="p">{</span>
+        <span class="c1">// Processing success
+</span>        <span class="c1">// Prompt the user to touch the tag to the touchpoint.
+</span>    <span class="p">}</span>
+    <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultWifiOff::</span><span class="n">Includes</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">))</span>
+    <span class="p">{</span>
+        <span class="c1">// Wireless off mode
+</span>    <span class="p">}</span>
+    <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultSleep::</span><span class="n">Includes</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">))</span>
+    <span class="p">{</span>
+        <span class="c1">// Sleep Mode
+</span>    <span class="p">}</span>
+    <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultInvalidOperation::</span><span class="n">Includes</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">))</span>
+    <span class="p">{</span>
+        <span class="c1">// Abnormal state
+</span>    <span class="p">}</span>
+    <span class="k">else</span>
+    <span class="p">{</span>
+        <span class="c1">// Other errors stopped with PANIC
+</span>        <span class="n">NN_PANIC_WITH_RESULT</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">);</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">_lastResult</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Stop tag detection
+</span><span class="nn">nn::</span><span class="n">Result</span> <span class="n">_stopDetection</span><span class="p">(</span><span class="kt">bool</span> <span class="n">forceDisconnect</span> <span class="o">=</span> <span class="kc">false</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="c1">// Stop detection
+</span>    <span class="n">_lastResult</span> <span class="o">=</span> <span class="nn">nn::nfp::</span><span class="n">StopDetection</span><span class="p">();</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">_lastResult</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">())</span>
+    <span class="p">{</span>
+        <span class="c1">// Processing success
+</span>    <span class="p">}</span>
+    <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultWifiOff::</span><span class="n">Includes</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">))</span>
+    <span class="p">{</span>
+        <span class="c1">// Wireless off mode
+</span>    <span class="p">}</span>
+    <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultSleep::</span><span class="n">Includes</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">))</span>
+    <span class="p">{</span>
+        <span class="c1">// Sleep Mode
+</span>    <span class="p">}</span>
+    <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultInvalidOperation::</span><span class="n">Includes</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">))</span>
+    <span class="p">{</span>
+        <span class="c1">// Abnormal state
+</span>    <span class="p">}</span>
+    <span class="k">else</span>
+    <span class="p">{</span>
+        <span class="c1">// Other errors stopped with PANIC
+</span>        <span class="n">NN_PANIC_WITH_RESULT</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// CTR-specific implementation
+</span>    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nn">nn::os::</span><span class="n">IsRunOnSnake</span><span class="p">())</span>
+    <span class="p">{</span>
+        <span class="c1">// External NFC disconnected
+</span>        <span class="k">if</span> <span class="p">(</span><span class="n">forceDisconnect</span> <span class="o">&amp;&amp;</span> <span class="n">_connected</span><span class="p">)</span>
+        <span class="p">{</span>
+            <span class="n">_connected</span> <span class="o">=</span> <span class="kc">false</span><span class="p">;</span>
+            <span class="n">_lastResult</span> <span class="o">=</span> <span class="nn">nn::nfp::</span><span class="n">Disconnect</span><span class="p">();</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">_lastResult</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">())</span>
+            <span class="p">{</span>
+                <span class="c1">// Processing success
+</span>            <span class="p">}</span>
+            <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="nn">nn::nfp::ResultInvalidOperation::</span><span class="n">Includes</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">))</span>
+            <span class="p">{</span>
+                <span class="c1">// Abnormal state
+</span>            <span class="p">}</span>
+            <span class="k">else</span>
+            <span class="p">{</span>
+                <span class="c1">// Other errors stopped with PANIC
+</span>                <span class="n">NN_PANIC_WITH_RESULT</span><span class="p">(</span><span class="n">_lastResult</span><span class="p">);</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>    
+    <span class="k">return</span> <span class="n">_lastResult</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Thread function waiting for notification from the NFP library
+</span><span class="kt">void</span> <span class="n">_procTagDetection</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="k">const</span> <span class="kt">int</span> <span class="n">waitMilliSeconds</span> <span class="o">=</span> <span class="mi">500</span><span class="p">;</span>
+    <span class="nn">nn::os::</span><span class="n">WaitObject</span><span class="o">*</span> <span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="o">&amp;</span><span class="n">_eventActivate</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">_eventDeactivate</span> <span class="p">};</span>
+    <span class="k">while</span> <span class="p">(</span><span class="o">!</span><span class="n">_willTerminate</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="k">const</span> <span class="kt">int</span> <span class="n">eventIndex</span> <span class="o">=</span> <span class="nn">nn::os::WaitObject::</span><span class="n">WaitAny</span><span class="p">(</span>
+            <span class="n">events</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="nn">nn::fnd::TimeSpan::</span><span class="n">FromMilliSeconds</span><span class="p">(</span><span class="n">waitMilliSeconds</span><span class="p">));</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">eventIndex</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="p">{</span>
+            <span class="n">_activate</span><span class="p">();</span>
+        <span class="p">}</span>
+        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">eventIndex</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="p">{</span>
+            <span class="n">_deactivate</span><span class="p">();</span>
+        <span class="p">}</span>
+        <span class="k">else</span>
+        <span class="p">{</span>
+            <span class="nn">nn::nfp::</span><span class="n">TargetConnectionStatus</span> <span class="n">currentTargetConnectionStatus</span><span class="p">;</span>
+            <span class="nn">nn::nfp::</span><span class="n">GetTargetConnectionStatus</span><span class="p">(</span><span class="o">&amp;</span><span class="n">currentTargetConnectionStatus</span><span class="p">);</span>
+            <span class="k">if</span><span class="p">(</span> <span class="n">_targetConnectionStatus</span> <span class="o">!=</span> <span class="n">currentTargetConnectionStatus</span> <span class="p">)</span>
+            <span class="p">{</span>
+                <span class="k">if</span> <span class="p">(</span><span class="n">currentTargetConnectionStatus</span> <span class="o">==</span> <span class="nn">nn::nfp::</span><span class="n">TARGET_CONNECTED</span><span class="p">)</span>
+                <span class="p">{</span>
+                    <span class="n">_connected</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
+                <span class="p">}</span>
+                <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">currentTargetConnectionStatus</span> <span class="o">==</span> <span class="nn">nn::nfp::</span><span class="n">TARGET_DISCONNECTED</span><span class="p">)</span>
+                <span class="p">{</span>
+                    <span class="n">_connected</span> <span class="o">=</span> <span class="kc">false</span><span class="p">;</span>
+                <span class="p">}</span>
+                <span class="n">_targetConnectionStatus</span> <span class="o">=</span> <span class="n">currentTargetConnectionStatus</span><span class="p">;</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p>&nbsp;</p>
+</div><!-- 6.10.5. システムに負荷がかかっている場合の NFP ライブラリの動作 --><h2 class="general" id="PageId_82029170">6.10.5. NFP Library Operation When the System Is Under Load </h2>
+<div class="text">
+<p>The following kinds of problems will develop when using the NFP library while the system is under a high processing load. </p>
+<ul>
+  <li>Reading and writing of NFP tags slows. </li>
+  <li>The possibility of NFP tag writing errors increases. </li>
+  <li>Disconnection from NFC Reader/Writer. <ul><li>NFC Reader/Writer disconnection becomes more likely when a tag is detected. This pertains to the NFP library states <code>RW_ACTIVE</code>, <code>RW_MOUNT</code>, and <code>RW_MOUNT_ROM</code>. </li></ul></li>
+</ul>
+<p>Because of these problems, note the following points when developing applications. </p>
+<p>1. Do not make needless use of the following devices. </p>
+<ul>
+  <li>Camera, YUV/RGB converter, microphone, accelerometer, gyroscope, wireless connection, DSP, debug pad. (See Note 1.) </li>
+  <li>Be particularly careful with the following devices, because using them significantly increases the load on the system core. <ul><li>Microphone (when used at a high sampling rate), accelerometer, wireless, and debug pad. </li></ul></li>
+</ul>
+<p>2. Do not assign the system core to the application for needlessly long periods of time.<br />By reducing the amount of time the system core is assigned to the application, you can ease the problems caused by the use of these devices. For more information about using the system core, see  Processing Handled by the System Core in <i>3DS Performance Tips</i>. </p>
+<p>3. Reduce the number of issued graphics draw commands (3D commands and command requests).<br />You can lessen the system load by issuing fewer draw commands and, in addition, applying the tips presented in the Graphics Processing section of <i>3DS Performance Tips</i>. </p>
+<p>Depending on the extent to which the load on the system is increased by the use of the NFP library, the result can be a slowdown in graphics processing and the generation of audio noise. These symptoms can be alleviated by stopping the listed devices. </p>
+<p><b>Note 1</b>: Simply connecting the debug pad to the debugger can increase the system load, even when it is not being used with the application. </p>
+<p>&nbsp;</p>
+<p>For reference purposes, the following sample program based on <code>demo1</code> incorporates features that use the NFP library and features that use local communication, the gyro sensor and the DSP, and is implemented in such a way that the NFC Reader/Writer frequently disconnects when used with the CTR. </p>
+<p>In this demo, the NFP library is used to only to transition between the RW_ACTIVE and RW_MOUNT states after tags are detected. The result is that it is always likely for the NFC Reader/Writer to become disconnected. </p>
+<table class="table">
+  <tbody>
+    <tr>
+      <th colspan="1">Enabled Devices (and Settings Used) </th>
+      <th>Disabled Devices </th>
+      <th>Frequency of Disconnection (per Hour) </th>
+    </tr>
+    <tr>
+      <td colspan="1">DSP (aac), local communication (two units communicating at 1 Mbps) </td>
+      <td>Camera, YUV/RGB converter, microphone, accelerometer, gyroscope, debug pad. </td>
+      <td>0.25 times </td>
+    </tr>
+    <tr>
+      <td colspan="1">Microphone (SAMPLING_RATE_32730), DSP (aacdec), local communication (two units communicating at 1 Mbps) </td>
+      <td>Camera, YUV/RGB converter, accelerometer, gyroscope, debug pad. </td>
+      <td>1 time </td>
+    </tr>
+    <tr>
+      <td colspan="1">Camera (FRAME_RATE_30), DSP (aacdec), accelerometer, gyroscope, local communication (two units communicating at 1 Mbps) </td>
+      <td colspan="1">Microphone, debug pad. </td>
+      <td colspan="1">0 times </td>
+    </tr>
+    <tr>
+      <td colspan="1">
+        <p>Microphone (SAMPLING_RATE_32730), camera (FRAME_RATE_30), DSP (aacdec), accelerometer, gyroscope. </p>
+      </td>
+      <td>Local communication, debug pad. </td>
+      <td>1.5 times </td>
+    </tr>
+    <tr>
+      <td colspan="1">
+        <p>Microphone (SAMPLING_RATE_8180), camera (FRAME_RATE_30), DSP (aacdec), accelerometer, gyroscope. </p>
+      </td>
+      <td colspan="1">Local communication, debug pad. </td>
+      <td colspan="1">0 times </td>
+    </tr>
+  </tbody>
+</table>
+<p>Note that the load placed on the system core in <code>demo1</code> is relatively light compared to a normal application. For actual application development, note that disconnections may occur more frequently. </p>
+<p>&nbsp;</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

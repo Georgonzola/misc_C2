@@ -1,0 +1,277 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>10. Rasterization </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 10. ラスタライズ --><div class="pagetitle" id="PageId_55588788">10. Rasterization </div>
+<div class="text">
+<p>Even primitives created by geometry shaders, such as the point and line shader, are all ultimately converted to triangle primitives and then generated (involving triangle generation and triangle setup). The generated triangles are culled, clipped, converted into window coordinates, and finally rasterized into a collection of fragments. Unlike in OpenGL ES 2.0, the scissor test is performed during the rasterization stage. Further processing affects the generated fragments. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588788_figure001"></a>Figure 10-1. Process From the Vertex and Geometry Shaders to Rasterization </div><!--@keyword:頂点シェーダ― ジオメトリシェーダ 三角形の組立て カリング クリッピング ウィンドウ座標変換 ラスタライズ--><p><img src="../Attachments/Attach_55588788/96643796.png" width="500" alt="Vertex Shader	Geometry Shader	Triangle Assembly	Culling	Clipping	Window Coordinate Conversion	Rasterization " /></p>
+<p>All processing after rasterization is implemented as a fixed pipeline, so there are fixed vertex attributes that can be assigned to fragments. The following are the major vertex attributes. </p>
+<ul>
+  <li>Window coordinates </li>
+  <li>Depth values </li>
+  <li>Texture coordinates and partial differential values </li>
+  <li>Quaternions </li>
+  <li>View vectors </li>
+  <li>Vertex colors (rasterized from absolute values). </li>
+</ul>
+<p>&nbsp;</p><!-- 10.1. カリング --><h1 class="general" id="PageId_55588789">10.1. Culling </h1>
+<div class="text">
+<p>The order in which vertices are specified for the generated triangles (polygons) determines which face, front or back, is facing the viewer. Culling is a feature that determines whether to rasterize a polygon based on whether it is back-facing. </p><!-- 10.1.1. 表裏判定 --><h2 class="general" id="PageId_55588790">10.1.1. Determining the Front and Back Faces </h2>
+<div class="text">
+<p>A polygon's front and back faces are determined by the order in which its triangles' vertices are specified in window coordinates. Either a clockwise (CW) or a counterclockwise (CCW) winding can be considered to be front-facing. You can specify this using the <code>glFrontFace()</code> function. </p><!--code001--><div class="code"><a name="AutoAnchor_55588790_code001"></a>Code 10-1. Definition of the glFrontFace Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glFrontFace</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">mode</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>mode</em></code>, specify <code>GL_CW</code> for clockwise winding or <code>GL_CCW</code> for counterclockwise winding. A counterclockwise winding (<code>GL_CCW</code>) is configured by default. </p>
+</div><!-- 10.1.2. 使用方法 --><h2 class="general" id="PageId_55588791">10.1.2. How to Use </h2>
+<div class="text">
+<p>Culling is used in the same way it is used in OpenGL </p>
+<h5 id="Anchor_55588791_カリングの有効・無効">Enabling or Disabling Culling </h5>
+<p>To enable or disable culling, call <code>glEnable</code> or <code>glDisable</code>, respectively, and specify <code>GL_CULL_FACE</code> for <code><em>cap</em></code>. Call the <code>glIsEnabled()</code> function, and specify <code>GL_CULL_FACE</code> for <code><em>cap</em></code> to get the current setting. Culling is disabled by default. </p>
+<h5 id="Anchor_55588791_カリング面の指定">Specifying the Culled Face </h5>
+<p>Use the <code>glCullFace()</code> function to specify which face is not rasterized (the culled face). </p><!--code002--><div class="code"><a name="AutoAnchor_55588791_code002"></a>Code 10-2. Definition of the glCullFace Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glCullFace</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">mode</span><span class="p">);</span> 
+</pre>
+</div>
+<p>You can choose from the following <code><em>mode</em></code> values to specify the culled face. </p><!--table001--><div class="table"><a name="AutoAnchor_55588791_table001"></a>Table 10-1. Specifying the Culled Face </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Culled Face </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FRONT</code></p>
+      </td>
+      <td>
+        <p>Front </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>GL_BACK (default) </p>
+      </td>
+      <td>
+        <p>Back </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FRONT_AND_BACK</code></p>
+      </td>
+      <td>
+        <p>Both </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 10.2. クリッピング --><h1 class="general" id="PageId_55588794">10.2. Clipping </h1>
+<div class="text">
+<p>Clipping is a feature that clips (removes) primitives from the regions (clip volumes) at which the view volume intersects the half-spaces defined by the specified clipping planes. 3DS clipping features correspond to the clipping features in OpenGL ES 1.1, but they are all controlled using reserved uniforms. The clipping implementation also generates new vertices and triangles for each clipped triangle, splitting it into multiple triangles. </p>
+<p>Because GPU vertex processing converts coordinates using 24-bit floating-point numbers, clipping may not be performed correctly at the far clipping plane, if the ratio of the near clipping plane to the far clipping plane is large. Either configure the clip volume to keep the ratio of the near clipping plane to the far clipping plane small, or avoid placing polygons near the far clipping plane, whenever possible. </p><!-- 10.2.1. 予約ユニフォーム --><h2 class="general" id="PageId_55588795">10.2.1. Reserved Uniform </h2>
+<div class="text">
+<p>The following reserved uniforms are used for clipping. </p>
+<h5 id="Anchor_55588795_クリッピングの有効・無効">Enabling or Disabling Clipping </h5>
+<p>To enable clipping, set the reserved uniform <code>dmp_FragOperation.enableClippingPlane</code> to <code>GL_TRUE</code>, using the <code>glUniform1i()</code> function. This setting is disabled (set to <code>GL_FALSE</code>) by default. </p>
+<h5 id="Anchor_55588795_クリップ平面">Clipping Plane </h5>
+<p>To specify the clipping plane, set four coefficients in the reserved uniform <code>dmp_FragOperation.clippingPlane</code> using the <code>glUniform4f()</code> function. If p1, p2, p3, and p4 are the four coefficients, the clip volume is a collection of points that satisfy the following equation. </p><!--@keyword:Wc Zc Yc Xc p1 p2 p3 p4 &ge; 0--><p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588795/55806875.png" width="200" alt="Wc Zc Yc Xc p1 p2 p3 p4 &ge; 0 " /></p>
+<p>Because these coefficients must be defined in the clip coordinate system, you must specify values that have been through a modelview transformation and perspective projection for the clipping plane used by the OpenGL ES standard. Unlike the OpenGL ES specifications, the 3DS system clips z-coordinates between <code>0</code> and <code>-Wc</code>. OpenGL ES-compatible matrices cannot be used unchanged for perspective projections. All coefficients are set to 0.0 by default. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For cautions related to using OpenGL ES-compatible matrices with projection transformations, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588715.html#PageId_55588719','','8',1,1,1);">8.4. Notes for the Clip Coordinate System</a>. </p>
+  </div>
+</div><!--table002--><div class="table"><a name="AutoAnchor_55588795_table002"></a>Table 10-2. Reserved Uniforms Used for Clipping </div><!--@tablewidths_5_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.enableClippingPlane</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Enables or disables clipping. </p>
+        <p><code>GL_TRUE</code> or <code>GL_FALSE</code> (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.clippingPlane</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies the four coefficients for the clipping plane. </p>
+        <p>This is (0.0, 0.0, 0.0, 0.0) by default. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 10.3. ウィンドウ座標系への変換 --><h1 class="general" id="PageId_55588798">10.3. Transformation to Window Coordinates </h1>
+<div class="text">
+<p>A polygon model's vertices are transformed from object coordinates into window coordinates through the following four steps. </p>
+<ul>
+  <li>Modelview transformation: <br />Transforms object coordinates into eye coordinates. </li>
+</ul>
+<ul>
+  <li>Projection transformation: <br />Transforms eye coordinates into clip coordinates. Note that the converted values (<i>Zc</i>) are between -<i>Wc</i> and 0. </li>
+</ul>
+<ul>
+  <li>Perspective division: <br />Transforms clip coordinates into normalized device coordinates using w values. </li>
+</ul>
+<ul>
+  <li>Viewport transformation: <br />Transforms normalized device coordinates into window coordinates following the viewport settings. </li>
+</ul>
+<p>The vertex shader (and geometry shader) must output vertex attributes in clip coordinates. As a result, the vertex shader generally performs modelview and projection transformations internally. Perspective division and viewport transformation determine the position of each generated triangle in the display region. These triangles are converted into fragments during rasterization, and are then used by processes such as fragment lighting. </p>
+<p>The following figure illustrates the process of transforming coordinates. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588798_figure001"></a>Figure 10-2. Process of Transforming Vertices From Object Coordinates Into Window Coordinates </div><!--@keyword:Model-View Transformation Object Coordinates VertexShader/GeometryShader Projection Transformation Eye Coordinates Clip Coordinates Perspective Division Normalized Device Coordinates Viewport Transformation Window Coordinates Triangle Setup--><p><img src="../Attachments/Attach_55588798/55806887.png" width="400" alt="Model-View Transformation Object Coordinates VertexShader/GeometryShader Projection Transformation Eye Coordinates Clip Coordinates Perspective Division Normalized Device Coordinates Viewport Transformation Window Coordinates Triangle Setup " /></p><!-- 10.3.1. ビューポートの設定 --><h2 class="general" id="PageId_55588799">10.3.1. Configuring the Viewport </h2>
+<div class="text">
+<p>Normalized device coordinates are transformed into window coordinates by the following equation. </p><!--@keyword:n f Zd py Yd oy px Xd ox Zw Yw Xw--><p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588799/55806889.png" width="200" alt="n f Zd py Yd oy px Xd ox Zw Yw Xw " /></p>
+<p style="margin-left: 54.0px;"><em>Xw</em>, <em>Yw</em>, and <em>Zw</em> are window coordinates. <br /><em>Xd</em>, <em>Yd</em>, and <em>Zd</em> are normalized device coordinates. <br /><em>p<sub>x</sub></em> and <em>p<sub>y</sub></em> are the viewport's width and height. <br /><em>o<sub>x</sub></em> and <em>o<sub>y</sub></em> are the viewport's center point. <br /><em>n</em> and <em>f</em> are the depth values of the near and far planes, respectively, in clip space. </p>
+<p>You can use the <code>glDepthRangef()</code> function to set the values applied to <em>n</em> and <em>f</em> in this equation. </p><!--code003--><div class="code"><a name="AutoAnchor_55588799_code003"></a>Code 10-3. Definition of the glDepthRangef Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glDepthRangef</span><span class="p">(</span><span class="n">GLclampf</span> <span class="n">zNear</span><span class="p">,</span> <span class="n">GLclampf</span> <span class="n">zFar</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The values set for <code><em>zNear</em></code> and <code><em>zFar</em></code> are clamped between <code>0.0</code> and <code>1.0</code>. By default, <code><em>zNear</em></code> is <code>0.0</code> and <code><em>zFar</em></code> is <code>1.0</code>. </p>
+<p><em>p<sub>x</sub></em>, <em>p<sub>y</sub></em>, <em>o<sub>x</sub></em>, and <em>o<sub>y</sub></em> can all be calculated from the viewport settings. The <code>glViewport()</code> function configures the viewport. </p><!--code004--><div class="code"><a name="AutoAnchor_55588799_code004"></a>Code 10-4. glViewport Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glViewport</span><span class="p">(</span><span class="n">GLint</span> <span class="n">x</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">y</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>x</em></code> and <code><em>y</em></code> specify the coordinates of the viewport's starting point (lower-left corner). A <code>GL_INVALID_VALUE</code> error is generated if a negative value is specified. If the specified value is not a multiple of 4, processing efficiency drops (to half for an even number and to one third for an odd number). In this case, extend the viewport so that it is a multiple of 4, adjust the perspective projection matrix so that it renders correctly on the extended viewport, and then apply the scissor test to avoid rendering unnecessary regions. </p>
+<p>For <code><em>width</em></code> and <code><em>height</em></code>, specify the width and height of the viewport. A <code>GL_INVALID_VALUE</code> error is generated if a negative value is specified. The maximum width and height are both 1024. </p>
+<p>The value of <code><em>width</em></code> is applied to <em>p<sub>x</sub></em>, <code><em>height</em></code> is applied to <em>p<sub>y</sub></em>, (<code><em>x</em></code> + <code><em>width</em>) / 2</code> is applied to <em>o<sub>x</sub></em>, and (<code><em>y</em></code> + <code><em>height</em></code>) / 2 is applied to <em>o<sub>y</sub></em>. </p><!-- 10.3.1.1. ビューポートが 1023×1016 より大きな場合に正しく描画されない --><h3 class="general" id="PageId_55588800">10.3.1.1. A Viewport Larger Than 1023×1016 Causes Incorrect Rendering </h3>
+<div class="text">
+<p>A hardware bug prevents images from being rendered properly if the following conditions are met when the <code>glViewport()</code> function sets the viewport. </p>
+<ul>
+  <li>When <code><em>width</em></code> is greater than <code>1023</code>, entire polygons are not rendered if they contain pixels whose window x-coordinate is at least 1023 greater than the <i><code>x</code></i> parameter of the <code>glViewport()</code> function (taking the left side of the window to have an x-coordinate of <code>0</code>). </li>
+  <li>When <code><em>height</em></code> is greater than <code>1016</code>, the GPU stops responding if any polygon contains pixels whose window y-coordinate is at least 1016 greater than the <i><code>y</code></i> parameter of the <code>glViewport()</code> function (taking the bottom of the window to have a y-coordinate of <code>0</code>). </li>
+</ul>
+<p>To work around this hardware bug, avoid rendering pixels at the problematic coordinates by setting the viewport&rsquo;s <code><em>width</em></code> and <code><em>height</em></code> to values that are not greater than <code>1023</code> and <code>1016</code>, respectively. </p>
+<p>When using the render-to-texture technique with a 1024&times;1024 texture, you must only render to a 1023&times;1016 region, and you must adjust texture coordinates so that only a 1023&times;1016 texture region is valid for use. </p>
+<p>If you want to render to the entire 1024&times;1024 region, you must keep the viewport&rsquo;s <code><em>width</em></code> from exceeding 1023 and its <code><em>height</em></code> from exceeding 1016, while changing the viewport&rsquo;s offset to render the texture in sections. For example, the bug described in this section does not occur if you split rendering into the following four function calls: <code>glViewport(0, 0, 512, 512)</code>, <code>glViewport(512, 0, 512, 512)</code>, <code>glViewport(0, 512, 512, 512)</code>, and <code>glViewport(512, 512, 512, 512)</code>. </p>
+<p>You cannot work around this bug by using the scissor test to prevent the pixels at the problematic coordinates from being rendered. </p>
+</div>
+</div><!-- 10.3.2. ポリゴンオフセット --><h2 class="general" id="PageId_55588801">10.3.2. Polygon Offset </h2>
+<div class="text">
+<p>Polygon offset is a feature that adds an offset to depth values when polygons are rasterized and converted into fragments. This resolves the situation in which a lack of depth value resolution prevents the fragments' front-to-back order from being determined, as for overlapping coplanar polygons. Polygon offset occurs during window coordinates conversion. </p>
+<h5 id="Anchor_55588801_ポリゴンオフセットの有効・無効">Enabling or Disabling Polygon Offset </h5>
+<p>To enable or disable polygon offset, call <code>glEnable</code> or <code>glDisable</code>, respectively, and specify <code>GL_POLYGON_OFFSET_FILL</code> for <code><em>cap</em></code>. Call the <code>glIsEnabled()</code> function, and specify <code>GL_POLYGON_OFFSET_FILL</code> for <code><em>cap</em></code> to get the current setting. Polygon offset is disabled by default. </p>
+<h5 id="Anchor_55588801_オフセット値の指定">Specifying Offset Values </h5>
+<p>You can use the <code>glPolygonOffset()</code> function to specify the offset for depth values when polygon offset is enabled. </p><!--code005--><div class="code"><a name="AutoAnchor_55588801_code005"></a>Code 10-5. Definition of the glPolygonOffset Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glPolygonOffset</span><span class="p">(</span><span class="n">GLfloat</span> <span class="n">factor</span><span class="p">,</span> <span class="n">GLfloat</span> <span class="n">units</span><span class="p">);</span> 
+</pre>
+</div>
+<p>OpenGL uses the values of <code><em>factor</em></code> and <code><em>units</em></code> to determine the offset, but the 3DS system uses only <code><em>units</em></code>. The value of <code><em>factor</em></code> is set, but it is irrelevant to the offset. </p>
+<p>The offset value is set with the product of <code><em>units</em></code> and the minimum (fixed) value at which a difference in the depth value appears in window coordinates. Because the z-value for vertex coordinates is implemented as a 24-bit floating-point number after vertex processing, a <code><em>units</em></code> value that is not a multiple of 128 has no effect when a polygon&rsquo;s z-value is close to 1.0. To get a definite effect, set <code><em>units</em></code> to a multiple of 128. </p>
+<p>Depth values are written to the depth buffer after an offset is added to them. </p>
+</div><!-- 10.3.3. w バッファ --><h2 class="general" id="PageId_55588804">10.3.3. W-Buffer </h2>
+<div class="text">
+<p>The w-buffer is a feature that calculates depth values in window coordinates without using a perspective projection. You can control the w-buffer with the following reserved uniforms. Settings made by the <code>glDepthRangef()</code> function are disabled when the w-buffer is enabled. </p>
+<h5 id="Anchor_55588804_デプス値に対するスケール">Depth Value Scale </h5>
+<p>Depth values are calculated by the following equation, when the w-buffer is enabled. </p>
+<p style="margin-left: 54.0px;"><em>Zw</em> = -<em>scale<sub>w</sub></em> &times; <em>Zc</em> </p>
+<p><em>Zw</em> is the depth value in window coordinates, <em>Zc</em> is the z-value in clip coordinates, and <em>scale<sub>w</sub></em> is the scale value. This scale value is a floating-point number set by the reserved uniform <code>dmp_FragOperation.wScale</code>. As long as it is not 0.0, the w-buffer is enabled. Set the scale such that <em>Z<sub>w</sub></em> remains in the range from <code>0.0</code> to <code>1.0</code>. </p><!--table003--><div class="table"><a name="AutoAnchor_55588804_table003"></a>Table 10-3. Reserved Uniforms Used for the W-Buffer </div><!--@tablewidths_5_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.wScale</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the depth value scale. </p>
+        <p>0.0 by default. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h5 id="Anchor_55588804_ポリゴンオフセットが有効になっている場合">When Polygon Offset Is Enabled </h5>
+<p>If both the w-buffer and polygon offset features are enabled, the value obtained by multiplying <i>W</i><sub><i>c</i></sub> (the w value in clip coordinates) times <code><em>units</em></code>, as specified by the <code>glPolygonOffset()</code> function, is applied to  as the polygon offset value. </p>
+</div>
+</div><!-- 10.4. シザーテスト --><h1 class="general" id="PageId_55588807">10.4. Scissor Test </h1>
+<div class="text">
+<p>The scissor test is a feature that rejects fragments outside the specified range of window coordinates to reduce the number of fragments handled by further processing. </p><!-- 10.4.1. 使用方法 --><h2 class="general" id="PageId_55588808">10.4.1. How to Use </h2>
+<div class="text">
+<p>Although its position in the pipeline is different, the process has the same specifications as the OpenGL scissor test. </p>
+<h5 id="Anchor_55588808_シザーテストの有効・無効">Enabling or Disabling the Scissor Test </h5>
+<p>To enable or disable the scissor test, call <code>glEnable</code> or <code>glDisable</code> respectively, and specify <code>GL_SCISSOR_TEST</code> for <code><em>cap</em></code>. Call the <code>glIsEnabled()</code> function and specify <code>GL_SCISSOR_TEST</code> for <code><em>cap</em></code> to get the current setting. The scissor test is disabled by default. When it is disabled, fragments are not rejected. </p>
+<h5 id="Anchor_55588808_シザーボックスの指定">Specifying the Scissor Box </h5>
+<p>Use the <code>glScissor()</code> function to specify the range (scissor box) through which fragments are allowed to pass. </p>
+<p><a name="Anchor_55588808_@code006"></a></p>
+<div class="code"><a name="AutoAnchor_55588808_code006"></a>Code 10-6. Definition of the glScissor Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glScissor</span><span class="p">(</span><span class="n">GLint</span> <span class="n">x</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">y</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>x</em></code> and <code><em>y</em></code> are coordinates that specify the starting point (lower-left corner) of the scissor box in the window coordinates. <code><em>width</em></code>  and <code><em>height</em></code> specify the width and height of the scissor box. A <code>GL_INVALID_VALUE</code> error is generated if <code><em>width</em></code> or <code><em>height</em></code> is 0. Because there are no default values, always specify the scissor box when the scissor test is enabled. </p>
+<p>The scissor box includes the fragment at the starting coordinates, but not the fragment with an x-coordinate of (<code><em>x</em></code> + <code><em>width</em></code>) or a y-coordinate of (<code><em>y</em></code> + <code><em>height</em></code>). </p>
+</div>
+</div><!-- 10.5. ラスタライズルール --><h1 class="general" id="PageId_55588811">10.5. Rasterization </h1>
+<div class="text">
+<p>Polygon rasterization (fragment generation) by the PICA graphics core adheres to the following rules. </p>
+<ul>
+  <li>The center coordinates of the pixel (x + 0.5, y + 0.5; x and y are integers) must lie inside the polygon. </li>
+  <li>According to the lower-left rule, a fragment is generated if the lower or left edge of a polygon passes through the center coordinate of a pixel, but no fragment is generated if the upper or right edge passes through the center coordinate. <b><br />Note:</b>  This assumes that the x-axis is negative toward the left and the y-axis is negative toward the lower edge. </li>
+</ul>
+<p>Figure 10-2 shows how the lower-left rule is applied based on the rasterization results of two polygons. The two polygons are the one defined by the three vertices (5.5, 0.5), (5.5, 5.5), and (0.5, 5.5), and the one defined by the three vertices (5.5, 0.5), (0.5, 0.5), and (0.5, 5.5). The former is shown in red, while the latter is shown in blue. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55588811_figure002"></a>Figure 10-3. Example Demonstrating Rasterization Rules (the Lower-Left Rule) </div><!--@keyword:x y 0 1 2 3 4 5--><p><img src="../Attachments/Attach_55588811/55806902.png" width="300" alt="x y 0 1 2 3 4 5 " /></p>
+<p>The rasterization rules are applied as follows. </p>
+<p>On the boundary of the two polygons&mdash;because the left edge of the red polygon passes through the center of the pixels, these pixels are colored red. <br />Because the blue polygon passes through the center of pixels with a center coordinate x value of 0.5, these pixels are colored blue. <br />Because the right side of the red polygon passes through the center of the pixels with a center coordinate x value of 5.5, these pixels are not colored. <br />Because the bottom of the blue polygon passes through the center of the pixels with a center coordinate y value of 0.5, these pixels are colored blue. <br />And, because the top of the red polygon passes through the center of the pixels with a center coordinate y value of 5.5, these pixels are not colored. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

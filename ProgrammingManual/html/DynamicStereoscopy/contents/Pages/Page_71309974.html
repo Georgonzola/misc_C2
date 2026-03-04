@@ -1,0 +1,55 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>3. Integration in SNAKE </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 3. SNAKE への組み込み --><div class="pagetitle" id="PageId_71309974">3. Integration in SNAKE </div>
+<div class="text"><!-- 3.1. フェイストラッキングシステムの制約 --><h1 class="general" id="PageId_71309979">3.1. Face Tracking System Limitations </h1>
+<div class="text"><!-- 3.1.1. デプス推定 --><h2 class="general" id="PageId_71309982">3.1.1. Estimating Depth </h2>
+<div class="text">
+<p>So far the position of the user relative to the screen is assumed to be known. However, that is not the case with SNAKE. The system&rsquo;s face tracking feature can determine the user&rsquo;s angle to the screen with good precision, but it cannot compute the user&rsquo;s distance from the screen. </p>
+<p>Instead, the system assumes that the user is located at the optimal distance, which is the distance at which the 3D effect is best perceived. </p>
+</div><!-- 3.1.2. 平均的な両目の間隔値の使用 --><h2 class="general" id="PageId_71309986">3.1.2. Using an Average For Distance Between Eyes </h2>
+<div class="text">
+<p>Even if the position of both eyes can be tracked by the system, the real distance between the eyes for a particular user is not known. The apparent distance between the eyes in the image retrieved from the camera varies depending on the user's distance from the screen, so it cannot be used for the actual distance between the eyes. A virtual user with an average distance between eyes is assumed. An average value is assumed for the distance between eyes for a user positioned at the optimal distance from the screen. The same assumption is used for pictures of the user retrieved from the camera. The eye positions of this virtual user are used for all computations instead of the raw ones. </p>
+</div><!-- 3.1.3. ユーザー検出失敗時の対処 --><h2 class="general" id="PageId_71309996">3.1.3. Handling User Detection Failure </h2>
+<div class="text">
+<p>Sometimes, the user might move out of the field of view of the tracking system. Other times, poor conditions might make recognition impossible. In these situations, the system calculates an estimate for the user&rsquo;s position, based on prior position information and input from the gyro sensors. The estimate begins with the last-detected position of the user. If there is no gyro sensor input for some time&mdash;implying that the SNAKE system is not moving&mdash;the estimated position is shifted over time toward the center of the screen. If the tracking system remains unable to detect the user, it assumes that the user has returned to a position facing the center of the screen. If the SNAKE system is moving, the calculations assume that the user is static, and estimate the user's position relative to the moving console. </p>
+<p>This behavior has been designed to provide a user experience at least as good as with 3D screens that do not support Super-Stable 3D. In addition, it provides a good user experience when the user moves the device. </p>
+</div>
+</div><!-- 3.2. 快適性と最大視差 --><h1 class="general" id="PageId_71310007">3.2. Comfort and Maximum Parallax </h1>
+<div class="text">
+<p>Experiments have shown the importance of maintaining parallax within limits. There is a limit distance for parallax, and this value must be taken into consideration when setting the distance for an object in the images presented to the left and right eyes. If this limit is exceeded, most users will feel uncomfortable. </p>
+<p>Using the ideal stereoscopic camera described in the previous section, this can happen when the object is situated very far from the window plane. If an object located infinitely far from the user is rendered at a distance equal to the distance between eyes, the parallax is very large. The following methods can be used to ensure that this constraint is enforced. </p><!-- 3.2.1. ニアクリップ面とファークリップ面 --><h2 class="general" id="PageId_71310013">3.2.1. Near and Far Planes </h2>
+<div class="text">
+<p>Setting near planes and far planes nearer to the window plane reduces the maximum parallax that a visible object can have. </p>
+</div><!-- 3.2.2. 両目間隔の縮小 --><h2 class="general" id="PageId_71310016">3.2.2. Reducing Distance Between Eyes </h2>
+<div class="text">
+<p>Another way to reduce maximum parallax is to render the scene for a reduced distance between eyes. This reduces the parallax on the farthest objects. However, it also reduces the 3D effect on the nearest objects. </p>
+</div><!-- 3.2.3. FOV の拡大 --><h2 class="general" id="PageId_71310023">3.2.3. Increasing FOV </h2>
+<div class="text">
+<p>As shown in the following section, parallax in the far plane can also be reduced by increasing the FOV. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

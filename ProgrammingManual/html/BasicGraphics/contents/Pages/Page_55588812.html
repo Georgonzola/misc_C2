@@ -1,0 +1,2763 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>11. Texture Processing </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 11. テクスチャ処理 --><div class="pagetitle" id="PageId_55588812">11. Texture Processing </div>
+<div class="text">
+<p>The 3DS system can perform texture processing operations equivalent to those in OpenGL ES 2.0, but there are several CTR-specific restrictions. </p><!-- 11.1. テクスチャユニット --><h1 class="general" id="PageId_55588813">11.1. Texture Unit </h1>
+<div class="text">
+<p>Four texture units (<code>TEXTURE0</code> through <code>TEXTURE3</code>) are installed on the 3DS system, but each one can handle different types of textures. A rasterizer can independently output up to three sets of texture coordinates to the texture units. <strong>To output texture coordinates to all four texture units, <code>TEXTURE2</code> or <code>TEXTURE3</code> must share the same texture coordinates with other texture units.</strong> </p><!--table001--><div class="table"><a name="AutoAnchor_55588813_table001"></a>Table 11-1. Textures Supported by the Texture Units </div><!--@tablewidths_1_1_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Texture <br />Unit </p>
+      </th>
+      <th>
+        <p>2D<br />Textures </p>
+      </th>
+      <th>
+        <p>Cube Map <br />Textures </p>
+      </th>
+      <th>
+        <p>Shadow <br />Textures </p>
+      </th>
+      <th>
+        <p>Projection <br />Textures </p>
+      </th>
+      <th>
+        <p>Procedural <br />Textures </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TEXTURE0</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>✓ </p>
+      </td>
+      <td style="text-align: center;">
+        <p>✓ </p>
+      </td>
+      <td style="text-align: center;">
+        <p>✓ </p>
+      </td>
+      <td style="text-align: center;">
+        <p>✓ </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TEXTURE1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>✓ </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TEXTURE2</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>✓ </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TEXTURE3</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>✓ </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>One- and three-dimensional textures are not supported. Cube map textures, shadow textures, projection textures, and other textures that require the w component can only be processed by <code>TEXTURE0</code>. <code>TEXTURE3</code> is a unit used exclusively for procedural textures. <code>GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS</code> defines the number of installed texture units to be 4. </p><!-- 11.1.1. テクスチャ座標の入力 --><h2 class="general" id="PageId_55588814">11.1.1. Texture Coordinate Input </h2>
+<div class="text">
+<p>Only texture unit 0 can accept the w component as input; the other texture units only allow two input components, u and v. A projection texture is simply a 2D texture with its w component enabled, but care must be taken with the coordinates output by the vertex shader because the generated UV coordinates are divided by the w component. </p>
+<p>To send texture coordinates from the vertex shader, map output registers to the attribute names <code>texture0</code>, <code>texture0w</code>, <code>texture1</code>, and <code>texture2</code>. <code>texture0w</code> must be output for cube map textures, shadow textures, projection textures, and anything else that requires the w component. If it is not output, texture coordinate 0's output is undefined. <code>texture0w</code> output is ignored for textures that do not require the w component. </p><!--table002--><div class="table"><a name="AutoAnchor_55588814_table002"></a>Table 11-2. Attribute Names and Corresponding Texture Coordinates </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Attribute Name </p>
+      </th>
+      <th>
+        <p>Attributes Sent From the Vertex Shader </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>texture0</code></p>
+      </td>
+      <td>
+        <p>UV components of texture coordinate 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>texture0w</code></p>
+      </td>
+      <td>
+        <p>W component of texture coordinate 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>texture1</code></p>
+      </td>
+      <td>
+        <p>UV components of texture coordinate 1. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>texture2</code></p>
+      </td>
+      <td>
+        <p>UV components of texture coordinate 2. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 11.1.1.1. テクスチャ座標の精度について --><h3 class="general" id="PageId_55588815">11.1.1.1. Texture Coordinate Precision </h3>
+<div class="text">
+<p>Within a texture unit, texture coordinates are represented as 16-bit values combining an integer and decimal component. The number of decimal bits decreases as the absolute value of the integer component increases. </p>
+<p>The accuracy of texture sampling depends on the decimal bit precision. A texture can be sampled, optimally, if there are enough decimal bits to represent its width and height in texels. Allocate another six decimal bits for bilinear filtering. </p>
+</div>
+</div><!-- 11.1.2. 使用方法 --><h2 class="general" id="PageId_55588816">11.1.2. How to Use </h2>
+<div class="text">
+<p>To enable or disable a texture unit in OpenGL, specify an argument such as <code>TEXTURE_2D</code> to parameters <code>glEnable()</code> and <code>glDisable()</code>. On the 3DS system, however, set the reserved uniform <code>dmp_Texture[<em>i</em>].samplerType</code> (where <code><em>i</em></code> is the texture unit number).  Behavior is undefined if you call <code>glEnable()</code> or <code>glDisable()</code> using the <code>GL_TEXTURE_2D</code> argument. </p>
+<p>To disable a texture unit, call <code>glUniform1i</code>, and pass <code>GL_FALSE</code> to set a reserved uniform value. Each texture unit is enabled by different reserved uniform settings. </p><!--table003--><div class="table"><a name="AutoAnchor_55588816_table003"></a>Table 11-3. Settings for the Reserved Uniforms dmp_Texture[i].samplerType </div><!--@tablewidths_1.1_1.1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+      <th>
+        <p>Supported Textures </p>
+      </th>
+    </tr>
+    <tr>
+      <td rowspan="6">
+        <p><code>dmp_Texture[0].samplerType</code></p>
+      </td>
+      <td>
+        <p><code>GL_FALSE</code></p>
+      </td>
+      <td>
+        <p>Disabled (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_2D</code></p>
+      </td>
+      <td>
+        <p>2D textures </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_SHADOW_2D_DMP</code></p>
+      </td>
+      <td>
+        <p>Shadow textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_SHADOW_CUBE_DMP</code></p>
+      </td>
+      <td>
+        <p>Cube map shadow textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_PROJECTION_DMP</code></p>
+      </td>
+      <td>
+        <p>Projection textures </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>dmp_Texture[1].samplerType</code></p>
+      </td>
+      <td>
+        <p><code>GL_FALSE</code></p>
+      </td>
+      <td>
+        <p>Disabled (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_2D</code></p>
+      </td>
+      <td>
+        <p>2D textures </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>dmp_Texture[2].samplerType</code></p>
+      </td>
+      <td>
+        <p><code>GL_FALSE</code></p>
+      </td>
+      <td>
+        <p>Disabled (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_2D</code></p>
+      </td>
+      <td>
+        <p>2D textures </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>dmp_Texture[3].samplerType</code></p>
+      </td>
+      <td>
+        <p><code>GL_FALSE</code></p>
+      </td>
+      <td>
+        <p>Disabled (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_PROCEDURAL_DMP</code></p>
+      </td>
+      <td>
+        <p>Procedural textures </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Texture units 0 and 1 both have fixed texture coordinate input: texture coordinates 0 and 1, respectively. Texture units 2 and 3 must have their texture coordinate input specified by the reserved uniform <code>dmp_Texture[<em>i</em>].texcoord</code> (where <code><em>i</em></code> is the texture unit number 2 or 3). Each texture unit allows different reserved uniform settings. When all four texture units are used, texture unit 2 or 3 must share its input texture coordinates with another texture unit. </p>
+<p>Color values input to the texture combiner are undefined when the texture combiner accesses a disabled texture unit. </p><!--table004--><div class="table"><a name="AutoAnchor_55588816_table004"></a>Table 11-4.Settings for the Reserved Uniforms dmp_Texture[i].texcoord </div><!--@tablewidths_1.5_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+      <th>
+        <p>Texture Coordinate Used as Input </p>
+      </th>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>dmp_Texture[2].texcoord</code></p>
+      </td>
+      <td>
+        <p><code>GL_TEXTURE1</code></p>
+      </td>
+      <td>
+        <p>Texture coordinate 1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE2</code></p>
+      </td>
+      <td>
+        <p>Texture coordinate 2 (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="3">
+        <p><code>dmp_Texture[3].texcoord</code></p>
+      </td>
+      <td>
+        <p><code>GL_TEXTURE0</code></p>
+      </td>
+      <td>
+        <p>Texture coordinate 0 (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE1</code></p>
+      </td>
+      <td>
+        <p>Texture coordinate 1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE2</code></p>
+      </td>
+      <td>
+        <p>Texture coordinate 2 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Unless they are configured using reserved uniforms, texture unit settings apply to the texture unit specified by the <code>glActiveTexture()</code> function. </p><!--code001--><div class="code"><a name="AutoAnchor_55588816_code001"></a>Code 11-1. Definition of the glActiveTexture Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glActiveTexture</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">texture</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>texture</em></code> you can specify <code>GL_TEXTURE0</code>, <code>GL_TEXTURE1</code>, or <code>GL_TEXTURE2</code>. A <code>GL_INVALID_ENUM</code> error is generated when some other value, or <code>GL_TEXTURE3</code> (texture unit 3), is specified. </p>
+<p>Reserved uniforms are used for all procedural texture settings. </p>
+</div><!-- 11.1.3. 使用するテクスチャの指定 --><h2 class="general" id="PageId_55588817">11.1.3. Specifying Textures to Use </h2>
+<div class="text">
+<p>To specify the texture to use with a texture unit, first specify the texture unit using the <code>glActiveTexture()</code> function, and then specify the texture object using the <code>glBindTexture()</code> function. </p>
+<p>If you want to use a different texture for each texture unit, call the <code>glActiveTexture()</code> and <code>glBindTexture()</code> functions, as shown in the following sample code. </p><!--code002--><div class="code"><a name="AutoAnchor_55588817_code002"></a>Code 11-2. Specifying a Texture for Each Texture Unit </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Texture Unit0
+</span><span class="n">glActiveTexture</span><span class="p">(</span><span class="n">GL_TEXTURE0</span><span class="p">);</span>
+<span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">imageTexID</span><span class="p">);</span>
+<span class="c1">// Texture Unit1
+</span><span class="n">glActiveTexture</span><span class="p">(</span><span class="n">GL_TEXTURE1</span><span class="p">);</span>
+<span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">bumpTexID</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 11.1.4. テクスチャパラメータ --><h2 class="general" id="PageId_55588818">11.1.4. Texture Parameters </h2>
+<div class="text">
+<p>Use the <code>glTexParameter*()</code> functions to add parameters to a texture, such as the texture wrapping mode and filters. </p><!--code003--><div class="code"><a name="AutoAnchor_55588818_code003"></a>Code 11-3. Definition of the glTexParameter* Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glTexParameterf</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="n">GLfloat</span> <span class="n">param</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glTexParameterfv</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="k">const</span> <span class="n">GLfloat</span><span class="o">*</span> <span class="n">params</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glTexParameteri</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">param</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glTexParameteriv</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="k">const</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">params</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>glTexParameteri()</code> function adds parameters passed in as integers and the <code>glTexParameterf()</code> function adds parameters passed in as floating-point numbers. Functions with names that end in <code>v</code> are used to add parameters that must be passed as vectors (arrays). </p>
+<p>For <code><em>target</em></code> specify the same value specified in the <code>glTexImage2D()</code> function (<a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#AutoAnchor_55588696_table002','','7',1,1,1);">Table 7-2</a>). <code><em>pname</em></code> is the name of the parameter to add and <code><em>param</em></code> is the parameter value. Unique parameters have been added for 3DS. </p>
+<p>The 3DS system gets up to eight texels for a single fragment when filtering. </p><!--table005--><div class="table"><a name="AutoAnchor_55588818_table005"></a>Table 11-5. Parameters Added for pname </div><!--@tablewidths_1.3_1_1.7--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>pname </p>
+      </th>
+      <th>
+        <p>int / float / vector </p>
+      </th>
+      <th>
+        <p>Added Parameter </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_WRAP_S</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Wrapping mode in the S direction (<a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html#AutoAnchor_55588818_table006','','11',1,1,1);">Table 11-6</a>). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_WRAP_T</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Wrapping mode in the S direction (<a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html#AutoAnchor_55588818_table006','','11',1,1,1);">Table 11-6</a>). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_MIN_FILTER</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Minification filter (<a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html#AutoAnchor_55588818_table007','','11',1,1,1);">Table 11-7</a>). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_MAG_FILTER</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Magnification filter (<a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html#AutoAnchor_55588818_table008','','11',1,1,1);">Table 11-8</a>). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_BORDER_COLOR</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4(float)</code></p>
+      </td>
+      <td>
+        <p>The border color to use when the wrapping mode is <code>GL_CLAMP_TO_BORDER</code> (each component is between 0.0 and 1.0). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_LOD_BIAS</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>LOD bias (<code>-16.0</code> through <code>16.0</code>. The default is 0.0.) Default value: 0.0 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_MIN_LOD</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Minimum LOD (<code>-1000</code> by default.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GENERATE_MIPMAP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int(bool)</code></p>
+      </td>
+      <td>
+        <p>Automatic mipmap texture generation (<code>GL_FALSE</code> by default). For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html#PageId_55588819','','11',1,1,1);">11.1.4.1. Automatic Generation of Mipmap Textures</a>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following values specify the wrapping mode in the S and T directions. </p><!--table006--><div class="table"><a name="AutoAnchor_55588818_table006"></a>Table 11-6. Specifying the Wrapping Mode in the S and T Directions </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>param </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_REPEAT</code></p>
+      </td>
+      <td>
+        <p>Repeat (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_MIRRORED_REPEAT</code></p>
+      </td>
+      <td>
+        <p>Flip and repeat. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_CLAMP_TO_EDGE</code></p>
+      </td>
+      <td>
+        <p>Use the color at the edge of the texture image for texture coordinates that are not in the range from 0.0 through 1.0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_CLAMP_TO_BORDER</code></p>
+      </td>
+      <td>
+        <p>Use the border color for texture coordinates that are not in the range from 0.0 through 1.0. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following values specify the filters to use when rendering texture images that have been scaled down. </p><!--table007--><div class="table"><a name="AutoAnchor_55588818_table007"></a>Table 11-7. Specifying Minification Filters </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>param </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEAREST</code></p>
+      </td>
+      <td>
+        <p>Use the color of the nearest texel (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LINEAR</code></p>
+      </td>
+      <td>
+        <p>Use bilinear sampling (the average of four samples) to determine the color. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEAREST_MIPMAP_NEAREST</code></p>
+      </td>
+      <td>
+        <p>Select the nearest mipmap texture, and then use the color of the nearest texel. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEAREST_MIPMAP_LINEAR</code></p>
+      </td>
+      <td>
+        <p>Select two mipmap texture levels, and then interpolate between the nearest colors at each level. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LINEAR_MIPMAP_NEAREST</code></p>
+      </td>
+      <td>
+        <p>Select the nearest mipmap texture, and then use bilinear sampling to determine the color. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LINEAR_MIPMAP_LINEAR</code></p>
+      </td>
+      <td>
+        <p>Select two mipmap texture levels, and then interpolate between the bilinearly sampled colors at each level. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following values specify the filters to use when rendering texture images that have been scaled up. </p><!--table008--><div class="table"><a name="AutoAnchor_55588818_table008"></a>Table 11-8. Specifying Magnification Filters </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>param </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEAREST</code></p>
+      </td>
+      <td>
+        <p>Use the color of the nearest texel (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LINEAR</code></p>
+      </td>
+      <td>
+        <p>Use bilinear sampling (the average of four samples) to determine the color. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 11.1.4.1. ミップマップテクスチャの自動生成 --><h3 class="general" id="PageId_55588819">11.1.4.1. Automatic Generation of Mipmap Textures </h3>
+<div class="text">
+<p>When the texture parameter <code>GL_GENERATE_MIPMAP</code> is <code>GL_TRUE</code> and a value of <code>-2</code> or less is passed to <code><em>level</em></code> in the <code>glTexImage2D()</code>, <code>glCopyTexImage2D()</code>, or <code>glCopyTexSubImage2D()</code> function, mipmap textures are automatically generated for all but the lowest mipmap level. However, texture formats (combinations of the <code><em>format</em></code> and <code><em>type</em></code> parameters) apply the following restrictions to the minimum width and height of mipmap textures that are automatically generated. </p><!--table009--><div class="table"><a name="AutoAnchor_55588819_table009"></a>Table 11-9. Minimum Width and Height of Automatically Generated Mipmap Textures </div><!--@tablewidths_1_1.5_2_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Format </p>
+      </th>
+      <th>
+        <p>format </p>
+      </th>
+      <th>
+        <p>type </p>
+      </th>
+      <th>
+        <p>Minimum Width and Height </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>RGBA4</code></p>
+      </td>
+      <td>
+        <p><code>GL_RGBA <br />GL_RGBA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_4_4_4_4</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>RGBA5551</code></p>
+      </td>
+      <td>
+        <p><code>GL_RGBA <br />GL_RGBA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_5_5_1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>RGBA8</code></p>
+      </td>
+      <td>
+        <p><code>GL_RGBA <br />GL_RGBA_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>RGB565</code></p>
+      </td>
+      <td>
+        <p><code>GL_RGB <br />GL_RGB_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_6_5</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>RGB8</code></p>
+      </td>
+      <td>
+        <p><code>GL_RGB <br />GL_RGB_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Even if two textures have the same width and height, the range of values that can be specified for <code><em>level</em></code> differ, if the texture formats have different minimum values. A <code>GL_INVALID_OPERATION</code> error is generated when you specify the automatic generation of a mipmap texture smaller than the minimum size. For a texture that is 128×128 texels, for example, you can specify a <code><em>level</em></code> of <code>-2</code> or <code>-3</code> when the format is RGB8, but you can only specify <code>-2</code> for <code><em>level</em></code> when the format is RGB565. </p>
+<p>When enabled, automatically generated mipmap textures take priority. The mipmap texture data loaded with a texture image is ignored. </p>
+<p>With automatic generation enabled, <code><em>level</em></code> for the <code>glCopyTexImage2D()</code> and <code>glCopyTexSubImage2D()</code> functions must have the same value as was passed to <code><em>level</em></code> for the <code>glTexImage2D()</code> function when the texture was loaded. A <code>GL_INVALID_OPERATION</code> error is generated if these values differ. However, even if a nonzero value is passed to <code><em>level</em></code>, data is copied to the texture with the lowest level, and the mipmap texture is not replaced. </p>
+<p>With automatic generation disabled, <code><em>level</em></code> for the <code>glCopyTexImage2D()</code> and <code>glCopyTexSubImage2D()</code> functions must be <code>0</code>, regardless of the value that was passed to <code><em>level</em></code> for the <code>glTexImage2D()</code> function when the texture was loaded. A <code>GL_INVALID_OPERATION</code> error is generated if a nonzero value is specified. </p>
+</div><!-- 11.1.4.2. フィルタに GL_NEAREST を指定した場合の注意事項 --><h3 class="general" id="PageId_55588820">11.1.4.2. Cautions for Specifying GL_NEAREST as the Filter </h3>
+<div class="text">
+<p>If you set the <code>GL_TEXTURE_MIN_FILTER</code> and <code>GL_TEXTURE_MAG_FILTER</code> texture parameters to <code>GL_NEAREST</code> and use a texture image with vertical or horizontal lines (including color boundaries that form straight lines), when the texture is applied to polygons that place those stripes horizontally or perpendicular to the screen's scan lines, the straight lines may appear as broken lines. </p>
+<p>This phenomenon is caused by the computational precision of texture coordinate interpolation within polygons. Consider a row of fragments that is horizontal or perpendicular to the scan lines. If each fragment samples texels in a single vertical or horizontal line, the straight lines on the texture image are rendered unchanged on the polygons. If each of these fragments sample around the boundary between two adjacent rows of texels, however, each fragment will sample a different texel row due to texture coordinate errors. As a result, the straight line on the texture image is rendered as a broken line on the polygons. You can work around this by adjusting the texture coordinates and rendering area so that each fragment samples the texel centers, just as when a rectangular polygon with texture coordinates of 0 and 1 at its edges is rendered using the same size as a texture. </p>
+</div><!-- 11.1.4.3. 縮小時のフィルタに GL_XXX_MIPMAP_LINEAR を指定した場合の注意事項 --><h3 class="general" id="PageId_55588821">11.1.4.3. Cautions for Specifying GL_XXX_MIPMAP_LINEAR as a Minification Filter </h3>
+<div class="text">
+<p>Trilinear filtering is enabled when <code>GL_XXX_MIPMAP_LINEAR</code> is set for the texture parameter <code>GL_TEXTURE_MIN_FILTER</code>. This interpolates colors from two mipmap texture levels and then renders with the resulting color. However, this interpolation is subject to errors caused by computational precision. For example, even if two colors with the same component values are processed, a different color could be rendered due to these minor errors. </p>
+<p>Colors are interpolated when, as a result of LOD calculations, they must be obtained from two mipmap texture levels. Colors are not interpolated when they are obtained from only one mipmap texture level. A texture is slightly darker where colors are interpolated than where colors are not. This causes differences in hue to be rendered as edges along mipmap level boundaries. </p>
+<p>You can mitigate this effect by using fixed component values in a texel color. For example, a texture in the <code>GL_RGB</code> format has a fixed alpha component of 1.0, but even this fixed component value decreases slightly for texels that have been interpolated by trilinear filtering. Nonetheless, this component retains its value of 1.0 in texels that have not been interpolated. To correct a texture color, multiply it by the change in alpha value caused by interpolation, and then add this product to the texture color. </p>
+<p>Texture combiners can make this correction, as shown in the following sample code. The following code shows an example of the setting. </p><!--code004--><div class="code"><a name="AutoAnchor_55588821_code004"></a>Code 11-4. Compensating for Trilinear Filtering </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_MULT_ADD_DMP</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_ONE_MINUS_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE0</span><span class="p">,</span> <span class="n">GL_TEXTURE0</span><span class="p">,</span> <span class="n">GL_TEXTURE0</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Wherever colors are not interpolated, these settings result in a product of 0 and output the original texture color. Wherever colors are interpolated, these settings multiply the texture color and the difference in the alpha component, add this product to the texture color, and finally output the corrected color. You can only apply these settings to the first texture combiner (combiner 0) because they specify a texture color for every input source. </p>
+<p>If you are using a texture format without fixed component values, such as <code>GL_RGBA</code>, prepare a separate texture with fixed component values and use that as a multitexture to perform the correction. This texture must have the same size, number of mipmap levels, and UV input values as the original texture. We recommend using an ETC1-compressed texture for data size and cache efficiency reasons. </p>
+</div><!-- 11.1.4.4. テクスチャレベル（ミップマップ）パラメータの取得 --><h3 class="general" id="PageId_55588822">11.1.4.4. Getting Texture Level (Mipmap) Parameters </h3>
+<div class="text">
+<p>You can use the following functions to get parameters for each mipmap level of textures bound to texture units that are currently active. However, you cannot get information about procedural textures because the texture unit for procedural textures (<code>GL_TEXTURE3</code>) cannot be specified to the <code>glActiveTexture()</code> function. </p><!--code005--><div class="code"><a name="AutoAnchor_55588822_code005"></a>Code 11-5. Getting Texture Level Parameters </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glGetTexLevelParameterfv</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">level</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span>
+                              <span class="n">GLfloat</span> <span class="o">*</span><span class="n">params</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glGetTexLevelParameteriv</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">level</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span>
+                              <span class="n">GLint</span> <span class="o">*</span><span class="n">params</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Both functions get the same values, even though they are saved as different types. </p>
+<p>Specify the type of texture in <code><em>target</em></code>. You can specify the following values. </p><!--table010--><div class="table"><a name="AutoAnchor_55588822_table010"></a>Table 11-10. Specifying the Types of Textures to Get Texture Level Parameters For </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>target Value </p>
+      </th>
+      <th>
+        <p>Type of Texture </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_2D</code></p>
+      </td>
+      <td>
+        <p>2D texture (including shadow and gas textures). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_POSITIVE_X</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture (in the positive X direction). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_NEGATIVE_X</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture (in the negative X direction). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_POSITIVE_Y</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture (in the positive Y direction). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_NEGATIVE_Y</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture (in the negative Y direction). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_POSITIVE_Z</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture (in the positive Z direction). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_CUBE_MAP_NEGATIVE_Z</code></p>
+      </td>
+      <td>
+        <p>Cube-map texture (in the negative Z direction). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Specify the mipmap level to get in <code><em>level</em></code>. When <code><i>level</i></code> is <code>0</code>, you get the parameter for the texture at the lowest mipmap level (the largest texture). You can get the next level and the one after that by specifying <code>1</code> and <code>2</code>, respectively, for level. </p>
+<p>Specify the type of parameter to get in <code><em>pname</em></code>. The following table shows how the value of <code><em>pname</em></code> corresponds to the parameter stored in <code><i>params</i></code>. </p><!--table011--><div class="table"><a name="AutoAnchor_55588822_table011"></a>Table 11-11. Specifying Texture Level Parameters to Get </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>pname Value </p>
+      </th>
+      <th>
+        <p>Parameters </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_WIDTH</code></p>
+      </td>
+      <td>
+        <p>Texture width (in texels). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_HEIGHT</code></p>
+      </td>
+      <td>
+        <p>Texture height (in texels). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_DEPTH</code></p>
+      </td>
+      <td>
+        <p>Unsupported; has a fixed value of 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_INTERNAL_FORMAT</code></p>
+      </td>
+      <td>
+        <p>A texture&rsquo;s internal format. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_BORDER</code></p>
+      </td>
+      <td>
+        <p>Unsupported; has a fixed value of 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_RED_SIZE</code></p>
+      </td>
+      <td>
+        <p>Number of bits in the red component (per texel). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_GREEN_SIZE</code></p>
+      </td>
+      <td>
+        <p>Number of bits in the green component (per texel). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_BLUE_SIZE</code></p>
+      </td>
+      <td>
+        <p>Number of bits in the blue component (per texel). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_ALPHA_SIZE</code></p>
+      </td>
+      <td>
+        <p>Number of bits in the alpha component (per texel). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_LUMINANCE_SIZE</code></p>
+      </td>
+      <td>
+        <p>Number of bits in the luminance component (per texel). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_INTENSITY_SIZE</code></p>
+      </td>
+      <td>
+        <p>Number of bits in the intensity component (per texel). Only for shadow textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_DEPTH_SIZE</code></p>
+      </td>
+      <td>
+        <p>Number of bits in the depth component (per texel). Only for shadow textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_DENSITY1_SIZE_DMP</code></p>
+      </td>
+      <td>
+        <p>Number of bits (per texel) of density information (density value 1) that does not account for intersections. Only for gas textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_DENSITY2_SIZE_DMP</code></p>
+      </td>
+      <td>
+        <p>Number of bits (per texel) of density information (density value 2) that does account for intersections. Only for gas textures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_COMPRESSED</code></p>
+      </td>
+      <td>
+        <p>Whether a texture is compressed. </p>
+        <p><code>GL_TRUE</code>:  Compressed texture<br /><code>GL_FALSE</code>:  Uncompressed texture </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_COMPRESSED_IMAGE_SIZE</code></p>
+      </td>
+      <td>
+        <p>Number of bytes in the texture at the mipmap level specified by <code><em>level</em></code>. Only for compressed textures. Specifying an uncompressed texture results in a <code>GL_INVALID_OPERATION</code> error. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following table shows how the number of bits in each component for a single texel corresponds to the internal format of textures obtained when <code>GL_TEXTURE_INTERNAL_FORMAT</code> is specified for <code><em>pname</em></code>. </p><!--table012--><div class="table"><a name="AutoAnchor_55588822_table012"></a>Table 11-12. Internal Formats and the Number of Bits in Components Making Up Each Texel </div><!--@tablewidths_4_1_1_1_1_1_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Internal Format </p>
+      </th>
+      <th>
+        <p>Red </p>
+      </th>
+      <th>
+        <p>Green </p>
+      </th>
+      <th>
+        <p>Blue </p>
+      </th>
+      <th>
+        <p>Alpha </p>
+      </th>
+      <th>
+        <p>Luminance </p>
+      </th>
+      <th>
+        <p>Intensity </p>
+      </th>
+      <th>
+        <p>Depth </p>
+      </th>
+      <th>
+        <p>Density 1 </p>
+      </th>
+      <th>
+        <p>Density 2 </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA4</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB5_A1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>5 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>5 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>5 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB565</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>5 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>6 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>5 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALPHA</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALPHA4_EXT</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE4_ EXT</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE_ALPHA</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LUMINANCE4_ALPHA4_EXT</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SHADOW_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>24 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GAS_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_HILO8_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ETC1_RGB8_NATIVE_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ETC1_ALPHA_RGB8_A4_NATIVE_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>A <code>GL_INVALID_ENUM</code> error is generated when an invalid value is specified for <code><em>target</em></code> and <code><em>pname</em></code>. A <code>GL_INVALID_VALUE</code> error is generated when the mipmap level specified for <code><em>level</em></code> has not been loaded. </p>
+</div>
+</div><!-- 11.1.5. テクスチャの設定によるパフォーマンスへの影響 --><h2 class="general" id="PageId_55588823">11.1.5. Effects of Texture Settings on Performance </h2>
+<div class="text">
+<p>Graphics performance is affected by texture format and size, and by various settings. The following is a list of common tendencies. </p>
+<ul>
+  <li>Compressed textures are processed the fastest, followed by formats that use a small number of bytes per texel. </li>
+  <li>Processing speed increases as the size decreases. </li>
+  <li>Contention for memory access causes processing to slow as the number of textures used simultaneously increases. </li>
+  <li>The following pairs of minification filter settings are each processed at the same speed:<code>GL_NEAREST</code> and <code>GL_LINEAR</code><code>GL_NEAREST_MIPMAP_NEAREST</code> and <code>GL_LINEAR_MIPMAP_NEAREST</code><code>GL_NEAREST_MIPMAP_LINEAR</code> and <code>GL_LINEAR_MIPMAP_LINEAR</code>. However, because <code>GL_NEAREST(_XXX)</code> fetches 1 texel per pixel and <code>GL_LINEAR(_XXX)</code> fetches 4 texels per pixel, <code>GL_NEAREST(_XXX)</code> uses less memory. </li>
+  <li>It is faster to apply scaled-down textures using mipmaps. Even when mipmaps are used, however, the processing load depends on the filter settings. <code>GL_*_MIPMAP_LINEAR</code> may entail approximately twice the processing load of <code>GL_*_MIPMAP_NEAREST</code>. </li>
+  <li>Although the <code>GL_NEAREST</code> and <code>GL_LINEAR</code> magnification filters have nearly the same performance, <code>GL_NEAREST</code> is slightly faster in some cases. </li>
+  <li>Gas and shadow textures cannot use mipmaps and are processed more slowly than normal textures. </li>
+  <li>Shadow textures make use of special filters for shadows, so there is a processing load comparable to trilinear filtering (when <code>GL_*_MIPMAP_LINEAR</code> is set as the minification filter for normal textures). The processing load is around twice that for a normal texture (excluding trilinear filtering). </li>
+  <li>There are no differences caused by conditions for setting procedural textures. They are faster to process than normal 2D textures. </li>
+  <li>When multiple textures are used, they are processed more quickly if they are all placed in VRAM-A or VRAM-B, rather than split between the two. </li>
+  <li>Textures created to match the upward direction of the framebuffer can sometimes process faster than textures created to match the upward direction of the rendering results. This is because the direction in which fragments are generated matches the direction in which textures are loaded, improving the texture cache hit rate. Flipping a texture vertically has no effect on performance. Fragments are processed horizontally in 8&amp;times;8-pixel units, whereas textures are loaded in 8&amp;times;4-texel units. Note also that the short sides of the 3DS's LCD screen are used as the top and bottom. </li>
+</ul>
+<p>&nbsp;</p>
+</div><!-- 11.1.6. テクスチャキャッシュについて --><h2 class="general" id="PageId_55588824">11.1.6. Texture Cache </h2>
+<div class="text">
+<p>There is a 256-byte L1 texture cache and an 8-KB L2 texture cache. Within a cache, only compressed textures (in the ETC format) are handled unchanged. All other textures (including those in the alpha ETC format) are converted into a 32-bit format. </p>
+<p>There is a separate L1 cache for each texture unit, but the L2 cache is shared by all texture units. </p>
+<p>There is a 5-cycle penalty for missing the L1 cache and, instead, getting data from the L2 cache. There is an additional penalty of approximately 30 cycles for missing the L2 cache and instead getting data from VRAM. However, the hardware is implemented to prefetch texels to hide these delays. </p>
+<p>Texture caches have a 4-way set-associative format. There are 16 cache lines. The L2 cache is 8 KB, with 512 bytes per cache line. </p>
+<p>A cache line is the lower 4 bits of a 8x4 block address (a 4x4 texel unit address divided by 2) calculated from the texture coordinate values. In ETC1, this is the value of the [5:2] bit of the address of the block unit in which 2x2 of the 4x4 texel blocks are arranged. Cache thrashing occurs when the same cache line is continuously accessed. </p>
+</div>
+</div><!-- 11.2. コンバイナ --><h1 class="general" id="PageId_55588825">11.2. Combiners </h1>
+<div class="text">
+<p>There are six (texture) combiners installed on the 3DS system. They can combine the primary and secondary colors for fragment lighting, in addition to the colors output by texture units, such as the texture color, vertex color, and constant color. If you have experience developing applications for the Nintendo GameCube and Wii, you can more easily understand this effect if you imagine it as combining color and alpha values by using the TEV. </p>
+<p>OpenGL ES 1.1 uses TexEnv for combiner settings, but the 3DS system uses reserved uniforms. The following table shows the reserved uniforms that correspond to TexEnv parameters. </p><!--table013--><div class="table"><a name="AutoAnchor_55588825_table013"></a>Table 11-13. Reserved Uniforms Corresponding to TexEnv Parameters in OpenGL ES 1.1 </div><!--@tablewidths_1_1.2_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>TexEnv </p>
+      </th>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Setting </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>COMBINE_RGB</code></p>
+      </td>
+      <td>
+        <p><code>dmp_TexEnv[<em>i</em>].combineRgb</code></p>
+      </td>
+      <td>
+        <p>Color combiner function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>COMBINE_ALPHA</code></p>
+      </td>
+      <td>
+        <p><code>dmp_TexEnv[<em>i</em>].combineAlpha</code></p>
+      </td>
+      <td>
+        <p>Alpha combiner function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SRC<em>n</em>_RGB</code></p>
+      </td>
+      <td>
+        <p><code>dmp_TexEnv[<em>i</em>].srcRgb</code></p>
+      </td>
+      <td>
+        <p>Color source. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SRC<em>n</em>_ALPHA</code></p>
+      </td>
+      <td>
+        <p><code>dmp_TexEnv[<em>i</em>].srcAlpha</code></p>
+      </td>
+      <td>
+        <p>Alpha source. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>OPERAND<em>n</em>_RGB</code></p>
+      </td>
+      <td>
+        <p><code>dmp_TexEnv[<em>i</em>].operandRgb</code></p>
+      </td>
+      <td>
+        <p>Color operands. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>OPERAND<em>n</em>_ALPHA</code></p>
+      </td>
+      <td>
+        <p><code>dmp_TexEnv[<em>i</em>].operandAlpha</code></p>
+      </td>
+      <td>
+        <p>Alpha operands. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>RGB_SCALE</code></p>
+      </td>
+      <td>
+        <p><code>dmp_TexEnv[<em>i</em>].scaleRgb</code></p>
+      </td>
+      <td>
+        <p>Color scaling value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ALPHA_SCALE</code></p>
+      </td>
+      <td>
+        <p><code>dmp_TexEnv[<em>i</em>].scaleAlpha</code></p>
+      </td>
+      <td>
+        <p>Alpha scaling value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TEXTURE_ENV_COLOR</code></p>
+      </td>
+      <td>
+        <p><code>dmp_TexEnv[<em>i</em>].constRgba</code></p>
+      </td>
+      <td>
+        <p>Constant color (with an alpha component). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">Where <code><em>n</em></code> is the source (from <code>0</code> through <code>2</code>) and <code><em>i</em></code> is the combiner number (from <code>0</code> through <code>5</code>). </p>
+<p>Each combiner processes its three source inputs as operands in its combiner function, multiplies the calculated result by a scaling value, and clamps the value between 0.0 and 1.0 before outputting it. Also, 0.0 to 1.0 are clamped before input is computed in the combiner, and the clamped value is a result of a rasterized absolute value for the vertex color (primary color). </p>
+<p>Color operations are performed on all components (red, green, and blue) using a single setting, and alpha operations are performed on the alpha component using a separate setting. Color values input to the texture combiner are undefined when the texture combiner accesses a disabled texture unit. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588825_figure001"></a>Figure 11-1. Combiner Options </div><!--@keyword:srcRgb0 srcRgb1 srcRgb2 operandRgb0 operandRgb1 operandRgb2 CombineRgb srcAlpha0 srcAlpha1 srcAlpha2 operandAlpha0 operandAlpha1 operandAlpha2 CombineAlpha scaleRgb scaleAlpha Input Output--><p><img src="../Attachments/Attach_55588825/55806916.png" width="500" alt="srcRgb0 srcRgb1 srcRgb2 operandRgb0 operandRgb1 operandRgb2 CombineRgb srcAlpha0 srcAlpha1 srcAlpha2 operandAlpha0 operandAlpha1 operandAlpha2 CombineAlpha scaleRgb scaleAlpha Input Output " /></p>
+<p>A combiner accepts three input sources. Each input source must be one of the following types (a single type can be used for more than one input). </p>
+<ul>
+  <li>Texture color output by a texture unit. </li>
+  <li>Constant color. </li>
+  <li>Primary color. </li>
+  <li>Primary color for fragment lighting. </li>
+  <li>Secondary color for fragment lighting. </li>
+  <li>Output from the previous combiner stage (except for combiner 0). </li>
+  <li>Output from the previous combiner buffer stage (except for combiner 0). </li>
+</ul><!--figure002--><div class="figure"><a name="AutoAnchor_55588825_figure002"></a>Figure 11-2. Combiner Input Sources </div><!--@keyword:Combiner0 CombinerBuffer0 Combiner1 CombinerBuffer1 Combiner2 CombinerBuffer2 Combiner3 CombinerBuffer3 Combiner4 CombinerBuffer4 Combiner5 TextureUnit0 TextureUnit1 TextureUnit2 TextureUnit3 Primary Color Fragment Lighting Primary Color Fragment Lighting Secondary Color ConstantRGBA--><p><img src="../Attachments/Attach_55588825/55806920.png" width="450" alt="Combiner0 CombinerBuffer0 Combiner1 CombinerBuffer1 Combiner2 CombinerBuffer2 Combiner3 CombinerBuffer3 Combiner4 CombinerBuffer4 Combiner5 TextureUnit0 TextureUnit1 TextureUnit2 TextureUnit3 Primary Color Fragment Lighting Primary Color Fragment Lighting Secondary Color ConstantRGBA " /></p><!-- 11.2.1. コンバイナ関数の予約ユニフォーム --><h2 class="general" id="PageId_55588826">11.2.1. Reserved Uniforms for Combiner Functions </h2>
+<div class="text">
+<p>There are two reserved uniforms for combiner functions: <code>dmp_TexEnv[<em>i</em>].combineRgb</code> and <code>dmp_TexEnv[<em>i</em>].combineAlpha</code>. Use the <code>glUniform1i()</code> function to set a value at the reserved uniform location obtained by <code>glGetUniformLocation</code>. </p>
+<p>The following values are used to set the reserved uniforms for combiner functions. The same values can be set for both <code>dmp_TexEnv[<em>i</em>].combineRgb</code> and <code>dmp_TexEnv[<em>i</em>].combineAlpha</code>. </p>
+<p>If <code>GL_DOT3_RGBA</code> is set for the combiner, it must have the same combiner function (<code>GL_DOT3_RGBA</code>) for both the color (<code>combineRgb</code>) and alpha (<code>combineAlpha</code>) components. </p><!--table014--><div class="table"><a name="AutoAnchor_55588826_table014"></a>Table 11-14. Reserved Uniform Values That Can Be Set for Combiner Functions </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Combiner Function </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_REPLACE</code></p>
+      </td>
+      <td>
+        <p>Src0 (default) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_MODULATE</code></p>
+      </td>
+      <td>
+        <p>Src0 * Src1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ADD</code></p>
+      </td>
+      <td>
+        <p>Src0 + Src1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ADD_SIGNED</code></p>
+      </td>
+      <td>
+        <p>Src0 + Src1 - 0.5 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INTERPOLATE</code></p>
+      </td>
+      <td>
+        <p>Src0 * Src2 + Src1 * (1 - Src2) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SUBTRACT</code></p>
+      </td>
+      <td>
+        <p>Src0 - Src1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DOT3_RGB</code></p>
+      </td>
+      <td>
+        <p>4 * ((Src0_Red - 0.5) * (Src1_Red - 0.5) + (Src0_Green - 0.5) * (Src1_Green - 0.5) + (Src0_Blue - 0.5) * (Src1_Blue - 0.5)) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DOT3_RGBA</code></p>
+      </td>
+      <td>
+        <p>4 * ((Src0_Red - 0.5) * (Src1_Red - 0.5) + (Src0_Green - 0.5) * (Src1_Green - 0.5) + (Src0_Blue - 0.5) * (Src1_Blue - 0.5)) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ADD_MULT_DMP</code></p>
+      </td>
+      <td>
+        <p>(Src0 + Src1) * Src2 <b>Note:</b> The sum is clamped between 0.0 and 1.0 before it is multiplied. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_MULT_ADD_DMP</code></p>
+      </td>
+      <td>
+        <p>(Src0 * Src1) + Src2 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 11.2.2. 入力ソースの予約ユニフォーム --><h2 class="general" id="PageId_55588827">11.2.2. Reserved Uniforms for the Input Sources </h2>
+<div class="text">
+<p>There are two reserved uniforms for the input sources: <code>dmp_TexEnv[<em>i</em>].srcRgb</code> and <code>dmp_TexEnv[<em>i</em>].srcAlpha</code>. </p>
+<p>Use the <code>glUniform3i()</code> function to set values at the reserved uniform location obtained by the <code>glGetUniformLocation()</code> function. Source 0 is first, followed by source 1 and source 2, respectively. </p>
+<p>The following values are used to set the reserved uniforms for the input sources. The same values can be set for <code>dmp_TexEnv[0].srcRgb</code> and <code>dmp_TexEnv[0].srcAlpha</code>, and for <code>dmp_TexEnv[<em>i</em>].srcRgb</code> and <code>dmp_TexEnv[<em>i</em>].srcAlpha</code>. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Every combiner except for combiner 0 must have <code>GL_CONSTANT</code>, <code>GL_PREVIOUS</code>, or <code>GL_PREVIOUS_BUFFER_DMP</code> specified as one of its three input sources. </p>
+  </div>
+</div><!--table015--><div class="table"><a name="AutoAnchor_55588827_table015"></a>Table 11-15. Reserved Uniform Values That Can Be Set for Input Sources </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Input Source </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE0</code></p>
+      </td>
+      <td>
+        <p>Texture color from texture unit 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE1</code></p>
+      </td>
+      <td>
+        <p>Texture color from texture unit 1. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE2</code></p>
+      </td>
+      <td>
+        <p>Texture color from texture unit 2. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE3</code></p>
+      </td>
+      <td>
+        <p>Texture color from texture unit 3. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_CONSTANT</code></p>
+      </td>
+      <td>
+        <p>Constant color. (This is the default for combiner 0 and is set by <code>dmp_TexEnv[<em>i</em>].constRgba</code>.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PRIMARY_COLOR</code></p>
+      </td>
+      <td>
+        <p>Primary color (vertex color). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PREVIOUS</code></p>
+      </td>
+      <td>
+        <p>Output from the previous combiner stage. (Cannot be set for combiner 0. Default for combiners other than 0.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PREVIOUS_BUFFER_DMP</code></p>
+      </td>
+      <td>
+        <p>Output from the previous combiner buffer stage. (Cannot be set for combiner 0.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FRAGMENT_PRIMARY_COLOR_DMP</code></p>
+      </td>
+      <td>
+        <p>Primary color for fragment lighting. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FRAGMENT_SECONDARY_COLOR_DMP</code></p>
+      </td>
+      <td>
+        <p>Secondary color for fragment lighting. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 11.2.3. オペランドの予約ユニフォーム --><h2 class="general" id="PageId_55588828">11.2.3. Reserved Uniforms for Operands </h2>
+<div class="text">
+<p>There are two reserved uniforms for operands: <code>dmp_TexEnv[<em>i</em>].operandRgb</code> and <code>dmp_TexEnv[<em>i</em>].operandAlpha</code>. </p>
+<p>Use the <code>glUniform3i()</code> function to set values at the reserved uniform location obtained by the <code>glGetUniformLocation()</code> function. Source 0 is first, followed by source 1 and source 2, respectively. </p>
+<p>The following values are used to set the reserved uniforms for operands. </p><!--table016--><div class="table"><a name="AutoAnchor_55588828_table016"></a>Table 11-16. Reserved Uniform Values That Can Be Set for Operands </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Operands </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SRC_COLOR</code></p>
+      </td>
+      <td>
+        <p>Color. (Cannot be set for <code>operandAlpha</code>. <code>operandAlpha</code> is the default.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_SRC_COLOR</code></p>
+      </td>
+      <td>
+        <p>1 - Color. (Cannot be set for <code>operandAlpha</code>.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SRC_ALPHA</code></p>
+      </td>
+      <td>
+        <p>Alpha. (<code>operandAlpha</code> is the default.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_SRC_ALPHA</code></p>
+      </td>
+      <td>
+        <p>1 - Alpha </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SRC_R_DMP</code></p>
+      </td>
+      <td>
+        <p>Color_Red </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_SRC_R_DMP</code></p>
+      </td>
+      <td>
+        <p>1 - Color_Red </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SRC_G_DMP</code></p>
+      </td>
+      <td>
+        <p>Color_Green </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_SRC_G_DMP</code></p>
+      </td>
+      <td>
+        <p>1 - Color_Green </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SRC_B_DMP</code></p>
+      </td>
+      <td>
+        <p>Color_Blue </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_SRC_B_DMP</code></p>
+      </td>
+      <td>
+        <p>1 - Color_Blue </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 11.2.4. スケーリング値の予約ユニフォーム --><h2 class="general" id="PageId_55588829">11.2.4. Reserved Uniforms for Scaling Values </h2>
+<div class="text">
+<p>There are two reserved uniforms for scaling values: <code>dmp_TexEnv[<em>i</em>].scaleRgb</code> and <code>dmp_TexEnv[<em>i</em>].scaleAlpha</code>. </p>
+<p>Use the <code>glUniform1f()</code> function to set a value at the reserved uniform location obtained by the <code>glGetUniformLocation()</code> function </p>
+<p>The following values are used to set the reserved uniforms for scaling. </p><!--table017--><div class="table"><a name="AutoAnchor_55588829_table017"></a>Table 11-17. Reserved Uniform Values That Can Be Set for Scaling </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Scaling </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>1.0 </p>
+      </td>
+      <td>
+        <p>Unchanged combiner output (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>2.0 </p>
+      </td>
+      <td>
+        <p>Double the combiner output (clamp between 0.0 and 1.0). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>4.0 </p>
+      </td>
+      <td>
+        <p>Quadruple the combiner output (clamp between 0.0 and 1.0). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 11.2.5. 定数カラーの予約ユニフォーム --><h2 class="general" id="PageId_55588830">11.2.5. Reserved Uniforms for Constant Colors </h2>
+<div class="text">
+<p>There is one uniform for constant colors: <code>dmp_TexEnv[<em>i</em>].constRgba</code>. Use the <code>glUniform4f()</code> function to set values at the reserved uniform location obtained by the <code>glGetUniformLocation()</code> function. The first value is R, followed by G, B, and A, respectively. </p>
+<p>By default, 0.0 is set for the R, G, B, and A values in the reserved uniforms for constant colors. </p>
+</div><!-- 11.2.6. コンバイナの設定例 --><h2 class="general" id="PageId_55588831">11.2.6. Sample Combiner Settings </h2>
+<div class="text">
+<p>In the following example, combiner 2 references the primary color and outputs (renders) it unchanged. </p>
+<p>To output only the primary color from the combiners without being affected by anything else, combiner 2's input source 0 is set to the primary color (<code>GL_PRIMARY_COLOR</code>), operand 0 is set to the unchanged input source color (<code>GL_SRC_COLOR</code>), the combiner function is configured to output input source 0 unchanged (<code>GL_REPLACE</code>), and the scale is set to <code>1.0</code>. With these settings, the combiner outputs only the primary color and combiners 0 and 1 do not affect the output results. </p>
+<p>This is illustrated by the following connection diagram. </p><!--figure003--><div class="figure"><a name="AutoAnchor_55588831_figure003"></a>Figure 11-3. Sample Combiner Settings 1 </div><!--@keyword:TextureUnit0 TextureUnit1 TextureUnit2 TextureUnit3 Primary Color Fragment Lighting Primary Color Fragment Lighting Secondary Color ConstantRGBA Combiner0 GL_REPLACE Combiner1 GL_REPLACE Combiner2 GL_REPLACE GL_PRIMARY_COLOR--><p><img src="../Attachments/Attach_55588831/55806965.png" width="600" alt="TextureUnit0 TextureUnit1 TextureUnit2 TextureUnit3 Primary Color Fragment Lighting Primary Color Fragment Lighting Secondary Color ConstantRGBA Combiner0 GL_REPLACE Combiner1 GL_REPLACE Combiner2 GL_REPLACE GL_PRIMARY_COLOR " /></p>
+<p>The following sample code shows how to make these settings in a program. </p><!--code006--><div class="code"><a name="AutoAnchor_55588831_code006"></a>Code 11-6. Code for Sample Combiner Settings 1 </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].srcAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_REPLACE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].combineAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_REPLACE</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].operandAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">);</span>
+<span class="n">glUniform1f</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].scaleRgb&quot;</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">);</span>
+<span class="n">glUniform1f</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].scaleAlpha&quot;</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In a more complex example, combiner 1 is configured to add output from texture 0 and texture 1, and combiner 2 is configured to multiply the result by the primary color. </p><!--figure004--><div class="figure"><a name="AutoAnchor_55588831_figure004"></a>Figure 11-4. Sample Combiner Settings 2 </div><!--@keyword:TextureUnit0 TextureUnit1 TextureUnit2 TextureUnit3 Primary Color Fragment Lighting Primary Color Fragment Lighting Secondary Color ConstantRGBA Combiner0 GL_REPLACE Combiner1 GL_ADD Combiner2 GL_MODULATE GL_PRIMARY_COLOR GL_TEXTURE0 GL_TEXTURE1--><p><img src="../Attachments/Attach_55588831/55806967.png" width="600" alt="TextureUnit0 TextureUnit1 TextureUnit2 TextureUnit3 Primary Color Fragment Lighting Primary Color Fragment Lighting Secondary Color ConstantRGBA Combiner0 GL_REPLACE Combiner1 GL_ADD Combiner2 GL_MODULATE GL_PRIMARY_COLOR GL_TEXTURE0 GL_TEXTURE1 " /></p><!--code007--><div class="code"><a name="AutoAnchor_55588831_code007"></a>Code 11-7. Code for Sample Combiner Settings 2 </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE0</span><span class="p">,</span> <span class="n">GL_TEXTURE1</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].srcAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE0</span><span class="p">,</span> <span class="n">GL_TEXTURE1</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_ADD</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].combineAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_ADD</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].operandAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].srcAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_MODULATE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].combineAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_MODULATE</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].operandAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">);</span> 
+</pre>
+</div>
+</div>
+</div><!-- 11.3. コンバイナバッファ --><h1 class="general" id="PageId_55588832">11.3. Combiner Buffers </h1>
+<div class="text">
+<p>In the CTR system, each combiner, except for the last one (combiner 5), has a combiner buffer configured in parallel to it. A combiner buffer can select the output of the previous combiner stage or combiner buffer stage as its input source. By preserving the output of a previous combiner buffer stage, a combiner buffer can allow a later combiner stage's input to come from the output of a combiner stage earlier than the previous one. </p><!-- 11.3.1. コンバイナバッファの予約ユニフォーム --><h2 class="general" id="PageId_55588833">11.3.1. Reserved Uniforms for Combiner Buffers </h2>
+<div class="text">
+<p>Because combiner buffer 0 has no input, its initial value is a constant color set by the reserved uniform <code>dmp_TexEnv[0].bufferColor</code>. Use the <code>glUniform4f()</code> function to set the constant color at the reserved uniform location obtained by the <code>glGetUniformLocation()</code> function. The first value is R, followed by G, B, and A, respectively. </p>
+<p>By default, 0.0 is set as the R, G, B, and A values of combiner buffer 0's constant color. </p>
+<p>You can choose output from either the previous combiner stage or the previous combiner buffer stage as the input source to combiner buffers 1 through 4. Input from the color and alpha components can be selected separately through the reserved uniforms <code>dmp_TexEnv[<em>i</em>].bufferInput</code> (where <code><em>i</em></code> is <code>1</code> through <code>4</code>).  Use the <code>glUniform2i()</code> function to set a value at the reserved uniform location obtained by <code>glGetUniformLocation</code>. The color components are first, followed by the alpha component. </p>
+<p>The following reserved uniform values are used to configure the combiner buffer input sources. </p><!--table018--><div class="table"><a name="AutoAnchor_55588833_table018"></a>Table 11-18. Reserved Uniform Values That Can Be Set for Combiner Buffer Input Sources </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Input Source </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PREVIOUS</code></p>
+      </td>
+      <td>
+        <p>Output from the previous combiner stage (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PREVIOUS_BUFFER_DMP</code></p>
+      </td>
+      <td>
+        <p>Output from the previous combiner buffer stage. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 11.3.2. コンバイナバッファの設定例 --><h2 class="general" id="PageId_55588834">11.3.2. Sample Combiner Buffer Settings </h2>
+<div class="text">
+<p>The following sample settings demonstrate how to connect combiner buffers so that texture 0 is multiplied with the primary color for fragment lighting, texture 1 is multiplied with the secondary color for fragment lighting, and then these results are added together and output. </p><!--figure005--><div class="figure"><a name="AutoAnchor_55588834_figure005"></a>Figure 11-5. Sample Combiner Buffer Settings </div><!--@keyword:TextureUnit0 TextureUnit1 TextureUnit2 TextureUnit3 Primary Color Fragment Lighting Primary Color Fragment Lighting Secondary Color ConstantRGBA Combiner0 GL_MODULATE Combiner1 GL_MODULATE Combiner2 GL_ADD GL_TEXTURE0 CombinerBuffer1 GL_PREVIOUS CombinerBuffer0 GL_FRAGMENT_PRIMARY_COLOR_DMP GL_TEXTURE1 GL_FRAGMENT_SECONDARY_COLOR_DMP CombinerBuffer2--><p><img src="../Attachments/Attach_55588834/55806969.png" width="600" alt="TextureUnit0 TextureUnit1 TextureUnit2 TextureUnit3 Primary Color Fragment Lighting Primary Color Fragment Lighting Secondary Color ConstantRGBA Combiner0 GL_MODULATE Combiner1 GL_MODULATE Combiner2 GL_ADD GL_TEXTURE0 CombinerBuffer1 GL_PREVIOUS CombinerBuffer0 GL_FRAGMENT_PRIMARY_COLOR_DMP GL_TEXTURE1 GL_FRAGMENT_SECONDARY_COLOR_DMP CombinerBuffer2 " /></p>
+<p>The following sample code shows how to make these settings in a program. </p><!--code008--><div class="code"><a name="AutoAnchor_55588834_code008"></a>Code 11-8. Sample Code for Setting Up the Combiner Buffers </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Combiner 0
+</span><span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE0</span><span class="p">,</span> <span class="n">GL_FRAGMENT_PRIMARY_COLOR_DMP</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].srcAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE0</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_MODULATE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].combineAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_REPLACE</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].operandAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">);</span>
+<span class="c1">// CombinerBuffer 1
+</span><span class="n">glUniform2i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].bufferInput&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="c1">// Combiner 1
+</span><span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE1</span><span class="p">,</span> <span class="n">GL_FRAGMENT_SECONDARY_COLOR_DMP</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].srcAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE1</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_MODULATE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].combineAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_REPLACE</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[1].operandAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">);</span>
+<span class="c1">// Combiner 2
+</span><span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PREVIOUS_BUFFER_DMP</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].srcAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PREVIOUS_BUFFER_DMP</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_ADD</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].combineAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_REPLACE</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[2].operandAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">);</span> 
+</pre>
+</div>
+</div>
+</div><!-- 11.4. プロシージャルテクスチャ --><h1 class="general" id="PageId_55588835">11.4. Procedural Textures </h1>
+<div class="text">
+<p>Procedural textures are unlike conventional textures, in that they determine texel colors procedurally rather than by referencing images. Procedural textures are most effective when used for perfectly regular patterns and patterns that are regular, but have some randomness. Because they do not access texture images, they avoid memory access conflicts and reduce data (content) sizes. </p>
+<p>Texture unit 3 is exclusively used for procedural textures, and is also the only texture unit that can handle procedural textures. Even though procedural textures calculate texel colors, they are similar to normal textures, in that they still determine which texel colors correspond to UV texture coordinates. </p>
+<p>As a part of the reserved fragment shaders, procedural textures have parameters that are configured through reserved uniforms by the <code>glUniform*()</code> functions. </p><!-- 11.4.1. プロシージャルテクスチャユニット --><h2 class="general" id="PageId_55588836">11.4.1. Procedural Texture Unit </h2>
+<div class="text">
+<p>The procedural texture unit comprises three computational components. In order of process flow, these are random number generation, clamping, and mapping. Random number generation adds noise to UV texture coordinates; clamping determines wrapping and mirror symmetry for patterns; and mapping calculates texel colors from UV coordinates. </p><!--figure006--><div class="figure"><a name="AutoAnchor_55588836_figure006"></a>Figure 11-6. Structure of the Procedural Texture Unit </div><!--@keyword:乱数 クランプ G(u, v) F(g) Color(f) 乱数生成部 クランプ部 マッピング部 color--><p><img src="../Attachments/Attach_55588836/55806975.png" width="600" alt="Random Numbers Clamp G(u, v) F(g) Color(f) Random Number Generation Clamping Mapping color " /></p>
+<p>Input texture coordinates are processed as shown in the figure above. Use the following procedure to set parameters to get the desired image. </p>
+<ol>
+  <li>Enable Procedural Textures </li>
+  <li>Set shared RGBA mode or independent alpha mode.<br />This corresponds to settings for G(u, v) and F(g). </li>
+  <li>Select a basic shape.<br />This corresponds to the selection in G(u, v). </li>
+  <li>Colors are set in color lookup tables. This corresponds to settings for Color(f). </li>
+  <li>Set the relationship between the basic shape and color lookup table.<br />This determines how the basic shape in step 3 corresponds to the color lookup table in step 4. This corresponds to settings for F(g). </li>
+  <li>Select random number parameters.<br />If necessary, enable random numbers and determine the size of their effect. If not necessary, disable them. This corresponds to random number generation. The UV coordinates are made into absolute values and output to the clamp portion, regardless of whether they are enabled or disabled. </li>
+  <li>Configure wrapping and symmetry.<br />This corresponds to clamp settings. </li>
+</ol>
+</div><!-- 11.4.2. プロシージャルテクスチャの有効化 --><h2 class="general" id="PageId_55588837">11.4.2. Enable Procedural Textures </h2>
+<div class="text">
+<p>To enable or disable texture unit 3, which is used by procedural textures, set a value for the <code>dmp_Texture[3].samplerType</code> reserved uniform. Note that using <code>glActiveTexture</code> to select a unit or <code>glEnable</code> to select a texture type results in an error. </p>
+<p>Using <code>glUniform1i</code>, set the value to <code>GL_TEXTURE_PROCEDURAL_DMP</code> to enable texture unit 3 or to <code>GL_FALSE</code> to disable it. The only supported texture type is <code>GL_TEXTURE_PROCEDURAL_DMP</code>. </p><!--code009--><div class="code"><a name="AutoAnchor_55588837_code009"></a>Code 11-9. Enabling Procedural Textures </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform1i</span><span class="p">(</span>
+    <span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">s_PgID</span><span class="p">,</span> <span class="s">&quot;dmp_Texture[3].samplerType&quot;</span><span class="p">),</span> 
+    <span class="n">GL_TEXTURE_PROCEDURAL_DMP</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 11.4.3. RGBA 共有モード / アルファ独立モードの設定 --><h2 class="general" id="PageId_55588838">11.4.3. Setting Shared RGBA Mode or Independent Alpha Mode </h2>
+<div class="text">
+<p>Choose whether the alpha component is mapped using the same functions as the RGB components (shared RGBA mode) or using functions that are set separately for the alpha component (independent alpha mode). If independent alpha mode is selected, two G functions and two F functions must be set for mapping. Shared RGBA mode is easier to set if you just want to output an image to see what it looks like. </p>
+<p>Using the <code>glUniform1i()</code> function, set the reserved uniform <code>dmp_Texture[3].ptAlphaSeparate</code> to <code>GL_FALSE</code> to select shared RGBA mode or to <code>GL_TRUE</code> to select independent alpha mode. Shared RGBA mode is the default. </p><!--figure007--><div class="figure"><a name="AutoAnchor_55588838_figure007"></a>Figure 11-7. Mapping in Independent Alpha Mode </div><!--@keyword:Grgb(u, v) Frgb(grgb) Color(frgb) マッピング部 color Ga(u, v) Fa(ga) fa alpha--><p><img src="../Attachments/Attach_55588838/55806984.png" width="400" alt="Grgb(u, v) Frgb(grgb) Color(frgb) Mapping color Ga(u, v) Fa(ga) fa alpha " /></p>
+</div><!-- 11.4.4. 基本形状の選択 --><h2 class="general" id="PageId_55588839">11.4.4. Selecting a Basic Shape </h2>
+<div class="text">
+<p>A procedural texture's basic shape is determined by the G function during mapping. </p>
+<p>The basic shapes in <a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html#AutoAnchor_55588839_table019','','11',1,1,1);">Table 11-19</a> use the following color assignments. </p>
+<p><img src="../Attachments/Attach_55588839/55806990.png" width="250" /></p><!--table019--><div class="table"><a name="AutoAnchor_55588839_table019"></a>Table 11-19. G Function Settings, Selected Functions, and Basic Shapes </div><!--@tablewidths_1.5_2_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Selected Function </p>
+      </th>
+      <th>
+        <p>Basic Shape </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>GL_PROCTEX_U_DMP (default) </p>
+      </td>
+      <td>
+        <p>u </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311566.png" width="70" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PROCTEX_V_DMP</code></p>
+      </td>
+      <td>
+        <p>v </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311568.png" width="70" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PROCTEX_U2_DMP</code></p>
+      </td>
+      <td>
+        <p>u<sup>2</sup> </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311567.png" width="70" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PROCTEX_V2_DMP</code></p>
+      </td>
+      <td>
+        <p>v<sup>2</sup> </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311569.png" width="70" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PROCTEX_ADD_DMP</code></p>
+      </td>
+      <td>
+        <p>(u + v) / 2 </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311560.png" width="70" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PROCTEX_ADD2_DMP</code></p>
+      </td>
+      <td>
+        <p>(u<sup>2</sup> + v<sup>2</sup>) / 2 </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311561.png" width="70" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PROCTEX_ADDSQRT2_DMP</code></p>
+      </td>
+      <td>
+        <p>sqrt(u<sup>2</sup> + v<sup>2</sup>) </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311562.png" width="70" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PROCTEX_MIN_DMP</code></p>
+      </td>
+      <td>
+        <p>min(u, v) </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311564.png" width="70" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PROCTEX_MAX_DMP</code></p>
+      </td>
+      <td>
+        <p>max(u, v) </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311563.png" width="70" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PROCTEX_RMAX_DMP</code></p>
+      </td>
+      <td>
+        <p>((u + v) / 2 + sqrt(u<sup>2</sup> + v<sup>2</sup>)) / 2 </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588839/57311565.png" width="70" /></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">The basic shape is rendered using texture coordinates between <code>-1.0</code> and <code>1.0</code> (with <code>0.0</code> at the center) and <code>GL_MIRRORED_REPEAT</code> specified for wrapping. </p>
+<p>The reserved uniforms used for selection with the G function are <code>dmp_Texture[3].ptRgbMap</code> for RGB components and <code>dmp_Texture[3].ptAlphaMap</code> for the alpha component. Use the <code>glUniform1i()</code> function to set each of these reserved uniforms. </p>
+<p><code>dmp_Texture[3].ptAlphaMap</code> settings are only valid in independent alpha mode. Choose the shape that is closest to the desired texture image. </p>
+<p>For example, choose <code>GL_PROCTEX_U_DMP</code> and <code>GL_PROCTEX_V_DMP</code> for wood grain or <code>GL_PROCTEX_ADDSQRT2_DMP</code> for the annual rings in a tree. </p>
+</div><!-- 11.4.5. カラー参照テーブルの設定 --><h2 class="general" id="PageId_55588840">11.4.5. Color Lookup Table Settings </h2>
+<div class="text">
+<p>Color lookup tables are used to convert values calculated by the G and F functions into actual texel colors, and can set each of the RGBA components separately. </p>
+<p>The content of the color lookup table depends on whether LOD is used. </p><!--figure008--><div class="figure"><a name="AutoAnchor_55588840_figure008"></a>Figure 11-8. Color Lookup Table Differences Caused by the Use of LOD </div><!--@keyword:ptTexOffset ColorTable1 ptTexWidth ColorTable2 ColorTable1 ColorTable2 width T &Delta;T ptTexWidth 256 + ptTexOffset ptTexOffset = 0 ColorTable Level 0 ptTexWidth = 128 width = 512 T &Delta;T LODを使用する LODを使用しない ColorTable Level 1 Level 2 Level 6 ColorTable Level 0 ColorTable Level 1 Level 2 Level 6 ptTexWidth = 128--><p><img src="../Attachments/Attach_55588840/96641390.png" width="600" alt="ptTexOffset ColorTable1 ptTexWidth ColorTable2 ColorTable1 ColorTable2 width T &Delta;T ptTexWidth 256 + ptTexOffset ptTexOffset = 0 ColorTable Level 0 ptTexWidth = 128 width = 512 T &Delta;T With LOD Without LOD ColorTable Level 1 Level 2 Level 6 ColorTable Level 0 ColorTable Level 1 Level 2 Level 6 ptTexWidth = 128 " /></p>
+<p>When LOD is not used, multiple color tables can be stored as partial arrays in a color lookup table. By changing the offset and table width, you can also render textures with different coloring from the same calculation results. </p>
+<p>A color lookup table can hold up to 512 elements. You can store the color table in the first 256 elements and the differences between the color table values in the last 256 elements. Because the delta values must start at the 257<sup>th</sup> element, the number of color lookup table entries is defined as the sum of 256, the number of color lookup table elements that are actually referenced, and the starting offset to the color tables. The number of elements is calculated for the last color table. </p>
+<p>Use the <code>glUniform1i()</code> function to set the color table width that is actually referenced (<code>dmp_Texture[3].ptTexWidth</code>). Set this value to a power of 2 that is no greater than 128. Use the <code>glUniform1i()</code> function to set the color table's starting offset (<code>dmp_Texture[3].ptTexOffset</code>) to an integer between 0 and 128. </p>
+<p>When LOD is used, the color table width and offset must be 128 and 0 respectively. The level of detail determines which color table is actually referenced. The maximum number of elements in a color lookup table is fixed at 512. </p><!--table020--><div class="table"><a name="AutoAnchor_55588840_table020"></a>Table 11-20. Level of Detail and Corresponding Color Tables </div><!--@tablewidths_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Level of Detail </p>
+      </th>
+      <th>
+        <p>Starting Position </p>
+      </th>
+      <th>
+        <p>Width </p>
+      </th>
+    </tr>
+    <tr>
+      <td style="text-align: center;">
+        <p>0 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>0 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>128 </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>128 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">
+        <p>2 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>192 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">
+        <p>3 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>224 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>240 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>8 </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">
+        <p>5 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>248 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">
+        <p>6 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>252 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>As explained in <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588703','','7',1,1,1);">7.7. Loading Lookup Tables</a>, lookup tables are loaded from arrays by calls to the <code>glTexImage1D()</code> function. Prepare an array of floating-point numbers with as many elements as the color lookup table, storing values <code>0.0</code> through <code>1.0</code> for the color table elements (T) in the first half of the array and the differences between the first half&rsquo;s 256 elements (&Delta;T) in the last half of the array. The following equations calculate the elements and delta values, given <i>size</i> as the number of elements in the color table, <i>offset</i> as the starting offset, C<sub>i</sub> as each element, and <i>func</i> as the conversion function. </p><!--@keyword:C i offset size func--><p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588840/55806998.png" width="350" alt="Ci offset size func " /></p>
+<p>Set the last difference value to either <code>0.0</code> or the difference between the color table's last element and the convergence value. </p>
+<p>You can use the following code to call the <code>glTexImage1D()</code> function and configure 512 as the maximum number of elements in a color lookup table, <code>data</code> as the array storing the color lookup table, and 0 as the number of the lookup table to set. </p><!--code010--><div class="code"><a name="AutoAnchor_55588840_code010"></a>Code 11-10. Loading a Color Lookup Table </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE0_DMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> 
+             <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">data</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The color lookup table used by each RGBA component uses the <code>glUniform1i()</code> function to specify the lookup table number as the following reserved uniform. Note that the lookup table number specified here, <code>GL_LUT_TEXTURE<i>i</i>_DMP</code>, where <code><i>i</i></code> represents a number from 0 to 31, does not specify the name (ID) of the texture nor <code>GL_LUT_TEXTURE<em>i</em>_DMP</code> directly. </p><!--table021--><div class="table"><a name="AutoAnchor_55588840_table021"></a>Table 11-21. Reserved Uniforms That Specify Color Lookup Tables </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[3].ptSamplerR</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table number to use as the color lookup table for the red component. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[3].ptSamplerG</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table number to use as the color lookup table for the green component. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[3].ptSamplerB</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table number to use as the color lookup table for the blue component. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[3].ptSamplerA</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table number to use as the color lookup table for the alpha component. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">Each reserved uniform specifies a value between 0 and 31. </p>
+<p style="margin-left: 54.0px;">The value set for <code>dmp_Texture[3].ptSamplerA</code> is ignored in independent alpha mode. </p>
+<p>You can apply the same minification filters to a procedural texture's color lookup tables as you can to a normal texture. Choose a value from the following table to set the reserved uniform <code>dmp_Texture[3].ptMinFilter</code> with the <code>glUniform1i()</code> function. </p><!--table022--><div class="table"><a name="AutoAnchor_55588840_table022"></a>Table 11-22. Color Lookup Table Filters </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Value to Set </p>
+      </th>
+      <th>
+        <p>Filter to Apply </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEAREST</code></p>
+      </td>
+      <td>
+        <p>Nearest in the UV directions without LOD. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LINEAR</code></p>
+      </td>
+      <td>
+        <p>Linear in the UV directions without LOD (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEAREST_MIPMAP_NEAREST</code></p>
+      </td>
+      <td>
+        <p>Nearest in the UV directions with the nearest LOD. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEAREST_MIPMAP_LINEAR</code></p>
+      </td>
+      <td>
+        <p>Nearest in the UV directions with a linear LOD. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LINEAR_MIPMAP_NEAREST</code></p>
+      </td>
+      <td>
+        <p>Linear in the UV directions with the nearest LOD. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LINEAR_MIPMAP_LINEAR</code></p>
+      </td>
+      <td>
+        <p>Linear in the UV directions with a linear LOD. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>You can apply an LOD bias when referencing the color lookup table. Use the <code>glUniform1f()</code> function to set the reserved uniform <code>dmp_Texture[3].ptTexBias</code> to a value from 0.0 through 6.0. This is disabled with a value of 0.0, and has a default value of 0.5. </p>
+</div><!-- 11.4.6. 基本形状とカラー参照テーブルとの対応関係の設定 --><h2 class="general" id="PageId_55588841">11.4.6. Setting the Relationship Between the Basic Shape and Color Lookup Table </h2>
+<div class="text">
+<p>The F function configures how the G function, which selects the basic shape, corresponds to the color lookup table, which sets the basic color. The F function uses a lookup table to map output from the G function (0.0 through 1.0) into lookup values for the color lookup table (0.0 through 1.0). The lookup table has 256 elements. A mapping table is stored in the first 128 elements and the differences between the mapping table values are stored in the last 128 elements. Because the mapping table configures the relationship between shapes and colors, by changing the mapping table you can render textures that have different appearances even though they use the same shape and color lookup table. By modifying the F function, a wide variety of outputs is possible. For example, you could use a simple F function to calculate results, such as F(x)=x or F(x)=x<sup>2</sup>, or you could have the F function use discontinuous values and operate like an index. </p>
+<p>Like color lookup tables, the mapping table for the F function is loaded from an array into a lookup table by a call to the <code>glTexImage1D()</code> function. Prepare an array of floating-point numbers with as many elements (256) as the mapping table, storing the mapping table elements (0.0 through 1.0) in the first half of the array and the differences between those elements in the last half of the array. The following equations calculate the mapping table elements and delta values, assuming F<sub>i</sub> is a mapping table element and <i>func</i> is the conversion function. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588841/55807000.png" width="350" /></p>
+<p>You can use the following code to call the <code>glTexImage1D()</code> function and configure 256 as the number of mapping table elements, <code>data</code> as the array storing the mapping table, and 0 as the number of the lookup table to set. </p><!--code011--><div class="code"><a name="AutoAnchor_55588841_code011"></a>Code 11-11. Loading a Mapping Table </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE0_DMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> 
+             <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">data</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The mapping table used as the F functions uses the <code>glUniform1i()</code> function to specify the lookup table number as the following reserved uniform. Note that the specified lookup table number <code>GL_LUT_TEXTURE<i>i</i>_DMP</code>, where <code><i>i</i></code> represents a number from 0 to 31, does not specify the name (ID) of the texture nor <code>GL_LUT_TEXTURE<em>i</em>_DMP</code> directly. </p><!--table023--><div class="table"><a name="AutoAnchor_55588841_table023"></a>Table 11-23. Reserved Uniforms That Specify Mapping Tables </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[3].ptSamplerRgbMap</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table number to use as the F function for RGB values. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[3].ptSamplerAlphaMap</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table number to use as the F function for alpha values. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">Each reserved uniform specifies a value between 0 and 31. <br /><code>dmp_Texture[3].ptSamplerAlphaMap</code> is only valid in independent alpha mode. </p>
+</div><!-- 11.4.7. 乱数パラメータの選択 --><h2 class="general" id="PageId_55588842">11.4.7. Selecting Random Number Parameters </h2>
+<div class="text">
+<p>As a random element in a procedural texture, noise can be added to the UV texture coordinates that are input to the G function. Noise affects the basic shape. When the G function is <code>GL_PROCTEX_U_DMP</code> and noise affects U texture coordinates, for example, it becomes possible to render wood grain with natural warping. Ordinarily, wood grain can only be rendered in a straight line. </p>
+<p>To enable or disable noise, set a value in the reserved uniform <code>dmp_Texture[3].ptNoiseEnable</code>. Using <code>glUniform1i</code>, specify <code>GL_TRUE</code> to enable it, and <code>GL_FALSE</code> to disable it. </p><!--code012--><div class="code"><a name="AutoAnchor_55588842_code012"></a>Code 11-12. Enabling Noise </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform1i</span><span class="p">(</span>
+    <span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">s_PgID</span><span class="p">,</span> <span class="s">&quot;dmp_Texture[3].ptNoiseEnable&quot;</span><span class="p">),</span> <span class="n">GL_TRUE</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The function that adds noise is a black box, but it can be controlled through three parameters from the application: the frequency (F), the phase (P), and the amplitude (A). The F parameter adjusts the speed of the fluctuations (noise) so that large values create jagged waves and small values create gentle undulations. The P parameter changes the starting location of the noise. When rendering a texture of the ocean surface, for example, you can represent changing waves by modifying only the P parameter. When increased, the A parameter magnifies the effect of the noise and further destroys the basic shape. </p>
+<p>The three parameters F, P, and A can each be set separately for the U and V components. </p><!--table024--><div class="table"><a name="AutoAnchor_55588842_table024"></a>Table 11-24. Reserved Uniforms for Noise </div><!--@tablewidths_1_1.3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[3].ptNoiseU</code></p>
+      </td>
+      <td>
+        <p>Specifies the F, P, and A parameters for the u-component. The range from -8.0 to 8.0 is clamped only for parameter A. </p>
+        <p>(F-parameter, P-parameter, A-parameter) </p>
+        <p>These are (0.0, 0.0, 0.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[3].ptNoiseV</code></p>
+      </td>
+      <td>
+        <p>Specifies the F, P, and A parameters for the v component. The range from -8.0 to 8.0 is clamped only for parameter A. </p>
+        <p>(F-parameter, P-parameter, A-parameter) </p>
+        <p>These are (0.0, 0.0, 0.0) by default. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Apart from the noise parameters, you can control changes in the continuity of random numbers (called noise modulation) in the function that adds noise. Noise modulation (a continuous noise function) is specified by a lookup table called the noise modulation table. The noise function takes a noise modulation table and uses it to create natural noise values from the discrete values that arise from calculations alone. A suitable continuous noise function, such as 3x<sup>2</sup> - 2x<sup>3</sup>, generates values that change gradually when x is near <code>0.0</code> and <code>1.0</code>. </p>
+<p>Like the color lookup table, the noise modulation table is loaded from an array by a call to the <code>glTexImage1D()</code> function. The noise function takes a noise modulation table and uses it to create natural noise values from the discrete values that arise from calculations alone. The following equations calculate the noise modulation table elements and delta values, assuming N<sub>i</sub> is a table element and <i>func</i> is the conversion function. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588842/55807006.png" width="350" /></p>
+<p>You can use the following code to call the <code>glTexImage1D()</code> function and configure 256 as the number of noise modulation table elements, <code>data</code> as the array storing the noise modulation table, and 0 as the number of the lookup table to set. </p><!--code013--><div class="code"><a name="AutoAnchor_55588842_code013"></a>Code 11-13 Loading a Noise Modulation Table </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE0_DMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> 
+                 <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">data</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The noise modulation table to use as continuous noise functions use the <code>glUniform1i()</code> function to specify the lookup table number as the following reserved uniform. Note that the specified lookup table number <code>GL_LUT_TEXTURE<i>i</i>_DMP</code>, where <code><i>i</i></code> represents a number from 0 to 31, does not specify the name (ID) of the texture nor <code>GL_LUT_TEXTURE<em>i</em>_DMP</code> directly. </p><!--table025--><div class="table"><a name="AutoAnchor_55588842_table025"></a>Table 11-25. Reserved Uniforms That Specify Noise Modulation Tables </div><!--@tablewidths_1_1.1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[3].ptSamplerNoiseMap</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table number to use as the continuous noise function. </p>
+        <p>0 through 31 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>To illustrate the effects of the three noise parameters F, P, and A on the output results, consider the difference between a procedural texture that is rendered as a concentric circle when it is unaffected by noise, and the same texture when its parameters are changed in both the U and V directions. These are rendered with F(x)=x as the continuous noise function. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html#AutoAnchor_55588842_figure009','','11',1,1,1);">Figure 11-9</a> shows the effect of changing only the A parameter. The other parameters, F and P, are set to <code>0.3</code> and <code>0.0</code> respectively. Although the waves become more prominent as A gets larger, note that most points along the circumference of the circle are unaffected. </p><!--figure009--><div class="figure"><a name="AutoAnchor_55588842_figure009"></a>Figure 11-9. Effect of the A Parameter </div>
+<p><img src="../Attachments/Attach_55588842/55807008.png" width="450" /></p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html#AutoAnchor_55588842_figure010','','11',1,1,1);">Figure 11-10</a> shows the effect of changing only the F parameter. The other parameters, A and P, are set to <code>0.3</code> and <code>0.0</code> respectively. Note that as F gets larger, the frequency of the noise (fluctuations) increases, and the affected locations along the circumference of the circle get closer to each other. Also note that the absolute value is used for the F parameter when calculating noise, so reversing the sign does not change the result. </p><!--figure010--><div class="figure"><a name="AutoAnchor_55588842_figure010"></a>Figure 11-10. Effect of the F Parameter </div>
+<p><img src="../Attachments/Attach_55588842/55807010.png" width="450" /></p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588812.html#AutoAnchor_55588842_figure011','','11',1,1,1);">Figure 11-11</a> shows the effect of changing only the P parameter. The other parameters, A and F, are both set to <code>0.3</code>. Note that when P changes, only the shape of the noise changes. By modifying the P parameter, you can change a procedural texture so that it appears animated. </p>
+<p>If you set the P parameter equal to a large value while using it to animate a texture, small changes to the P parameter will affect the shape of the noise. This is caused by the accuracy of calculations in the hardware. For example, if you animate a texture by adding a constant value to the P parameter every frame (which changes the noise), you must restore the P parameter to a small value before it gets too large. One characteristic of the F and P parameters is that when they are both positive and have a product that is a multiple of 16, they have the same effect as when the P parameter is <code>0.0</code>. In other words, by changing the P parameter back to <code>0</code> when the product of the P and F parameters is 16, you can maintain the animation&rsquo;s continuity. However, you may not get the same shape when the P parameter is <code>0.0</code> and when the product of the F and P parameters is <code>16</code>, if the F parameter is large. </p>
+<p>If the values for the F and A parameters are fixed, and the P parameter varies in a range where the sign does not change for the phase |u| + u (or for the phase |v| + v), you can get the same noise result for X + 16 when F&times;P is some arbitrary value X. However, depending on the accuracy of the noise calculation process, you may not be able to get the same random value this way if you set a large value for the F parameter. Also, if you set a large value for the P parameter, changes in small values may not be applied to the noise result. </p><!--figure011--><div class="figure"><a name="AutoAnchor_55588842_figure011"></a>Figure 11-11. Effect of the P Parameter </div>
+<p><img src="../Attachments/Attach_55588842/55807012.png" width="450" /></p>
+</div><!-- 11.4.8. 繰り返しおよび対称性の設定 --><h2 class="general" id="PageId_55588843">11.4.8. Wrapping and Symmetry Settings </h2>
+<div class="text">
+<p>Procedural textures have a feature equivalent to the wrapping mode that can be set for normal textures. This feature is called <i>clamp calculation</i>, and can be configured with dedicated modes such as <i>pulse</i> and <i>zero-clamp</i>. There are also <i>shift calculations</i> that shift blocks of texture coordinates that have the same integer values during wrapping. </p>
+<p>Clamp calculations use the clamp mode to determine how to convert texture coordinates that are less than <code>0.0</code> or greater than <code>1.0</code> into values between <code>0.0</code> and <code>1.0</code>. </p><!--table026--><div class="table"><a name="AutoAnchor_55588843_table026"></a>Table 11-26. Clamp Modes </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Clamp Mode </p>
+      </th>
+      <th>
+        <p>Coordinate Clamping </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SYMMETRICAL_REPEAT_DMP</code></p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588843/55807014.png" width="300" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_MIRRORED_REPEAT</code></p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588843/55807016.png" width="300" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_PULSE_DMP</code></p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588843/55807018.png" width="300" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>GL_CLAMP_TO_EDGE (default) </p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588843/55807020.png" width="300" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_CLAMP_TO_ZERO_DMP</code></p>
+      </td>
+      <td>
+        <p><img src="../Attachments/Attach_55588843/55807022.png" width="300" /></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>You can set different clamp modes for the U and V texture coordinates. To set these modes, call the <code>glUniform1i()</code> function on the reserved uniform <code>dmp_Texture[3].ptClampU</code> or <code>dmp_Texture[3].ptClampV</code>. </p>
+<p><code>GL_SYMMETRICAL_REPEAT_DMP</code> lines up the same image on a grid. <code>GL_MIRRORED_REPEAT</code> uses a mirror reflection at even-numbered values. <code>GL_PULSE_DMP</code> uses the pixel closest to the edge of the texture for each pixel that is used for rendering. <code>GL_CLAMP_TO_EDGE</code> uses a texture's internal image for values between -1.0 and 1.0. Outside of that range, it uses pixels at the edge of the texture. <code>GL_CLAMP_TO_ZERO_DMP</code> uses the texture image for values between <code>&amp;ndash;1.0</code> and <code>1.0</code> (excluding these two values). Outside of that range, it uses the image at coordinate 0 (including the values <code>&amp;ndash;1.0</code> and <code>1.0</code>). </p>
+<p>Shift calculations determine the shift coordinates based on the shift mode. The shift width depends on the clamp mode. This process is applied before clamp calculations, allowing you to avoid rendering the same image over and over. </p><!--table027--><div class="table"><a name="AutoAnchor_55588843_table027"></a>Table 11-27. Shift Modes </div><!--@tablewidths_1_3_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Shift Mode </p>
+      </th>
+      <th>
+        <p>Shift Calculation </p>
+      </th>
+      <th>
+        <p>Shift Width </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>GL_NONE_DMP (default) </p>
+      </td>
+      <td>
+        <p>No shift calculation. </p>
+      </td>
+      <td>
+        <p>None. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ODD_DMP</code></p>
+      </td>
+      <td>
+        <p>Shifts coordinates when their integer value changes from an odd number to an even number. </p>
+      </td>
+      <td>
+        <p><code>1.0</code> for <code>GL_MIRRORED_REPEAT</code> only; <code>0.5</code> otherwise. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_EVEN_DMP</code></p>
+      </td>
+      <td>
+        <p>Shifts coordinates when their integer value changes from an even number to an odd number. </p>
+      </td>
+      <td>
+        <p><code>1.0</code> for <code>GL_MIRRORED_REPEAT</code> only; <code>0.5</code> otherwise. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>You can set different shift modes for the U and V texture coordinates. To set these modes, call the <code>glUniform1i()</code> function on the reserved uniform <code>dmp_Texture[3].ptShiftU</code> or <code>dmp_Texture[3].ptShiftV</code>. </p><!--figure012--><div class="figure"><a name="AutoAnchor_55588843_figure012"></a>Figure 11-12. How Shift Modes and Clamping Modes Affect Shift Widths </div><!--@keyword:1.0 0.0 2.0 3.0 4.0 1.0 0.0 2.0 3.0 4.0 GL_NONE_DMP GL_EVEN_DMP GL_ODD_DMP GL_NONE_DMP GL_EVEN_DMP GL_ODD_DMP GL_SYMMETRICAL_REPEAT_DMP GL_MIRRORED_REPEAT 0.5 0.5 1.0 1.0--><p><img src="../Attachments/Attach_55588843/55807026.png" width="600" alt="1.0 0.0 2.0 3.0 4.0 1.0 0.0 2.0 3.0 4.0 GL_NONE_DMP GL_EVEN_DMP GL_ODD_DMP GL_NONE_DMP GL_EVEN_DMP GL_ODD_DMP GL_SYMMETRICAL_REPEAT_DMP GL_MIRRORED_REPEAT 0.5 0.5 1.0 1.0 " /></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

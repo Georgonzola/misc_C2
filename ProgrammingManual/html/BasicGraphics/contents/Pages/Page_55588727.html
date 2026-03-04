@@ -1,0 +1,1113 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>9. Geometry Shaders </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 9. ジオメトリシェーダ --><div class="pagetitle" id="PageId_55588727">9. Geometry Shaders </div>
+<div class="text">
+<p>Geometry shaders use vertex shader output to generate primitives and output an arbitrary number of vertices. </p>
+<p>In OpenGL ES 2.0, you can specify <code>GL_POINTS</code>, <code>GL_LINES</code>, <code>GL_LINE_STRIP</code>, or <code>GL_LINE_LOOP</code> to the <code>glDrawElements</code> or <code>glDrawArrays()</code> function to render primitives, but on the 3DS system, you must use the geometry shader to generate non-triangle primitives. Triangles are rendered with <code>GL_TRIANGLES</code>, <code>GL_TRIANGLE_STRIP</code>, and <code>GL_TRIANGLE_FAN</code> because they are included in OpenGL ES 2.0, but multisample rendering is not supported. </p>
+<p>As described in <a href="javascript: Guideline.viewPage('../Pages/Page_55588669.html','','5',1,1,1);">5. Shader Programs</a>, the SDK provides geometry shaders for the Nintendo 3DS system. You can use the following geometry shaders. </p>
+<ul>
+  <li>Point shaders </li>
+  <li>Line shaders </li>
+  <li>Silhouette shaders </li>
+  <li>Catmull-Clark subdivision shaders </li>
+  <li>Loop subdivision shader </li>
+  <li>Particle system shader </li>
+</ul>
+<p>These geometry shaders cannot be used alone. Always load a binary that also has a linked vertex shader, and also make sure that you use the vertex shader. When a geometry shader is used, one of the four vertex processors is used as the geometry processor. The 15th Boolean register (b15) is reserved for the geometry shader. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588727_figure001"></a>Figure 9-1. Processor Configurations When the Geometry Shader Is Used and Not Used </div><!--@keyword:頂点プロセッサ 頂点入力プロセス 頂点キャッシュ ジオメトリプロセッサ--><p><img src="../Attachments/Attach_55588727/55806421.png" width="500" alt="Vertex Processor Vertex Input Process Vertex Cache Geometry Processor " /></p>
+<p>Vertex shader output is used as input data to the geometry shader. Each geometry shader requires specific vertex attributes and a specific input order and can only use some vertex attributes. The vertex shader must output these values correctly. Data is input to the geometry shader in order, starting with the smallest register number output by the vertex shader. Output vertex attributes are defined by <code>#pragma output_map</code>, but any <code>generic</code> attribute names are only used by the geometry shader, without being handled by some later process (such as fragment processing). Geometry shaders have reserved uniforms. </p>
+<p>The point shader, for example, uses reserved uniforms to configure the viewport and other settings. Because all of these reserved uniforms initially have undefined values, they must be set by the application. </p><!-- 9.1. ポイントシェーダ --><h1 class="general" id="PageId_55588728">9.1. Point Shaders </h1>
+<div class="text">
+<p>The point shader generates two triangle primitives to draw a square (a point primitive) centered at the specified vertex coordinates, with sides as long as the specified point size. The point sprite shader is a point shader that outputs texture coordinates <b>s, t</b> (shown in the following figure), <b>r</b> (fixed at 0.0), and <b>q</b> (fixed at 1.0), for applying textures to point primitives. Neither shader supports grid adjustments or multisample rendering. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55588728_figure002"></a>Figure 9-2. Drawing Point Primitives </div><!--@keyword:PointSize VertexCoord(Input) VertexCoord(Output) Point Primitive (s, t) = (0.0, 0.0) (s, t) = (1.0, 0.0) (s, t) = (0.0, 1.0) (s, t) = (1.0, 1.0)--><p><img src="../Attachments/Attach_55588728/55806425.png" width="500" alt="PointSize VertexCoord(Input) VertexCoord(Output) Point Primitive (s, t) = (0.0, 0.0) (s, t) = (1.0, 0.0) (s, t) = (0.0, 1.0) (s, t) = (1.0, 1.0) " /></p><!-- 9.1.1. シェーダファイル --><h2 class="general" id="PageId_55588729">9.1.1. Shader Files </h2>
+<div class="text">
+<p>The shader file to link with the vertex shader is determined by two factors: the number of vertex attributes output for fragment processing that are also not required by the point shader, and the number of texture coordinates output by the point sprite shader. </p>
+<p style="margin-left: 54.0px;">Points:  DMP_point<i>N</i>.obj </p>
+<p style="margin-left: 54.0px;">Point sprites:  DMP_pointSprite<i>N</i>_<i>T</i>.obj </p>
+<p>Where <i>N</i> is the number of vertex attributes that are not required by the point (or point sprite) shader, and <i>T</i> is the number of texture coordinates. </p>
+</div><!-- 9.1.2. 予約ユニフォーム --><h2 class="general" id="PageId_55588730">9.1.2. Reserved Uniform </h2>
+<div class="text">
+<p>There are reserved uniforms for configuring the viewport, and for enabling or disabling distance attenuation on the point size. These reserved uniforms must be set by the application because they initially have undefined values. </p>
+<h5 id="Anchor_55588730_ビューポート">Viewport </h5>
+<p>Use the <code>glUniform2fv()</code> function to set the width and height of the viewport in the reserved uniform <code>dmp_Point.viewport</code>. </p>
+<h5 id="Anchor_55588730_距離減衰">Distance Attenuation </h5>
+<p>Use the <code>glUniform1i()</code> function to set the reserved uniform for distance attenuation on the point size, <code>dmp_Point.distanceAttenuation</code>. A value of <code>GL_TRUE</code> enables distance attenuation, and <code>GL_FALSE</code> disables it. The point size is multiplied by the clip coordinate <code>Wc</code> when distance attenuation is disabled. This cancels out the division by <code>Wc</code> during the conversion to window coordinates and prevents the size of displayed point primitives from being affected by distance. </p><!--table001--><div class="table"><a name="AutoAnchor_55588730_table001"></a>Table 9-1. Reserved Uniforms for Point Shaders </div><!--@tablewidths_4_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Point.viewport</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec2</code></p>
+      </td>
+      <td>
+        <p>The viewport using the following equation. </p>
+        <p>(1 / viewport.width, 1 / viewport.height) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Point.distanceAttenuation</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether the point size is affected by distance attenuation. </p>
+        <p>Specify <code>GL_TRUE</code> to enable distance attenuation, and <code>GL_FALSE</code> otherwise. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 9.1.3. 頂点シェーダの設定 --><h2 class="general" id="PageId_55588733">9.1.3. Vertex Shader Settings </h2>
+<div class="text">
+<p>The point shader requires vertex coordinates and a point size to render point primitives. The vertex shader outputs the vertex coordinates and then the point size in order (starting with the smallest output register number). This is followed by the texture coordinates for the point sprite shader. If multiple texture coordinate pairs are used, they must be packed two at a time into the <code>xy</code> and <code>zw</code> components of a single output register. </p>
+<p>Output vertex attributes must be set as follows: <code>position</code> for the vertex coordinates, <code>generic</code> for the point size, and <code>texture0</code> through <code>texture2</code> for the texture coordinates. </p>
+<p>If the vertex shader outputs the vertex color in addition to the vertex coordinates and point size required by the point shader, link the <code>DMP_point1.obj</code> shader file and use the following <code>#pragma output_map</code> statements in the vertex shader. </p><!--code001--><div class="code"><a name="AutoAnchor_55588733_code001"></a>Code 9-1. Sample Output Register Settings When the Point Shader Is Used (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map ( position , o0 )
+#pragma output_map ( generic , o1 )
+#pragma output_map ( color , o2 ) 
+</pre>
+</div>
+<p>If the vertex shader outputs the vertex color in addition to the vertex coordinates, point size, and two texture coordinate pairs required by the point sprite shader, link the <code>DMP_pointSprite1_2.obj</code> shader file and use the following <code>#pragma output_map</code> statements in the vertex shader. </p><!--code002--><div class="code"><a name="AutoAnchor_55588733_code002"></a>Code 9-2. Sample Output Register Settings When the Point Sprite Shader Is Used (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map ( position , o0 )
+#pragma output_map ( generic , o1 )
+#pragma output_map ( texture0 , o2.xy )
+#pragma output_map ( texture1 , o2.zw )
+#pragma output_map ( color , o3 ) 
+</pre>
+</div>
+<p>The point sprite shader outputs texture coordinates for point sprites that replace the input texture coordinates. Note that the vertex shader must write dummy values to the output registers for the texture coordinates that are replaced by the point sprite shader. </p>
+</div><!-- 9.1.4. 頂点データの入力 --><h2 class="general" id="PageId_55588734">9.1.4. Input Vertex Data </h2>
+<div class="text">
+<p>To generate primitives with the point shader, call the <code>glDrawElements</code> or <code>glDrawArrays()</code> function and specify <code>GL_GEOMETRY_PRIMITIVE_DMP</code> for <code><em>mode</em></code>. </p>
+</div>
+</div><!-- 9.2. ラインシェーダ --><h1 class="general" id="PageId_55588735">9.2. Line Shaders </h1>
+<div class="text">
+<p>A line shader generates two triangle primitives to draw lines (a line primitive) that connect two points specified by vertex coordinates. You can use a reserved uniform to set the line width. The line shader does not support grid adjustments or multisample rendering. </p><!--figure003--><div class="figure"><a name="AutoAnchor_55588735_figure003"></a>Figure 9-3. Drawing Line Primitives </div><!--@keyword:VertexCoord(Input) VertexCoord(Output) Line Primitive--><p><img src="../Attachments/Attach_55588735/55806430.png" width="500" alt="VertexCoord(Input) VertexCoord(Output) Line Primitive " /></p>
+<p>Coordinates are generated for the four vertices that make a rectangle (parallelogram) from the slope and width of the line segment connecting the specified vertex coordinates. The coordinates of the four vertices are generated from the input vertex coordinates in the Y direction (or the X direction for some line segment slopes). </p><!-- 9.2.1. シェーダファイル --><h2 class="general" id="PageId_55588736">9.2.1. Shader Files </h2>
+<div class="text">
+<p>The shader file to link with the vertex shader is determined by the number of vertex attributes output for fragment processing that are also not required by the line shader. </p>
+<p>Vertex coordinates can be specified for separate lines or line strips. Separate lines are drawn using two sets of vertex coordinates per line. The coordinates of the first two vertices are the same for both a line strip and separate lines, but the next separate line is drawn from the coordinates of the second and third vertices. In other words, starting with the third vertex, each vertex is used together with the previous one to draw a single, connected line. </p>
+<p style="margin-left: 54.0px;">Separator lines:  DMP_separateLine<i>N</i>.obj </p>
+<p style="margin-left: 54.0px;">Strip lines:  DMP_stripLine<i>N</i>.obj </p>
+<p>Where <i>N</i> is the number of vertex attributes not required by the line shader. </p>
+</div><!-- 9.2.2. 予約ユニフォーム --><h2 class="general" id="PageId_55588737">9.2.2. Reserved Uniform </h2>
+<div class="text">
+<p>There is a reserved uniform for setting the line width. The reserved uniform for the line width must be set by the application because its initial value is undefined. </p>
+<h5 id="Anchor_55588737_ライン幅">Line Width </h5>
+<p>Use the <code>glUniform4fv()</code> function to set the reserved uniform for the line width, <code>dmp_Line.width</code>, using values calculated from both the line width and the width and height of the viewport. </p><!--table002--><div class="table"><a name="AutoAnchor_55588737_table002"></a>Table 9-2. Reserved Uniforms for the Line Shader </div><!--@tablewidths_4_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Line.width</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>The following expression calculates the line width. </p>
+        <p>(viewport.width / line.width, <br />viewport.height / line.width, <br />viewport.width * viewport.height, <br />2 / line.width) </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 9.2.3. 頂点シェーダの設定 --><h2 class="general" id="PageId_55588739">9.2.3. Vertex Shader Settings </h2>
+<div class="text">
+<p>The line shader requires vertex coordinates to render line primitives. The vertex shader outputs the vertex coordinates, starting with the smallest output register number. </p>
+<p>One output vertex attribute must be set: the <code>position</code> attribute of the vertex coordinates. </p>
+<p>If the vertex shader outputs the vertex color in addition to the vertex coordinates required by the separate line shader, link the <code>DMP_separateLine1.obj</code> shader file and use the following <code>#pragma output_map</code> statements in the vertex shader. </p><!--code003--><div class="code"><a name="AutoAnchor_55588739_code003"></a>Code 9-3. Sample Output Register Settings When a Line Shader Is Used (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map ( position , o0 )
+#pragma output_map ( color , o1 ) 
+</pre>
+</div>
+<p>The line strip shader works the same way as the separate line shader. Its shader file is <code>DMP_stripLine1.obj</code>. </p>
+</div><!-- 9.2.4. 頂点データの入力 --><h2 class="general" id="PageId_55588740">9.2.4. Input Vertex Data </h2>
+<div class="text">
+<p>To generate primitives with the line shader, call the <code>glDrawElements()</code> or <code>glDrawArrays()</code> function and pass <code>GL_GEOMETRY_PRIMITIVE_DMP</code> for the <code>mode</code> parameter. </p>
+</div>
+</div><!-- 9.3. シルエットシェーダ --><h1 class="general" id="PageId_55588741">9.3. Silhouette Shaders </h1>
+<div class="text">
+<p>Silhouette shaders generate and render silhouettes around object edges. You can use silhouette edges to render object contours and, when combined with the shadow feature, soft shadows. </p>
+<p>To generate silhouette edges, the silhouette shader needs a primitive called a <i>triangle with neighborhood</i>, or TWN for short. </p><!-- 9.3.1. 近接付随三角形（TWN：triangle with neighborhood） --><h2 class="general" id="PageId_55588742">9.3.1. Triangle With Neighborhood </h2>
+<div class="text">
+<p>This section describes one of the triangles that make up the objects used to render silhouette edges. </p>
+<p>This is called a center triangle. A <i>triangle with neighborhood</i> (TWN) comprises a center triangle and the three (adjacent) triangles that share an edge with it. </p><!--figure004--><div class="figure"><a name="AutoAnchor_55588742_figure004"></a>Figure 9-4. Sample Triangles With Neighborhood </div>
+<p><img src="../Attachments/Attach_55588742/55806434.png" width="350" /></p>
+<p>One TWN comprises the center triangle with vertices 3, 1, and 4, in addition to the three triangles defined by vertices 0, 1, and 3; 2, 4, and 1; and 6, 3, and 4. When vertices 3, 4, and 6 form the center triangle, vertices 3, 1, and 4 represent a triangle in a separate TWN. </p>
+<p>TWNs are used to detect the silhouette edges of center triangles. You can make an object from TWNs to render silhouette edges on it. </p>
+</div><!-- 9.3.2. シェーダファイル --><h2 class="general" id="PageId_55588743">9.3.2. Shader Files </h2>
+<div class="text">
+<p>TWN vertices can be input to a silhouette shader in two ways: (1) either as silhouette triangles, one TWN at a time (just like normal triangles), or (2) as continuous silhouette strips of adjoining TWNs. </p>
+<p style="margin-left: 54.0px;">Silhouette triangles:  DMP_silhouetteTriangle.obj </p>
+<p style="margin-left: 54.0px;">Silhouette strips:  DMP_silhouetteStrip.obj </p>
+</div><!-- 9.3.3. 予約ユニフォーム --><h2 class="general" id="PageId_55588744">9.3.3. Reserved Uniform </h2>
+<div class="text">
+<p>Silhouette shaders have the following reserved uniforms. These reserved uniforms must be set by the application because they initially have undefined values. </p>
+<h5 id="Anchor_55588744_ポリゴンの表裏判定">Polygon Facing </h5>
+<p>Use the <code>glUniform1i()</code> function to configure how the silhouette shader determines whether a polygon is front-facing (<code>dmp_Silhouette.frontFaceCCW</code>). Specify <code>GL_TRUE</code> or <code>GL_FALSE</code> if <code>GL_CCW</code> or <code>GL_CW</code>, respectively, have been passed to the <code>glFrontFace()</code> function for object vertex input. </p>
+<h5 id="Anchor_55588744_シルエットエッジの幅">Silhouette Edge Width </h5>
+<p>Use the <code>glUniform2fv()</code> function to set the silhouette edge width (<code>dmp_Silhouette.width</code>) to a value calculated by multiplying the normal vector's x direction by a coefficient. </p>
+<p>You can configure the effect of a vertex's w component (<code>dmp_Silhouette.scaleByW</code>). Multiplying this component by the silhouette edge width disables distance attenuation. Call the <code>glUniform1i()</code> function and specify a value of <code>GL_TRUE</code> to multiply by the w component, or specify <code>GL_FALSE</code> to fix the silhouette edge's w component at 1.0. </p>
+<h5 id="Anchor_55588744_シルエットエッジのカラー">Silhouette Edge Colors </h5>
+<p>Use the <code>glUniform4fv()</code> function to set the color of the silhouette edge (<code>dmp_Silhouette.color</code>) with R, G, B, and A values. </p>
+<h5 id="Anchor_55588744_オープンエッジ">Open Edges </h5>
+<p>An open edge is an edge of the center triangle that is not shared with any other triangles. You can configure open edges (<code>dmp_Silhouette.acceptEmptyTriangles</code>) to always be drawn (<code>GL_TRUE</code>) or not (<code>GL_FALSE</code>). </p>
+<p>Open edges differ from silhouette edges in that they are drawn like line primitives, without using vertex normals. As a result, they may look different from silhouette edges at some angles. Some settings are specific to open edges. </p>
+<h5 id="Anchor_55588744_オープンエッジの幅">Open Edge Width </h5>
+<p>Use the <code>glUniform4fv()</code> function to set the open edge width (<code>dmp_Silhouette.openEdgeWidth</code>) using values calculated from a specified width and the viewport's width and height (just like a line shader). </p>
+<h5 id="Anchor_55588744_オープンエッジのカラー">Open Edge Colors </h5>
+<p>Use the <code>glUniform4fv()</code> function to set the open edge color (<code>dmp_Silhouette.openEdgeColor</code>) using R, G, B, and A values. </p>
+<h5 id="Anchor_55588744_オープンエッジの視点方向へのバイアス">Open Edge Bias Toward the Viewpoint </h5>
+<p>Use the <code>glUniform1fv()</code> function to set the bias toward the viewpoint (<code>dmp_Silhouette.openEdgeDepthBias</code>). A negative value indicates movement toward the viewpoint, and a positive value indicates movement away from it. Normal vectors are not used to generate open edges, so this bias value adjusts their appearance. </p>
+<h5 id="Anchor_55588744_オープンエッジのw成分の乗算">Multiplying an Open Edge's w Component </h5>
+<p>You can multiply a vertex's w component by using the open edge&rsquo;s width and bias values. Use the <code>glUniform1i()</code> function to set <code>dmp_Silhouette.openEdgeWidthScaleByW</code> and <code>dmp_Silhouette.openEdgeDepthBiasScaleByW</code> to <code>GL_TRUE</code> or <code>GL_FALSE</code> for each setting. </p><!--table003--><div class="table"><a name="AutoAnchor_55588744_table003"></a>Table 9-3. Reserved Uniforms for Silhouette Shaders </div><!--@tablewidths_4_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette.width</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec2</code></p>
+      </td>
+      <td>
+        <p>Specifies the silhouette edge width using the following expression. </p>
+        <p>(xscale_f, <br />xscale_f * viewport.width / viewport.height) <br />xscale_f is the factory to multiply by the normal vector's x component. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette.scaleByW</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to apply a vertex's w component to silhouette edges. </p>
+        <p>Specify <code>GL_TRUE</code> to apply the vertex's w component, and <code>GL_FALSE</code> otherwise. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette.color</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies the silhouette edge color. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette.frontFaceCCW</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies how a polygon is determined to be front-facing or back-facing. </p>
+        <p>Specify <code>GL_TRUE</code> to set CCW (counterclockwise is front-facing), and <code>GL_FALSE</code> to set CW (clockwise is front-facing). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette.acceptEmptyTriangles</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to render open edges. </p>
+        <p>Specify <code>GL_TRUE</code> to render open edges, and <code>GL_FALSE</code> otherwise. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette.openEdgeColor</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies the open edge color. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette.openEdgeWidth</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies the open edge width using the following expression. </p>
+        <p>(viewport.width / silhouette.width, <br />viewport.height / silhouette.width, <br />viewport.width / viewport.height, <br />2 / silhouette.width) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette.openEdgeDepthBias</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the open edge bias toward the viewpoint. </p>
+        <p>A negative value indicates movement toward the viewpoint, and a positive value indicates movement away from it. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette. openEdgeWidthScaleByW</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to multiply the open edge width by a vertex's w component. </p>
+        <p>Specify <code>GL_TRUE</code> to multiply the open edge width by a vertex's w component, and <code>GL_FALSE</code> otherwise. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Silhouette. openEdgeDepthBiasScaleByW</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to multiply a vertex's w component by the open edge bias toward the viewpoint. </p>
+        <p>Specify <code>GL_TRUE</code> to multiply the open edge width by a vertex's w component, and <code>GL_FALSE</code> otherwise. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 9.3.4. 頂点シェーダの設定 --><h2 class="general" id="PageId_55588753">9.3.4. Vertex Shader Settings </h2>
+<div class="text">
+<p>A silhouette shader requires three items to render silhouette edges: vertex coordinates, vertex colors, and normal vectors. The vertex shader outputs the vertex coordinates, vertex color, and then the normal vector in that order, starting with the smallest output register number. </p>
+<p>The output vertex attributes must be set using the vertex coordinates in the <code>position</code> attribute, the vertex color in the <code>color</code> attribute, and the normal vector in the <code>generic</code> attribute. </p>
+<p>To output silhouette triangles, link the <code>DMP_silhouetteTriangle.obj</code> shader file, and use the following <code>#pragma output_map</code> statements in the vertex shader. </p><!--code004--><div class="code"><a name="AutoAnchor_55588753_code004"></a>Code 9-4. Sample Output Register Settings When a Silhouette Shader Is Used (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map ( position , o0 )
+#pragma output_map ( color , o1 )
+#pragma output_map ( generic , o2 ) 
+</pre>
+</div>
+<p>The vertex shader runs a modelview transformation on the normal vectors input from the application. Normalized values must be output for the x and y components. In other words, the vertex shader must output a normal vector that is normalized as follows from the normal vector  (nx, ny, nz) in the viewpoint coordinate system. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588753/55806465.png" width="120" /></p>
+<p>This is shown by the following shader assembly code. <code><i>aNormal</i></code> specifies the normal vector input from the application, and <code><i>vNormal</i></code> specifies the normal vector output to the silhouette shader. </p><!--code005--><div class="code"><a name="AutoAnchor_55588753_code005"></a>Code 9-5. Normalizing Input Normal Vectors for the Silhouette Shader (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">mov     TEMP_NORM,      CONST_0
+dp3     TEMP_NORM.x,    aNormal,        MATRIX_ModelView[0]
+dp3     TEMP_NORM.y,    aNormal,        MATRIX_ModelView[1]
+mul     TEMP,           TEMP_NORM,      TEMP_NORM
+add     TEMP,           TEMP.x,         TEMP.y
+rsq     TEMP,           TEMP.x
+mul     vNormal,        TEMP_NORM,      TEMP 
+</pre>
+</div>
+<p>To output silhouette strips, use the same procedure as you would for silhouette triangles, but link the <code>DMP_silhouetteStrip.obj</code> shader file instead. </p>
+</div><!-- 9.3.5. 頂点データの入力 --><h2 class="general" id="PageId_55588754">9.3.5. Input Vertex Data </h2>
+<div class="text">
+<p>To render silhouette edges with the silhouette shader, call the <code>glDrawElements</code> or <code>glDrawArrays()</code> function, and specify <code>GL_GEOMETRY_PRIMITIVE_DMP</code> for the <code><em>mode</em></code> parameter. You must also disable culling by calling <code>glDisable(GL_CULL_FACE)</code> before rendering. </p>
+<p>We also recommend using the vertex indices to input vertex data to the silhouette shader, in consideration of TWN characteristics. The following description assumes that you are using the vertex indices. If you are not using the vertex indices, you must order the vertex data according to the TWN vertex input rules. </p>
+</div><!-- 9.3.6. シルエットトライアングルのインデックス --><h2 class="general" id="PageId_55588755">9.3.6. Silhouette Triangle Indices </h2>
+<div class="text">
+<p>Silhouette triangles are input to the shader, one TWN at a time, using six vertices per TWN. </p>
+<p>Vertices are input in the following order. </p>
+<ol>
+  <li>The first vertex of the center triangle. </li>
+  <li>The second vertex of the center triangle. </li>
+  <li>The remaining vertex of the adjacent triangle that shares the edge created by the first and second vertices of the center triangle. </li>
+  <li>The third vertex of the center triangle. </li>
+  <li>The remaining vertex of the adjacent triangle that shares the edge created by the first and third vertices of the center triangle. </li>
+  <li>The remaining vertex of the adjacent triangle that shares the edge created by the second and third vertices of the center triangle. </li>
+</ol>
+<p>The object in the following figure shows how to specify indices. </p><!--figure005--><div class="figure"><a name="AutoAnchor_55588755_figure005"></a>Figure 9-5. Specifying Indices With TWNs </div>
+<p><img src="../Attachments/Attach_55588755/55806467.png" width="150" /></p>
+<p>A setting of CCW is assumed for determining polygon facing. </p>
+<p>Having selected the center triangles (1,4,3) and (3,4,6) so that they are front-facing, specify the indices as follows. </p>
+<p style="margin-left: 54.0px;">Triangle (1,4,3): 1, 4, 2, 3, 0, 6. <br />Triangle (3,4,6): 3, 4, 1, 6, 5, 7. </p>
+<p>. </p>
+<p>Silhouette edges are not generated for a degenerate center triangle. Triangles that have edges shared by three or more triangles were not considered. </p>
+</div><!-- 9.3.7. シルエットストリップのインデックス --><h2 class="general" id="PageId_55588756">9.3.7. Silhouette Strip Indices </h2>
+<div class="text">
+<p>Silhouette strips are input to the shader as consecutive TWNs, using six vertices for the first TWN and two vertices for each subsequent TWN. You can expect this to be at least twice as efficient as using silhouette triangles to render the same model. </p>
+<p>Silhouette strips can be used as input when the second and third vertices of a center triangle share an edge with another vertex to form the center triangle of the next TWN. In other words, the last adjacent triangle of a TWN is the center triangle of the next TWN. </p>
+<p>Vertices are input in the following order. </p>
+<ol>
+  <li>The first six vertices are the same as those used for silhouette triangles. The second and third vertices of the center triangle and the last specified vertex represent the first, second, and third vertices of the next center triangle. </li>
+  <li>The remaining vertex of the adjacent triangle shares the edge created by the first and third vertices of the center triangle. </li>
+  <li>The remaining vertex of the adjacent triangle that shares the edge created by the second and third vertices of the center triangle. </li>
+  <li>The second and third vertices of the center triangle and the vertex specified in step 3 form vertices 1 through 3 of a new center triangle. Repeat steps 2 and 3. </li>
+</ol>
+<p>To stop entering silhouette strips or to enter the next silhouette strip, give the third vertex of the center triangle as input before, the vertex specified in step 3. </p><!--figure006--><div class="figure"><a name="AutoAnchor_55588756_figure006"></a>Figure 9-6. Sample Indices for Silhouette Strips </div>
+<p><img src="../Attachments/Attach_55588756/55806469.png" width="150" /></p>
+<p>Assuming (3,8,7) as the final center triangle in the figure, </p>
+<p style="margin-left: 54.0px;">the silhouette strip indices would be specified in the following order: 1, 4, 2, 3, 0, 8, 6, 7, 5, <b>7</b>, 9. </p>
+<p> The number in bold, <b>7</b>, is the vertex used to indicate the end of the silhouette strip. </p>
+<p>To continue entering silhouette strips after you have specified the end of one strip, you must first enter the six vertices that start a new TWN. If the first center triangle of the new silhouette strip faces in the opposite direction than the one specified using <code>glFrontFace</code>, enter its first vertex twice. In other words, </p>
+<p style="margin-left: 54.0px;">if the silhouette strip in the previous example was initially back-facing, its indices would be specified in the following order: 1, 1, 4, 2, 3, 0, 8, 6, 7, 5, 7, 9. </p>
+<p>. </p>
+<p>The end of a silhouette strip is specified as a delimiter when inputting multiple silhouette strips. However, if the end of the last silhouette strip is not specified, further input triangles connected to the silhouette strip may cause duplicate silhouette edges to be rendered. The end of each input silhouette strip must be specified, when alpha blending is used on silhouettes. </p>
+<p>Note that a degenerate center triangle is considered to specify the end of a strip. </p>
+</div><!-- 9.3.8. オープンエッジ --><h2 class="general" id="PageId_55588757">9.3.8. Open Edges </h2>
+<div class="text">
+<p>An open edge has already been explained to be an edge of the center triangle that is not shared with any other triangle. Because it does not share an edge with any other triangle, its indices are specified by using the remaining vertex from the center triangle. You can visualize an open edge as an adjacent triangle that has been folded precisely over the center triangle. </p>
+<p>The indices for the object in <a href="javascript: Guideline.viewPage('../Pages/Page_55588727.html#AutoAnchor_55588755_figure005','','9',1,1,1);">Figure 9-5</a> would be specified as follows, if vertex 0 did not exist. </p>
+<p style="margin-left: 54.0px;">The indices (1, 4, 3) for the silhouette triangle would be specified in the order: 1, 4, 2, 3, <b>4</b>, 6. </p>
+<p style="margin-left: 54.0px;">The silhouette strip indices would be specified in the following order: 1, 4, 2, 3, <b>4</b>, 6, 5, 6, 7. </p>
+<p></p>
+<p>Open edges must be configured differently than silhouette edges. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588727.html#PageId_55588744','','9',1,1,1);">9.3.3. Reserved Uniforms</a>. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588757_figure001"></a>Figure 9-7. Sample Indices for Open Edges </div>
+<p><img src="../Attachments/Attach_55588757/96640079.png" width="150" /></p>
+</div><!-- 9.3.9. シルエットエッジの生成 --><h2 class="general" id="PageId_55588758">9.3.9. Generating Silhouette Edges </h2>
+<div class="text">
+<p>A silhouette edge is rendered by generating a new rectangular polygon on the edge of a front-facing center triangle and a back-facing adjacent triangle in a TWN. Two vertices are added along the normal vectors (<i>n</i>1 and <i>n</i>2) of the two vertices (1 and 2) shared by the center and adjacent triangle to generate a rectangular polygon (from two triangular polygons). </p><!--figure007--><div class="figure"><a name="AutoAnchor_55588758_figure007"></a>Figure 9-8. Rectangular Polygon That Forms a Silhouette Edge </div><!--@keyword:n1 n2--><p><img src="../Attachments/Attach_55588758/55806497.png" width="200" alt="n1 n2 " /></p>
+<p>The coordinates (x', y', z', w') of the vertices to add are calculated by the following equation, where (x, y, z, and w) are the coordinates of a vertex on the center triangle, and (nx, ny, nz) represent a normal vector. </p>
+<p style="margin-left: 54.0px;">x' = x + x_factor * nx * w_scale<br />y' = y + y_factor * ny * w_scale<br />z' = z<br />w' = w </p>
+<p>The reserved uniform for silhouette edge width sets the values applied to <code>x_factor</code>, <code>y_factor</code>, and <code>w_scale</code>. </p>
+</div>
+</div><!-- 9.4. Catmull-Clark サブディビジョンシェーダ --><h1 class="general" id="PageId_55588759">9.4. Catmull-Clark Subdivision Shaders </h1>
+<div class="text">
+<p>The Catmull-Clark subdivision shader uses quadrilateral polygons and their surrounding vertices to split groups of vertices into smooth polygons. <b>Note:</b> The word <i>subdivision</i> always indicates Catmull-Clark subdivision within this section. </p><!-- 9.4.1. サブディビジョンパッチ --><h2 class="general" id="PageId_55588760">9.4.1. Subdivision Patches </h2>
+<div class="text">
+<p>To subdivide polygons, give the shader <strong>a set of polygons comprising only quadrilaterals</strong> (a Catmull-Clark subdivision patch, or <i>subdivision patch</i> for short). A subdivision patch is made up of the target (center) quadrilateral and the group of quadrilaterals that share edges formed by that center quadrilateral's four vertices. </p><!--figure008--><div class="figure"><a name="AutoAnchor_55588760_figure008"></a>Figure 9-9. Sample Catmull-Clark Subdivision Patch </div>
+<p><img src="../Attachments/Attach_55588760/55806501.png" width="200" /></p>
+<p>A subdivision patch <strong>can only be applied to a polygon model that is entirely made up of quadrilaterals</strong>. </p>
+<p>Each vertex in the central quadrilateral usually forms four edges, like vertices 5, 6, and 10. However, a vertex that forms three or five edges like vertex 9 is called an <i>extraordinary point</i>, and its edge count is called its <i>valence</i>. <strong>A subdivision patch can only have one extraordinary point. It must be in the central quad and have a valence from 3 through 12.</strong> </p>
+<p>If a subdivision patch's central quad has an extraordinary point, you must start specifying indices from that point. Any other subdivision patches with central quads that have the same extraordinary point must be entered consecutively. Holes will appear in the mesh in some cases. </p>
+</div><!-- 9.4.2. シェーダファイル --><h2 class="general" id="PageId_55588761">9.4.2. Shader Files </h2>
+<div class="text">
+<p>The shader file to link with the vertex shader is determined by the number of vertex attributes output for fragment processing that are not required by the subdivision shader. </p>
+<p style="margin-left: 54.0px;">Subdivision:  DMP_subdivision<i>N</i>.obj </p>
+<p>Where <i>N</i> is the number of vertex attributes (1 through 6) that are not required by the subdivision shader. </p>
+</div><!-- 9.4.3. 予約ユニフォーム --><h2 class="general" id="PageId_55588762">9.4.3. Reserved Uniform </h2>
+<div class="text">
+<p>Subdivision shaders have the following reserved uniforms. These reserved uniforms must be set by the application because they initially have undefined values. </p>
+<h5 id="Anchor_55588762_細分割レベル">Subdivision Level </h5>
+<p>Use the <code>glUniform1f()</code> function to set the subdivision level (<code>dmp_Subdivision.level</code>), which controls how finely the shader subdivides polygons. Higher levels (larger numbers) indicate finer subdivision. At the smallest value of 0, a single vertex is added to the center of the subdivision patch, and the patch's original vertex coordinates are adjusted. </p>
+<h5 id="Anchor_55588762_クォータニオンの使用">Using Quaternions </h5>
+<p>The subdivision shader generates new output vertices that have interpolated vertex attributes for their attributes that are not vertex coordinates. Because quaternions must be subdivided in a particular way, the shader must be notified when it is given quaternions. </p>
+<p>Use the <code>glUniform1i()</code> function to either enable (<code>GL_TRUE</code>) or disable (<code>GL_FALSE</code>) quaternions (<code>dmp_Subdivision.fragmentLightingEnabled</code>). </p><!--table004--><div class="table"><a name="AutoAnchor_55588762_table004"></a>Table 9-4. Reserved Uniforms for the Catmull-Clark Subdivision Shader </div><!--@tablewidths_5_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Subdivision.level</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the subdivision level. </p>
+        <p>0 (The lowest subdivision level). <br />1 <br />2 (The highest subdivision level). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Subdivision.fragmentLightingEnabled</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to use quaternions required for fragment lighting. </p>
+        <p>Specify <code>GL_TRUE</code> to use quaternions., and <code>GL_FALSE</code> otherwise. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 9.4.4. 頂点シェーダの設定 --><h2 class="general" id="PageId_55588765">9.4.4. Vertex Shader Settings </h2>
+<div class="text">
+<p>The subdivision shader requires one vertex attribute: the vertex coordinates. The vertex shader outputs the vertex coordinates, starting with the smallest output register number. </p>
+<p>Two output vertex attributes must be set: the <code>position</code> attribute of the vertex coordinates and one other attribute. </p>
+<p>If the vertex shader outputs the vertex color in addition to the vertex coordinates required by the subdivision shader, link the <code>DMP_subdivision1.obj</code> shader file and use the following <code>#pragma output_map</code> statements in the vertex shader. </p><!--code006--><div class="code"><a name="AutoAnchor_55588765_code006"></a>Code 9-6. Sample Output Register Settings When the Catmull-Clark Subdivision Shader Is Used (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map ( position , o0 )
+#pragma output_map ( color , o1 ) 
+</pre>
+</div>
+<p>When quaternions are required for fragment lighting, they must be output to the register with the smallest number following the register that outputs the vertex coordinates. </p><!--code007--><div class="code"><a name="AutoAnchor_55588765_code007"></a>Code 9-7. Sample Output Register Settings When the Subdivision Shader Uses Quaternions (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map ( position , o0 )
+#pragma output_map ( quaternion , o1 )
+#pragma output_map ( color , o2 ) 
+</pre>
+</div>
+</div><!-- 9.4.5. 頂点データの入力 --><h2 class="general" id="PageId_55588766">9.4.5. Input Vertex Data </h2>
+<div class="text">
+<p>To use Catmull-Clark subdivision, call the <code>glDrawElements()</code> function, and specify <code>GL_GEOMETRY_PRIMITIVE_DMP</code> for the <code><em>mode</em></code> parameter. You cannot use the <code>glDrawArrays()</code> function. Vertex indices must also be used through the vertex buffer. </p>
+</div><!-- 9.4.6. サブディビジョンパッチのインデックス --><h2 class="general" id="PageId_55588767">9.4.6. Subdivision Patch Indices </h2>
+<div class="text">
+<p>The number of vertices in a subdivision patch depends on the valence (from 3 through 12) of its extraordinary point. A subdivision patch does not have a fixed number of input vertices. </p>
+<p>Enter the size of the subdivision patch first. Specify the size of the subdivision patch as the number of vertices that it includes. To find this number, double the extraordinary point's valence, and add 8. A subdivision patch's size must be in the range from 14 through 32. It is 16 when the patch does not have an extraordinary point. Behavior is undefined for input patch sizes larger than 32. </p>
+<p>Specify a subdivision patch's indices in the following order. </p>
+<ol>
+  <li>The four vertices in the central quad (following the order specified when <code>glFrontFace</code> was called, starting from the extraordinary point, if it exists). </li>
+  <li>The vertices around the central quad (following the order specified when <code>glFrontFace</code> was called). </li>
+</ol>
+<p>Assuming that polygons with a counterclockwise (CCW) winding are front-facing, the indices for the subdivision patch in <a href="javascript: Guideline.viewPage('../Pages/Page_55588727.html#AutoAnchor_55588760_figure008','','9',1,1,1);">Figure 9-8</a> would be specified in the following order. </p>
+<p style="margin-left: 54.0px;">Subdivision Patch Indices:  <strong>18</strong>, 9, 5, 6, 10, 8, 4, 0, 1, 2, 3, 7, 11, 17, 16, 15, 14, 13, 12. </p>
+<p>. The first number, 18, is the size of the subdivision patch. </p>
+<p>It is followed by the subdivision patch for the central quad, with the extraordinary point's vertex 9. In the following figure, when subdivision patch indices are used, </p>
+<p style="margin-left: 54.0px;">the resulting subdivision patch indices would be <b>18</b>, 9, 10, 16, 15, 5, 6, 7, 11, 17, 21, 20, 19, 18, 14, 13, 12, 8, 4. </p>
+<p> </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588767_figure001"></a>Figure 9-10. Sample Subdivision Patch Indices </div>
+<p><img src="../Attachments/Attach_55588767/96640286.png" width="200" /></p>
+</div>
+</div><!-- 9.5. ループサブディビジョンシェーダ --><h1 class="general" id="PageId_55588768">9.5. Loop Subdivision Shader </h1>
+<div class="text">
+<p>The Loop subdivision shader uses triangular polygons and their surrounding vertices to split groups of vertices into smooth polygons. The word <i>subdivision</i> always indicates Loop subdivision within this section. </p><!-- 9.5.1. サブディビジョンパッチ --><h2 class="general" id="PageId_55588769">9.5.1. Subdivision Patches </h2>
+<div class="text">
+<p>To subdivide polygons, give the shader a Loop subdivision patch (referred to later simply as a <i>subdivision patch</i>). A subdivision patch comprises the target (center) triangle and the group of vertices that share edges with that triangle's three vertices. </p><!--figure009--><div class="figure"><a name="AutoAnchor_55588769_figure009"></a>Figure 9-11. Sample Loop Subdivision Patch </div>
+<p><img src="../Attachments/Attach_55588769/55806506.png" width="180" /></p>
+<p>Each vertex in the center triangle forms a number of edges that is called its <i>valence</i>. </p>
+<p>With the vertices 0, 1, 2 in <a href="javascript: Guideline.viewPage('../Pages/Page_55588727.html#AutoAnchor_55588769_figure009','','9',1,1,1);">Figure 9-11</a> set as the center triangle, the valence of vertex 0 is 6, the valence of vertex 1 is 7, and the valence of vertex 2 is 6. <strong>The valence of each patch that accepts a subdivision patch is 3 to 12, and the total of the valences of the three vertices of the center triangle must be 29 or less</strong> . </p>
+<p>You can increase the number of virtual vertices to include a vertex with a valence of 2 (a vertex that only shares an edge with other vertices in the center triangle) in a subdivision patch. </p>
+</div><!-- 9.5.2. シェーダファイル --><h2 class="general" id="PageId_55588770">9.5.2. Shader Files </h2>
+<div class="text">
+<p>The number of output registers configured to send non-valence vertex attributes to the subdivision shader determines which shader file to link with the vertex shader. There must be at least one output register because vertex coordinates are required output. </p>
+<p style="margin-left: 54.0px;">Subdivision: DMP_subdivision<i>N</i>.obj </p>
+<p>Where <i>N</i> is the number of output registers (1 through 4) configured with vertex attributes, other than the valence. </p>
+</div><!-- 9.5.3. 予約ユニフォーム --><h2 class="general" id="PageId_55588771">9.5.3. Reserved Uniform </h2>
+<div class="text">
+<p>The Loop subdivision shader has the same reserved uniforms as the Catmull-Clark subdivision shader. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588727.html#PageId_55588762','','9',1,1,1);">9.4.3. Reserved Uniforms</a>. The reserved uniform for the loop subdivision shader must be set by the application because its initial value is undefined. </p>
+<p>Although new vertices are not added when the subdivision level is 0, the subdivision patch's original vertex coordinates are adjusted. </p>
+</div><!-- 9.5.4. 頂点シェーダの設定 --><h2 class="general" id="PageId_55588772">9.5.4. Vertex Shader Settings </h2>
+<div class="text">
+<p>The subdivision shader requires two attributes: the vertex coordinates and the valence. The vertex shader outputs these attributes, starting at the smallest output register number. The vertex coordinates are first, followed by any other vertex attributes that exist, and finally, followed by the valence. </p>
+<p>Two output vertex attributes must be set: the vertex coordinates using the <code>position</code> attribute, and the valence using the <code>generic</code> attribute. </p>
+<p>If the vertex shader outputs the vertex color in addition to the vertex coordinates required by the subdivision shader, link the <code>DMP_loopSubdivision2.obj</code> shader file (because the vertex coordinates are also included in the number of output registers) and use the following <code>#pragma output_map</code> statements in the vertex shader. </p><!--code008--><div class="code"><a name="AutoAnchor_55588772_code008"></a>Code 9-8. Sample Output Register Settings When the Loop Subdivision Shader Is Used (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map ( position , o0 )
+#pragma output_map ( color , o1 )
+#pragma output_map ( generic, o2 ) 
+</pre>
+</div>
+<p>When quaternions are required for fragment lighting, they must be output to the register with the smallest number following the register that outputs the vertex coordinates. Because the number of non-valence output registers is restricted to 4 or less, multiple attributes must be packed into a single register, when there are five or more vertex attributes other than the valence. Quaternions, however, cannot be packed with other vertex attributes. </p><!--code009--><div class="code"><a name="AutoAnchor_55588772_code009"></a>Code 9-9. Sample Output Register Settings When the Subdivision Shader Uses a Large Number of Vertex Attributes (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map ( position , o0 )
+#pragma output_map ( quaternion , o1 )
+#pragma output_map ( color , o2 )
+#pragma output_map ( texture0 , o3.xy )
+#pragma output_map ( texture1 , o3.zw )
+#pragma output_map ( generic , o4 ) 
+</pre>
+</div>
+</div><!-- 9.5.5. 頂点データの入力 --><h2 class="general" id="PageId_55588773">9.5.5. Input Vertex Data </h2>
+<div class="text">
+<p>To use Loop subdivision, call the <code>glDrawElements()</code> function and, for the <code><em>mode</em></code> parameter, pass <code>GL_GEOMETRY_PRIMITIVE_DMP</code>. You cannot use the <code>glDrawArrays()</code> function. Vertex indices must also be used through the vertex buffer. </p>
+</div><!-- 9.5.6. サブディビジョンパッチのインデックス --><h2 class="general" id="PageId_55588774">9.5.6. Subdivision Patch Indices </h2>
+<div class="text">
+<p>The number of vertices in a subdivision patch depends on the total valence of the center triangle. A subdivision patch does not have a fixed number of input vertices. </p>
+<p>Enter the size of the subdivision patch first. Specify the size of the subdivision patch as three plus the total valence of the vertices that form the center triangle. </p>
+<p>Specify a subdivision patch's indices in the following order. </p>
+<ol>
+  <li>The indices of the three vertices (v0, v1, and v2) that form the center triangle (following the order specified when <code>glFrontFace</code> was called). </li>
+  <li>All vertices that share an edge with v0 (in any order, although, the same order must also be used by any other subdivision patch that includes the same vertex). </li>
+  <li>All vertices that share an edge with v1 (in any order, although, the same order must also be used by any other subdivision patch that includes the same vertex). </li>
+  <li>All vertices that share an edge with v2 (in any order, although, the same order must also be used by any other subdivision patch that includes the same vertex). </li>
+  <li>A fixed value of 12 and the center triangle's three vertices (12, v0, v1, and v2). </li>
+  <li>A vertex (e00) that forms a triangle with v0 and v2 and is not in the center triangle. </li>
+  <li>A vertex (e10) that forms a triangle with v0 and v1 and is not in the center triangle. </li>
+  <li>A vertex (e20) that forms a triangle with v1 and v2 and is not in the center triangle. </li>
+  <li>The vertex that shares an edge with v0 and is <strong>next to e00, in counterclockwise order</strong>. </li>
+  <li>The vertex that shares an edge with v1 and is <strong>next to e10, in counterclockwise order</strong>. </li>
+  <li>The vertex that shares an edge with v2 and is <strong>next to e20, in counterclockwise order</strong>. </li>
+  <li>The vertex that shares an edge with v0 and is <strong>next to e10, in clockwise order</strong>. </li>
+  <li>The vertex that shares an edge with v1 and is <strong>next to e20, in clockwise order</strong>. </li>
+  <li>The vertex that shares an edge with v2 and is <strong>next to e00, in clockwise order</strong>. </li>
+</ol>
+<p>Assuming that polygons with a counterclockwise (CCW) winding are front-facing, the indices for the subdivision patch in <a href="javascript: Guideline.viewPage('../Pages/Page_55588727.html#AutoAnchor_55588769_figure009','','9',1,1,1);">Figure 9-11</a> would be specified in the following order. </p>
+<p style="margin-left: 54.0px;">Subdivision Patch Indices: </p>
+<p style="margin-left: 84.0px;"><strong>22</strong>, 0, 1, 2, 1, 2, 12, 3, 4, 5,  2, 0, 5, 6, 7, 8, 9,  0, 1, 9, 10, 11, 12, <br /><strong>12</strong>, 0, 1, 2, 12, 5, 9, 3, 6, 10, 4, 11, 8. </p>
+<p>. The number 22 on the first line is the size of the subdivision patch. The number 12 on the second line is a fixed value. </p>
+<p>When another subdivision patch uses v0 in its center triangle, the vertices that share an edge with it must be specified in the same order: (1, 2, 12, 3, 4, 5). The same applies to v1 and v2. </p>
+<p>Although some vertices will be specified more than once when specifying a subdivision patch, they are read from the cache after vertex processing, and do not actually impose a performance penalty. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588774_figure001"></a>Figure 9-12. Sample Subdivision Patch Indices </div>
+<p><img src="../Attachments/Attach_55588774/96641021.png" width="180" /></p>
+</div>
+</div><!-- 9.6. パーティクルシステムシェーダ --><h1 class="general" id="PageId_55588775">9.6. Particle System Shaders </h1>
+<div class="text">
+<p>Particle system shaders are used by particle systems that render a large number of point sprites (particles) along a Bézier curve. </p>
+<p>Particles are rendered along a Bézier curve that is defined by four control points input to the shader. Each control point is randomly placed within its own bounding box, changing the Bézier curve. </p>
+<p>A particle's color, size, angle of texture coordinate rotation, and other attributes are interpolated based upon its position on the Bézier curve. </p><!-- 9.6.1. シェーダファイル --><h2 class="general" id="PageId_55588776">9.6.1. Shader Files </h2>
+<div class="text">
+<p>Link the vertex shader to the correct particle system shader file, based on the features that you want to support. </p>
+<p style="margin-left: 54.0px;">Particle system shader:  DMP_particleSystem_<i>X</i>_<i>X</i>_<i>X</i>_<i>X</i>.obj </p>
+<p>Where each <i>X</i> represents a value of <code>0</code> or <code>1</code> that controls a particle system feature. These features are, in order, particle time clamping, texture coordinate rotation, the use of RGBA components or the alpha component alone, and output of texture coordinate 2. A feature is not necessarily disabled by a value of 0, nor enabled by a value of 1. Refer to the following table to determine which shader file to link. </p><!--table005--><div class="table"><a name="AutoAnchor_55588776_table005"></a>Table 9-5. Shader Filenames and the Particle System Features They Support </div><!--@tablewidths_1_1.2_1.2_1.2_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Filename </p>
+      </th>
+      <th>
+        <p>Time Clamping </p>
+      </th>
+      <th>
+        <p>Texture Coordinate Rotation </p>
+      </th>
+      <th>
+        <p>RGBA Colors </p>
+      </th>
+      <th>
+        <p>Texture coordinate 2 </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>*_0_0_0_0.obj </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>(Alpha only) </p>
+      </td>
+      <td>
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_0_0_0_1.obj </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>(Alpha only) </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_0_0_1_0.obj </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_0_0_1_1.obj </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_0_1_0_0.obj </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>(Alpha only) </p>
+      </td>
+      <td>
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_0_1_0_1.obj </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>(Alpha only) </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_0_1_1_0.obj </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_0_1_1_1.obj </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_1_0_0_0.obj </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>(Alpha only) </p>
+      </td>
+      <td>
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_1_0_0_1.obj </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>(Alpha only) </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_1_0_1_0.obj </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_1_0_1_1.obj </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_1_1_0_0.obj </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>(Alpha only) </p>
+      </td>
+      <td>
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_1_1_0_1.obj </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>(Alpha only) </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_1_1_1_0.obj </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>*_1_1_1_1.obj </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>None </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+      <td>
+        <p>Yes </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">Each asterisk (*) in the table stands for <code>DMP_particleSystem</code>. </p>
+</div><!-- 9.6.2. 予約ユニフォーム --><h2 class="general" id="PageId_55588777">9.6.2. Reserved Uniform </h2>
+<div class="text">
+<p>Particle system shaders have the following reserved uniforms. These reserved uniforms must be set by the application because they initially have undefined values. </p>
+<h5 id="Anchor_55588777_カラー">Color </h5>
+<p>Use the <code>glUniformMatrix4fv()</code> function to set the particle color (<code>dmp_PartSys.color</code>). A 4x4 matrix represents the particle color of the first, second, third, and fourth control point, using an RGBA value in each of the corresponding rows. This setting is valid only for a shader file that uses RGBA colors (<code>DMP_particleSystem_X_X_1_X.obj</code>). </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588777/55806509.png" width="200" /></p>
+<p>Performance is worse when RGBA colors are used than when alpha components alone are used. If you are not using color components, we recommend that you link to a shader file that uses alpha components alone (<code>DMP_particleSystem_X_X_0_X.obj</code>). </p>
+<h5 id="Anchor_55588777_アスペクト">Aspect </h5>
+<p>Use the <code>glUniformMatrix4fv()</code> function to set the particle aspect (<code>dmp_PartSys.aspect</code>) with a 4x4 matrix. Each row corresponds to a control point (from 1 through 4) and configures the particle size, texture coordinate rotation, texture coordinate scaling, and alpha component. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588777/55806511.png" width="300" /></p>
+<h5 id="Anchor_55588777_サイズ">Size </h5>
+<p>Set the particle size (the first aspect column) to a value of 1.0 or greater. </p>
+<p>Use the <code>glUniform2fv()</code> function to set the minimum and maximum particle size (<code>dmp_PartSys.pointSize</code>). Use the <code>glUniform2fv()</code> function to set the reciprocal of the viewport's width and height (<code>dmp_PartSys.viewport</code>) because particle rendering does not account for the screen size. If distance attenuation is being applied to the particle size, call the <code>glUniform3fv()</code> function to set the distance attenuation factor (<code>dmp_PartSys.distanceAttenuation</code>), and specify the attenuation coefficients  that calculate the attenuated size, as shown in the following equation. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588777/55806514.png" width="300" /></p>
+<p style="margin-left: 54.0px;"><i>derived_size</i> is the size with distance attenuation applied, <i>size</i> is the original size, and <i>d</i> is the distance from the viewpoint. </p>
+<h5 id="Anchor_55588777_テクスチャ座標">Texture Coordinates </h5>
+<p>You can set the rotation (the second aspect column) and scaling (the third aspect column) of texture coordinates at each control point. </p>
+<p>The particle system outputs two texture coordinates: 0 and 2. Both texture coordinates support rotations, but only texture coordinate 2 supports scaling. The linked shader file enables or disables these settings. </p>
+<ul>
+  <li>Output texture coordinate 2 (<code>DMP_particleSystem_X_X_X_1.obj</code>, do not output (<code>DMP_particleSystem_X_X_X_0.obj</code>) </li>
+  <li>Rotate and scale the texture coordinate (<code>DMP_particleSystem_X_0_X_X.obj</code>), neither rotate nor scale (<code>DMP_particleSystem_X_1_X_X.obj</code>) </li>
+</ul>
+<p>Rotations are specified in radians. Clockwise rotations are specified by positive values. </p>
+<p>Texture coordinate 0 is output with the particle's lower-left, lower-right, upper-left, and upper-right corners at (0,0), (1,0), (0,1), and (1,1) respectively. Texture coordinate 2 is output with the particle's lower-left, lower-right, upper-left, and upper-right corners at (-1,-1), (1,-1), (-1,1), and (1,1) respectively. </p>
+<p>Given a rotation of A and a scaling value of R, texture coordinate 0 is calculated as follows. </p>
+<p style="margin-left: 54.0px;">Lower-left = ( 0.5&times;(1.0 + (-cosA + sinA)), 0.5&times;(1.0 + (-cosA - sinA)) )<br />Lower-right = ( 0.5&times;(1.0 + (cosA + sinA)), 0.5&times;(1.0 + (-cosA + sinA)) )<br />Upper-left = ( 0.5&times;(1.0 + (-cosA - sinA)), 0.5&times;(1.0 + (cosA - sinA)) )<br />Upper-right = ( 0.5&times;(1.0 + (cosA - sinA)), 0.5&times;(1.0 + (cosA + sinA)) ). </p>
+<p>Texture coordinate 2 is calculated as follows. </p>
+<p style="margin-left: 54.0px;">Lower-left = ( R&times;(-cosA + sinA), R&times;(-cosA - sinA) )<br />Lower-right = ( R&times;(cosA + sinA), R&times;(-cosA + sinA) )<br />Upper-left = ( R&times;(-cosA - sinA), R&times;(cosA - sinA) )<br />Upper-right = ( R&times;(cosA - sinA), R&times;(cosA + sinA) ). </p>
+<p>. </p>
+<h5 id="Anchor_55588777_アルファ成分">Alpha Component </h5>
+<p>Set the particle's alpha component (the fourth aspect column) as a value between 0.0 and 1.0. This setting is used with the linked shader files that only use the alpha component (<code>DMP_particleSystem_X_X_0_X.obj</code>). </p>
+<h5 id="Anchor_55588777_発生数">Emission Count </h5>
+<p>Use the <code>glUniform1fv()</code> function to set the maximum particle emission count (<code>dmp_PartSys.countMax</code>). Set this value to one less than the actual number of particles you want to emit. You must set a value of <code>0.0</code> or greater. However, because the shader program implementation limits the maximum number of emitted particles to 255, no more than 255 particles will be emitted, even when this reserved uniform is set to a value greater than 256. </p>
+<h5 id="Anchor_55588777_実行時間と速度">Execution Time and Speed </h5>
+<p>A particle system has a concept of time. Use the <code>glUniform1fv()</code> function to set the particle system time (<code>dmp_PartSys.time</code>) to the current time. This current time is randomly converted into each particle's execution time, during which the particle travels from the first control point to the fourth control point. A particle is emitted at the first control point when its execution time is 0.0, and reaches the fourth control point when its execution time is 1.0. </p>
+<p>If you link to a shader file that clamps the execution time (<code>DMP_particleSystem_0_X_X_X.obj</code>), particles with an execution time of 1.0 or greater cease to be rendered. Consequently, particles will cease to be emitted at some point, if the application simply lets time pass without resetting the execution time. </p>
+<p>If you link to a shader file that does not clamp the execution time (<code>DMP_particleSystem_1_X_X_X.obj</code>), the execution time loops between 0.0 and 1.0. In other words, particles that reach the fourth control point are re-emitted from the first control point. </p>
+<p>Use the <code>glUniform1fv()</code> function to set the particle speed (<code>dmp_PartSys.speed</code>). </p>
+<h5 id="Anchor_55588777_ランダム値">Random Values </h5>
+<p>The position of control points within their bounding boxes and the execution time of particles are determined using a function that generates pseudorandom numbers. The application can specify a random seed and coefficient to use in this random function. </p>
+<p>The implementation of the random function is similar to the following algorithm for a pseudorandom number generator. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588777/55806516.png" width="200" /></p>
+<p>Use the <code>glUniform4fv()</code> function to set the random seed (<code>dmp_PartSys.randSeed</code>) with an array of values (the x, y, and z components of the Bézier curve and the particle execution time, in that order) corresponding to X<sub>0</sub> in Equation 9-8. </p>
+<p>For the random function's coefficients (<code>dmp_PartSys.randomCore</code>), use the <code>glUniform4fv()</code> function to specify the values a, b, m, and 1/m in Equation 9-8. </p><!--table006--><div class="table"><a name="AutoAnchor_55588777_table006"></a>Table 9-6. Reserved Uniforms for Particle System Shaders </div><!--@tablewidths_4_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Value to Set </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.color</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>mat4</code></p>
+      </td>
+      <td>
+        <p>The color at each control point. </p>
+        <p>(R, G, B, A) * 4vec </p>
+        <p>Each component has a value in the range from 0.0 through 1.0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.aspect</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>mat4</code></p>
+      </td>
+      <td>
+        <p>The aspect of each control point. </p>
+        <p>(particle_size, rotation_angle, scale, alpha) * 4vec </p>
+        <p><i>particle_size</i> is <code>1.0</code> or greater and <i>alpha</i> is in the range from <code>0.0</code> through <code>1.0</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.time</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>The current particle system time. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.speed</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>The speed of particle movement. </p>
+        <p>0.0 or more </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.countMax</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>A number that is one less than the maximum number of particles to emit. </p>
+        <p>0.0 or more </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.randSeed</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>The random seed for each of the random functions. </p>
+        <p>(Multiplicand with the Bézier curve's x component, multiplicand with the Bézier curve's y component, multiplicand with the Bézier curve's z component, multiplicand with the particle execution time). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.randomCore</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>The random function's coefficients. </p>
+        <p>(a, b, m, 1/m) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.distanceAttenuation</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec3</code></p>
+      </td>
+      <td>
+        <p>The distance attenuation factor. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.viewport</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec2</code></p>
+      </td>
+      <td>
+        <p>The viewport using the following equation. </p>
+        <p>(1 / viewport.width, 1 / viewport.height) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_PartSys.pointSize</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec2</code></p>
+      </td>
+      <td>
+        <p>The minimum and maximum particle size. </p>
+        <p>Each has a value of <code>0.0</code> or greater. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 9.6.3. 頂点シェーダの設定 --><h2 class="general" id="PageId_55588786">9.6.3. Vertex Shader Settings </h2>
+<div class="text">
+<p>A particle system shader requires a 4×4 matrix that contains the following values converted into clip coordinates: a single control point's vertex coordinates and the radius for the x, y, and z components of its bounding box (centered on said vertex coordinates). Starting at the smallest output register number, the vertex shader outputs the vertex coordinates followed by the first, second, third, and fourth rows of the conversion matrix, in that order. </p>
+<p>Two output vertex attributes must be set: the vertex coordinates using the <code>position</code> attribute and the converted matrix using the <code>generic</code> attribute. </p><!--code010--><div class="code"><a name="AutoAnchor_55588786_code010"></a>Code 9-10. Sample Output Register Settings When a Particle System Shader Is Used (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map ( position , o0 )
+#pragma output_map ( generic , o1 )
+#pragma output_map ( generic , o2 )
+#pragma output_map ( generic , o3 )
+#pragma output_map ( generic , o4 ) 
+</pre>
+</div>
+<p>The following equation shows the conversion into clip coordinates. The radii for the bounding box's x, y, and z components are: <i>Rx</i>, <i>Ry</i>, and <i>Rz</i> respectively. The projection matrix is <i>Mproj</i> and the modelview matrix is <i>Mmodelview</i>. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588786/55806520.png" width="500" /></p>
+<p>This is shown by the following shader assembly code. <code>aBoundingBox</code> is a vector with the x, y, and z components of the radius input by the application, and <code>vBoundingBox1</code> through <code>vBoundingBox4</code> represent the matrix output to the particle system shader. The bounding box's radius is input as attributes in this sample code, but because the particle system shader requires data for only four vertices, you can use an implementation that sets all of this along with the vertex coordinates in uniforms. </p><!--code011--><div class="code"><a name="AutoAnchor_55588786_code011"></a>Code 9-11. Bounding Box Radius and Clip Coordinate Conversion (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">mov     TEMP_BOX[0],    CONST_0
+mov     TEMP_BOX[1],    CONST_0
+mov     TEMP_BOX[2],    CONST_0
+mov     TEMP_BOX[3],    CONST_0
+mov     TEMP_BOX[0].x,  aBoundingBox.x
+mov     TEMP_BOX[1].y,  aBoundingBox.y
+mov     TEMP_BOX[2].z,  aBoundingBox.z
+m4x4    TEMP_MAT,       MATRIX_Project, MATRIX_ModelView
+m4x4    TEMP_MAT,       TEMP_MAT,       TEMP_BOX
+mov     vBoundingBox1,  TEMP_MAT[0]
+mov     vBoundingBox2,  TEMP_MAT[1]
+mov     vBoundingBox3,  TEMP_MAT[2]
+mov     vBoundingBox4,  TEMP_MAT[3] 
+</pre>
+</div>
+</div><!-- 9.6.4. 頂点データの入力 --><h2 class="general" id="PageId_55588787">9.6.4. Input Vertex Data </h2>
+<div class="text">
+<p>Calls from the <code>glDrawArrays()</code> function are not supported. When using a particle system shader, call the <code>glDrawElements()</code> function, and specify <code>GL_GEOMETRY_PRIMITIVE_DMP</code> for the <code><em>mode</em></code> parameter. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

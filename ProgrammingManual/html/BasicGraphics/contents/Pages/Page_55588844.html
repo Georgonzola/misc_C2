@@ -1,0 +1,2197 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>12. Reserved Fragment Shaders </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 12. 予約フラグメントシェーダ --><div class="pagetitle" id="PageId_55588844">12. Reserved Fragment Shaders </div>
+<div class="text">
+<p>A reserved fragment shader can process lighting and other effects for fragments output from the previous shader. </p>
+<p>As described in <a href="javascript: Guideline.viewPage('../Pages/Page_55588669.html','','5',1,1,1);">5. Shader Programs</a>, the reserved fragment shader does not need to be loaded from a binary. To use it, attach it to the same program object as the vertex shader and geometry shader, using the special name <code>GL_DMP_FRAGMENT_SHADER_DMP</code>. The reserved fragment shader is a collection of fragment processing features. These features include the following. </p>
+<ul>
+  <li>Fragment lighting </li>
+  <li>Shadows </li>
+  <li>Fog </li>
+  <li>Gas </li>
+  <li>Miscellaneous (alpha test, w buffer) </li>
+</ul>
+<p>There are reserved uniforms for each fragment process. These reserved uniforms have default values and must be set, as necessary, by the application. </p><!-- 12.1. フラグメントオペレーションモード --><h1 class="general" id="PageId_55588845">12.1. Fragment Operation Mode </h1>
+<div class="text">
+<p>Reserved fragment processing replaces the standard OpenGL fragment pipeline (from the alpha test onward) with independent processing that can handle the special rendering passes required by shadows and gas. To switch this fragment operation mode, set the reserved uniform (<code>dmp_FragOperation.mode)</code> to the desired mode using the <code>glUniform1i()</code> function. </p><!--table001--><div class="table"><a name="AutoAnchor_55588845_table001"></a>Table 12-1. Fragment Operation Modes </div><!--@tablewidths_1_1.4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Fragment Operation Mode </p>
+      </th>
+      <th>
+        <p>Pipeline </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FRAGOP_MODE_GL_DMP</code> (default) </p>
+      </td>
+      <td>
+        <p>Standard OpenGL fragment pipeline (standard mode). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FRAGOP_MODE_SHADOW_DMP</code></p>
+      </td>
+      <td>
+        <p>Fragment pipeline for the shadow accumulation pass (shadow mode). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FRAGOP_MODE_GAS_ACC_DMP</code></p>
+      </td>
+      <td>
+        <p>Fragment pipeline for rendering density information (gas mode). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 12.2. フラグメントライティング --><h1 class="general" id="PageId_55588846">12.2. Fragment Lighting </h1>
+<div class="text">
+<p>The 3DS system uses fragment lighting, which calculates the primary and secondary colors for each fragment, rather than for each vertex. It also has the following features: bump mapping, which references a texture to perturb normal vectors; shadows, which involve the creation of shadow textures and color calculations; and attenuation, which is calculated from the distance to a spotlight or another light. </p>
+<p>The primary and secondary colors are determined by first combining multiple functions that output lookup table values based on the dot product of two vectors, and then using bitwise AND/OR operations to combine those output values. With 3DS, although you cannot fully customize the method that combines the lookup tables and vectors for the dot products, you can select different configurations from preset settings. </p>
+<p>Nintendo expects the CTR system to use eye coordinates for several vectors, because lighting equations are considered to be in eye coordinates. Although eye coordinates are not necessarily required, all the vectors that are used must be in the same coordinate system. </p>
+<p>To use fragment lighting, you must set <code>dmp_FragmentLighting.enabled</code> to <code>GL_TRUE</code> with the <code>glUniform1i()</code> function and enable at least one light. In the vertex shader, the normal vector, view vector, and tangent vector (when required for lighting) must be converted into a quaternion and output as a single vertex attribute. </p><!--table002--><div class="table"><a name="AutoAnchor_55588846_table002"></a>Table 12-2. Enabling and Disabling Fragment Lighting </div><!--@tablewidths_4_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragmentLighting.enabled</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p><code>GL_TRUE</code>: Enable lighting. </p>
+        <p><code>GL_FALSE</code>: Disable lighting (default). </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 12.2.1. クォータニオン変換 --><h2 class="general" id="PageId_55588847">12.2.1. Quaternion Conversion </h2>
+<div class="text">
+<p>Lighting calculations require all vectors to use the same coordinate system. In other words, bump mapping (described later) must convert the perturbation normals referenced in a texture from surface-local coordinates (with the vertex at the origin and the normal vector along the positive z-axis) into eye coordinates. </p>
+<p>The following 3×3 rotation matrix converts surface-local coordinates into eye coordinates. It comprises a normal, tangent, and binormal vector, and can be converted into a quaternion (Qx, Qy, Qz, Qw). </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588847/55807077.png" width="200" /></p>
+<p style="margin-left: 54.0px;">(E represents the eye coordinates, T is the tangent, N is the normal, B is the binormal, and S represents the surface-local coordinates.) </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588847/55807080.png" width="200" /></p>
+<p>Fragment lighting is implemented to generate a quaternion for each fragment from a quaternion for each vertex, rather than generate a vector for each fragment from the normal, tangent, and binormal (which can be calculated from the normal and tangent) vectors input for each vertex. The quaternion is converted into the original rotation matrix during fragment light processing. To use fragment lighting, you must convert each vector into a valid quaternion in the vertex shader. </p>
+<h5 id="Anchor_55588847_法線のみのクォータ二オン生成について">Generating Normal-Only Quaternions </h5>
+<p>The CTR-SDK sample demos include a vertex shader (<code>l_position_view_quaternion</code>) that generates quaternions using only the vertex normal information. To generate a quaternion that transforms normals in surface-local coordinates to normals in perspective coordinates, the vertex shader uses the half angle vector between the unit normal vector (0, 0, 1) and a normal vector that has been transformed to perspective coordinates (Nx, Ny, Nz) as the axis of rotation, and derives a quaternion that performs 180° rotations. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588847_figure001"></a>Figure 12-1. The Rotation Axis and Angle of a Quaternion </div><!--@keyword:&theta; 回転軸(&alpha;, &beta;, &gamma;) 単位法線ベクトル(0, 0, 1) 視点座標系での法線(Nx, Ny, Nz)--><p><img src="../Attachments/Attach_55588847/55807082.png" width="250" alt="&theta; Axis of rotation (&alpha;, &beta;, &gamma;) Unit normal vector (0, 0, 1) Perspective coordinate system normal (Nx, Ny, Nz) " /></p>
+<p>For an axis of rotation (&alpha;, &beta;, &gamma;) and an angle of rotation &theta;, the derived quaternion Q would be computed as follows. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588847/55807085.png" width="250" /></p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>In the vertex shader, the real component of the quaternion is set to the w component. </p>
+  </div>
+</div>
+<p>For a &theta; value of 180°, this becomes: </p>
+<p style="margin-left: 54.0px;">Q = ( 0; &alpha;, &beta;, &gamma; ) </p>
+<p>Taking the half-angle vector as the axis of rotation, this becomes: </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588847/55807087.png" width="600" /></p>
+<p></p>
+<p>The orientation of the half-angle vector is undefined only when (Nx, Ny, Nz) is (0, 0, &ndash;1). In this case, assume that (&alpha;, &beta;, &gamma;) = (1, 0, 0). </p>
+</div><!-- 12.2.2. ライティングの概要 --><h2 class="general" id="PageId_55588849">12.2.2. Lighting Overview </h2>
+<div class="text">
+<p>3DS fragment lighting always calculates the primary and secondary colors. </p>
+<p>The primary color is calculated first by accumulating each light's effect (with shadows, spotlight attenuation, and distance attenuation applied) on a fragment's ambient and diffuse light. The fragment's emissive light and the effect of the scene's ambient light is then added to this accumulated value. This becomes the fragment's base color. </p>
+<p>The secondary color is calculated by accumulating each light's effect on a fragment's second specular light with shadows, spotlight attenuation, and distance attenuation applied. This color is mainly used for fragment highlights. </p>
+<p>Like OpenGL, an object's color is determined from its ambient, diffuse, emissive, and specular light. Unlike OpenGL, however, lighting uses per-fragment calculations and second specular light, making it possible to calculate the specular light in a variety of ways. The second specular light in particular can be used to represent materials with colors that change depending on the angle. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55588849_figure002"></a>Figure 12-2. Fragment Lighting </div><!--@keyword:環境光（Ambient） マテリアルの設定 放射光（Emission） 拡散光（Diffuse） 環境光（Ambient）への影響 ライトの設定 拡散光（Diffuse）への影響 鏡面光（Specular） ライトの方向または位置ベクトル 鏡面光（Specular）への影響 環境光（Ambient） シーンの設定 法線ベクトル--><p><img src="../Attachments/Attach_55588849/55807089.png" width="400" alt="Ambient Light Material Settings Emissive Light Diffuse Light Effect on the Ambient Light Light Settings Effect on the Diffuse Light Specular Light Light Direction or Position Vector Effect on the Specular Light Ambient Light Scene Settings Normal Vector " /></p>
+</div><!-- 12.2.3. シーン設定 --><h2 class="general" id="PageId_55588850">12.2.3. Scene Settings </h2>
+<div class="text">
+<p>Fragment lighting can handle scene sizes from -2<sup>16</sup> through 2<sup>15</sup>. Do not allow the distance between the viewpoint and any fragment or light in the scene to be greater than or equal to 2<sup>16</sup>. </p>
+<p>The scene affects fragments through its ambient light (the global ambient light). To specify the scene's global ambient light, set the reserved uniform <code>dmp_FragmentLighting.ambient</code> to an RGBA color using the <code>glUniform4fv()</code> function. </p><!--table003--><div class="table"><a name="AutoAnchor_55588850_table003"></a>Table 12-3. Reserved Uniforms for Scene Settings </div><!--@tablewidths_4_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragmentLighting.ambient</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies the scene's global ambient light (R, G, B, A). </p>
+        <p>Each component has a value between 0.0 and 1.0. </p>
+        <p>This is (0.2, 0.2, 0.2, 1.0) by default. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 12.2.4. マテリアル設定 --><h2 class="general" id="PageId_55588851">12.2.4. Material Settings </h2>
+<div class="text">
+<p>Material settings can be described simply as settings that use color information, such as the ambient and specular light, to represent a fragment's materials and texture. Specify material-related settings in the reserved uniforms <code>dmp_FragmentMaterial.*</code>. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588844.html#PageId_55588854','','12',1,1,1);">12.2.7. Equations for the Primary Color</a> and <a href="javascript: Guideline.viewPage('../Pages/Page_55588844.html#PageId_55588855','','12',1,1,1);">12.2.8. Equations for the Secondary Color</a> describe how the settings are used in lighting calculations. </p><!--table004--><div class="table"><a name="AutoAnchor_55588851_table004"></a>Table 12-4. Reserved Uniforms for Material Settings </div><!--@tablewidths_4_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragmentMaterial.ambient</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies the ambient light (R, G, B, A). Each component has a value between 0.0 and 1.0. </p>
+        <p>This is (0.2, 0.2, 0.2, 1.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragmentMaterial.diffuse</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies the ambient light (R, G, B, A). Each component has a value between 0.0 and 1.0. </p>
+        <p>This is (0.8, 0.8, 0.8, 1.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragmentMaterial.emission</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies the ambient light (R, G, B, A). Each component has a value between 0.0 and 1.0. </p>
+        <p>This is (0.0, 0.0, 0.0, 1.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragmentMaterial.specular0</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies specular light 0 (R, G, B, A). Each component has a value between 0.0 and 1.0. </p>
+        <p>This is (0.0, 0.0, 0.0, 1.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragmentMaterial.specular1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies specular light 1 (R, G, B, A). Each component has a value between 0.0 and 1.0. </p>
+        <p>This is (0.0, 0.0, 0.0, 1.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragmentMaterial.samplerXX</code></p>
+        <p><code>(XX=DO,D1,RR,RG,RB,FR)</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table numbers to use for lighting calculations. </p>
+        <p>Each factor is a number between 0 and 31. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 12.2.5. ライト設定 --><h2 class="general" id="PageId_55588852">12.2.5. Light Settings </h2>
+<div class="text">
+<p>There are two types of light settings. One configures the effect of light on a material and the other configures the light itself. Fragment lighting can handle eight lights. Specify light-related settings in the reserved uniforms (<code>dmp_FragmentLightSource[<em>i</em>].*</code>, where <code><em>i</em></code> is the light number between 0 and 7). </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588844.html#PageId_55588854','','12',1,1,1);">12.2.7. Equations for the Primary Color</a> and <a href="javascript: Guideline.viewPage('../Pages/Page_55588844.html#PageId_55588855','','12',1,1,1);">12.2.8. Equations for the Secondary Color</a> describe how the settings are used in lighting calculations. </p><!--table005--><div class="table"><a name="AutoAnchor_55588852_table005"></a>Table 12-5. Reserved Uniforms for Light Settings </div><!--@tablewidths_4_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.enabled</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Enables or disables a light. </p>
+        <p><code>GL_TRUE</code>: Enable light. <br /><code>GL_FALSE</code>: Disable light (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.ambient</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies an ambient light (R, G, B, A). Each component has a value between 0.0 and 1.0. </p>
+        <p>This is (0.0, 0.0, 0.0, 0.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.diffuse</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies a diffuse light (R, G, B, A). Each component has a value between 0.0 and 1.0. </p>
+        <p>By default, only light number 0 is (1.0, 1.0, 1.0, 1.0).<br />All of the others are (0.0, 0.0, 0.0, 0.0). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.specular0</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies specular light 0 (R, G, B, A). Each component has a value between 0.0 and 1.0. </p>
+        <p>By default, only light number 0 is (1.0, 1.0, 1.0, 1.0).<br />All of the others are (0.0, 0.0, 0.0, 0.0). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.specular1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies specular light 1 (R, G, B, A). Each component has a value between 0.0 and 1.0. </p>
+        <p>This is (0.0, 0.0, 0.0, 0.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.position</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies the position of a light source (x, y, z, w). </p>
+        <p>The vector does not need to be normalized. The w component is used to distinguish between directional (0.0) and positional light sources. </p>
+        <p>This is (0.0, 0.0, 1.0, 0.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.spotDirection</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec3</code></p>
+      </td>
+      <td>
+        <p>Specifies a spotlight direction (x, y, z). </p>
+        <p>The vector does not need to be normalized. </p>
+        <p>(0.0, 0.0, &ndash;1.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.shadowed</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether a light is affected by shadows. </p>
+        <p><code>GL_TRUE</code>: Affected by shadows. <br /><code>GL_FALSE</code>: Not affected by shadows (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.geomFactor0</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to use geometry factor 0 in lighting calculations. </p>
+        <p><code>GL_TRUE</code>: Use geometry factor 0. <br /><code>GL_FALSE</code>: Do not use geometry factor 0 (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.geomFactor1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to use geometry factor 1 in lighting calculations. </p>
+        <p><code>GL_TRUE</code>: Use geometry factor 1. <br /><code>GL_FALSE</code>: Do not use geometry factor 1 (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.twoSideDiffuse</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to use two-sided lighting. </p>
+        <p><code>GL_TRUE</code>: Use two-sided lighting. <br /><code>GL_FALSE</code>: Do not use two-sided lighting (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.spotEnabled</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to attenuate a spotlight based on its light distribution. </p>
+        <p><code>GL_TRUE</code>: Apply spotlight attenuation. <br /><code>GL_FALSE</code>: Do not apply spotlight attenuation (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.distanceAttenuationEnabled</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to attenuate a light over distance. </p>
+        <p><code>GL_TRUE</code>: Apply distance attenuation. <br /><code>GL_FALSE</code>: Do not apply distance attenuation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.distanceAttenuationBias</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the distance attenuation bias. </p>
+        <p>0.0 by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.distanceAttenuationScale</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the distance attenuation scale. </p>
+        <p>1.0 by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.samplerXX</code></p>
+        <p><code>(XX=SP,DA)</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table number to use for calculating spotlight attenuation and distance attenuation. </p>
+        <p>Each factor is a number between 0 and 31. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">The table uses asterisks (<code>*</code>) to indicate <code>dmp_FragmentLightSource[<em>i</em>]</code>. Where <i>i</i> is a light number between 0 and 7. </p>
+</div><!-- 12.2.6. ライティング環境 --><h2 class="general" id="PageId_55588853">12.2.6. Lighting Environment </h2>
+<div class="text">
+<p>The reserved uniforms <code>dmp_LightEnv.*</code> configure settings related to general lighting, including shadow texture selection, bump map settings, and lookup table input. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588844.html#PageId_55588854','','12',1,1,1);">12.2.7. Equations for the Primary Color</a> and <a href="javascript: Guideline.viewPage('../Pages/Page_55588844.html#PageId_55588855','','12',1,1,1);">12.2.8. Equations for the Secondary Color</a> describe how the settings are used in lighting calculations. </p><!--table006--><div class="table"><a name="AutoAnchor_55588853_table006"></a>Table 12-6. Reserved Uniforms for the Lighting Environment </div><!--@tablewidths_4_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.absLutInputXX</code></p>
+        <p><code>(XX=D0,D1,RR,RG,RB,FR,SP)</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to convert lookup table input for each factor into absolute values. </p>
+        <p><code>GL_TRUE</code>: Convert to absolute values. <br /><code>GL_FALSE</code>: Do not convert to absolute values (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.lutInputXX</code></p>
+        <p><code>(XX=D0,D1,RR,RG,RB,FR,SP)</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the cosine of the angle between two vectors to use as lookup table input for each factor. </p>
+        <p><code>GL_LIGHT_ENV_NH_DMP</code>: The normal and half vectors (default).<br /><code>GL_LIGHT_ENV_VH_DMP</code>: The view and half vectors.<br /><code>GL_LIGHT_ENV_NV_DMP</code>: The normal and view vectors.<br /><code>GL_LIGHT_ENV_LN_DMP</code>: The light and normal vectors.<br /><code>GL_LIGHT_ENV_SP_DMP</code>: The light and spotlight vectors.<br class="atl-forced-newline" /><code>GL_LIGHT_ENV_CP_DMP</code>: The tangent vector and the projection of the half vector onto the tangent plane. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.lutScaleXX</code></p>
+        <p><code>(XX=D0,D1,RR,RG,RB,FR,SP)</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the scale to apply to each factor's lookup table output. After applying a scale value to the value output by the lookup table, clamping is performed within a range from <code>-2.0</code> through <code>2.0</code>. </p>
+        <p>0.25<br class="atl-forced-newline" />0.5<br />1.0 (default)<br />2.0<br class="atl-forced-newline" />4.0<br class="atl-forced-newline" />8.0 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.shadowSelector</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the texture unit to use for shadows. </p>
+        <p><code>GL_TEXTURE0</code> (default)<br class="atl-forced-newline" /><code>GL_TEXTURE1</code><br class="atl-forced-newline" /><code>GL_TEXTURE2</code><br class="atl-forced-newline" /><code>GL_TEXTURE3</code> </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.bumpSelector</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the texture unit to use for bump maps. </p>
+        <p><code>GL_TEXTURE0</code> (default)<br class="atl-forced-newline" /><code>GL_TEXTURE1</code><br class="atl-forced-newline" /><code>GL_TEXTURE2</code><br /><code>GL_TEXTURE3</code> </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.bumpMode</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the perturbation mode for normal and tangent vectors. </p>
+        <p><code>GL_LIGHT_ENV_BUMP_NOT_USED_DMP</code>: No bump mapping (default).<br class="atl-forced-newline" /><code>GL_LIGHT_ENV_BUMP_AS_BUMP_DMP</code>: Perturb normal vectors.<br class="atl-forced-newline" /><code>GL_LIGHT_ENV_BUMP_AS_TANG_DMP</code>: Perturb tangent vectors. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.bumpRenorm</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to regenerate the third component of the normal vector. </p>
+        <p><code>GL_TRUE</code>: Regenerate. <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not regenerate (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.config</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the configuration for each factor. </p>
+        <p><code>GL_LIGHT_ENV_LAYER_CONFIG0_DMP</code> (default)<br class="atl-forced-newline" /><code>GL_LIGHT_ENV_LAYER_CONFIG1_DMP</code><br class="atl-forced-newline" /><code>GL_LIGHT_ENV_LAYER_CONFIG2_DMP</code><br class="atl-forced-newline" /><code>GL_LIGHT_ENV_LAYER_CONFIG3_DMP</code><br class="atl-forced-newline" /><code>GL_LIGHT_ENV_LAYER_CONFIG4_DMP</code><br class="atl-forced-newline" /><code>GL_LIGHT_ENV_LAYER_CONFIG5_DMP</code><br class="atl-forced-newline" /><code>GL_LIGHT_ENV_LAYER_CONFIG6_DMP</code><br class="atl-forced-newline" /><code>GL_LIGHT_ENV_LAYER_CONFIG7_DMP</code> </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.invertShadow</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to invert the shadow term (<code>1.0 - shadow</code>). </p>
+        <p><code>GL_TRUE</code>: Invert. <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not invert (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.shadowPrimary</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to apply shadows to the primary color. </p>
+        <p><code>GL_TRUE</code>: Apply. <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not apply (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.shadowSecondary</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to apply shadows to the secondary color. </p>
+        <p><code>GL_TRUE</code>: Apply. <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not apply (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.shadowAlpha</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to apply shadows to the alpha component. </p>
+        <p><code>GL_TRUE</code>: Apply. <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not apply (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.fresnelSelector</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the output mode for the Fresnel factor. </p>
+        <p><code>GL_LIGHT_ENV_NO_FRESNEL_DMP</code> (default)<br class="atl-forced-newline" /><code>GL_LIGHT_ENV_PRI_ALPHA_FRESNEL_DMP</code><br class="atl-forced-newline" /><code>GL_LIGHT_ENV_SEC_ALPHA_FRESNEL_DMP</code><br class="atl-forced-newline" /><code>GL_LIGHT_ENV_PRI_SEC_ALPHA_FRESNEL_DMP</code> </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.clampHighlights</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to clamp the specular output value. </p>
+        <p><code>GL_TRUE</code>: Clamp. <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not clamp (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.lutEnabledD0</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to apply output values from the lookup table for distribution 0 (D0). </p>
+        <p><code>GL_TRUE</code>: Apply. <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not apply (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.lutEnabledD1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to apply output values from the lookup table for distribution 1 (D1). </p>
+        <p><code>GL_TRUE</code>: Apply. <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not apply (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>*.lutEnabledRefl</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to apply output values from the lookup tables for reflection (RR, RG, RB). </p>
+        <p><code>GL_TRUE</code>: Apply. <br /><code>GL_FALSE</code>: Do not apply (default). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">The table uses asterisks (*) to indicate <code>dmp_LightEnv</code>. </p>
+</div><!-- 12.2.7. プライマリカラーの計算式 --><h2 class="general" id="PageId_55588854">12.2.7. Equations for the Primary Color </h2>
+<div class="text">
+<p>The following formula summarizes how the primary color is calculated. </p>
+<p style="margin-left: 54.0px;"><em>Color<sub>primary</sub></em> = &sum;((<em>Diffuse</em> &times; <em>DP<sub>LN</sub></em> &times; <em>Shadow</em> + <em>Ambient</em>) &times; <em>Spot</em> &times; <em>DistAtt</em> + <em>Ambient<sub>global</sub></em> + <em>Emission</em> </p>
+<p>The following paragraphs provide more information about how each term is calculated. </p>
+<p>The product of the material and light color components is applied to the diffuse and ambient light. </p>
+<p style="margin-left: 54.0px;"><em>Diffuse</em> = <em>Diffuse<sub>material</sub></em> &times; <em>Diffuse<sub>light</sub></em><br /><em>Ambient</em> = <em>Ambient<sub>material</sub></em> &times; <em>Ambient<sub>light</sub></em> </p>
+<p>The diffuse light is affected by shadows and the angle of incident light. </p>
+<p style="margin-left: 54.0px;"><em>DP<sub>LN</sub></em> = max { 0, L∙N } <em>or</em> abs ( L∙N ) </p>
+<p>The effect of the angle of incident light is specified by <em>DP<sub>LN</sub></em> in the equation. It is the dot product of a normalized light vector and normal vector. For one-sided lighting, it is the larger of 0 and the dot product, and for two-sided lighting it is the absolute value of the dot product. To enable one-sided or two-sided lighting, set <code>dmp_FragmentLightSource[<em>i</em>].twoSideDiffuse</code> to <code>GL_FALSE</code> or <code>GL_TRUE</code> respectively. </p>
+<p>The effect of shadow attenuation is represented by <em>Shadow</em> in the equation. If either <code>dmp_LightEnv.shadowPrimary</code> or <code>dmp_FragmentLightSource[<em>i</em>].shadowed</code> is <code>GL_FALSE</code>, shadows have no effect and a value of <code>1.0</code> is applied. If either reserved uniform is <code>GL_TRUE</code>, the value used is sampled from the texture unit specified by <code>dmp_LightEnv.shadowSelector</code>. If <code>dmp_LightEnv.invertShadow</code> is <code>GL_TRUE</code>, the value used is actually the sampled value subtracted from <code>1.0</code>. If any texture other than a shadow texture is bound to the specified texture unit, color components are applied unchanged to the sampled value. </p>
+<p>The effect of spotlights is represented by <em>Spot</em> in the equation. You can set a lookup table for each light and configure whether it is used. Use <code>dmp_FragmentLightSource[<em>i</em>].spotEnabled</code> to configure whether spotlights are used and <code>dmp_FragmentLightSource[<em>i</em>].samplerSP</code> to set the lookup tables used by spotlights. Use <code>dmp_FragmentLightSource[<em>i</em>].spotDirection</code> to set the spotlight direction vector. A value of <code>GL_LIGHT_ENV_SP_DMP</code> is usually specified as the lookup table input for spotlights (<code>dmp_LightEnv.lutInputSP</code>). </p>
+<p>The effect of distance attenuation is represented by <em>DistAtt</em> in the equation. Directional light sources are unaffected by distance attenuation. </p>
+<p>The reserved uniform <code>dmp_FragmentLightSource[<em>i</em>].distanceAttenuationEnabled</code> configures whether distance attenuation is applied. This can be controlled for each light. However, the effect of distance attenuation is disabled (<code>1.0</code> is applied) when <code>dmp_LightEnv.config</code> is <code>GL_LIGHT_ENV_LAYER_CONFIG7_DMP</code>. </p>
+<p>The lookup table to use is set by <code>dmp_FragmentLightSource[<em>i</em>].samplerDA</code>. Lookup table input is affected by the values set for the scale (<code>dmp_FragmentLightSource[<em>i</em>].distanecAttenuationScale</code>) and bias (<code>dmp_FragmentLightSource[<em>i</em>].distanceAttenuationBias</code>). </p>
+<p>This section has so far described the effect of each light on a fragment's primary color. This effect is calculated only for valid lights and then it is added to the material's emissive color and the global ambient color, which are unaffected by lights, to compute the fragment's final primary color. </p>
+<p>The global ambient light is the product of the material's ambient light and the scene's ambient light. </p>
+<p style="margin-left: 54.0px;"><em>Ambient<sub>global</sub></em> = <em>Ambient<sub>material</sub></em> &times; <em>Ambient<sub>scene</sub></em> </p>
+<p>When light source 0 is disabled (<code>dmp_FragmentLightSource[0].enabled</code> is <code>GL_FALSE</code>), however, a value of <code>0.0</code> is applied to the global ambient light and the material's emissive light. </p>
+</div><!-- 12.2.8. セカンダリカラーの計算式 --><h2 class="general" id="PageId_55588855">12.2.8. Equations for the Secondary Color </h2>
+<div class="text">
+<p>The following formula summarizes how the secondary color is calculated. </p>
+<p style="margin-left: 54.0px;"><em>Color<sub>secondary</sub></em> = &sum;((<em>Specular0</em> + <em>Specular1</em>) &times; <em>f</em> &times; <em>Shadow</em> &times; <em>Spot</em> &times; <em>DistAtt</em>) </p>
+<p>The following paragraphs provide more information about how each term is calculated. </p>
+<p>Except that <code>dmp_LightEnv.shadowSecondary</code> settings are used instead of <code>dmp_LightEnv.shadowPrimary</code> settings, <em>Shadow</em>, <em>Spot</em>, and <em>DistAtt</em> are each calculated in the same way that they are calculated for the primary color. </p>
+<p><em>Specular0</em> and <em>Specular1</em> are each calculated as follows. </p>
+<p style="margin-left: 54.0px;"><em>Specular0</em> = <em>Specular0<sub>material</sub></em> &times; <em>Specular0<sub>light</sub></em> &times; <em>Distribution0</em> &times; <em>Geometry0<br />Specular1</em> = <em>Reflection<sub>RGB</sub></em> &times; <em>Specular1<sub>light</sub></em> &times; <em>Distribution1</em> &times; <em>Geometry1</em> </p>
+<p>The specular term is usually calculated as the product of the specular property of a material, the specular color of a light, a distribution function, and a geometry factor. Some settings allow output from lookup tables that define different reflections for each color to be applied to the term that corresponds to a material's specular light 1. By adjusting the reflection and distribution lookup tables, you can represent fragments with a variety of different textures. </p>
+<p>Distribution functions (factors) are represented by <em>Distribution0</em> and <em>Distribution1</em> in the equation. The distribution functions are configured through lookup tables for distribution 0 (D0) and distribution 1 (D1). </p>
+<p>The reserved uniform <code>dmp_LightEnv.lutEnabledD0</code> (<code>lutEnabledD1</code>) controls whether these functions are used. The reserved uniform <code>dmp_FragmentLightSource[<em>i</em>].samplerD0</code> (<code>samplerD1</code>) specifies the lookup table number to use. The reserved uniforms <code>dmp_LightEnv.lutInputD0</code> and <code>dmp_LightEnv.lutInputD1</code> specify the lookup table input. <code>dmp_LightEnv.absLutInputD0</code> and <code>dmp_LightEnv.absLutInputD1</code> specify the absolute value of the input. Lookup table output accounts for the scale values specified by <code>dmp_LightEnv.lutScaleD0</code> and <code>dmp_LightEnv.lutScaleD1</code>. </p>
+<p>Reflections are represented by&nbsp;<em>Reflection<sub>RGB</sub></em> in the equation. They use lookup tables (RR, RG, RB) to set functions that calculate the reflection for each RGB component instead of a material's specular light 1. The reserved uniform <code>dmp_LightEnv.lutEnabledRefl</code> controls whether this feature is used. If <code>GL_FALSE</code> is specified, the material's specular color 1 is applied. The reserved uniform <code>dmp_FragmentLightSource[<em>i</em>].samplerRR</code> (<code>samplerRG</code>, <code>samplerRB</code>) specifies the lookup table number to use. The reserved uniforms <code>dmp_LightEnv.lutInputXX</code> specify the lookup table input and <code>dmp_LightEnv.absLutInputXX</code> specify the absolute value of the input (where <code>XX</code> is <code>RR</code>, <code>RG</code>, or <code>RB</code>). </p>
+<p>Geometry factors are represented by <em>Geometry0</em> and <em>Geometry1</em> in the equation. They are used by the Cook-Torrance lighting model. The reserved uniforms <code>dmp_FragmentLightSource[<em>i</em>].geomFactor0</code> and <code>dmp_FragmentLightSource[<i>i</i>].geomFactor1</code> control whether they are used. A value of <code>1.0</code> is applied for a setting of <code>GL_FALSE</code> and an approximation of the geometry factors used in the Cook-Torrance lighting model is applied for a setting of <code>GL_TRUE</code>. </p>
+<p><em>f</em> is a function that uses the dot product of the normalized light vector and normal vector to determine whether lighting is enabled for a fragment.  A value of <code>1.0</code> is always applied when <code>dmp_LightEnv.clampHighlights</code> is set to <code>GL_FALSE</code>. This setting is used to represent translucent objects that allow light to pass through them to areas where it would not otherwise reach. If <code>GL_TRUE</code> is specified, a value of <code>0.0</code> is applied when the dot product is <code>0.0</code> or less and a value of <code>1.0</code> is applied when the dot product is greater than <code>0.0</code>. In this case, unlit areas have no specular light. </p>
+<p>A fragment's final secondary color is calculated from the effect of each valid light's effect on it. </p>
+</div><!-- 12.2.9. アルファ成分のライティング --><h2 class="general" id="PageId_55588856">12.2.9. Alpha Component Lighting </h2>
+<div class="text">
+<p>The previous sections described how to calculate the primary and secondary colors with the alpha component fixed at 1.0. Fragment lighting allows you to apply Fresnel factors and shadows to the alpha component. </p>
+<p>Fresnel factors were originally intended to be used as lookup tables (FR) for Fresnel reflections in translucent objects, but by replacing the alpha component with lookup table output, they can also be used for other purposes. </p>
+<p>The reserved uniform <code>dmp_FragmentLightSource[<em>i</em>].samplerFR</code> specifies the number of the lookup table to use for the Fresnel factors. The reserved uniform <code>dmp_LightEnv.lutInputFR</code> specifies the lookup table input and <code>dmp_LightEnv.absLutInputFR</code> specifies the absolute values of the input. If multiple lights have been enabled, the light with the largest number has its light vector used in the dot product that is input to the lookup table. The reserved uniform <code>dmp_LightEnv.fresnelSelector</code> uses the following values to control the extent to which Fresnel factors are applied. </p><!--table007--><div class="table"><a name="AutoAnchor_55588856_table007"></a>Table 12-7. Scope of the Applied Fresnel Factor </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Applies To </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>GL_LIGHT_ENV_NO_FRESNEL_DMP (default) </p>
+      </td>
+      <td>
+        <p>Nothing. (Fix the alpha component at <code>1.0</code>.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_PRI_ALPHA_FRESNEL_DMP</code></p>
+      </td>
+      <td>
+        <p>Only the alpha component for the primary color. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_SEC_ALPHA_FRESNEL_DMP</code></p>
+      </td>
+      <td>
+        <p>Only the alpha component for the secondary color. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_PRI_SEC_ALPHA_FRESNEL_DMP</code></p>
+      </td>
+      <td>
+        <p>The alpha component for the primary and secondary colors. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The Fresnel factor is also applied to the alpha component for shadows. The shadow alpha component is multiplied with the applied alpha component when a value of <code>GL_TRUE</code> is specified for <code>dmp_LightEnv.shadowAlpha</code>, which controls the effect on the shadow alpha component. If <code>dmp_LightEnv.invertShadow</code> is <code>GL_TRUE</code>, the shadow alpha value is subtracted from 1.0 (as it is for colors) before being multiplied. </p>
+</div><!-- 12.2.10. 参照テーブルの作成と指定 --><h2 class="general" id="PageId_55588857">12.2.10. Creating and Specifying Lookup Tables </h2>
+<div class="text">
+<p>Lighting equations use the following eight types of lookup tables. </p>
+<ul>
+  <li>Reflections (three types: RR, RG, and RB) </li>
+  <li>Distribution factors (two types: D0 and D1) </li>
+  <li>Fresnel factors (FR) </li>
+  <li>Spotlights (SP) </li>
+  <li>Distance attenuation of light </li>
+</ul>
+<p>The lookup tables for reflections (RR, RG, RB), distribution factors (D0, D1), and Fresnel factors are all material settings, and are common to all lights. The lookup tables for spotlights (SP) and the distance attenuation of light (DA) can be set differently for each light. </p>
+<p>The layer configuration (<code>dmp_LightEnv.config</code>) can control which lookup tables are used for each term in the secondary color's lighting equation, except for the distance attenuation of light. </p><!--table008--><div class="table"><a name="AutoAnchor_55588857_table008"></a>Table 12-8. Lookup Tables and Number of Cycles for Each Layer Configuration </div><!--@tablewidths_6_1_1_1_1_1_1_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Layer Configuration </p>
+      </th>
+      <th>
+        <p>Rr </p>
+      </th>
+      <th>
+        <p>Rg </p>
+      </th>
+      <th>
+        <p>Rb </p>
+      </th>
+      <th>
+        <p>D0 </p>
+      </th>
+      <th>
+        <p>D1 </p>
+      </th>
+      <th>
+        <p>Fr </p>
+      </th>
+      <th>
+        <p>Sp </p>
+      </th>
+      <th>
+        <p>Cycles </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_LAYER_CONFIG0_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D0 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>SP </p>
+      </td>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_LAYER_CONFIG1_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>FR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>SP </p>
+      </td>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_LAYER_CONFIG2_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D0 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D1 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_LAYER_CONFIG3_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D0 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D1 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>FR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_LAYER_CONFIG4_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RG </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RB </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D0 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D1 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>SP </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_LAYER_CONFIG5_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RG </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RB </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D0 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>FR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>SP </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_LAYER_CONFIG6_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D0 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D1 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>FR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>SP </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_LAYER_CONFIG7_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>RR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RG </p>
+      </td>
+      <td style="text-align: center;">
+        <p>RB </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D0 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>D1 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>FR </p>
+      </td>
+      <td style="text-align: center;">
+        <p>SP </p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The table shows which lookup tables are used to get values for a reflection's RGB components, the distribution factors, the Fresnel factors, and the spotlight term. A value of <code>1.0</code> is applied to the lighting equation for any cell that contains a hyphen (-). In other words, the corresponding term disappears from the equation. The <b>Cycles</b> column shows the number of hardware cycles required for lighting calculations. To speed up lighting calculations, choose a layer configuration that minimizes this number. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>When only write access to the color buffer has been configured (when the <code>glColorMask()</code> function has set a value of <code>GL_TRUE</code> for all color buffer components and the <code>glDisable()</code> function has disabled <code>GL_BLEND</code> and <code>GL_COLOR_LOGIC_OP</code>), layer configurations from <code>GL_LIGHT_ENV_LAYER_CONFIG4_DMP</code> through <code>GL_LIGHT_ENV_LAYER_CONFIG6_DMP</code> require three rather than two cycles to process a single pixel. </p>
+    <p>A setting of <code>GL_LIGHT_ENV_LAYER_CONFIG7_DMP</code> disables the effect of distance attenuation when the primary and secondary color are calculated. </p>
+  </div>
+</div>
+<p>For example, when <code>GL_LIGHT_ENV_LAYER_CONFIG0_DMP</code> is set, all of the reflection RGB components are obtained from the RR lookup table, the distribution 0 values are obtained from the D0 lookup table, and the spotlight values are obtained from the SP lookup table. A fixed value of <code>1.0</code> is applied for distribution 1 and the Fresnel factor. </p>
+<p>As described in <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588703','','7',1,1,1);">7.7. Loading Lookup Tables</a>, lookup tables are prepared by the <code>glTexImage1D()</code> function. The lookup tables used for fragment lighting have a fixed <code><em>width</em></code> of 512 elements. The first 256 elements store the lookup table's sampling values and the last 256 elements store the differences between each of the sampling values. </p>
+<p>The order that sampling values are stored in depends on whether lookup table input is between <code>0.0</code> and <code>1.0</code> or between <code>&ndash;1.0</code> and <code>1.0</code>. The reserved uniforms <code>dmp_LightEnv.absLutInputXX</code> (where <code>XX</code> is <code>D0</code>, <code>D1</code>, <code>RR</code>, <code>RG</code>, <code>RB</code>, <code>FR</code>, or <code>SP</code>) set the range of input values from <code>0.0</code> to <code>1.0</code> when <code>GL_TRUE</code> is specified or from <code>&ndash;1.0</code> to <code>1.0</code> when <code>GL_FALSE</code> is specified. </p>
+<p>Procedures for getting sampling values are described next, followed by the corresponding procedures for storing them. </p>
+<p>If the range of input values is between <code>0.0</code> and <code>1.0</code>, each input value is multiplied by 256 and then clamped to 255. The integer portion of this number is the index for getting values. The index is first used to get a sampling value from the lookup table, and then it is incremented by 256 to get a difference value. The difference value is multiplied by the fractional portion of the input value, and then added to the original sampling value to find the final sampling value. </p><!--code001--><div class="code"><a name="AutoAnchor_55588857_code001"></a>Code 12-1. Procedure to Get Sampling Values for Input Between 0.0 and 1.0 (Pseudocode) </div>
+<div class="code_block">
+  <pre class="code"><span class="n">index</span><span class="o">=</span><span class="n">min</span><span class="p">(</span><span class="n">floor</span><span class="p">(</span><span class="n">input</span> <span class="o">*</span> <span class="mi">256</span><span class="p">),</span> <span class="mi">255</span><span class="p">);</span>
+<span class="n">samplingValue</span><span class="o">=</span><span class="n">LUT</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">+</span> <span class="n">LUT</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">256</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">input</span> <span class="o">*</span> <span class="mi">256</span> <span class="o">-</span> <span class="n">index</span><span class="p">);</span> 
+</pre>
+</div>
+<p>If the range of input values is between <code>&ndash;1.0</code> and <code>1.0</code>, each input value is multiplied by 128 and then its integer portion is converted to a two's complement index. The index is first used to get a sampling value from the lookup table, and then it is incremented by 256 to get a difference value. The difference value is multiplied by the fractional portion of the input value, and then added to the original sampling value to find the final sampling value. </p><!--code002--><div class="code"><a name="AutoAnchor_55588857_code002"></a>Code 12-2. Procedure to Get Sampling Values for Input Between &ndash;1.0 and 1.0 (Pseudocode) </div>
+<div class="code_block">
+  <pre class="code"><span class="k">if</span> <span class="p">(</span><span class="n">input</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">flooredInput</span><span class="o">=</span><span class="n">floor</span><span class="p">(</span><span class="n">input</span> <span class="o">*</span> <span class="mi">128</span><span class="p">);</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="mi">255</span> <span class="o">+</span> <span class="n">flooredInput</span><span class="p">;</span>
+    <span class="n">samplingValue</span><span class="o">=</span><span class="n">LUT</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">+</span> <span class="n">LUT</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">256</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">input</span> <span class="o">*</span> <span class="mi">128</span> <span class="o">-</span> <span class="n">flooredInput</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="n">index</span><span class="o">=</span><span class="n">min</span><span class="p">(</span><span class="n">floor</span><span class="p">(</span><span class="n">input</span> <span class="o">*</span> <span class="mi">128</span><span class="p">),</span> <span class="mi">127</span><span class="p">);</span>
+    <span class="n">samplingValue</span><span class="o">=</span><span class="n">LUT</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">+</span> <span class="n">LUT</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">256</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">input</span> <span class="o">*</span> <span class="mi">128</span> <span class="o">-</span> <span class="n">index</span><span class="p">);</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588844.html#AutoAnchor_55588857_figure003','','12',1,1,1);">Figure 12-3</a> shows the order that sampling values are stored in. </p><!--figure003--><div class="figure"><a name="AutoAnchor_55588857_figure003"></a>Figure 12-3. Order of Sampling Values Stored in the Lookup Table </div><!--@keyword:0 1 254 255 256 257 510 511 入力値 0.0000 0.0039 0.9922 0.9961 参照テーブル 差分 2 258 入力値が1.0のときの値 入力値の範囲が0.0～1.0の場合 0 1 126 127 256 257 382 383 入力値 0.0000 0.0078 0.9844 0.9922 参照テーブル 差分 2 258 入力値が1.0のときの値 入力値の範囲が-1.0～1.0の場合 129 385 0.0078 0.0156 -0.9922 128 384 -1.000 254 255 510 511 -0.0156 -0.078 入力値が0.0のときの値--><p><img src="../Attachments/Attach_55588857/55807148.png" width="600" alt="0 1 254 255 256 257 510 511 Input Values 0.0000 0.0039 0.9922 0.9961 Lookup Table Diff 2 258 Value for an input of 1.0 Input Values Between 0.0 and 1.0 0 1 126 127 256 257 382 383 Input Values 0.0000 0.0078 0.9844 0.9922 Lookup Table Diff 2 258 Value for an input of 1.0 Input Values Between –1.0 and 1.0 129 385 0.0078 0.0156 –0.9922 128 384 –1.000 254 255 510 511 –0.0156 –0.078 Value for an input of 0.0 " /></p>
+<p>Lookup tables are usually created by storing the sampling value that results from dividing the index by 256 or 128. The difference between each sampling value and the next is stored 256 indices later. Note that the lookup table is discontinuous for input values between <code>&ndash;1.0</code> and <code>1.0</code>. </p>
+<p>The following pseudocode samples illustrate this process using <code>func</code> as the function that calculates sampling values from input values. </p><!--code003--><div class="code"><a name="AutoAnchor_55588857_code003"></a>Code 12-3. Creating a Lookup Table for Input Between 0.0 and 1.0 (Pseudocode) </div>
+<div class="code_block">
+  <pre class="code"><span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">256</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="n">LUT</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">func</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span> <span class="n">i</span> <span class="o">/</span> <span class="mf">256.0f</span><span class="p">);</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">255</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="n">LUT</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">256</span><span class="p">]</span> <span class="o">=</span> <span class="n">LUT</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">LUT</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="n">LUT</span><span class="p">[</span><span class="mi">511</span><span class="p">]</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="mf">1.0f</span><span class="p">)</span> <span class="o">-</span> <span class="n">LUT</span><span class="p">[</span><span class="mi">255</span><span class="p">]</span> <span class="o">*</span> <span class="mf">16.0f</span> <span class="o">/</span> <span class="mf">15.0f</span><span class="p">;</span> 
+</pre>
+</div>
+<p>The difference value for an input of <code>1.0</code> (the last difference element) is multiplied by 16.0/15.0 because the GPU has a fractional precision of 4 bits. If the original difference value were stored, the highest input value would not produce the sampling value for <code>1.0</code>. </p><!--code004--><div class="code"><a name="AutoAnchor_55588857_code004"></a>Code 12-4. Creating a Lookup Table for Input Between &ndash;1.0 and 1.0 (Pseudocode) </div>
+<div class="code_block">
+  <pre class="code"><span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">128</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">LUT</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">func</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span> <span class="n">i</span> <span class="o">/</span> <span class="mf">128.0f</span><span class="p">);</span>
+    <span class="n">LUT</span><span class="p">[</span><span class="mi">255</span> <span class="o">-</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">func</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="o">-</span><span class="mf">1.0f</span> <span class="o">/</span> <span class="mf">128.0f</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">127</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">LUT</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">256</span><span class="p">]</span> <span class="o">=</span> <span class="n">LUT</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">LUT</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+    <span class="n">LUT</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">384</span><span class="p">]</span> <span class="o">=</span> <span class="n">LUT</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">129</span><span class="p">]</span> <span class="o">-</span> <span class="n">LUT</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">128</span><span class="p">];</span>
+<span class="p">}</span>
+<span class="n">LUT</span><span class="p">[</span><span class="mi">383</span><span class="p">]</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="mf">1.0f</span><span class="p">)</span> <span class="o">-</span> <span class="n">LUT</span><span class="p">[</span><span class="mi">127</span><span class="p">]</span> <span class="o">*</span> <span class="mf">16.0f</span> <span class="o">/</span> <span class="mf">15.0f</span><span class="p">;</span>
+<span class="n">LUT</span><span class="p">[</span><span class="mi">511</span><span class="p">]</span> <span class="o">=</span> <span class="n">LUT</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">LUT</span><span class="p">[</span><span class="mi">255</span><span class="p">];</span> 
+</pre>
+</div>
+<p>In this example, the value is multiplied by 16.0/15.0 because, if the original difference value were stored, the highest input value would not produce the sampling value for 1.0. </p>
+<p>Load the created lookup table using the <code>glTexImage1D()</code> function. For <em><code>target</code></em> for the <code>glBindTexture()</code> function, specify <em>GL_LUT_TEXTURE<code>i</code>_DMP</em> to specify the lookup table to load. To reference the lookup table during lighting calculations, use the <code>glUniform1i()</code> function to specify the lookup table number as the reserved uniform. Note that the lookup table number specified here, <code>GL_LUT_TEXTURE<i>i</i>_DMP</code>, where <code><i>i</i></code> represents a number from 0 to 31, does not specify the name (ID) of the texture nor <code>GL_LUT_TEXTURE<em>i</em>_DMP</code> directly. The reserved uniform specified by the lookup table number will be either material settings when referring to reflections, distribution factors, or Fresnel factors (<code>dmp_FragmentMaterial.samplerXX</code> (where <code>XX=DO,D1,RR,RG,RB,FR</code>)) or light settings when referring to spotlight and light distance attenuation (<code>dmp_FragmentLightSource[<i>i</i>].samplerXX</code> (where <code>XX=SP,DA</code>)). </p><!--code005--><div class="code"><a name="AutoAnchor_55588857_code005"></a>Code 12-5. Specifying the Reflection Lookup Table (for the R Component) </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE2_DMP</span><span class="p">,</span> <span class="n">lutTextureID</span><span class="p">);</span>
+<span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE2_DMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> 
+             <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">LUT</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_FragmentMaterial.samplerRR&quot;</span><span class="p">),</span> <span class="mi">2</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 12.2.11. 参照テーブルへの入力値 --><h2 class="general" id="PageId_55588858">12.2.11. Lookup Table Input </h2>
+<div class="text">
+<p>All terms (D0, D1, RR, RG, RB, FR, SP), except for the distance attenuation of light (DA), take as input the cosine of the angle between two vectors (the dot product of two normalized vectors). </p>
+<p>The input vectors are the normal vector (N), light vector (L), view vector (V), half vector (H), tangent vector (T), binormal vector (B), spotlight direction vector, and the projection of the half vector onto the tangent plane. </p><!--figure004--><div class="figure"><a name="AutoAnchor_55588858_figure004"></a>Figure 12-4. Vectors Used as Lookup Table Input </div><!--@keyword:N T B L H V &Phi;--><p><img src="../Attachments/Attach_55588858/55807150.png" width="200" alt="N T B L H V &Phi; " /></p>
+<p>To specify the values used as lookup table input for each factor, set the reserved uniforms for the lighting environment, <code>dmp_LightEnv.lutInputXX</code> (where <code>XX</code> is <code>D0</code>, <code>D1</code>, <code>RR</code>, <code>RG</code>, <code>RB</code>, <code>FR</code>, or <code>SP</code>), to one of the following values using the <code>glUniform1i()</code> function. The cosine of the angle between the two specified vectors is used as lookup table input for each factor. </p><!--table009--><div class="table"><a name="AutoAnchor_55588858_table009"></a>Table 12-9. Settings for Lookup Table Input </div><!--@tablewidths_1_2.1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Input Vector Pair </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_NH_DMP</code></p>
+      </td>
+      <td>
+        <p>The normal and half vectors (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_VH_DMP</code></p>
+      </td>
+      <td>
+        <p>The view and half vectors. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_NV_DMP</code></p>
+      </td>
+      <td>
+        <p>The normal and view vectors. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_LN_DMP</code></p>
+      </td>
+      <td>
+        <p>The light and normal vectors. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_SP_DMP</code></p>
+      </td>
+      <td>
+        <p>The inverse light vector and the spotlight vector (cannot be used with RR, RG, RB, and FR). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_CP_DMP</code></p>
+      </td>
+      <td>
+        <p>The tangent vector and the projection of the half vector onto the tangent plane (cannot be used with RR, RG, RB, and FR). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 12.2.12. ライトの距離減衰項 --><h2 class="general" id="PageId_55588859">12.2.12. Distance Attenuation of Light </h2>
+<div class="text">
+<p>The following equation calculates input values for the distance attenuation of light. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588859/55807152.png" width="350" /></p>
+<p><em>f<sub>position</sub></em> is the fragment position and <em>l<sub>position</sub></em> is the light position. Both are expected to use eye coordinates. Position only has meaning for a point light source. It means nothing for a directional light source. </p>
+<p>This equation shows that the distance between a fragment and a light is multiplied by a scale value, and then added to a bias value to calculate an input value for the distance attenuation of light. </p>
+<p>Create lookup tables that take input between <code>0.0</code> and <code>1.0</code> (absolute values). Use the <code>glUniform1f()</code> function to set the scale value in the reserved uniform <code>dmp_FragmentLightSource[<em>i</em>].distanceAttenuationScale</code> and the bias value in <code>dmp_FragmentLightSource[<em>i</em>].distanceAttenuationBias</code>. </p>
+<p>When <code>GL_LIGHT_ENV_LAYER_CONFIG7_DMP</code> is specified as the layer configuration&rsquo;s setting value, you must disable distance attenuation. Set <code>dmp_FragmentLightSource[<em>i</em>].distanceAttenuationEnabled</code> to <code>GL_FALSE</code>. </p>
+</div><!-- 12.2.13. テクスチャコンバイナの設定 --><h2 class="general" id="PageId_55588860">12.2.13. Texture Combiner Settings </h2>
+<div class="text">
+<p>The primary and secondary colors calculated by fragment lighting can each be used as an input source to a texture combiner. </p>
+<p>To use them, set the reserved uniforms for the input source (<code>dmp_TexEnv[<em>i</em>].srcRgb</code> and <code>dmp_TexEnv[<em>i</em>].srcAlpha</code>) to <code>GL_FRAGMENT_PRIMARY_COLOR_DMP</code> for the primary color, and to <code>GL_FRAGMENT_SECONDARY_COLOR_DMP</code> for the secondary color. </p>
+<p>The output value is (0.0, 0.0, 0.0, 1.0) when lighting is disabled (when <code>dmp_FragmentLighting.enabled</code> is <code>GL_FALSE</code>). </p>
+</div>
+</div><!-- 12.3. バンプマッピング --><h1 class="general" id="PageId_55588861">12.3. Bump Mapping </h1>
+<div class="text">
+<p>Bump mapping is a feature of fragment lighting that perturbs (alters) a fragment's normal and tangent vectors according to a normal map that is input as a texture. Bump mapping can make an object appear to have shadows caused by surface irregularities. This allows you to render a simple model that looks complex but actually has a small polygon count. </p><!-- 12.3.1. 予約ユニフォーム --><h2 class="general" id="PageId_55588862">12.3.1. Reserved Uniform </h2>
+<div class="text">
+<p>The following reserved uniforms are used for bump mapping. </p>
+<h5 id="Anchor_55588862_法線マップ">Normal Maps </h5>
+<p>For the normal map texture for bump mapping (<code>dmp_LightEnv.bumpSelector</code>), specify the texture unit to which the texture is bound. A normal map texture is created with the x, y, and z components of the perturbation vectors encoded in the R, G, and B components, respectively. A vector value of <code>&amp;ndash;1.0</code> is encoded as the minimum luminance (<code>0</code> in an 8-bit format), and <code>1.0</code> is encoded as the maximum luminance (<code>255</code> in an 8-bit format). </p>
+<h5 id="Anchor_55588862_摂動方法">Perturbation Mode </h5>
+<p>To enable bump mapping, set the perturbation mode (<code>dmp_LightEnv.bumpMode</code>) to any value other than <code>GL_LIGHT_ENV_BUMP_NOT_USED_BUMP</code>. The following table shows the perturbation modes. </p><!--table010--><div class="table"><a name="AutoAnchor_55588862_table010"></a>Table 12-10. Perturbation Modes </div><!--@tablewidths_1_1.1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Perturbation Mode </p>
+      </th>
+      <th>
+        <p>Perturbed Vectors </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_BUMP_NOT_USED_BUMP</code></p>
+      </td>
+      <td>
+        <p>None. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_BUMP_AS_BUMP_DMP</code></p>
+      </td>
+      <td>
+        <p>Normal vectors (bump mapping). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHT_ENV_BUMP_AS_TANG_DMP</code></p>
+      </td>
+      <td>
+        <p>Tangent vectors (tangent mapping). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h5 id="Anchor_55588862_法線の再計算機能">Normal Recalculation </h5>
+<p>If <code>dmp_LightEnv.bumpRenorm</code> is set to <code>GL_TRUE</code> to enable recalculation of normal vectors, the z-component of the normal vector is not obtained from the B component sampled from a texture. Instead, the z-component is recalculated from the x-component and the y-component. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588862/55807155.png" width="150" /> <b>Note:</b> If the expression inside the square root is negative, the result is <code>0</code>. </p>
+<p>In most cases, recalculating values yields better results than sampling them from a texture. This recalculation feature must be enabled, if bump mapping (of normals) uses a texture that only has R and G components (<code>GL_HILO8_DMP</code>). However, if you have selected tangent mapping as the perturbation mode for use with a technique such as anisotropic reflections, we recommend that you avoid using this feature. This is because tangent mapping (for fragment lighting) expects input perturbation tangents that do not have a z-component. If the recalculation feature is enabled, nonzero values may be generated in the z-component. </p>
+<p>If recalculation is disabled, the perturbation normal vectors sampled from the texture are not normalized before they are used. Make sure that you normalize values before storing them in a texture. Re-enable normal calculation when point sampling (<code>GL_NEAREST</code>) is not configured as the texture filter mode because filtering can cause the non-normalized values to be used as the perturbation normals. </p><!--table011--><div class="table"><a name="AutoAnchor_55588862_table011"></a>Table 12-11. Reserved Uniforms Used for Bump Mapping </div><!--@tablewidths_4_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_LightEnv.bumpSelector</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the texture unit to use for the normal map. </p>
+        <p><code>GL_TEXTURE0</code> (default)<br class="atl-forced-newline" /><code>GL_TEXTURE1</code><br class="atl-forced-newline" /><code>GL_TEXTURE2</code><br /><code>GL_TEXTURE3</code> </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_LightEnv.bumpMode</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the perturbation mode for normal and tangent vectors. </p>
+        <p><code>GL_LIGHT_ENV_BUMP_NOT_USED_DMP</code>: No bump mapping (default).<br class="atl-forced-newline" /><code>GL_LIGHT_ENV_BUMP_AS_BUMP_DMP</code>: Perturb normal vectors.<br class="atl-forced-newline" /><code>GL_LIGHT_ENV_BUMP_AS_TANG_DMP</code>: Perturb tangent vectors. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_LightEnv.bumpRenorm</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to regenerate the third component of the normal vector. </p>
+        <p><code>GL_TRUE</code>: Regenerate. <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not regenerate (default). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 12.4. シャドウ --><h1 class="general" id="PageId_55588866">12.4. Shadows </h1>
+<div class="text">
+<p>3DS shadows are rendered in two passes. First, the shadow accumulation pass creates a shadow buffer (that contains the scene's depth values taking the light source as the origin), which is then referenced by the shadow lookup pass to cast shadows. The shadow intensity information collected, along with the depth values in the first pass, allows you to represent soft shadows. </p><!-- 12.4.1. シャドウ累積パス --><h2 class="general" id="PageId_55588868">12.4.1. Shadow Accumulation Pass </h2>
+<div class="text">
+<p>The shadow accumulation pass requires that the fragment operation mode (<code>dmp_FragOperation.mode</code>) be switched to shadow mode (<code>GL_FRAGOP_MODE_SHADOW_DMP</code>), and that the shadow information (depth values and shadow intensity) be stored in a shadow texture (with a format of <code>GL_SHADOW_DMP</code> and a type of <code>GL_UNSIGNED_INT</code>). Note that only texture unit 0 (<code>GL_TEXTURE0</code>) can write shadow information to a shadow texture. Also note that mipmaps cannot be applied to shadow textures. </p>
+<p>When the fragment pipeline switches to shadow mode, shadow information is output to the attachment point for the color buffer rather than the depth or stencil buffer. As a result, a shadow texture must be attached to the color buffer's attachment point (<code>GL_COLOR_ATTACHMENT0</code>). Render targets attached to depth and stencil attachment points are ignored in shadow mode. The alpha and stencil tests are skipped. </p>
+<p>You can use the following procedure to create a shadow texture and specify a render target. </p><!--code006--><div class="code"><a name="AutoAnchor_55588868_code006"></a>Code 12-6. Creating a Shadow Texture and Specifying a Render Target </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glActiveTexture</span><span class="p">(</span><span class="n">GL_TEXTURE0</span><span class="p">);</span>
+<span class="n">glGenTextures</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">shadowTexID</span><span class="p">);</span>
+<span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">shadowTexID</span><span class="p">);</span>
+<span class="n">glTexImage2D</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_SHADOW_DMP</span><span class="p">,</span> <span class="n">shadowWidth</span><span class="p">,</span> <span class="n">shadowHeight</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> 
+        <span class="n">GL_SHADOW_DMP</span><span class="p">,</span> <span class="n">GL_UNSIGNED_INT</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="n">glGenFramebuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">shadowFboID</span><span class="p">);</span>
+<span class="n">glBindFramebuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">shadowFboID</span><span class="p">);</span>
+<span class="n">glFramebufferTexture2D</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">GL_COLOR_ATTACHMENT0</span><span class="p">,</span> <span class="n">GL_TEXTURE_2D</span><span class="p">,</span> 
+        <span class="n">shadowTexID</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Shadow information is accumulated using the coordinate system of the light source. Shadow information comprises the depth from the light source (the depth values) and the shadow intensity. When rendering shadows, there are no shadows wherever the G component of the color information is <code>1.0</code> (the R, B, and A components have no effect), there are opaque hard shadows wherever the G component of the color information is <code>0.0</code>, and there are non-opaque shadows (soft shadows) everywhere else. </p>
+<p>When opaque hard shadows are rendered, only the shadow depth values are updated. The shadow intensity does not change. The depth of a fragment and its corresponding pixel in the shadow buffer are compared (using <code>GL_LESS</code>). If the fragment has a smaller value, the depth value in the shadow buffer is updated. </p>
+<p>When non-opaque soft shadows are rendered, only the shadow intensity is updated. The shadow depth values do not change. The depth of a fragment and its corresponding pixel in the shadow buffer are compared (using <code>GL_LESS</code>). If the fragment has a smaller value, the shadow intensity is also compared (using <code>GL_LESS</code>) and then, if the fragment still has a smaller value, the shadow intensity in the shadow buffer is updated. </p>
+<p>When you initialize the color buffer in the shadow accumulation pass you must set the clear color to (1.0, 1.0, 1.0, 1.0) by using the <code>glClearColor()</code> function and specify <code>GL_COLOR_BUFFER_BIT</code> to the <code>glClear()</code> function. Note that you must set all color components (R, G, B, and A)&mdash;not just the G component&mdash;equal to <code>1.0</code> in the clear color. </p>
+<p>The next shadow lookup pass is processed in eye coordinates, so the depth values must be created by using linear interpolation in eye space. (In most cases this differs from OpenGL, which uses non-linear relationships.) As a result, you must set a value in the reserved uniform for the w-buffer's scale factor (<code>dmp_FragOperation.wScale</code>), using the <code>glUniform1f()</code> function. This has an initial value of <code>0.0</code>, which results in the same non-linear relationship as OpenGL. Depth values have a lower valid precision around the far clipping plane, when the near clipping plane is close to the viewpoint. To use linear interpolation, with <code>f</code> set as the clip value for the far clipping plane, set the scale factor to <code>1.0/f</code> for a perspective projection or to <code>1.0</code> for an orthographic projection. </p>
+<p>An object casts a hard shadow if it is rendered with a G color component of <code>0.0</code>. This is generally implemented by disabling textures, and then implementing a vertex shader that outputs those vertex colors with G components of <code>0.0</code>. Every other rendered color is treated as a soft shadow. </p>
+<p>Several rendering passes may be necessary to accumulate the required shadow information. Information for non-opaque shadows must be accumulated after information for opaque shadows. Results are not guaranteed if information is accumulated in the opposite order or in alternating order. When light sources do not move, you can generate shadow textures more efficiently by rendering motionless objects alone to a shadow texture ahead of time. Simplifying object shapes and decreasing polygon counts are also effective ways to improve performance. </p>
+<p>Texture unit 0 and the texture combiners are configured as follows, when shadows are rendered using a vertex shader implementation that outputs vertex colors. </p><!--code007--><div class="code"><a name="AutoAnchor_55588868_code007"></a>Code 12-7. Sample Settings for Texture Units and Texture Combiners When Rendering Shadows </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Texture[0].samplerType&quot;</span><span class="p">),</span> 
+        <span class="n">GL_FALSE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_REPLACE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].combineAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_REPLACE</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].operandAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].srcAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 12.4.2. シャドウ参照パス --><h2 class="general" id="PageId_55588869">12.4.2. Shadow Lookup Pass </h2>
+<div class="text">
+<p>The shadow lookup pass requires that the fragment operation mode be switched to normal mode (<code>GL_FRAGOP_MODE_GL_DMP</code>), and that texture unit 0 (<code>GL_TEXTURE0</code>) be configured to reference the shadow texture that has accumulated the shadow information. To reference a shadow texture, you must set the reserved uniform <code>dmp_TexEnv[0].samplerType</code> to <code>GL_TEXTURE_SHADOW_2D_DMP</code> (which specifies shadow textures), and bind the texture that has accumulated shadow information to <code>GL_TEXTURE_2D</code>. When fragment lighting is enabled, its primary and secondary colors are used as texture combiner input. Otherwise, vertex colors and output from texture unit 0 are used. </p>
+<p>The reserved uniform <code>dmp_Texture[0].perspectiveShadow</code> indicates whether a perspective projection or orthographic projection was applied when the shadow accumulation pass was run. Specify <code>GL_TRUE</code> for perspective projection or <code>GL_FALSE</code> for orthographic projection. </p><!--code008--><div class="code"><a name="AutoAnchor_55588869_code008"></a>Code 12-8. Sample Settings When Fragment Lighting Is Disabled </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Texture[0].samplerType&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE_SHADOW_2D_DMP</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Texture[0].perspectiveShadow&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TRUE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_MODULATE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].combineAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_MODULATE</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].operandAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE0</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[0].srcAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TEXTURE0</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_FragOperation.mode&quot;</span><span class="p">),</span> 
+        <span class="n">GL_FRAGOP_MODE_GL_DMP</span><span class="p">);</span>
+<span class="n">glActiveTexture</span><span class="p">(</span><span class="n">GL_TEXTURE0</span><span class="p">);</span>
+<span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">shadowTexID</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Both 3DS and OpenGL reference shadow information from textures. The texture unit compares texture coordinates and shadow information obtained from texels. For this to work properly, the correct texture coordinates must be specified. Note that a shadow texture is referenced using texture coordinates (s/q, t/q, r/q) in OpenGL, and (s/r, t/r, r - bias) on 3DS. The texture transformation matrix has already been applied to texture coordinates (s, t, r, q), and the reserved uniform <code>dmp_Texture[0].shadowZBias</code> specifies the bias value. If shadow information is accumulated by an orthographic projection, texture coordinates s and t are referenced directly. A perspective projection, however, requires adjustments to the texture transformation matrix and bias value. </p>
+<p>The following texture transformation matrix and bias value could be used to compare the texture coordinates and shadow information accumulated by a perspective projection. </p>
+<h5 id="Anchor_55588869_透視投影の場合">Texture Transformation Matrix and Bias for Perspective Projection </h5><!--@keyword:texture_matrix bias f n r t--><p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588869/55807157.png" width="350" alt="texture_matrix bias f n r t " /></p><!--@newpage--><h5 id="Anchor_55588869_平行投影の場合">Texture Transformation Matrix and Bias for Parallel Projection </h5><!--@keyword:texture_matrix bias f n r t--><p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588869/55807160.png" width="300" alt="texture_matrix bias f n r t " /></p>
+<p style="margin-left: 54.0px;"><em>n</em> is the clip value at the near clipping plane, <em>f</em> is the clip value at the far clipping plane, and <em>r</em> and <em>t</em> are the right and top side values of the frustum. </p>
+<p>When calculating the value that is compared to the shadow buffer depth (that is, <i>r</i> &ndash; <i>bias</i> ), if the texture coordinate <i>r</i> is not within the range from <code>0.0</code> to <code>1.0</code>, <i>r</i> is clamped to between <code>0.0</code> and <code>1.0</code> before <i>bias</i> is subtracted. To compare values correctly, specify a <i>bias</i> of <code>0</code> for any objects placed beyond the far clipping plane in the coordinate system of the light source used during the shadow accumulation pass. </p>
+<p>You can create a texture transformation matrix with the following OpenGL code. </p><!--code009--><div class="code"><a name="AutoAnchor_55588869_code009"></a>Code 12-9. Creating a Texture Transformation Matrix With OpenGL Code </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glMatrixMode</span><span class="p">(</span><span class="n">GL_TEXTURE</span><span class="p">);</span>
+<span class="n">glLoadIdentity</span><span class="p">();</span>
+<span class="c1">// (glFrustum(-r, r, -t, t, n, f))
+</span><span class="n">glFrustumf</span><span class="p">(</span><span class="n">r</span><span class="o">/</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="n">r</span><span class="o">/</span><span class="n">n</span><span class="p">,</span> <span class="n">t</span><span class="o">/</span><span class="n">n</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="n">t</span><span class="o">/</span><span class="n">n</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">);</span>
+<span class="n">glScalef</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0f</span><span class="o">/</span><span class="p">(</span><span class="n">f</span><span class="o">-</span><span class="n">n</span><span class="p">),</span> <span class="o">-</span><span class="mf">1.0f</span><span class="o">/</span><span class="p">(</span><span class="n">f</span><span class="o">-</span><span class="n">n</span><span class="p">),</span> <span class="o">-</span><span class="mf">1.0f</span><span class="o">/</span><span class="p">(</span><span class="n">f</span><span class="o">-</span><span class="n">n</span><span class="p">));</span>
+<span class="c1">// (glOrtho(-r, r, -t, t, n, f))
+</span><span class="n">glOrthof</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="n">r</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="n">t</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="mi">2</span><span class="n">n</span><span class="o">-</span><span class="n">f</span><span class="p">,</span> <span class="n">f</span><span class="p">);</span> 
+</pre>
+</div>
+<p>By setting the border color and texture wrapping mode, you can control the sampling results for texture coordinates that are less than <code>0.0</code> or greater than <code>1.0</code>. The texture wrapping mode guarantees that when <code>GL_CLAMP_TO_BORDER</code> is configured for the s and t texture coordinates, out-of-range sampling values are set to the border color (which must have a value of <code>0.0</code> or <code>1.0</code> for all components). Sampling results are undefined in the current implementation if the wrapping mode is not <code>GL_CLAMP_TO_BORDER</code> or if the border color is neither (0.0, 0.0, 0.0, 0.0) nor (1.0, 1.0, 1.0, 1.0). </p><!--code010--><div class="code"><a name="AutoAnchor_55588869_code010"></a>Code 12-10. Sample Settings for the Wrapping Mode and Border Color </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">shadowTexID</span><span class="p">);</span>
+<span class="n">GLfloat</span> <span class="n">bcolor</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span><span class="mf">1.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">};</span>
+<span class="n">glTexParameterfv</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">GL_TEXTURE_BORDER_COLOR</span><span class="p">,</span> <span class="n">bcolor</span><span class="p">);</span>
+<span class="n">glTexParameteri</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">GL_TEXTURE_MIN_FILTER</span><span class="p">,</span> <span class="n">GL_NEAREST</span><span class="p">);</span>
+<span class="n">glTexParameteri</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">GL_TEXTURE_MAG_FILTER</span><span class="p">,</span> <span class="n">GL_NEAREST</span><span class="p">);</span>
+<span class="n">glTexParameteri</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">GL_TEXTURE_WRAP_S</span><span class="p">,</span> <span class="n">GL_CLAMP_TO_BORDER</span><span class="p">);</span>
+<span class="n">glTexParameteri</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">GL_TEXTURE_WRAP_T</span><span class="p">,</span> <span class="n">GL_CLAMP_TO_BORDER</span><span class="p">);</span>
+<span class="n">glTexParameteri</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">GL_TEXTURE_MIN_LOD</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span> 
+</pre>
+</div>
+<p>If the depth values in light source coordinates are greater than the depth values in shadow texels, the shadow intensity will be <code>0.0</code> after the comparison. Otherwise, the shadow intensity in the shadow texels is used. Texture units output the shadow intensity as a value for each RGBA component. </p>
+</div><!-- 12.4.3. 全方位シャドウマッピング --><h2 class="general" id="PageId_55588872">12.4.3. Omnidirectional Shadow Mapping </h2>
+<div class="text">
+<p>You can combine cube mapping with shadow textures to implement omnidirectional shadow mapping. </p>
+<p>This implementation requires that you bind a cube map texture (one of six types: <code>GL_TEXTURE_CUBE_MAP_POSITIVE_{X,Y,Z}</code> or <code>GL_TEXTURE_CUBE_MAP_NEGATIVE_{X,Y,Z}</code>) to the texture unit during the shadow accumulation pass, render six times, and then specify <code>GL_TEXTURE_SHADOW_CUBE_DMP</code> as the texture to reference during the shadow lookup pass (<code>dmp_Texture[0].samplerType</code>). Also, you must specify <code>GL_CLAMP_TO_EDGE</code> as the texture coordinate wrapping mode to use in both the S and T directions. </p>
+</div><!-- 12.4.4. シルエットシェーダを利用したソフトシャドウ --><h2 class="general" id="PageId_55588873">12.4.4. Soft Shadows Using the Silhouette Shader </h2>
+<div class="text">
+<p>Shadow textures contain depth values and shadow intensity. The sampling value output by a texture unit that references a shadow texture is either the color black (0.0, 0.0, 0.0), within a shadow region, or the shadow intensity saved in the shadow texture (between 0.0 and 1.0), outside of a shadow region. You can represent soft shadows by setting this shadow intensity to the appropriate values. </p>
+<p>The 3DS silhouette shader can render silhouette primitives (edges) as soft shadow regions, whose shadow intensity changes gradually until they disappear. Opaque hard shadows are rendered before the silhouette shader is used for rendering. Set the G component of the color at the silhouette edge to <code>1.0</code>, and set the G component of the vertex color output by the vertex shader to <code>0.0</code>. All other settings are the same as those used to render opaque hard shadows. This renders the rectangle for a silhouette edge so that its G component gradually changes from <code>0.0</code> on the object side to <code>1.0</code> on the outer side. </p>
+<p>During the shadow accumulation pass for these soft shadow regions, you can apply additive modulation to the shadow intensity, according to the relative distance to an object. This is called an <i>attenuation factor</i>, and it can adjust the width of the soft shadow region through the reserved uniforms for the soft shadow bias (<code>dmp_FragOperation.penumbraBias</code>) and scale (<code>dmp_FragOperation.penumbraScale</code>). By adjusting these values, you can represent more natural soft shadows that narrow close to the object. </p>
+<p>The attenuation factor is calculated by the following equation. The equation uses <em>Z<sub>frag</sub></em> to represent a fragment's depth value and <em>Z<sub>rec</sub></em> to represent the depth value stored in a shadow texture. The shadow intensity is not attenuated properly if objects have not already been rendered and depth values have not already been saved in a shadow texture. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588873/55807163.png" width="150" /></p>
+</div><!-- 12.4.5. シャドウアーティファクトへの対処 --><h2 class="general" id="PageId_55588874">12.4.5. Handling Shadow Artifacts </h2>
+<div class="text"><!-- 12.4.5.1. セルフシャドウエイリアシング --><h3 class="general" id="PageId_55588875">12.4.5.1. Self-Shadow Aliasing </h3>
+<div class="text">
+<p>Various problems can occur during multiple-pass shadow rendering. For example, by accidentally casting a shadow on itself (called <i>self-shadow aliasing</i>) a fragment can cause a moiré pattern to be rendered. This occurs when depth values from the shadow accumulation pass are slightly smaller than depth values from the shadow lookup pass (measured from the light source). Unnatural shadows such as these are called <i>shadow artifacts</i>. </p>
+<p>One way to suppress shadow artifacts is to apply a negative offset (bias) to depth values during the shadow lookup pass. You can set the bias value in the reserved uniform <code>dmp_Texture[0].shadowZBias</code>. </p><!--code011--><div class="code"><a name="AutoAnchor_55588875_code011"></a>Code 12-11. Sample Settings to Suppress Self-Shadow Aliasing </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform1f</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Texture[0].shadowZBias&quot;</span><span class="p">),</span> 
+            <span class="mf">1.2f</span><span class="o">*</span><span class="n">n</span><span class="o">/</span><span class="p">(</span><span class="n">f</span><span class="o">-</span><span class="n">n</span><span class="p">));</span> 
+</pre>
+</div>
+</div><!-- 12.4.5.2. シルエットのシャドウアーティファクト --><h3 class="general" id="PageId_96564931">12.4.5.2. Silhouette Shadow Artifacts </h3>
+<div class="text">
+<p>As described previously, the shadow intensity in a shadow texture is output as a sampling value for any location that is determined to be outside of a shadow region during the shadow lookup pass. Although non-shadow regions usually have a shadow intensity of <code>1.0</code> and no brightness attenuation, the soft shadow regions rendered by the silhouette shader can have an output shadow intensity that is not <code>1.0</code>, and thereby have brightness attenuation. This causes shadow artifacts to occur for some objects. </p>
+<p>The method used to suppress self-shadow aliasing does not work for silhouette shadow artifacts, but these artifacts can still be suppressed through adjustments to shadow settings and texture combiner settings. </p>
+<p>Because the main cause of these artifacts is the brightness attenuation of a light source by soft shadows on a parallel plane, the shadow texture output (shadow attenuation) can be calculated by using the following equation. </p>
+<p style="margin-left: 54.0px;"><em>ShadowAttenuation</em> = 1.0 &ndash; <em>f</em> (1.0 &ndash; <em>ShadowIntensity</em>) </p>
+<p style="margin-left: 54.0px;">Where <em>f</em> is a function that returns a value close to <code>0.0</code> when the fragment normals are perpendicular to the light source and <code>1.0</code> when the fragment normals are parallel to the light source. </p>
+<p>This equation yields a shadow attenuation of <code>1.0</code> (shadows have no effect) when a fragment's normals are nearly perpendicular to the light source and yields the shadow intensity itself when the normals are nearly parallel to the light source. </p>
+<p>This shadow attenuation term can be implemented by using the Fresnel factor (lookup table FR) as the <em>f</em> function, reserved uniforms for the lighting environment (<code>dmp_LightEnv.shadowAlpha</code> and <code>dmp_LightEnv.invertShadow</code>) as the inverse of the shadow intensity, and texture combiner settings as the inverse of the final value. </p>
+<p>Lighting is configured as follows. Note that the Fresnel factor affects only the alpha component. The alpha component is multiplied by the texture combiners. The <em>f</em> function is configured to return the square of the input value. </p><!--code012--><div class="code"><a name="AutoAnchor_96564931_code012"></a>Code 12-12. Sample (Lighting) Settings to Suppress Silhouette Shadow Artifacts </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_FragmentLighting.enabled&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TRUE</span><span class="p">);</span>
+<span class="c1">// ..other code..
+</span><span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_LightEnv.lutInputFR&quot;</span><span class="p">),</span> 
+        <span class="n">GL_LIGHT_ENV_LN_DMP</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_LightEnv.config&quot;</span><span class="p">),</span> 
+        <span class="n">GL_LIGHT_ENV_LAYER_CONFIG1_DMP</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_LightEnv.fresnelSelector&quot;</span><span class="p">),</span> 
+        <span class="n">GL_LIGHT_ENV_PRI_SEC_ALPHA_FRESNEL_DMP</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_LightEnv.shadowAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TRUE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_LightEnv.invertShadow&quot;</span><span class="p">),</span> 
+        <span class="n">GL_TRUE</span><span class="p">);</span>
+
+<span class="n">GLfloat</span> <span class="n">lut</span><span class="p">[</span><span class="mi">512</span><span class="p">];</span>
+<span class="kt">int</span> <span class="n">j</span><span class="p">;</span>
+<span class="n">memset</span><span class="p">(</span><span class="n">lut</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">lut</span><span class="p">));</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">j</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="mi">128</span><span class="p">;</span> <span class="n">j</span><span class="o">++</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">lut</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">powf</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">j</span><span class="o">/</span><span class="mf">127.0f</span><span class="p">,</span> <span class="mf">2.0f</span><span class="p">);</span>
+    <span class="n">lut</span><span class="p">[</span><span class="n">j</span><span class="o">+</span><span class="mi">255</span><span class="p">]</span> <span class="o">=</span> <span class="n">lut</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">-</span> <span class="n">lut</span><span class="p">[</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">];</span>
+<span class="p">}</span>
+<span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE0_DMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">lut</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_FragmentMaterial.samplerFR&quot;</span><span class="p">),</span> <span class="mi">0</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In this code, <em>f</em> (<code>1.0</code> &ndash; <em>ShadowIntensity</em>) is output as the fragment's primary and secondary alpha component. </p>
+<p>The final shadow attenuation factor is calculated next from the texture combiner settings and is multiplied by the fragment's primary color. Note that the fragment's primary alpha value is inverted here (<code>GL_ONE_MINUS_SRC_ALPHA</code>). </p><!--code013--><div class="code"><a name="AutoAnchor_96564931_code013"></a>Code 12-13. Sample (Texture Combiner) Settings to Suppress Silhouette Shadow Artifacts </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="p">(</span><span class="s">&quot;dmp_TexEnv[0].combineRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_MODULATE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="p">(</span><span class="s">&quot;dmp_TexEnv[0].combineAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_REPLACE</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="p">(</span><span class="s">&quot;dmp_TexEnv[0].operandRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_COLOR</span><span class="p">,</span> <span class="n">GL_ONE_MINUS_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="p">(</span><span class="s">&quot;dmp_TexEnv[0].operandAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_SRC_ALPHA</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="p">(</span><span class="s">&quot;dmp_TexEnv[0].srcRgb&quot;</span><span class="p">),</span> 
+        <span class="n">GL_FRAGMENT_PRIMARY_COLOR_DMP</span><span class="p">,</span> <span class="n">GL_FRAGMENT_PRIMARY_COLOR_DMP</span><span class="p">,</span> 
+        <span class="n">GL_PRIMARY_COLOR</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="p">(</span><span class="s">&quot;dmp_TexEnv[0].srcAlpha&quot;</span><span class="p">),</span> 
+        <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">,</span> <span class="n">GL_PRIMARY_COLOR</span><span class="p">);</span> 
+</pre>
+</div>
+</div>
+</div><!-- 12.4.6. 予約ユニフォーム --><h2 class="general" id="PageId_55588876">12.4.6. Reserved Uniform </h2>
+<div class="text">
+<p>The following table lists the reserved uniforms used for shadows. </p><!--table012--><div class="table"><a name="AutoAnchor_55588876_table012"></a>Table 12-12. Reserved Uniforms Used for Shadows </div><!--@tablewidths_4.4_1_4.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[0].samplerType</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the type of texture to reference. The following two types can be used for shadows. </p>
+        <p><code>GL_TEXTURE_SHADOW_2D_DMP</code> <br class="atl-forced-newline" /> <code>GL_TEXTURE_SHADOW_CUBE_DMP</code> </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[0].perspectiveShadow</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether a perspective projection has been applied as the projection transformation. </p>
+        <p><code>GL_TRUE</code>: Has been applied (default). <br /><code>GL_FALSE</code>: Has not been applied. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Texture[0].shadowZBias</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the bias value for the negative offset to apply to depth values during the lookup pass. </p>
+        <p>0.0 (default) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.mode</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the fragment operation mode. Specifies shadow mode during the accumulation pass and standard mode during the lookup pass. </p>
+        <p><code>GL_FRAGOP_MODE_GL_DMP</code> (standard mode)<br /><code>GL_FRAGOP_MODE_SHADOW_DMP</code> (shadow mode) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.wScale</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the scale factor for the w-buffer. </p>
+        <p>0.0 (default) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.penumbraScale</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the scale value for soft shadows. </p>
+        <p>1.0 (default) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.penumbraBias</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the bias value for soft shadows. </p>
+        <p>0.0 (default) </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 12.4.7. シャドウテクスチャの内容を確認する方法 --><h2 class="general" id="PageId_55588877">12.4.7. Checking Shadow Texture Content </h2>
+<div class="text">
+<p>To check the image that was rendered to a shadow texture, attach the shadow texture to the current color buffer, and then read the texel data by calling the <code>glReadPixels()</code> function and specifying <code>GL_RGBA</code> for the <code><em>format</em></code> parameter and <code>GL_UNSIGNED_BYTE</code> for the <code><em>type</em></code> parameter. When accessed through a <code>u32</code> pointer, the least-significant 8 bits of texel data store the shadow intensity, and the most-significant 24 bits store the depth value. Shift this to the right by 8 bits to get only the depth value. </p>
+<p>Because shadow textures store an 8-bit shadow intensity and a 24-bit depth value, and both of these represent values in the range from <code>0.0</code> to <code>1.0</code>, the shadow intensity and depth value have different precisions. </p>
+<p>The shadow intensity takes a value between <code>0x00</code> and <code>0xFF</code>, where <code>0xFF</code> indicates the absence of a soft shadow region and all other values indicate the presence of a soft shadow region. In other words, a value of <code>0x00</code> indicates a shadow intensity of 0.0 and <code>0xFF</code> indicates a shadow intensity of 1.0. </p>
+<p>The depth value is scaled so that <code>0x000000</code> is the near value and <code>0xFFFFFF</code> is the far value. In other words, a value of <code>0x000000</code> indicates a depth value of 0.0 and <code>0xFFFFFF</code> indicates a depth value of 1.0. Note that this scaling is uniform if the w buffer is enabled during the shadow accumulation pass. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588788.html#PageId_55588804','','10',1,1,1);">10.3.3. W-Buffer</a>. </p>
+<p>A shadow intensity of <code>0xFF</code> and a depth value of <code>0xFFFFFF</code> are written to the shadow texture wherever there are no shadows. A shadow intensity of <code>0xFF</code> and a depth value other than <code>0xFFFFFF</code> are written to the shadow texture wherever there are only hard shadows. A shadow intensity other than <code>0xFF</code> and a depth value other than <code>0xFFFFFF</code> are used in regions that have both hard and soft shadows. </p><!--table013--><div class="table"><a name="AutoAnchor_55588877_table013"></a>Table 12-13. Types of Shadows and the Values Written to Shadow Textures </div><!--@tablewidths_1.5_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Shadow Type </p>
+      </th>
+      <th>
+        <p>Shadow Intensity </p>
+      </th>
+      <th>
+        <p>Depth Values </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>No shadows </p>
+      </td>
+      <td>
+        <p>0xFF </p>
+      </td>
+      <td>
+        <p>0xFFFFFF </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Only hard shadows </p>
+      </td>
+      <td>
+        <p>0xFF </p>
+      </td>
+      <td>
+        <p>Value other than 0xFFFFFF </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Soft shadows </p>
+      </td>
+      <td>
+        <p>Value other than 0xFF </p>
+      </td>
+      <td>
+        <p>Value other than 0xFFFFFF </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 12.5. フォグ --><h1 class="general" id="PageId_55588878">12.5. Fog </h1>
+<div class="text">
+<p>Although 3DS fog has nearly the same features as fog defined in OpenGL ES 1.1, the effect of 3DS fog is determined by projection-corrected depth values, whereas the effect of OpenGL fog is determined by the distance from the viewpoint. Another difference is that fog coefficients are specified by lookup tables. There are also no settings for fog properties, such as the beginning, end, and density. </p>
+<p>As in OpenGL, the following equation determines a fragment's color after fog has been applied. </p>
+<p style="margin-left: 54.0px;"><em>Color</em> = <em>f</em> &times; <em>C<sub>fragment</sub></em> + (1 - <em>f</em>) &times; <em>C<sub>fog</sub></em> </p>
+<p style="margin-left: 54.0px;"><em>f</em> is the fog coefficient (between <code>0.0</code> and <code>1.0</code>). </p><!-- 12.5.1. 予約ユニフォーム --><h2 class="general" id="PageId_55588879">12.5.1. Reserved Uniform </h2>
+<div class="text">
+<p>The following reserved uniforms are used for fog. </p>
+<h5 id="Anchor_55588879_フォグモード">Fog Mode </h5>
+<p>To enable fog, specify a fog mode (<code>dmp_Fog.mode</code>) of <code>GL_FOG</code> using the <code>glUniform1i()</code> function. To disable it, specify <code>GL_FALSE</code>. </p>
+<h5 id="Anchor_55588879_フォグカラー">Fog Color </h5>
+<p>Use the <code>glUniform3f()</code> function to set the fog color (<code>dmp_Fog.color</code>). Only the RGB components are set. (The alpha component is not.) </p>
+<h5 id="Anchor_55588879_フォグ係数">Fog Coefficients </h5>
+<p>Fog coefficients configure a lookup table that takes depth values in window coordinates as input. Call the <code>glUniform1i()</code> function to specify the reserved uniform (<code>dmp_Fog.sampler</code>) to the lookup table number to use. Note that the specified lookup table number <code>GL_LUT_TEXTURE<i>i</i>_DMP</code>, where <code><i>i</i></code> represents a number from 0 to 31, does not specify the name (ID) of the texture nor <code>GL_LUT_TEXTURE<em>i</em>_DMP</code> directly. </p>
+<h5 id="Anchor_55588879_入力デプス値の反転">Whether to Invert Input Depth Value </h5>
+<p>You can choose whether to invert input values (changing <i>z</i> to 1 - <i>z</i>) for the fog coefficient lookup table. To invert values, set the reserved uniform <code>dmp_Fog.zFlip</code> to <code>GL_TRUE</code>, using the <code>glUniform1i()</code> function. </p><!--table014--><div class="table"><a name="AutoAnchor_55588879_table014"></a>Table 12-14. Reserved Uniforms Used for Fog </div><!--@tablewidths_4_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Fog.mode</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the mode for processing the fog pipeline (the fog mode). </p>
+        <p><code>GL_FOG</code> <br class="atl-forced-newline" /> <code>GL_GAS_DMP</code><code>GL_FALSE</code> (default) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Fog.color</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec3</code></p>
+      </td>
+      <td>
+        <p>Specifies the fog color. There is no alpha component. </p>
+        <p>Each component has a value between 0.0 and 1.0. </p>
+        <p>(0.0, 0.0, 0.0) by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Fog.zFlip</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to invert the depth values used as input to the lookup table for fog coefficients. </p>
+        <p><code>GL_TRUE</code> or <code>GL_FALSE</code> (default). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Fog.sampler</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table to use for fog coefficients. </p>
+        <p>0 through 31 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 12.5.2. 参照テーブルの作成 --><h2 class="general" id="PageId_55588884">12.5.2. Creating and Specifying Lookup Tables </h2>
+<div class="text">
+<p>A lookup table for fog coefficients takes input values between <code>0.0</code> and <code>1.0</code>, and has a fixed <code><em>width</em></code> of <code>256</code>. Like other lookup tables, it stores the output values in the first 128 elements and the differences between output values in the last 128 elements. </p>
+<p>You must be careful about how you convert input values, when you create lookup tables to implement OpenGL fog coefficients on a 3DS system. The input depth values are specified in window coordinates, with the near clipping plane at the minimum value (<code>0.0</code>) and the far clipping plane at the maximum value (<code>1.0</code>). For a perspective projection, however, these depth values have a non-linear relationship with depth values in eye coordinates. As a result, lookup table output must be calculated using depth values that were converted from window coordinates into eye coordinates. </p>
+<p>Considering that input in window coordinates (between <code>0.0</code> and <code>1.0</code>) is mapped to clip coordinates (between <code>0.0</code> and <code>&ndash;1.0</code>), the following equation is used to convert values into eye coordinates. Note that the sign of the input is reversed. </p>
+<p style="margin-left: 54.0px;">(<em>Xe Ye Ze We</em>) = (0.0 0.0 -<em>Zw</em> 1.0) &times; <em>M<sub>projection</sub></em><sup>-1</sup> </p>
+<p>Fog coefficients are a function of the distance to a fragment from the origin in eye coordinates. Input to this function can be approximated as the distance -<em>Ze</em> / <em>We</em> between the xy plane and the fragment in eye coordinates. </p>
+<p>This is shown by the following sample code. <code>FogCoef</code> is the fog coefficient function. </p><!--code014--><div class="code"><a name="AutoAnchor_55588884_code014"></a>Code 12-14. Creating a Fog Lookup Table </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">float</span> <span class="n">Fog_LUT</span><span class="p">[</span><span class="mi">256</span><span class="p">],</span> <span class="n">Fog_c</span><span class="p">[</span><span class="mi">128</span> <span class="o">+</span> <span class="mi">1</span><span class="p">];</span>
+<span class="kt">int</span> <span class="n">i</span><span class="p">;</span>
+<span class="n">Matrix44</span> <span class="n">invPM</span><span class="p">;</span>
+<span class="n">Vector4</span> <span class="n">v_eye</span><span class="p">,</span> <span class="n">v_clip</span><span class="p">(</span><span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">);</span>
+
+<span class="n">MTX44Inverse</span><span class="p">(</span><span class="o">&amp;</span><span class="n">invPM</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">projMatrix</span><span class="p">);</span>
+<span class="n">Vector4</span> <span class="n">v0</span><span class="p">(</span><span class="n">invPM</span><span class="p">.</span><span class="n">m</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+<span class="n">Vector4</span> <span class="n">v1</span><span class="p">(</span><span class="n">invPM</span><span class="p">.</span><span class="n">m</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+<span class="n">Vector4</span> <span class="n">v2</span><span class="p">(</span><span class="n">invPM</span><span class="p">.</span><span class="n">m</span><span class="p">[</span><span class="mi">2</span><span class="p">]);</span>
+<span class="n">Vector4</span> <span class="n">v3</span><span class="p">(</span><span class="n">invPM</span><span class="p">.</span><span class="n">m</span><span class="p">[</span><span class="mi">3</span><span class="p">]);</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="mi">128</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">v_clip</span><span class="p">.</span><span class="n">z</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i</span><span class="p">))</span> <span class="o">/</span> <span class="mi">128</span><span class="p">;</span>
+    <span class="n">v_eye</span><span class="p">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">VEC4Dot</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v0</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">v_clip</span><span class="p">);</span>    <span class="n">v_eye</span><span class="p">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">VEC4Dot</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">v_clip</span><span class="p">);</span>
+    <span class="n">v_eye</span><span class="p">.</span><span class="n">z</span> <span class="o">=</span> <span class="n">VEC4Dot</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v2</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">v_clip</span><span class="p">);</span>    <span class="n">v_eye</span><span class="p">.</span><span class="n">w</span> <span class="o">=</span> <span class="n">VEC4Dot</span><span class="p">(</span><span class="o">&amp;</span><span class="n">v3</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">v_clip</span><span class="p">);</span>
+    <span class="n">Fog_c</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">v_eye</span><span class="p">.</span><span class="n">z</span> <span class="o">/</span> <span class="n">v_eye</span><span class="p">.</span><span class="n">w</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">128</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">Fog_LUT</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">FogCoef</span><span class="p">(</span><span class="n">Fog_c</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+    <span class="n">Fog_LUT</span><span class="p">[</span><span class="mi">128</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span><span class="o">=</span> <span class="n">FogCoef</span><span class="p">(</span><span class="n">Fog_c</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span> <span class="o">-</span> <span class="n">FogCoef</span><span class="p">(</span><span class="n">Fog_c</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>OpenGL fog is affected by the eye coordinates' z value, but 3DS fog is affected by depth values that have been corrected with a perspective projection. As a result, fog changes when the near and far clipping planes change, and the same lookup table can produce different effects depending on whether the w-buffer or a normal depth buffer is used. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588788.html#PageId_55588804','','10',1,1,1);">10.3.3. W-Buffer</a>. </p>
+  </div>
+</div>
+</div>
+</div><!-- 12.6. ガスレンダリング --><h1 class="general" id="PageId_55588885">12.6. Gas Rendering </h1>
+<div class="text">
+<p>Gas rendering uses the fog feature, configured in gas mode, to render gaseous bodies from density information, which is itself generated based on depth values of polygon objects. Gaseous bodies require three rendering passes: the polygon object rendering pass, which generates depth values for the polygon objects; the density rendering pass, which accumulates density information in a gas texture; and the shading pass, which renders gaseous bodies by referencing a gas texture. </p><!-- 12.6.1. ポリゴンオブジェクト描画パス --><h2 class="general" id="PageId_55588886">12.6.1. Polygon Object Rendering Pass </h2>
+<div class="text">
+<p>This pass renders polygon objects as usual, generating depth information that is used to determine where the polygon objects and gaseous bodies intersect. The content of the depth buffer is the only rendering result that is used by the next pass. </p>
+</div><!-- 12.6.2. 密度情報描画パス --><h2 class="general" id="PageId_55588887">12.6.2. Density Rendering Pass </h2>
+<div class="text">
+<p>This pass uses a means such as point sprites to render the smallest units comprising a gaseous body and gas particles (a texture with a density pattern), and it accumulates a gas's depth information in the color buffer. The content of the color buffer is copied to the gas texture and is used for the next path. </p>
+<h5 id="Anchor_55588887_カラーバッファとガステクスチャの準備">Preparing Color Buffers and Gas Textures </h5>
+<p>Prepare a color buffer with an internal format of <code>GL_GAS_DMP</code> and a texture (gas texture), both of which are used to copy the rendering results. Create the color buffer with the same size as the depth buffer, but the gas texture must have a width and height (in texels) that are both powers of 2, and <code>GL_UNSIGNED_SHORT</code> must be specified for <code><em>type</em></code>. Because gas textures always use point sampling, minification and magnification filters have no effect. Use <code>GL_NEAREST</code> as the filter setting. Note that mipmaps cannot be applied to gas textures. </p><!--code015--><div class="code"><a name="AutoAnchor_55588887_code015"></a>Code 12-15. Preparing a Color Buffer and Gas Texture for Gas Rendering </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Generating Object
+</span><span class="n">glGenFramebuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">gasAccFboID</span><span class="p">);</span>
+<span class="n">glGenTextures</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">gasTexID</span><span class="p">);</span>
+<span class="c1">// Renderbuffer &amp; Framebuffer
+</span><span class="n">glGenRenderbuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">gasAccColorID</span><span class="p">);</span>
+<span class="n">glBindRenderbuffer</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">gasAccColorID</span><span class="p">);</span>
+<span class="n">glRenderbufferStorage</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">GL_GAS_DMP</span><span class="p">,</span> <span class="n">GAS_ACC_WIDTH</span><span class="p">,</span>
+        <span class="n">GAS_ACC_HEIGHT</span><span class="p">);</span>
+<span class="n">glBindFramebuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">gasAccFboID</span><span class="p">);</span>
+<span class="n">glFramebufferRenderbuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">GL_COLOR_ATTACHMENT0</span><span class="p">,</span> <span class="n">GL_RENDERBUFFER</span><span class="p">,</span>
+        <span class="n">gasAccColorID</span><span class="p">);</span>
+<span class="c1">// Gaseous Texture
+</span><span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">gasTexID</span><span class="p">);</span>
+<span class="n">glTexImage2D</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_GAS_DMP</span><span class="p">,</span> <span class="n">GAS_TEX_WIDTH</span><span class="p">,</span> <span class="n">GAS_TEX_HEIGHT</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">GL_GAS_DMP</span><span class="p">,</span> <span class="n">GL_UNSIGNED_SHORT</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="n">glTexParameterf</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span><span class="n">GL_TEXTURE_MIN_FILTER</span><span class="p">,</span><span class="n">GL_NEAREST</span><span class="p">);</span>
+<span class="n">glTexParameterf</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span><span class="n">GL_TEXTURE_MAG_FILTER</span><span class="p">,</span><span class="n">GL_NEAREST</span><span class="p">);</span> 
+</pre>
+</div>
+<h5 id="Anchor_55588887_ガスパーティクルのレンダリング">Rendering Gas Particles </h5>
+<p>To render density information to the color buffer, you must switch the fragment operation mode (<code>dmp_FragOperation.mode</code>) to gas mode (<code>GL_FRAGOP_MODE_GAS_ACC_DMP</code>). Two types of density information are accumulated in the color buffer: information that is simply accumulated (D1), and information that accounts for intersections with polygon offsets (D2). </p>
+<p>Disable the depth test, the depth mask, blending, and fog to prevent the content of the depth buffer from being updated. However, do not change the comparison function that was used for the depth test, when polygon objects were rendered. </p>
+<p>Clear only one buffer, the color buffer to which density information is rendered. The depth buffer must not be cleared. </p>
+<p>The R component of the gas particles to be rendered (<i>Df</i>) is accumulated in the color buffer as density information. D1 and D2 are updated to D1' and D2' by the following equations. The equation for D2' depends on the comparison function for the depth test. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55588887/55807167.png" width="400" /></p>
+<p style="margin-left: 54.0px;"><i>Zb</i> is the depth value stored in the depth buffer, and <i>Zf</i> is the depth value of the fragment. </p>
+<p>D1 accumulates fragment (gas particle) density information unchanged. D2 accumulates fragment density information that has been multiplied by the attenuation coefficient EZ in the depth direction and also by the difference between the depth values in the depth buffer and fragment. The EZ coefficient is a floating-point number set by the <code>glUniform1f()</code> function in the reserved uniform <code>dmp_Gas.deltaZ</code>. </p><!--code016--><div class="code"><a name="AutoAnchor_55588887_code016"></a>Code 12-16. Rendering Gas Particles </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Change to gas accumulation mode.
+</span><span class="n">glBindFramebuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">gasAccFboID</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_FragOperation.mode&quot;</span><span class="p">),</span>
+        <span class="n">GL_FRAGOP_MODE_GAS_ACC_DMP</span><span class="p">);</span>
+<span class="n">glDisable</span><span class="p">(</span><span class="n">GL_DEPTH_TEST</span><span class="p">);</span>
+<span class="n">glDepthMask</span><span class="p">(</span><span class="n">GL_FALSE</span><span class="p">);</span>
+<span class="n">glDisable</span><span class="p">(</span><span class="n">GL_BLEND</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Fog.mode&quot;</span><span class="p">),</span> <span class="n">GL_FALSE</span><span class="p">);</span>
+<span class="c1">// Colorbuffer Clear
+</span><span class="n">glClearColor</span><span class="p">(</span><span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">);</span>
+<span class="n">glClear</span><span class="p">(</span><span class="n">GL_COLOR_BUFFER_BIT</span><span class="p">);</span>
+<span class="c1">// Set dmp_Gas.deltaZ.
+</span><span class="n">glDepthFunc</span><span class="p">(</span><span class="n">GL_LESS</span><span class="p">);</span>
+<span class="n">glUniform1f</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.deltaZ&quot;</span><span class="p">),</span> <span class="mf">50.0f</span><span class="p">);</span> 
+</pre>
+</div>
+<h5 id="Anchor_55588887_ガステクスチャへのコピー">Copying Information to a Gas Texture </h5>
+<p>After all gas particles have been rendered, the density information accumulated in the color buffer is copied to a gas texture. </p>
+<p>The gas texture is not usually allocated with the same size as the color buffer (the width and height must be powers of 2), so the <code>glCopyTexSubImage2D()</code> function partially copies color buffer data. The gas texture is required for the next pass. </p><!--code017--><div class="code"><a name="AutoAnchor_55588887_code017"></a>Code 12-17.Coping Information to a Gas Texture </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Bind and copy to gaseous texture.
+</span><span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">gasTexID</span><span class="p">);</span>
+<span class="n">glCopyTexSubImage2D</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GAS_ACC_WIDTH</span><span class="p">,</span>
+                    <span class="n">GAS_ACC_HEIGHT</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 12.6.3. シェーディングパス --><h2 class="general" id="PageId_55588891">12.6.3. Shading Pass </h2>
+<div class="text">
+<p>This pass shades gaseous bodies by referencing the density information accumulated in a gas texture, and then blends the shading results with the color buffer contents from the polygon object rendering pass. </p>
+<p>Gaseous bodies are shaded using the fog feature configured in gas mode. Special settings are required for fog input from the texture combiners. </p>
+<h5 id="Anchor_55588891_フォグへの入力（テクスチャコンバイナの設定）">Fog Input (Texture Combiner Settings) </h5>
+<p>Fog takes two inputs: the RGBA components from the second-to-last texture combiner (though only the R component is actually used), and the density information from the input source, specified as input source 2 (the third component of <code>srcRgb</code> and <code>srcAlpha</code>) to the last texture combiner (the specified texture unit must sample the gas texture). Because output from the last texture combiner is ignored, the number of usable texture combiner levels is reduced by one. </p>
+<p>Ultimately, fog output is blended with the contents of the color buffer. Because fog outputs alpha values that account for intersections with polygon objects, blending both outputs based on the fog's alpha values allows gaseous bodies to be rendered in the correct order front-to-back. </p><!--figure005--><div class="figure"><a name="AutoAnchor_55588891_figure005"></a>Figure 12-5.Fog Input and Blending With the Color Buffer </div><!--@keyword:GaseousTexture TextureCombiner[last-1] TextureCombiner[last] Fog Blending ColorBuffer RGBA D1,D2 RGBA--><p><img src="../Attachments/Attach_55588891/55807170.png" width="400" alt="GaseousTexture TextureCombiner[last-1] TextureCombiner[last] Fog Blending ColorBuffer RGBA D1,D2 RGBA " /></p>
+<h5 id="Anchor_55588891_ガスモード時のフォグの動作">Fog Operations in Gas Mode </h5>
+<p>In gas mode, fog shades gaseous bodies based on input information. To enable fog in the gas mode, specify a fog mode (<code>dmp_Fog.mode</code>) for <code>GL_GAS_DMP</code>. </p>
+<p>The RGB components of the shading results are determined by shading lookup tables. To determine the alpha component, the gas attenuation value (<code>dmp_Gas.attenuation</code>) is multiplied by density information that accounts for intersections (D2), and the result is looked up in the lookup table specified by the fog coefficient (<code>dmp_Fog.sampler</code>). </p><!--figure006--><div class="figure"><a name="AutoAnchor_55588891_figure006"></a>Figure 12-6. Fog in Gas Mode </div><!--@keyword: Shading Sampler D2&times;Gas Attenuation Fog Sampler Green Alpha (input)&times;Inverted Max Accumulation D1 D2 Shading Intensity Red lightXY, lightZ samplerTR,samplerTG,samplerTB autoAcc, accMax colorLut Input shading DensitySrc attenuation sampler Red Blue--><p><img src="../Attachments/Attach_55588891/55807172.png" width="500" alt=" Shading Sampler D2 &times; Gas Attenuation Fog Sampler Green Alpha (input) &times; Inverted Max Accumulation D1 D2 Shading Intensity Red lightXY, lightZ samplerTR,samplerTG,samplerTB autoAcc, accMax colorLut Input shading DensitySrc attenuation sampler Red Blue " /></p>
+<h5 id="Anchor_55588891_シェーディング参照テーブル">Shading Lookup Tables </h5>
+<p>Shading lookup tables accept either density information or shading intensity as input, and provide the RGB components of the shading results as output. </p>
+<p>Shading lookup tables are specified separately for each component using tables generated with <code><em>width</em></code> set to <code>16</code>. Both the input and output values are between <code>0.0</code> and <code>1.0</code>. As with other lookup tables, the output values are stored in the first eight elements, the differences between output values are stored in the last eight elements, and the output values are interpolated using the delta values. </p>
+<p>The shading lookup table to use uses the <code>glUniform1i()</code> function to specify the lookup table number as the following reserved uniform. Note that the specified lookup table number <code>GL_LUT_TEXTURE<i>i</i>_DMP</code>, where <code><i>i</i></code> represents a number from 0 to 31, does not specify the name (ID) of the texture nor <code>GL_LUT_TEXTURE<em>i</em>_DMP</code> directly. </p><!--table015--><div class="table"><a name="AutoAnchor_55588891_table015"></a>Table 12-15. Reserved Uniforms Used to Specify Shading Lookup Tables </div><!--@tablewidths_4_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.samplerTR </code> <br class="atl-forced-newline" /> <code>dmp_Gas.samplerTG </code> <br class="atl-forced-newline" /> <code>dmp_Gas.samplerTB</code> </p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table number to use as the shading lookup tables (for the R, G, and B components). </p>
+        <p>0 through 31 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following are examples of shading lookup tables and their implementations. </p><!--figure007--><div class="figure"><a name="AutoAnchor_55588891_figure007"></a>Figure 12-7. A Shading Lookup Table </div>
+<p><img src="../Attachments/Attach_55588891/55807174.png" width="450" /></p><!--code018--><div class="code"><a name="AutoAnchor_55588891_code018"></a>Code 12-18. Creating Shading Lookup Tables </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Define
+</span><span class="n">GLfloat</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">9</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mf">0.00f</span><span class="p">,</span> <span class="mf">0.00f</span><span class="p">,</span> <span class="mf">0.00f</span><span class="p">,</span>
+    <span class="mf">0.20f</span><span class="p">,</span> <span class="mf">0.15f</span><span class="p">,</span> <span class="mf">0.05f</span><span class="p">,</span>
+    <span class="mf">0.60f</span><span class="p">,</span> <span class="mf">0.25f</span><span class="p">,</span> <span class="mf">0.15f</span><span class="p">,</span>
+    <span class="mf">0.90f</span><span class="p">,</span> <span class="mf">0.35f</span><span class="p">,</span> <span class="mf">0.20f</span><span class="p">,</span>
+    <span class="mf">0.92f</span><span class="p">,</span> <span class="mf">0.60f</span><span class="p">,</span> <span class="mf">0.15f</span><span class="p">,</span>
+    <span class="mf">0.95f</span><span class="p">,</span> <span class="mf">0.85f</span><span class="p">,</span> <span class="mf">0.05f</span><span class="p">,</span>
+    <span class="mf">1.00f</span><span class="p">,</span> <span class="mf">0.95f</span><span class="p">,</span> <span class="mf">0.00f</span><span class="p">,</span>
+    <span class="mf">1.00f</span><span class="p">,</span> <span class="mf">1.00f</span><span class="p">,</span> <span class="mf">1.00f</span><span class="p">,</span>
+    <span class="mf">1.00f</span><span class="p">,</span> <span class="mf">1.00f</span><span class="p">,</span> <span class="mf">1.00f</span>
+<span class="p">};</span>
+<span class="n">GLfloat</span> <span class="n">samplerTR</span><span class="p">[</span><span class="mi">16</span><span class="p">],</span> <span class="n">samplerTG</span><span class="p">[</span><span class="mi">16</span><span class="p">],</span> <span class="n">samplerTB</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
+<span class="c1">// Table
+</span><span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">8</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+    <span class="c1">// shading color value
+</span>    <span class="n">samplerTR</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span> <span class="o">+</span> <span class="mi">0</span><span class="p">];</span>
+    <span class="n">samplerTG</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">];</span>
+    <span class="n">samplerTB</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">];</span>
+    <span class="c1">// difference of shading color value
+</span>    <span class="n">samplerTR</span><span class="p">[</span><span class="mi">8</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span> <span class="o">+</span> <span class="mi">0</span><span class="p">];</span>
+    <span class="n">samplerTG</span><span class="p">[</span><span class="mi">8</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">];</span>
+    <span class="n">samplerTB</span><span class="p">[</span><span class="mi">8</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">shading_color</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">];</span>
+<span class="p">}</span>
+<span class="c1">// Texture
+</span><span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE1_DMP</span><span class="p">,</span> <span class="n">samplerTR_ID</span><span class="p">);</span>
+<span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE1_DMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">samplerTR</span><span class="p">);</span>
+<span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE2_DMP</span><span class="p">,</span> <span class="n">samplerTG_ID</span><span class="p">);</span>
+<span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE2_DMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">samplerTG</span><span class="p">);</span>
+<span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE3_DMP</span><span class="p">,</span> <span class="n">samplerTB_ID</span><span class="p">);</span>
+<span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE3_DMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">samplerTB</span><span class="p">);</span>
+<span class="c1">// Set Uniform
+</span><span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.samplerTR&quot;</span><span class="p">),</span> <span class="mi">1</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.samplerTG&quot;</span><span class="p">),</span> <span class="mi">2</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.samplerTB&quot;</span><span class="p">),</span> <span class="mi">3</span><span class="p">);</span> 
+</pre>
+</div>
+<h5 id="Anchor_55588891_密度情報によるシェーディング">Shading Based on Density Information </h5>
+<p>For shading that is based on density information alone (without accounting for the effect of shadows cast by light), set the reserved uniform <code>dmp_Gas.colorLutInput</code> to <code>GL_GAS_DENSITY_DMP</code>, using the <code>glUniform1i()</code> function to select density information, as the shading lookup table input. </p>
+<p>As described for the density rendering pass, two types of density information are stored in a gas texture. One type of density information does not account for intersections with polygon objects (D1), and the other type does (D2). You can set a value in the reserved uniform <code>dmp_Gas.shadingDensitySrc</code> to select the density information to use. </p>
+<p>Specify <code>GL_GAS_PLAIN_DENSITY_DMP</code> for D1 and <code>GL_GAS_DEPTH_DENSITY_DMP</code> for D2, using the <code>glUniform1i()</code> function. Even if you choose D1 as input to the shading lookup tables, fog in gas mode outputs alpha components calculated from density information that accounts for intersections (D2). By using alpha values while blending, polygon objects and gaseous bodies can be rendered with the correct front-to-back ordering. </p>
+<p>Lookup table input uses values between <code>0.0</code> and <code>1.0</code>. You can multiply the density information by the reciprocal of the maximum density value to keep values in this range. The reciprocal of the maximum value can be calculated automatically. By setting the reserved uniform <code>dmp_Gas.autoAcc</code> to <code>GL_TRUE</code>, you can use the <code>glUniform1i()</code> function to calculate the reciprocal from the maximum D1 value in the density rendering pass. </p>
+<p>When <code>GL_FALSE</code> is specified, the value set in the reserved uniform <code>dmp_Gas.accMax</code> by the <code>glUniform1f()</code> function is used as the reciprocal of the maximum value. </p>
+<h5 id="Anchor_55588891_シェーディング強度によるシェーディング">Shading Based on the Shading Intensity </h5>
+<p>To use shading that is calculated from the shading intensity (accounting for the effect of shadows cast by light), set the reserved uniform <code>dmp_Gas.colorLutInput</code> to <code>GL_GAS_LIGHT_FACTOR_DMP</code>, using the <code>glUniform1i()</code> function. This selects the shading intensity as input to the shading lookup table. </p>
+<p>The shading intensity is the total of two calculated values: the planar shading intensity (IG) and the view shading intensity (IS). IG and IS are defined as follows. </p>
+<p style="margin-left: 54.0px;"><em>ig</em> = <em>r</em> &times; (1.0 - <em>lightAtt</em> &times; <em>d1</em>)<br /><em>IG</em> = (1.0 - <em>ig</em>) &times; <em>lightMin</em> + <em>ig</em> &times; <em>lightMax</em><br /><em>is</em> = <em>LZ</em> &times; (1.0 - <em>scattAtt</em> &times; <em>d1</em>)<br /><em>IS</em> = (1.0 - <em>is</em>) &times; <em>scattMin</em> + <em>is</em> &times; <em>scattMax</em> </p>
+<p><i>d1</i> is the result of multiplying the density information that does not account for intersections with polygon objects (D1), by the reciprocal of the maximum density. This mechanism is similar to the one used for shading based on density information. <i>r</i> is the R component output from the texture combiner that is used as fog input. <i>lightAtt</i>, <i>lightMin</i>, and <i>lightMax</i> are coefficients of the planar shading intensity. <i>LZ</i> is the light direction along the z-axis in eye coordinates. <i>scattAtt</i>, <i>scattMin</i>, and <i>scattMax</i> are coefficients of the view shading intensity. These all take values between <code>0.0</code> and <code>1.0</code>. </p>
+<p>The planar shading intensity is proportional to <i>r</i> and (<code>1.0</code> &ndash; <i>lightAtt</i> &times; <i>d1</i>), as its equation shows. It approaches <i>lightMax</i> when <i>r</i> increases and <i>lightMin</i> when <i>d1</i> increases. Likewise, the view shading intensity is proportional to <i>LZ</i> and (<code>1.0</code> &ndash; <i>scattAtt</i> &times; <i>d1</i>). It approaches <i>scattMax</i> when <i>LZ</i> increases and <i>scattMin</i> when <i>d1</i> increases. </p>
+<p>Note that the shading intensity input to a shading lookup table is larger for gaseous bodies that are less dense. This emulates the real behavior of light, which penetrates through the thin (low-density) areas of a gaseous body, and is absorbed in the thick (high-density) areas. Accordingly, <i>lightMin</i> and <i>scattMin</i> represent the shading intensity when the effect of light is small, and <i>lightMax</i> and <i>scattMax</i> represent the shading intensity when the effect of light is large. <i>lightAtt</i> and <i>scattAtt</i> set the ratio of light attenuation caused by density. Note that, depending on the values set in the shading lookup tables, <i>lightMin</i> is not necessarily less than <i>lightMax</i> (and <i>scattMin</i> is not necessarily less than <i>scattMax</i>). Also note that alpha values are determined by fog coefficients whose input is proportional to density. </p>
+<p>Coefficients for the planar shading intensity (<i>lightMin</i>, <i>lightMax</i>, and <i>lightAtt</i>) are set, as a group, in the reserved uniform <code>dmp_Gas.lightXY</code>. Coefficients for the view shading intensity (<i>scattMin</i>, <i>scattMax</i>, and <i>scattAtt</i>), and the light direction along the z-axis in eye coordinates (LZ), are set as a group in the reserved uniform <code>dmp_Gas.lightZ</code>. The minimum value, maximum value, and attenuation are set in that order. They are followed by LZ for the view shading intensity. </p>
+<p>The following code shows how to set the shading intensity coefficients. </p><!--code019--><div class="code"><a name="AutoAnchor_55588891_code019"></a>Code 12-19. Setting Shading Intensity Coefficients </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLfloat</span> <span class="n">lightXY</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">lightZ</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
+<span class="n">GLfloat</span> <span class="n">lightMin</span><span class="p">,</span> <span class="n">lightMax</span><span class="p">,</span> <span class="n">lightAtt</span><span class="p">;</span>
+<span class="n">GLfloat</span> <span class="n">scattMin</span><span class="p">,</span> <span class="n">scattMax</span><span class="p">,</span> <span class="n">scattAtt</span><span class="p">,</span> <span class="n">LZ</span><span class="p">;</span>
+
+<span class="c1">//...
+</span>
+<span class="c1">// lightXY
+</span><span class="n">lightXY</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">lightMin</span><span class="p">;</span>
+<span class="n">lightXY</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">lightMax</span><span class="p">;</span>
+<span class="n">lightXY</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">lightAtt</span><span class="p">;</span>
+<span class="c1">// lightZ
+</span><span class="n">lightZ</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">scattMin</span><span class="p">;</span>
+<span class="n">lightZ</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">scattMax</span><span class="p">;</span>
+<span class="n">lightZ</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">scattAtt</span><span class="p">;</span>
+<span class="n">lightZ</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">LZ</span><span class="p">;</span>
+<span class="c1">// Set Uniform
+</span><span class="n">glUniform3fv</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.lightXY&quot;</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">lightXY</span><span class="p">);</span>
+<span class="n">glUniform4fv</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.lightZ&quot;</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">lightZ</span><span class="p">);</span> 
+</pre>
+</div>
+<h5 id="Anchor_55588891_アルファ値のシェーディング">Alpha Shading </h5>
+<p>The results of shading the alpha component are determined by output from the lookup table for fog coefficients (<code>dmp_Fog.sampler</code>), given the product of the gas attenuation (<code>dmp_Gas.attenuation</code>) and the density information that accounts for intersections (D2) as input. </p>
+<p>Fog coefficients are normally specified using a function that approaches <code>0.0</code> when the gas density is low, and <code>1.0</code> when the gas density is high. </p><!--code020--><div class="code"><a name="AutoAnchor_55588891_code020"></a>Code 12-20. Setting Fog Coefficients </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Fog factor
+</span><span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">128</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">fogTable</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">=</span> <span class="mf">1.0f</span> <span class="o">-</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">8.0f</span> <span class="o">*</span> <span class="n">i</span> <span class="o">/</span> <span class="mf">128.0f</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">128</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">fogTable</span><span class="p">[</span><span class="mi">128</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">fogTable</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">fogTable</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="p">}</span>
+<span class="n">fogTable</span><span class="p">[</span><span class="mi">255</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="c1">// Set LUT
+</span><span class="n">glGenTextures</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">fogLUT_ID</span><span class="p">);</span>
+<span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE0_DMP</span><span class="p">,</span> <span class="n">fogLUT_ID</span><span class="p">);</span>
+<span class="n">glTexImage1D</span><span class="p">(</span><span class="n">GL_LUT_TEXTURE0_DMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">GL_LUMINANCEF_DMP</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">fogTable</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The following sample code sets uniforms required by the shading pass and renders a quad (polygon), to which a gas texture has been applied. </p><!--code021--><div class="code"><a name="AutoAnchor_55588891_code021"></a>Code 12-21. Setting Uniforms for the Shading Pass </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Bind Framebuffer(Colorbuffer)
+</span><span class="n">glBindFramebuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">renderFboID</span><span class="p">);</span>
+<span class="c1">// Bind Gas Texture
+</span><span class="n">glActiveTexture</span><span class="p">(</span><span class="n">GL_TEXTURE0</span><span class="p">);</span>
+<span class="n">glBindTexture</span><span class="p">(</span><span class="n">GL_TEXTURE_2D</span><span class="p">,</span> <span class="n">gasTexID</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Texture[0].samplerType&quot;</span><span class="p">),</span>
+        <span class="n">GL_TEXTURE_2D</span><span class="p">);</span>
+<span class="c1">// Set TextureCombiner #5
+</span><span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[5].srcRgb&quot;</span><span class="p">),</span>
+        <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_TEXTURE0</span><span class="p">);</span>
+<span class="n">glUniform3i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_TexEnv[5].srcAlpha&quot;</span><span class="p">),</span>
+        <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_PREVIOUS</span><span class="p">,</span> <span class="n">GL_TEXTURE0</span><span class="p">);</span>
+<span class="c1">// Set uniform for gas shading mode.
+</span><span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Fog.sampler&quot;</span><span class="p">),</span> <span class="mi">0</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.autoAcc&quot;</span><span class="p">),</span> <span class="n">GL_FALSE</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.samplerTR&quot;</span><span class="p">),</span> <span class="mi">1</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.samplerTG&quot;</span><span class="p">),</span> <span class="mi">2</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.samplerTB&quot;</span><span class="p">),</span> <span class="mi">3</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.shadingDensitySrc&quot;</span><span class="p">),</span>
+        <span class="n">GL_GAS_DEPTH_DENSITY_DMP</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.colorLutInput&quot;</span><span class="p">),</span>
+        <span class="n">GL_GAS_DENSITY_DMP</span><span class="p">);</span>
+<span class="n">glUniform1f</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.accMax&quot;</span><span class="p">),</span> <span class="mf">1.0f</span><span class="o">/</span><span class="mf">6.0f</span><span class="p">);</span>
+<span class="n">glUniform4fv</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.lightZ&quot;</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">gasLightZ</span><span class="p">);</span>
+<span class="n">glUniform3fv</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Gas.lightXY&quot;</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">gasLightXY</span><span class="p">);</span>
+<span class="c1">// Change to gas shading mode.
+</span><span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_FragOperation.mode&quot;</span><span class="p">),</span>
+        <span class="n">GL_FRAGOP_MODE_GL_DMP</span><span class="p">);</span>
+<span class="n">glUniform1i</span><span class="p">(</span><span class="n">glGetUniformLocation</span><span class="p">(</span><span class="n">progID</span><span class="p">,</span> <span class="s">&quot;dmp_Fog.mode&quot;</span><span class="p">),</span> <span class="n">GL_GAS_DMP</span><span class="p">);</span>
+<span class="n">glEnable</span><span class="p">(</span><span class="n">GL_BLEND</span><span class="p">);</span>
+<span class="n">glBlendFunc</span><span class="p">(</span><span class="n">GL_SRC_ALPHA</span><span class="p">,</span> <span class="n">GL_ONE_MINUS_SRC_ALPHA</span><span class="p">);</span>
+<span class="n">glDisable</span><span class="p">(</span><span class="n">GL_DEPTH_TEST</span><span class="p">);</span>
+<span class="n">glDepthMask</span><span class="p">(</span><span class="n">GL_FALSE</span><span class="p">);</span> 
+</pre>
+</div><!--code022--><div class="code"><a name="AutoAnchor_55588891_code022"></a>Code 12-22. Rendering a Quad (Polygon) With a Gas Texture Applied </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Gaseous Shading
+// Texture Coord
+</span><span class="kt">float</span> <span class="n">u0</span> <span class="o">=</span> <span class="mf">0.0f</span><span class="p">;</span>
+<span class="kt">float</span> <span class="n">v0</span> <span class="o">=</span> <span class="mf">0.0f</span><span class="p">;</span>
+<span class="kt">float</span> <span class="n">u1</span> <span class="o">=</span> <span class="p">(</span><span class="n">GAS_ACC_WIDTH</span> <span class="o">*</span> <span class="mf">1.0f</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">GAS_TEX_WIDTH</span> <span class="o">*</span> <span class="mf">1.0f</span><span class="p">);</span>
+<span class="kt">float</span> <span class="n">v1</span> <span class="o">=</span> <span class="p">(</span><span class="n">GAS_ACC_HEIGHT</span> <span class="o">*</span> <span class="mf">1.0f</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">GAS_TEX_HEIGHT</span> <span class="o">*</span> <span class="mf">1.0f</span><span class="p">);</span>
+<span class="n">GLfloat</span> <span class="n">texCoord</span><span class="p">[</span><span class="mi">8</span><span class="p">]</span><span class="o">=</span> <span class="p">{</span><span class="n">u0</span><span class="p">,</span> <span class="n">v0</span><span class="p">,</span> <span class="n">u0</span><span class="p">,</span> <span class="n">v1</span><span class="p">,</span> <span class="n">u1</span><span class="p">,</span> <span class="n">v1</span><span class="p">,</span> <span class="n">u1</span><span class="p">,</span> <span class="n">v0</span><span class="p">};</span>
+<span class="c1">// Vertex
+</span><span class="n">GLushort</span> <span class="n">quadIndex</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span>
+<span class="n">GLfloat</span> <span class="n">vertex</span><span class="p">[</span><span class="mi">16</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="o">-</span><span class="mf">1.0f</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span>
+    <span class="o">-</span><span class="mf">1.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span>
+    <span class="mf">1.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span>
+    <span class="mf">1.0f</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span>
+<span class="p">};</span>
+<span class="c1">// Set Array
+</span><span class="n">GLfloat</span> <span class="n">quadIndexID</span><span class="p">,</span> <span class="n">quadVertexID</span><span class="p">,</span> <span class="n">quadTexCoordID</span><span class="p">;</span>
+<span class="n">glGenBuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">quadIndexID</span><span class="p">);</span>
+<span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ELEMENT_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">quadIndexID</span><span class="p">);</span>
+<span class="n">glBufferData</span><span class="p">(</span><span class="n">GL_ELEMENT_ARRAY_BUFFER</span><span class="p">,</span> <span class="mi">6</span> <span class="o">*</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">GLushort</span><span class="p">),</span> <span class="o">&amp;</span><span class="n">quadIndex</span><span class="p">,</span>
+        <span class="n">GL_STATIC_DRAW</span><span class="p">);</span>
+<span class="n">glGenBuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">quadVertexID</span><span class="p">);</span>
+<span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">quadVertexID</span><span class="p">);</span>
+<span class="n">glBufferData</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="mi">16</span> <span class="o">*</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">GLfloat</span><span class="p">),</span> <span class="o">&amp;</span><span class="n">vertex</span><span class="p">,</span> <span class="n">GL_STATIC_DRAW</span><span class="p">);</span>
+<span class="n">glGenBuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">quadTexCoordID</span><span class="p">);</span>
+<span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">quadTexCoordID</span><span class="p">);</span>
+<span class="n">glBufferData</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="mi">8</span> <span class="o">*</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">GLfloat</span><span class="p">),</span> <span class="o">&amp;</span><span class="n">texCoord</span><span class="p">,</span> <span class="n">GL_STATIC_DRAW</span><span class="p">);</span>
+<span class="c1">// Draw Quad
+</span><span class="n">glEnableVertexAttribArray</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="n">glEnableVertexAttribArray</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">quadVertexID</span><span class="p">);</span>
+<span class="n">glVertexAttribPointer</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">GL_FALSE</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">quadTexCoordID</span><span class="p">);</span>
+<span class="n">glVertexAttribPointer</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">GL_FALSE</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ELEMENT_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">quadIndexID</span><span class="p">);</span>
+<span class="n">glDrawElements</span><span class="p">(</span><span class="n">GL_TRIANGLES</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">GL_UNSIGNED_SHORT</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 12.6.4. 予約ユニフォーム --><h2 class="general" id="PageId_55588898">12.6.4. Reserved Uniform </h2>
+<div class="text">
+<p>The following table lists the reserved uniforms used for gas. </p><!--table016--><div class="table"><a name="AutoAnchor_55588898_table016"></a>Table 12-16. Reserved Uniforms Used for Gas </div><!--@tablewidths_4_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.mode</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the fragment operation mode. Specify gas mode in the density rendering pass. Specify standard mode in any other pass. </p>
+        <p><code>GL_FRAGOP_MODE_GL_DMP</code> (standard mode)<br /><code>GL_FRAGOP_MODE_SHADOW_DMP</code> (shadow mode) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Fog.mode</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the mode for processing the fog pipeline. Specify gas mode in the shading pass. Disable fog in the density rendering pass. </p>
+        <p>Specify <code>GL_GAS_DMP</code> for gas mode in the shading pass, and <code>GL_FALSE</code> to disable fog in the density rendering pass. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Fog.sampler</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the lookup table to use for fog coefficients. Fog coefficients are used to calculate alpha values for gaseous bodies. </p>
+        <p>0 through 31 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.deltaZ</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the attenuation coefficient EZ in the depth direction. </p>
+        <p>10.0 (default) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.autoAcc</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to automatically calculate the reciprocal of the maximum density value. </p>
+        <p><code>GL_TRUE</code>: Automatically calculate (default). <br class="atl-forced-newline" /><code>GL_FALSE</code>: Do not automatically calculate. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.accMax</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the reciprocal of the maximum density value. </p>
+        <p>0.0 or more </p>
+        <p>1.0 (default) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.samplerTR</code> <br class="atl-forced-newline" /> <code>dmp_Gas.samplerTG</code> <br class="atl-forced-newline" /> <code>dmp_Gas.samplerTB</code> </p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the shading lookup table for each RGB component. </p>
+        <p>0 through 31 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.shadingDensitySrc</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the density information to use for shading. </p>
+        <p>Specify <code>GL_GAS_PLAIN_DENSITY_DMP</code> (default) or <code>GL_GAS_DEPTH_DENSITY_DMP</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.colorLutInput</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies whether the density or shading intensity is given as input to the shading lookup tables. </p>
+        <p>Specify <code>GL_GAS_LIGHT_FACTOR_DMP</code> (default) or <code>GL_GAS_DENSITY_DMP</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.lightXY</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec3</code></p>
+      </td>
+      <td>
+        <p>Specifies factors used to control planar shading: the minimum intensity, maximum intensity, and density attenuation. </p>
+        <p>(lightMin, lightMax, lightAtt) </p>
+        <p>Each control value is between <code>0.0</code> and <code>1.0</code>. </p>
+        <p>The default value is (0.0, 0.0, 0.0). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.lightZ</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>vec4</code></p>
+      </td>
+      <td>
+        <p>Specifies factors used to control view shading: the minimum intensity, maximum intensity, density attenuation, and effect in the view direction. </p>
+        <p>(scattMin, scattMax, scattAtt, LZ) </p>
+        <p>Each control value is between <code>0.0</code> and <code>1.0</code>. </p>
+        <p>The default value is (0.0, 0.0, 0.0, 0.0). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_Gas.attenuation</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the density attenuation coefficient to use when calculating alpha values for shading. </p>
+        <p>0.0 or more </p>
+        <p>1.0 (default) </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

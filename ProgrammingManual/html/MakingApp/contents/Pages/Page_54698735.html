@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>6. Debugging </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 6. デバッグ --><div class="pagetitle" id="PageId_54698735">6. Debugging </div>
+<div class="text">
+<p>Use the following combinations of hardware and debugging software to debug. </p>
+<div class="table"><a name="AutoAnchor_54698735_table001"></a>Table 6-1. Combinations of Hardware and Debugging Software to Use for Debugging </div><!--@tablewidths_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>Hardware </th>
+      <th>Debugging Software </th>
+      <th colspan="1">3DS Application </th>
+      <th>SNAKE-Compatible Application </th>
+    </tr>
+    <tr>
+      <td>PARTNER-CTR Debugger </td>
+      <td>PARTNER-CTR </td>
+      <td colspan="1" style="text-align: center;">○ </td>
+      <td style="text-align: center;">&times;</td>
+    </tr>
+    <tr>
+      <td>IS-SNAKE-BOX </td>
+      <td>IS-CTR-DEBUGGER </td>
+      <td colspan="1" style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+  </tbody>
+</table><!-- 6.1. 起動時に表示されるメニューによって異なるデバッグ方法 --><h1 class="general" id="PageId_54698736">6.1. Debugging Methods According to the Menu Displayed at Startup </h1>
+<div class="text">
+<p>You can switch the menu that is displayed when you start PARTNER-CTR Debugger or IS-SNAKE-BOX. To switch the menu, from Config Tools, select <b>Menu Settings</b> &gt; <b>Menu</b>. How you debug applications differs depending on the menu that is displayed. </p><!-- 6.1.1. 開発用メニューから起動する場合 --><h2 class="general" id="PageId_54698737">6.1.1. Starting Your Application From the Development Menu </h2>
+<div class="text">
+<p>For normal debugging, you load a CCI file or CIA file into PARTNER-CTR or IS-CTR-DEBUGGER. This is the recommended debugging method, as it allows you to start debugging right after starting. </p>
+<p>However, card-based applications written to a CTR flash card cannot be debugged when started from the development menu, unless they are started in the same way as when starting from the HOME Menu. This is also the case when starting downloadable applications from the DevMenu. </p>
+</div><!-- 6.1.2. HOMEメニューから起動する場合 --><h2 class="general" id="PageId_54698738">6.1.2. Starting Your Application From the HOME Menu </h2>
+<div class="text">
+<p>Starting from the HOME Menu does not happen via the debugging software, so you cannot debug this way without carrying out additional steps. </p>
+<p>Use the following procedure to debug applications started from the HOME Menu. (This procedure allows you to debug both card-based applications, and downloadable applications that have been imported into an SD card.) </p>
+<h5 id="Anchor_54698738_【PARTNER-CTRを使用する場合】">Using PARTNER-CTR </h5>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Reset to have the HOME Menu display applications loaded into the PARTNER-CTR emulation memory. </p>
+  </div>
+</div>
+<ol>
+  <li>Start PARTNER-CTR. </li>
+  <li>Start the application from the HOME Menu. </li>
+  <li>Run the <code>ATTACHA</code> command in the PARTNER-CTR command window. <br />&gt; ATTACHA </li>
+  <li>Run the <code>LS</code> command to load the symbol file. <br />&gt; LS MyApplicaton.axf </li>
+</ol>
+<p>This results in debugging an application that has already started, so you cannot debug anything at start or immediately thereafter. </p>
+<p>For more information about the PARTNER-CTR commands, see the <i>PARTNER-CTR Debugger Manual</i>. </p>
+<h5 id="Anchor_54698738_【IS-CTR-DEBUGGERを使用する場合】">Using IS-CTR-DEBUGGER </h5>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>You can display on the HOME Menu even when loading a CCI file or CIA file in IS-CTR-DEBUGGER. </p>
+  </div>
+</div>
+<ol>
+  <li>Start IS-CTR-DEBUGGER. </li>
+  <li>Start the application from the HOME Menu. </li>
+  <li>On the IS-CTR-DEBUGGER menu, select <b>Debug</b> &gt; <b>Attach to Running Program</b>. </li>
+  <li>On the IS-CTR-DEBUGGER menu, select <b>File</b> &gt; <b>Open</b> and load an AXF file. </li>
+</ol>
+<p>This results in debugging an application that has already started, so you cannot debug anything at start or immediately thereafter. </p>
+</div>
+</div><!-- 6.2. cia ファイルをデバッガソフトウェアで実行する場合 --><h1 class="general" id="PageId_54698739">6.2. Starting the CIA File With Debugger Software </h1>
+<div class="text">
+<p>When loading the CIA file directly with the debugging software, a <code>C8804478</code> error may occur. This occurs when there is no CXI file in the same directory as the CIA file, and when the application is not using the default unique ID. </p>
+<p>You must support either of the following if you want to run a CIA file directly from the debugging software. </p>
+<ul>
+  <li>Building the application using the default unique ID </li>
+  <li>Placing a CXI file in the same directory as the CIA file </li>
+</ul>
+<p>&nbsp;</p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>16. Appendix: Process Flows for Using the Circle Pad Pro </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 16. 付録：拡張スライドパッドを利用する場合のフロー図 --><div class="pagetitle" id="PageId_55582830">16. Appendix: Process Flows for Using the Circle Pad Pro </div>
+<div class="text">
+<p>Because status indicators are not built into the Circle Pad Pro, it is unable to determine from the outside whether it is active, whether its battery level is low, or whether it is connected to the CTR system. To ensure ease of use, some mechanism is required for the detection, connection, and redetection processes of the Circle Pad Pro. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Because the C Stick, ZL Button, and ZR Button are included in the SNAKE hardware, the system is treated as having a Circle Pad Pro always attached. The remaining battery life also never decreases. </p>
+    <p>Consequently, your application can omit some of the process flows described in this section if you verify the application is running on SNAKE hardware in advance. </p>
+  </div>
+</div>
+<p>This chapter provides Nintendo&rsquo;s recommended process flows. Use them as a reference upon implementation. Yellow backgrounds indicate an example of the message to be displayed for that process. </p>
+<p>Refer to the following when deciding whether to use &quot;Circle Pad Pro&quot; or &quot;C Stick&quot; in user-facing messages. </p>
+<ul>
+  <li>Display as &quot;Circle Pad Pro&quot; <br /><ul><li>CTR Application </li><li>When the Circle Pad Pro is used on CTR and the C Stick on SNAKE in a SNAKE-compatible title </li></ul></li>
+  <li>Display as &quot;C Stick&quot; <br /><ul><li>SNAKE-Only Title </li><li>When the C Stick is used on SNAKE but the Circle Pad Pro is not used on CTR in a SNAKE-compatible title </li></ul></li>
+</ul><!--@newpage--> <!-- 16.1. 初回起動時のフロー --><h1 class="general" id="PageId_55582831">16.1. Process Flow for Initial Startup </h1>
+<div class="text">
+<p>To allow the save data to be saved when using the Circle Pad Pro, we recommend conforming to the following process flow upon initial startup. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55582831_figure001"></a>Figure 16-1. Process Flow for Initial Startup </div><!--@keyword:起動 セーブ選択画面(セーブデータなし) セーブファイルを選択する 拡張スライドパッドを使用しますか？ ＯＰＴＩＯＮ設定の拡張スライドパッド設定をONにする セーブデータ作成 通常起動時フローの拡張スライドパッド検出処理へ ＯＰＴＩＯＮ設定の拡張スライドパッド設定をOFFにする YES NO--><p><img src="../Attachments/Attach_55582831/55806011.png" width="400" alt="Startup Save selection screen (No save data) Select save file Use Circle Pad Pro?  Turn on Circle Pad Pro option settings Create Save Data Go to Circle Pad Pro detection process for the usual startup flow Turn off Circle Pad Pro option settings YES NO " /></p><!--@newpage--></div><!-- 16.2. 通常起動時のフロー --><h1 class="general" id="PageId_55582833">16.2. Process Flow for Normal-Usage Startup </h1>
+<div class="text">
+<p>As shown in <a href="javascript: Guideline.viewPage('../Pages/Page_55582830.html#PageId_55582831','','16',1,1,1);">6.1. Process Flow for Initial Startup</a>, to allow the save data to be saved using the Circle Pad Pro, we recommend conforming to the following process flow upon normal-usage startup. </p>
+<p>Parts of the flow that are not necessary on SNAKE are indicated with a dotted red line around a light red background. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55582833_figure002"></a>Figure 16-2. Process Flow for Normal-Usage Startup </div><!--@keyword:拡張スライドパッド検出処理 起動 検出できた？ YES NO 拡張スライドパッドを使用しますか？ 拡張スライドパッドの接続を確認しています。スタンバイ状態になっている場合はZRボタンかZLボタンを押してください｡ 検出できた？(タイマー15秒) 拡張スライドパッドが認識できません。正しく接続されていないか、電池が切れている可能性があります。拡張スライドパッドの使用・不使用および再接続は OPTIONS から変更可能です。 電池残量が少ない？ 拡張スライドパッドの電池残量が少なくなっています。電池を交換してください。拡張スライドパッドの使用・不使用は OPTIONS から変更可能です。 キャンセルボタンを押した 拡張スライドパッドが接続されている？ 拡張スライドパッドが取り外されました。拡張スライドパッドの使用・不使用および再接続は OPTIONS から変更可能です。 セーブデータ選択 ゲーム内の各シーンへ ＯＰＴＩＯＮ設定の拡張スライドパッド設定がON？ 拡張スライドパッド設定がON？ 拡張スライドパッドを認識しました。拡張スライドパッド設定をONにします。 OPTION設定の拡張スライドパッド設定をONにする SNAKEでは不要--><p><img src="../Attachments/Attach_55582833/57313218.png" width="710" alt="Circle Pad Pro detection process Startup Able to detect?  YES NO Use Circle Pad Pro?  Testing connection... If in standby mode, press either the ZR or ZL Button.  Able to detect? (Timer 15 seconds) Circle Pad Pro cannot be recognized. Might not be connected correctly or the battery might have run out. Whether to use Circle Pad Pro and whether to reconnect can be changed from Options.  Low battery charge?  Circle Pad Pro battery is getting low. Replace the batteries. Whether to use Circle Pad Pro can be changed from Options.  Cancel Button pressed Is Circle Pad Pro connected?  Circle Pad Pro was removed. Whether to use Circle Pad Pro and whether to reconnect can be changed from Options.  Save Data Selection To all in-game scenes Are the Circle Pad Pro settings turned on?  Are the Circle Pad Pro settings turned on?  Circle Pad Pro was recognized. Turn on the Circle Pad Pro settings.  Turn on the Circle Pad Pro option settings Unnecessary on SNAKE " /></p><!--@newpage--></div><!-- 16.3. 拡張スライドパッド検出時のフロー --><h1 class="general" id="PageId_55582834">16.3. Process Flow for Detecting the Circle Pad Pro </h1>
+<div class="text">
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The following process flow does not apply to SNAKE. </p>
+  </div>
+</div>
+<p>We recommend the following process flow for detecting the Circle Pad Pro, except for when it is detected after initial startup. The following figure assumes that the Circle Pad Pro is detected from a thread other than the main thread. To detect explicitly, or to set up an option for connection, refer to <a href="javascript: Guideline.viewPage('../Pages/Page_55582830.html#PageId_55582835','','16',1,1,1);">16.4. Options Screen Process Flows</a>. </p><!--figure003--><div class="figure"><a name="AutoAnchor_55582834_figure003"></a>Figure 16-3. Process Flow for Detecting the Circle Pad Pro </div><!--@keyword:YES NO 拡張スライドパッド検出 拡張スライドパッド検出ループ ウェイト(1秒) 拡張スライドパッド検出処理 拡張スライドパッドが検出された？ 拡張スライドパッド検出終了--><p><img src="../Attachments/Attach_55582834/55806017.png" width="240" alt="YES NO Circle Pad Pro detection Circle Pad Pro detection loop Wait (1 second) Circle Pad Pro detection process Was the Circle Pad Pro detected?  Circle Pad Pro detection completed " /></p><!--@newpage--></div><!-- 16.4. 検出オプションのフロー --><h1 class="general" id="PageId_55582835">16.4. Options Screen Process Flows </h1>
+<div class="text">
+<p>When using the Options screen to enable the Circle Pad Pro and transition to connection/reconnection, we recommend the following process flows. </p><!-- 16.4.1. 拡張スライドパッドを使用するモードへ遷移する機能 --><h2 class="general" id="PageId_55582836">16.4.1. Transition to Enabling the Circle Pad Pro </h2>
+<div class="text">
+<p>Using the Options screen to transition to enabling the Circle Pad Pro, we recommend the following process flow. </p><!--figure004--><div class="figure"><a name="AutoAnchor_55582836_figure004"></a>Figure 16-4. Process Flow for Enabling the Circle Pad Pro </div><!--@keyword:オプション画面 拡張スライドパッド設定をONにする(ユーザー操作) 拡張スライドパッド設定がONにされました。接続を確認しますか？ 拡張スライドパッドの接続を確認しています。スタンバイ状態になっている場合はZRボタンかZLボタンを押してください｡ 接続できませんでした。拡張スライドパッドが正しく接続されているか、電池残量が十分か確認してください｡ 検出できた？(タイマー15秒) YES NO オプション画面 キャンセルボタン押した 接続が確認できました。--><p><img src="../Attachments/Attach_55582836/57313226.png" width="550" alt="Option Screen Turn Circle Pad Pro settings on (user action) Circle Pad Pro settings were turned on. Check connection?  Testing connection... If in standby mode, press either the ZR or ZL Button.  Could not connect. Check whether the Circle Pad Pro is attached and whether it still has battery charge remaining.  Able to detect? (Timer 15 seconds) YES NO Option Screen Cancel Button pressed Connection confirmed. " /></p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>On SNAKE, the system is always connected when sampling begins, so the following process flow is unnecessary. </p>
+  </div>
+</div>
+<p>When setting up the option to connect to the Circle Pad Pro, use the following process flow. </p><!--figure005--><div class="figure"><a name="AutoAnchor_55582836_figure005"></a>Figure 16-5 Process Flow for Connecting the Circle Pad Pro </div><!--@keyword:オプション画面 「拡張スライドパッドを接続する」を選択する(ユーザー操作) 拡張スライドパッドの接続を確認しています。スタンバイ状態になっている場合はZRボタンかZLボタンを押してください｡ 接続できませんでした。拡張スライドパッドが正しく接続されているか、電池残量が十分か確認してください｡ 検出できた？(タイマー15秒) YES NO オプション画面 キャンセルボタン押した 接続が確認できました。--><p><img src="../Attachments/Attach_55582836/55806021.png" width="355" alt="Option Screen Select Connect Circle Pad Pro (user action) Circle Pad Pro connection is being checked. If in standby mode, press either the ZR or ZL Button.  Could not connect. Check whether the Circle Pad Pro is attached and whether it still has battery charge remaining.  Able to detect? (Timer 15 seconds) YES NO Option Screen Cancel Button pressed Connection confirmed. " /></p><!--@newpage--></div><!-- 16.4.2. 拡張スライドパッド切断時のフロー --><h2 class="general" id="PageId_55582837">16.4.2. Process Flow for Disconnecting the Circle Pad Pro </h2>
+<div class="text">
+<p>When setting up the option to disconnect from the Circle Pad Pro, we recommend the following process flow. </p><!--figure006--><div class="figure"><a name="AutoAnchor_55582837_figure006"></a>Figure 16-6. Process Flow for Disconnecting the Circle Pad Pro </div><!--@keyword:CTR SNAKE オプション画面 拡張スライドパッド設定をOFFにする(ユーザー操作) 拡張スライドパッドを利用している？ 拡張スライドパッドを切断 NO YES 拡張スライドパッドとの接続を切断しました。 オプション画面 拡張スライドパッド設定をOFFにする(ユーザー操作) 拡張スライドパッドを利用している？ NO YES 拡張スライドパッド設定をOFFにしました。 オプション画面--><p><img src="../Attachments/Attach_55582837/57313232.png" width="450" alt="CTR SNAKE Option Screen Turn Circle Pad Pro settings off (user action) Using Circle Pad Pro?  Disconnect Circle Pad Pro NO YES Connection with Circle Pad Pro was disconnected.  Option Screen Turn Circle Pad Pro settings off (user action) Using Circle Pad Pro?  NO YES Circle Pad Pro settings were turned off.  Option Screen " /></p><!--@newpage--></div>
+</div><!-- 16.5. 通常の拡張スライドパッド使用時のフロー --><h1 class="general" id="PageId_55582838">16.5. Process Flow for Using the Circle Pad Pro </h1>
+<div class="text">
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The following process flow does not apply to SNAKE. </p>
+  </div>
+</div>
+<p>We recommend the following process flow for using the Circle Pad Pro. </p>
+<p>In the figures below, the process is determined by either setting up the option for the Circle Pad Pro detection in the application or by monitoring full-time, before being incorporated into the main thread. The figure on the left shows cases when the option for redetecting the Circle Pad Pro is set up in the application, and the figure on the right shows cases when the Circle Pad Pro is being pulsed for detection full-time. Refer to <a href="javascript: Guideline.viewPage('../Pages/Page_55582830.html#AutoAnchor_55582834_figure003','','16',1,1,1);">Figure 16-3. Process Flow for Detecting the Circle Pad Pro</a> for cases when the Circle Pad Pro is being monitored full-time in the thread other than the main thread. </p><!--figure007--><div class="figure"><a name="AutoAnchor_55582838_figure007"></a>Figure 16-7. Process Flow for Circle Pad Pro Detection in Application (left) or Full-Time (right) </div><!--@keyword:拡張スライドパッド利用シーン 拡張スライドパッドがはずれた？ メインループ ゲームの処理 拡張スライドパッドを利用している？ 拡張スライドパッドが取り外されました。拡張スライドパッドの使用・不使用および再接続は OPTIONS から変更可能です。 拡張スライドパッドを検出した？ 拡張スライドパッドの電池残量が少なくなっています。電池を交換してください。 ゲーム起動後にはじめて検出した？ 電池残量が少ない？ 拡張スライドパッドが接続されました。 拡張スライドパッドが切断された？ 拡張スライドパッドが取り外されました。 YES NO--><p><img src="../Attachments/Attach_55582838/55806025.png" width="500" alt="Circle Pad Pro use scenarios Was the Circle Pad Pro disconnected?  Main loop Game Processing Using Circle Pad Pro?  Circle Pad Pro was removed. Whether to use Circle Pad Pro and whether to reconnect can be changed from Options.  Was the Circle Pad Pro detected?  Circle Pad Pro battery is getting low. Replace the batteries.  Was it detected for the first time after starting a game?  Low battery charge?  Circle Pad Pro was connected.  Was the Circle Pad Pro disconnected?  Circle Pad Pro was removed.  YES NO " /></p>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

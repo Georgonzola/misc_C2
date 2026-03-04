@@ -1,0 +1,381 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>10. Function for Directly Specifying Command Lists</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 10. コマンドリストを直接指定する関数 -->
+<div class="pagetitle" id="PageId_55575714">10. Function for Directly Specifying Command Lists</div>
+<div class="text">
+<p>CTR-SDK 4.2 added a function that can directly specify command lists without binding them. Applications must manage objects and buffers. However, you can build a framework with a greater degree of freedom because applications do not have to depend on the library's internal status. </p>
+<p>The function that directly specifies the command list is called as a <code>gx Raw()</code> function and the original function is called as a <code>gx()</code> function. </p>
+<p>Except for some functions, the suffix &quot;Raw&quot; is appended to the corresponding <code>gx()</code> function, and a pointer specification is added to the <code>nngxCommandList</code> structure to specify an argument. Basically, there is no difference from the operation and errors generated with the function. </p>
+<p>Note the following when using <code>gx Raw()</code> functions. </p>
+<ul>
+  <li><code>gl()</code> functions and GD library functions, which depend on the current command list, cannot be used with <code>gx Raw()</code> functions. </li>
+  <li>The <code>nngxCommandList</code> structure cannot be copied and used. </li>
+  <li>The operation is not guaranteed when a <code>gx()</code> function that uses the command list and a <code>gx Raw()</code> function are used together. </li>
+  <li>There are no corresponding <code>gx()</code> functions when using <code>gx Raw()</code> functions for saving, reusing, copying, importing, and exporting command lists, in addition to adding jump and subroutine commands. These functions must all be implemented in the application. </li>
+</ul><!--table001--><div class="table"><a name="AutoAnchor_55575714_table001"></a>Table 10-1. gx Raw Functions Corresponding to the gx Function Used for the Command List </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>gx API</th>
+      <th>gx Raw API</th>
+    </tr>
+    <tr>
+      <td><code>nngxGenCmdlists</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxBindCmdlist</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxCmdlistStorage</code></td>
+      <td>
+        <p><code>nngxCmdlistStorageRaw</code></p>
+        <p><code>nngxGetCommandRequestSizeRaw</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td><code>nngxDeleteCmdlists</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxSplitDrawCmdlist</code></td>
+      <td><code>nngxSplitDrawCmdlistRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxFlush3DCommand</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxFlush3DCommandNoCacheFlush</code></td>
+      <td><code>nngxFlush3DCommandNoCacheFlushRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxFlush3DCommandPartially</code></td>
+      <td><code>nngxFlush3DCommandPartiallyRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxAdd3DCommand</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxAdd3DCommandNoCacheFlush</code></td>
+      <td><code>nngxAdd3DCommandNoCacheFlushRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxAddJumpCommand</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxAddSubroutineCommand</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxMoveCommandbufferPointer</code></td>
+      <td><code>nngxMoveCommandbufferPointerRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxAddB2LTransferCommand</code></td>
+      <td><code>nngxAddB2LTransferCommandRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxAddBlockImageCopyCommand</code></td>
+      <td><code>nngxAddBlockImageCopyCommandRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxAddL2BTransferCommand</code></td>
+      <td><code>nngxAddL2BTransferCommandRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxAddMemoryFillCommand</code></td>
+      <td><code>nngxAddMemoryFillCommandRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxAddVramDmaCommand</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxAddVramDmaCommandNoCacheFlush</code></td>
+      <td><code>nngxAddVramDmaCommandNoCacheFlushRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxFilterBlockImage</code></td>
+      <td><code>nngxFilterBlockImageRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxEnableCmdlistCallback</code></td>
+      <td><code>nngxEnableCmdlistCallbackRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxDisableCmdlistCallback</code></td>
+      <td><code>nngxDisableCmdlistCallbackRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxSetCmdlistCallback</code></td>
+      <td><code>nngxSetCmdlistCallbackRaw</code></td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>nngxRunCmdlist</code></p>
+        <p><code>nngxRunCmdlistById</code></p>
+      </td>
+      <td><code>nngxRunCmdlistRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxStopCmdlist</code></td>
+      <td>Use the same function </td>
+    </tr>
+    <tr>
+      <td><code>nngxReserveStopCmdlist</code></td>
+      <td><code>nngxReserveStopCmdlistRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxWaitCmdlistDone</code></td>
+      <td>Use the same function </td>
+    </tr>
+    <tr>
+      <td><code>nngxSetTimeout</code></td>
+      <td>Use the same function </td>
+    </tr>
+    <tr>
+      <td><code>nngxGetIsRunning</code></td>
+      <td>Use the same function </td>
+    </tr>
+    <tr>
+      <td><code>nngxClearCmdlist</code></td>
+      <td><code>nngxClearCmdlistRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxClearFillCmdlist</code></td>
+      <td><code>nngxClearFillCmdlistRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxStartCmdlistSave</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxStopCmdlistSave</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxUseSavedCmdlist</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxUseSavedCmdlistNoCacheFlush</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxAddCmdlist</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxCopyCmdlist</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxExportCmdlist</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxImportCmdlist</code></td>
+      <td>No corresponding function </td>
+    </tr>
+    <tr>
+      <td><code>nngxSetGasAutoAccumulationUpdate</code></td>
+      <td><code>nngxSetGasAutoAccumulationUpdateRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxSetCmdlistParameteri</code></td>
+      <td><code>nngxSetGasUpdateRaw</code></td>
+    </tr>
+    <tr>
+      <td><code>nngxGetCmdlistParameteri</code></td>
+      <td>
+        <p><code>nngxGetIsRunningRaw</code></p>
+        <p><code>nngxGetUsedBufferSizeRaw</code></p>
+        <p><code>nngxGetUsedRequestCountRaw</code></p>
+        <p><code>nngxGetMaxBufferSizeRaw</code></p>
+        <p><code>nngxGetMaxRequestCountRaw</code></p>
+        <p><code>nngxGetTopBufferAddrRaw</code></p>
+        <p><code>nngxGetRunBufferSizeRaw</code></p>
+        <p><code>nngxGetRunRequestCountRaw</code></p>
+        <p><code>nngxGetTopRequestAddrRaw</code></p>
+        <p><code>nngxGetNextRequestTypeRaw</code></p>
+        <p><code>nngxGetNextBufferAddrRaw</code></p>
+        <p><code>nngxGetNextBufferSizeRaw</code></p>
+        <p><code>nngxGetHWStateRaw</code></p>
+        <p><code>nngxGetCurrentBufferAddrRaw</code></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following section explains functions that have different methods of use between the <code>gx</code> API and <code>gx Raw</code> API. </p><!-- 10.1. コマンドリストの確保と破棄 --><h1 class="general" id="PageId_55575715">10.1. Allocating and Destroying Command Lists </h1>
+<div class="text">
+<p>The <code>gx Raw</code> API uses different methods from the <code>gx</code> API to allocate the save data region used in command lists and to destroy command lists. </p>
+<p>In the gx API, the following procedure is used to allocate the command list. </p>
+<ol>
+  <li>Generate the command list (<code>nngxGenCmdlist()</code> function). </li>
+  <li>Bind the command list object (<code>nngxBindCmdlist()</code> function). </li>
+  <li>Allocate the save data region (3D command buffer, command request buffer) (<code>nngxCmdlistStorage()</code> function). </li>
+</ol>
+<p>By contrast, in the <code>gx Raw</code> API, the following procedure is used to allocate the command list. </p>
+<ol>
+  <li>Get the necessary region size for the Command Request queue (<code>nngxGetCommandRequestSizeRaw()</code> function). </li>
+  <li>Allocate the save data region (3D command buffer, command request buffer). </li>
+  <li>Generate the command list object (<code>nngxCmdlistStorageRaw()</code> function). </li>
+</ol>
+<p>The function used to allocate the command list is as follows. </p><!--code001--><div class="code"><a name="AutoAnchor_55575715_code001"></a>Code 10-1. gx Raw API Function for Allocating Command Lists </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLsizei</span> <span class="n">nngxGetCommandRequestSizeRaw</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">requestcount</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxCmdlistStorageRaw</span><span class="p">(</span><span class="n">nngxCommandList</span><span class="o">*</span> <span class="n">cmdlist</span><span class="p">,</span>
+                           <span class="n">GLsizei</span> <span class="n">bufsize</span><span class="p">,</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">commandbuffer</span><span class="p">,</span>
+                           <span class="n">GLsizei</span> <span class="n">requestcount</span><span class="p">,</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">commandrequest</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>requestcount</em></code> parameter, specify the number of Command Requests that can be queued in the command list. </p>
+<p>When allocating the 3D command buffer, note that its address and size (<code><em>commandbuffer</em></code> and <code><em>bufsize</em></code>) must be 16-byte aligned. Also, the 3D command buffer must be allocated in system memory. </p>
+<p>We recommend that the address of the <code>nngxCommandList</code> structure itself (<code><em>cmdlist</em></code>) and the command request buffer (<code><em>command request</em></code>) are 4-byte aligned. There are no restrictions on the memory to allocate the buffer. </p>
+<p>Take care not to deallocate any of the buffers while using the command list. </p>
+<p>For the <code>gx Raw</code> API, there is no function corresponding to <code>nngxDeleteCmdlists</code> that destroys the command list. The application must manage each save data region for command lists, 3D command buffers, and command request buffers. </p>
+</div><!-- 10.2. パラメータの設定 --><h1 class="general" id="PageId_55575716">10.2. Setting Parameters </h1>
+<div class="text">
+<p>In the <code>nngxSetCmdlistParameteri()</code> function, which sets parameters for the current command list, the argument <code><em>pname</em></code> is used to specify the type of parameter set. In the <code>gx Raw</code> API, a different function is called to set each type of parameter. </p><!--table002--><div class="table"><a name="AutoAnchor_55575716_table002"></a>Table 10-2. Values Specified for pname to Set Parameter and Corresponding gx Raw Function </div><!--@tablewidths_1.5_1.5_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>pname Value </th>
+      <th>gx Raw API </th>
+      <th>Parameter Type </th>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_RUN_MODE</code></td>
+      <td>No corresponding function </td>
+      <td>--- </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_GAS_UPDATE</code></td>
+      <td><code>nngxSetGasUpdateRaw</code></td>
+      <td><code>GLboolean</code></td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 10.3. パラメータの取得 --><h1 class="general" id="PageId_55575717">10.3. Getting Parameters </h1>
+<div class="text">
+<p>In the <code>nngxGetCmdlistParameteri()</code> function, which gets the parameters of the current command list, the argument <code><em>pname</em></code> is used to specify the parameter type to get and receive the parameter as an argument. In the <code>gx Raw</code> API, a different function is called for each type of parameter and, the parameter can be obtained as a return value. </p><!--table003--><div class="table"><a name="AutoAnchor_55575717_table003"></a>Table 10-3. Values Specified for pname and Corresponding gx Raw API for Getting Parameters </div><!--@tablewidths_1.5_1.5_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>pname Value </th>
+      <th>gx Raw API </th>
+      <th>Return Value Type </th>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_RUN_MODE</code></td>
+      <td>No corresponding function </td>
+      <td>--- </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_IS_RUNNING</code></td>
+      <td><code>nngxGetIsRunningRaw</code></td>
+      <td><code>GLboolean</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_USED_BUFSIZE</code></td>
+      <td><code>nngxGetUsedBufferSizeRaw</code></td>
+      <td><code>GLsizei</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_USED_REQCOUNT</code></td>
+      <td><code>nngxGetUsedRequestCountRaw</code></td>
+      <td><code>GLsizei</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_MAX_BUFSIZE</code></td>
+      <td><code>nngxGetMaxBufferSizeRaw</code></td>
+      <td><code>GLsizei</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_MAX_REQCOUNT</code></td>
+      <td><code>nngxGetMaxRequestCountRaw</code></td>
+      <td><code>GLsizei</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_TOP_BUFADDR</code></td>
+      <td><code>nngxGetTopBufferAddrRaw</code></td>
+      <td><code>GLvoid*</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_BINDING</code></td>
+      <td>No corresponding function </td>
+      <td>--- </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_RUN_BUFSIZE</code></td>
+      <td><code>nngxGetRunBufferSizeRaw</code></td>
+      <td><code>GLsizei</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_RUN_REQCOUNT</code></td>
+      <td><code>nngxGetRunRequestCountRaw</code></td>
+      <td><code>GLsizei</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_TOP_REQADDR</code></td>
+      <td><code>nngxGetTopRequestAddrRaw</code></td>
+      <td><code>GLvoid*</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_NEXT_REQTYPE</code></td>
+      <td><code>nngxGetNextRequestTypeRaw</code></td>
+      <td><code>GLenum</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_NEXT_REQINFO</code></td>
+      <td>
+        <p><code>nngxGetNextBufferAddrRaw</code></p>
+        <p><code>nngxGetNextBufferSizeRaw</code></p>
+      </td>
+      <td>
+        <p><code>GLvoid*</code></p>
+        <p><code>GLsizei</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_HW_STATE</code></td>
+      <td><code>nngxGetHWStateRaw</code></td>
+      <td><code>GLbitfield</code></td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_CMDLIST_CURRENT_BUFADDR</code></td>
+      <td><code>nngxGetCurrentBufferAddrRaw</code></td>
+      <td><code>GLvoid*</code></td>
+    </tr>
+  </tbody>
+</table>
+<p>Only the <code>nngxGetHWStateRaw()</code> function is without an argument. All other functions are called by passing the pointer to the <code>nngxCommandList</code> structure. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,37 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>5. Notes for Integration </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 5. 組み込み時の注意 --><div class="pagetitle" id="PageId_71314143">5. Notes for Integration </div>
+<div class="text"><!-- 5.1. カメラの占有領域を決める --><h1 class="general" id="PageId_71310675">5.1. Determining Camera Occupancy </h1>
+<div class="text">
+<p>Camera placement is constrained to a set of acceptable positions in the game. It is desirable to position the camera so that it is out of the way of any geometry objects. When using a dynamic stereoscopic camera, you want to accurately reproduce the movements of the user. For this reason, the camera cannot be placed in locations where it would be possible to locate a static base camera but not the final eye cameras. This placement would lead to results that do match the movement of the player. </p>
+<p>Take these constraints into consideration before deriving the two eye cameras from the base camera. To avoid collisions with geometry objects, you must secure regions for the camera that are out of the way. </p>
+<p>Some particular camera positions are acceptable. In these positions, there are no geometry objects in the camera FOV between the camera and the near plane. Otherwise, rendering produces artifacts. </p><!--@keyword:静的な単一カメラ 占有領域--><div class="figure"><a name="AutoAnchor_71310675_figure001"></a>Figure 5-1. Camera Occupancy for a Static Base Camera </div>
+<p><img src="../Attachments/Attach_71310675/70750863.png" alt="Camera Occupancy for a Static Base Camera " /></p>
+<p>For a dynamic stereoscopic camera, you must confirm that a particular camera is in an acceptable position for all possible user positions. For this purpose, the camera occupancy volume can be defined as the frustum from the camera plane to the near plane. The sides of this volume are the planes that stretch from the extreme reachable positions of the camera to the edges of the window. See <a href="javascript: Guideline.viewPage('../Pages/Page_71314143.html#AutoAnchor_71310675_figure002','','5',1,1,1);">Figure 5-2</a>. </p><!--@keyword:動的立体視表現カメラ 占有領域--><div class="figure"><a name="AutoAnchor_71310675_figure002"></a>Figure 5-2. Camera Occupancy for a Dynamic Stereoscopic Camera </div>
+<p><img src="../Attachments/Attach_71310675/70750865.png" alt="Camera Occupancy for a Dynamic Stereoscopic Camera " /></p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>1. Introduction </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 1. はじめに --><div class="pagetitle" id="PageId_54698683">1. Introduction </div>
+<div class="text">
+<p>This document summarizes information related to creating 3DS applications. It is written for application developers. </p><!-- 1.1. 本書の読み方 --><h1 class="general" id="PageId_54698684">1.1. Reading This Document </h1>
+<div class="text">
+<p>This document is intended to introduce information related to the creation of applications. For more information, see the related documentation as appropriate. </p>
+<p>This document is structured as follows. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_54698686.html','','2',1,1,1);">2. Types of Applications</a> lists the types of 3DS applications that can be created and describes the characteristics of each. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_54698696.html','','3',1,1,1);">3. Implementation Tips</a>, <a href="javascript: Guideline.viewPage('../Pages/Page_54698700.html','','4',1,1,1);">4. Preparing to Build</a>, and <a href="javascript: Guideline.viewPage('../Pages/Page_54698714.html','','5',1,1,1);">5. Building</a> describe the basic procedures for creating an application. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_54698735.html','','6',1,1,1);">6. Debugging</a> explains how to debug developer applications. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_54698740.html','','7',1,1,1);">7. Using DLLs (Dynamic Modules)</a> describes the steps that must be followed when using dynamic modules in developer applications. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_54698748.html','','8',1,1,1);">8. Developing Card Applications That Can Be Sold via Download</a> describes the steps that must be followed when distributing the same application both as a card version and downloadable version. </p>
+</div><!-- 1.2. 用語解説 --><h1 class="general" id="PageId_54698685">1.2. Glossary </h1>
+<div class="text">
+<p>This section describes the terms used in this document. These terms may be used in ways that differ from their common meanings. </p><!--table001--><div class="table"><a name="AutoAnchor_54698685_table001"></a>Table 1-1. Glossary </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Term </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td>Card-based application </td>
+      <td>A 3DS application stored on and run from a Game Card. Data is read from the Game Card when the application is executed. </td>
+    </tr>
+    <tr>
+      <td>Downloadable application </td>
+      <td>A 3DS application stored on and run from a Game Card. Data is read from the SD card when the application is executed. </td>
+    </tr>
+    <tr>
+      <td>CXI<br /> (CTR executable image) </td>
+      <td>CTR application executable image format. Also any file stored in this format, and the filename extension. </td>
+    </tr>
+    <tr>
+      <td>E-manual </td>
+      <td>An application instruction manual that is displayed on the 3DS system&apos;s screens. E-manuals are created by CTR-ManualTools. </td>
+    </tr>
+    <tr>
+      <td>CFA<br /> (CTR file archive) </td>
+      <td>A binary format handled as a data container on CTR systems. Also any file stored in this format, and the filename extension. </td>
+    </tr>
+    <tr>
+      <td>CCI<br /> (CTR card image) </td>
+      <td>The format of the final ROM image for card-based applications. Also any file stored in this format, and the filename extension. This includes a CXI within it. </td>
+    </tr>
+    <tr>
+      <td>CIA<br />(CTR importable archive) </td>
+      <td>The format of the final ROM image for downloadable applications, the file that stores this image, and the extension of this file. Also any file stored in this format, and the filename extension. This includes a CXI within it. The client programs distributed through Download Play are also created with this format. </td>
+    </tr>
+    <tr>
+      <td>RSF (ROM specification file) </td>
+      <td>Specification file describing the parameters used when creating a CXI file. </td>
+    </tr>
+    <tr>
+      <td>Remaster version </td>
+      <td>Application version number described in the RSF file and then embedded in the CXI file. </td>
+    </tr>
+    <tr>
+      <td>Import </td>
+      <td>Storing a download application on an SD card and making it ready to run. </td>
+    </tr>
+    <tr>
+      <td>HOME Menu </td>
+      <td>Screen that displays when the 3DS is turned on. This screen is used to select applications to start. </td>
+    </tr>
+    <tr>
+      <td>Test menu </td>
+      <td>The development screen that appears when the PARTNER-CTR Debugger or CTR test unit is turned on. This screen has a minimal feature set and is used in place of the HOME Menu. </td>
+    </tr>
+    <tr>
+      <td>DevMenu </td>
+      <td>An application that can import CIA files to an SD card, display extended save data, and perform other operations used during development. </td>
+    </tr>
+    <tr>
+      <td>Archive </td>
+      <td>Individual file system operated on by the CTR-SDK&apos;s FS library. Corresponds to a drive on a Windows PC. </td>
+    </tr>
+    <tr>
+      <td>Save data region </td>
+      <td>Memory region allocated for storing save data. This region is allocated on an SD card for a downloadable application and can only be used on the system that created it. </td>
+    </tr>
+    <tr>
+      <td>Extended save data region </td>
+      <td>Data region on an SD card that is created and managed separately from save data. This can only be used on the system that created it. The extended save data created in this region is also called &quot;extra data.&quot; </td>
+    </tr>
+    <tr>
+      <td>Module </td>
+      <td>A logical collection of executable code. </td>
+    </tr>
+    <tr>
+      <td>Dynamic module </td>
+      <td>A module that can be dynamically loaded into memory and executed. </td>
+    </tr>
+    <tr>
+      <td>Static module </td>
+      <td>The module that represents the core application and is executed first. Any application that does not use dynamic modules can be said to comprise only static modules. </td>
+    </tr>
+    <tr>
+      <td>DLL </td>
+      <td>The mechanism for implementing a dynamic module. It can also refer to a dynamic module itself. </td>
+    </tr>
+    <tr>
+      <td>CRS </td>
+      <td>Static module. Also any file stored in this format, and the filename extension. </td>
+    </tr>
+    <tr>
+      <td>CRO </td>
+      <td>Links dynamic modules. Also any file stored in this format, and the filename extension. </td>
+    </tr>
+    <tr>
+      <td>CRR </td>
+      <td>Loads dynamic modules. Also any file stored in this format, and the filename extension. This file can store one or more instances of CRO registration information. </td>
+    </tr>
+    <tr>
+      <td>Package version </td>
+      <td>The version of a dual-distribution application that is stored on a Nintendo 3DS Game Card and sold in retail stores. </td>
+    </tr>
+    <tr>
+      <td>Download version </td>
+      <td>The version of a dual-distribution application that is sold via download. </td>
+    </tr>
+    <tr>
+      <td colspan="1">Revised version </td>
+      <td colspan="1">After an application has been released, the new version application of the same title is released with some changes. </td>
+    </tr>
+    <tr>
+      <td colspan="1">Patch </td>
+      <td colspan="1">A mechanism to replace some of the elements of an application and the data used to make those replacements. </td>
+    </tr>
+    <tr>
+      <td>Standard application </td>
+      <td>An application that runs in standard mode when run on SNAKE. Such applications are Nintendo 3DS-specific software, including already released titles. </td>
+    </tr>
+    <tr>
+      <td>Enhanced application </td>
+      <td>An application that runs in enhanced mode when run on SNAKE. You can also run these applications on CTR. Running enhanced applications on CTR is equivalent to running on SNAKE in standard mode. </td>
+    </tr>
+  </tbody>
+</table>
+<p>&nbsp;</p>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

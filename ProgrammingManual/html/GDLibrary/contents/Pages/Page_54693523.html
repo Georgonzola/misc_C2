@@ -1,0 +1,587 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>3. Resource Objects </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 3. リソースオブジェクト --><div class="pagetitle" id="PageId_54693523">3. Resource Objects </div>
+<div class="text">
+<p>In general, the <code>nn::gd::Resource</code> class defines functions that handle resource objects. </p>
+<p>The <code>nn::gd::Resource</code> class can create and release resource objects. It can also get detailed information and data pointers for overwriting data. </p><!-- 3.1. テクスチャ 2D リソース --><h1 class="general" id="PageId_54693524">3.1. Texture 2D Resources </h1>
+<div class="text">
+<p>Texture 2D resources are resources that have a width and height, such as texture images and color buffers. These resources are handled by <code>Texture2DResource</code> objects. </p><!-- 3.1.1. Texture2DResource オブジェクトの作成 --><h2 class="general" id="PageId_54693525">3.1.1. Creating a Texture2DResource Object </h2>
+<div class="text">
+<p>You can use the <code>nn::gd::Resource::CreateTexture2DResource()</code> function to create <code>Texture2DResource</code> objects. </p><!--code001--><div class="code"><a name="AutoAnchor_54693525_code001"></a>Code 3-1. Creating a Texture2DResource Object </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">CreateTexture2DResource</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResourceDescription</span><span class="o">*</span> <span class="n">description</span><span class="p">,</span>
+        <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">initialData</span><span class="p">,</span> <span class="n">gdBool</span> <span class="n">autoGenerateMipMapsFromData</span><span class="p">,</span>
+        <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">**</span> <span class="n">texture2DResource</span><span class="p">,</span>
+        <span class="n">gdBool</span> <span class="n">copyInitialData</span> <span class="o">=</span> <span class="n">GD_TRUE</span><span class="p">);</span>
+</pre>
+</div>
+<p>Set resource information in a descriptor object (<code>Texture2DResourceDescription</code>) specified by the <code><em>description</em></code> parameter. Further details on descriptor class settings are provided in <a href="javascript: Guideline.viewPage('../Pages/Page_54693523.html#PageId_54693527','','3',1,1,1);">3.1.1.2. Descriptor Class for Texture2DResource Objects</a>. </p>
+<p>If you are creating a resource that has initial data, such as texture data loaded from a file, specify the starting address of that data in the <code><em>initialData</em></code> parameter. If you specify <code>GD_TRUE</code> for the <code><em>copyInitialData</em></code> parameter, the initial data is copied to the memory specified by the descriptor class when the resource is created. Because this function adds a DMA transfer command request to the command list when the resource data is allocated in VRAM, do not overwrite or deallocate the memory region that contains the initial data until the command list finishes executing. If you specify <code>GD_FALSE</code> for <code><em>copyInitialData</em></code>, the address specified in <code><em>initialData</em></code> is used as the resource. Note that if a resource contains mipmap data, you must allocate enough memory to store all of it. You also need to pay attention to memory alignment. Applications are responsible for deallocating resource memory. </p>
+<p>Specify <code>NULL</code> for <code><em>initialData</em></code> when you create resources that do not have initial data. A memory region large enough to hold the resource data will be allocated from the memory specified in the descriptor class. </p>
+<p>Specify <code>GD_TRUE</code> for the <code><em>autoGenerateMipMapsFromData</em></code> parameter if you want texture mipmaps to be automatically generated from the initial data. For more information about generating mipmaps automatically, see <a href="javascript: Guideline.viewPage('../Pages/Page_54693523.html#PageId_54693534','','3',1,1,1);">3.1.7. Generating Mipmaps Automatically</a>. </p>
+<p>Use the pointer that the function sets in <code><em>texture2DResource</em></code> to access the <code>Texture2DResource</code> object that you have created. </p><!-- 3.1.1.1. テクスチャをネイティブフォーマットに変換するヘルパー関数 --><h3 class="general" id="PageId_54693526">3.1.1.1. Helper Functions for Converting Textures Into the Native Format </h3>
+<div class="text">
+<p>You must specify initial data in the native 3DS format when you create <code>Texture2DResource</code> objects to be pasted as textures on 3D models. The <code>nn::gd::Resource::Helper</code> class provides helper functions for converting standard textures, such as those used by OpenGL, into the native 3DS format. However, these helper functions have a high processing load and are not well-suited for runtime processing. </p>
+<p>There are different helper functions for converting compressed and uncompressed textures, but with the exception of the source pixel format they accept the same arguments. </p><!--code002--><div class="code"><a name="AutoAnchor_54693526_code002"></a>Code 3-2. Helper Functions for Converting Textures Into Native Format </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::Helper::</span><span class="n">ConvertTextureResourceToNativeFormat</span><span class="p">(</span>
+        <span class="nn">nn::gd::Resource::</span><span class="n">Format</span> <span class="n">format</span><span class="p">,</span>
+        <span class="kt">u32</span> <span class="n">width</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">height</span><span class="p">,</span> <span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">dataSrc</span><span class="p">,</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">dataDst</span><span class="p">,</span>
+        <span class="nn">nn::gd::Resource::</span><span class="n">NativeFormat</span><span class="o">*</span> <span class="n">pnativeFormat</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">);</span>
+<span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::Helper::</span><span class="n">ConvertCompressedTextureResourceToNativeFormat</span><span class="p">(</span>
+        <span class="nn">nn::gd::Resource::</span><span class="n">CompressedFormat</span> <span class="n">format</span><span class="p">,</span>
+        <span class="kt">u32</span> <span class="n">width</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">height</span><span class="p">,</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">dataSrc</span><span class="p">,</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">dataDst</span><span class="p">,</span>
+        <span class="nn">nn::gd::Resource::</span><span class="n">NativeFormat</span><span class="o">*</span> <span class="n">pnativeFormat</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">);</span>
+</pre>
+</div>
+<p>Specify the original pixel format in the <code><em>format</em></code> parameter. </p>
+<p>You can specify the following pixel formats to the <code>ConvertTextureResourceToNativeFormat()</code> function. </p><ul><li><code>FORMAT_RGBA_8888</code></li>
+  <li><code>FORMAT_RGB_888</code></li>
+  <li><code>FORMAT_RGBA_5551</code></li>
+  <li><code>FORMAT_RGB_565</code></li>
+  <li><code>FORMAT_RGBA_4444</code></li>
+  <li><code>FORMAT_LUMINANCE_ALPHA_88</code></li>
+  <li><code>FORMAT_HILO_88</code></li>
+  <li><code>FORMAT_LUMINANCE_8</code></li>
+  <li><code>FORMAT_ALPHA_8</code></li>
+  <li><code>FORMAT_LUMINANCE_ALPHA_44</code></li>
+  <li><code>FORMAT_LUMINANCE_4</code></li>
+  <li><code>FORMAT_ALPHA_4</code></li></ul><p>You can specify the following pixel format in the <code>ConvertCompressedTextureResourceToNativeFormat()</code> function. </p><ul><li><code>FORMAT_ETC1_RGB8</code></li></ul><p>Depending on the pixel format, a buffer large enough to hold the data to convert is temporarily allocated from device memory. A temporary buffer is always allocated when the same address is specified for both <code><em>dataSrc</em></code> and <code><em>dataDst</em></code>. </p>
+<p>For more information about the differences between the standard and native texture formats, see the <i>3DS Programming Manual: Basic Graphics</i>. </p>
+</div><!-- 3.1.1.2. Texture2DResource オブジェクトのデスクリプタクラス --><h3 class="general" id="PageId_54693527">3.1.1.2. Descriptor Class for Texture2DResource Objects </h3>
+<div class="text">
+<p>This section introduces the member variables of the descriptor class (<code>Texture2DResourceDescription</code>) for <code>Texture2DResource</code> objects, and describes setting-related cautions and information. </p><!--code003--><div class="code"><a name="AutoAnchor_54693527_code003"></a>Code 3-3. Texture2DResourceDescription Class Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::gd::</span><span class="nc">Texture2DResourceDescription</span>
+<span class="p">{</span>
+    <span class="kt">u32</span> <span class="n">m_Width</span><span class="p">;</span>
+    <span class="kt">u32</span> <span class="n">m_Height</span><span class="p">;</span>
+    <span class="kt">u32</span> <span class="n">m_CountMipLevels</span><span class="p">;</span>
+    <span class="nn">nn::gd::Resource::</span><span class="n">NativeFormat</span> <span class="n">m_Format</span><span class="p">;</span>
+    <span class="nn">nn::gd::Memory::</span><span class="n">MemoryLayout</span> <span class="n">m_MemLayout</span><span class="p">;</span>
+    <span class="nn">nn::gd::Memory::</span><span class="n">MemoryLocation</span> <span class="n">m_MemLocation</span><span class="p">;</span>
+<span class="p">};</span>
+</pre>
+</div>
+<h5 id="Anchor_54693527_幅（m_Width）">Width (m_Width) </h5>
+<p>Sets the width of the resource data in pixels. Specify the width of the top-level texture data for any texture that has mipmaps. </p>
+<h5 id="Anchor_54693527_高さ（m_Height）">Height (m_Height) </h5>
+<p>Sets the height of the resource data in pixels. Specify the height of the top-level texture data for any texture that has mipmaps. </p>
+<h5 id="Anchor_54693527_ミップマップレベル（m_CountMipLevels）">Mipmap Levels (m_CountMipLevels) </h5>
+<p>Sets the number of mipmap levels in resource data that has mipmaps. Specify a value of <code>1</code> for any texture that does not have mipmaps. Specifying a value of <code>0</code> is the same as specifying the maximum number of mipmap levels possible for the resource data's width and height. </p>
+<h5 id="Anchor_54693527_ピクセルフォーマット（m_Format）">Pixel Format (m_Format) </h5>
+<p>The pixel formats that you can specify for a resource depend upon how you plan to use it. </p>
+<p>The following table shows which pixel formats can be specified for texture data (<code>Texture2D</code> or <code>TextureCube</code> objects), color buffers (<code>RenderTarget</code> objects), and depth stencil buffers (<code>DepthStencilTarget</code> objects). </p><!--table001--><div class="table"><a name="AutoAnchor_54693527_table001"></a>Table 3-1. Specifiable Pixel Formats </div><!--@tablewidths_4_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>Pixel Formats </th>
+      <th>Texture2D</th>
+      <th>TextureCube</th>
+      <th>RenderTarget</th>
+      <th>DepthStencilTarget</th>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_RGBA_8888</code> <sup>1</sup> </td>
+      <td style="text-align: center;">○</td>
+      <td style="text-align: center;">○</td>
+      <td style="text-align: center;">○</td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_RGB_888</code> <sup>1</sup> </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_RGBA_5551</code> <sup>1</sup> </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_RGB_565</code> <sup>1</sup> </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_RGBA_4444</code> <sup>1</sup> </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_LUMINANCE_ALPHA_88</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_HILO_88</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_LUMINANCE_8</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_ALPHA_8</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_LUMINANCE_ALPHA_44</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_LUMINANCE_4</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_ALPHA_4</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_ETC1_RGB8</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_ETC1_A4</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_GAS</code> <sup>2</sup> </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_SHADOW</code> <sup>2</sup> </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_DEPTH_16</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_DEPTH_24</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+    <tr>
+      <td><code>Resource::NATIVE_FORMAT_DEPTH_24_STENCIL_8</code></td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;"><b>Note 1:</b> Supports automatic mipmap generation.<br /> <b>Note 2:</b> Does not support mipmaps. </p>
+<h5 id="Anchor_54693527_メモリレイアウト（m_MemLayout）">Memory Layout (m_MemLayout) </h5>
+<p>You must specify <code>Memory::LAYOUT_BLOCK_8</code> as the memory layout for (1) resource objects that are used to create <code>Texture2D</code> and <code>TextureCube</code> objects, or (2) resource objects that you create with initial data specified. </p>
+<p>You can specify <code>Memory::LAYOUT_BLOCK_8</code> or <code>Memory::LAYOUT_BLOCK_32</code> as the memory layout for resource objects that are used to create <code>RenderTarget</code> and <code>DepthStencilTarget</code> objects. </p>
+<p>You can specify <code>Memory::LAYOUT_LINEAR</code> as the memory layout for any other resource objects. </p>
+<h5 id="Anchor_54693527_リソースデータを確保するメモリ（m_MemLocation）">Memory to Allocate for Resource Data (m_MemLocation) </h5>
+<p>Specifies the memory that will hold the resource data. You cannot create a <code>RenderTarget</code> or <code>DepthStencilTarget</code> object using a resource object created with <code>Memory::FCRAM</code> (device memory) specified. </p><!--table002--><div class="table"><a name="AutoAnchor_54693527_table002"></a>Table 3-2. Memory That Can Be Specified for Allocating Resource Data </div><!--@tablewidths_4_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>Memory Used to Hold Resource Data </th>
+      <th>Texture2D </th>
+      <th>TextureCube </th>
+      <th>RenderTarget </th>
+      <th>DepthStencilTarget </th>
+    </tr>
+    <tr>
+      <td><code>Memory::FCRAM</code> (device memory) </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Memory::VRAMA</code> (VRAM-A) </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+    <tr>
+      <td><code>Memory::VRAMB</code> (VRAM-B) </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 3.1.2. Texture2DResource オブジェクトの解放 --><h2 class="general" id="PageId_54693528">3.1.2. Releasing a Texture2DResource Object </h2>
+<div class="text">
+<p>Call the <code>nn::gd::Resource::ReleaseTexture2DResource()</code> function to release a <code>Texture2DResource</code> object. The memory region allocated to create the object is deallocated when the object is released. </p><!--code004--><div class="code"><a name="AutoAnchor_54693528_code004"></a>Code 3-4. Releasing a Texture2DResource Object </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">ReleaseTexture2DResource</span><span class="p">(</span>
+        <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">texture2DResource</span><span class="p">);</span>
+</pre>
+</div>
+</div><!-- 3.1.3. Texture2DResource オブジェクトの詳細情報の取得 --><h2 class="general" id="PageId_54693529">3.1.3. Getting Detailed Information About a Texture2DResource Object </h2>
+<div class="text">
+<p>You can use the <code>nn::gd::Resource::GetTexture2DResourceProperties()</code> function to get detailed information (using the <code>Texture2DResourceProperties</code> class) stored in a <code>Texture2DResource</code> object. </p><!--code005--><div class="code"><a name="AutoAnchor_54693529_code005"></a>Code 3-5. Getting Detailed Information About a Texture2DResource Object </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">GetTexture2DResourceProperties</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">texture2DResource</span><span class="p">,</span>
+        <span class="nn">nn::gd::</span><span class="n">Texture2DResourceProperties</span><span class="o">*</span> <span class="n">properties</span><span class="p">);</span>
+</pre>
+</div>
+<p>When the function returns, the <em><code>properties</code></em> parameter contains a pointer to the detailed information stored in the <code>Texture2DResource</code> object that was specified in the <em><code>texture2DResource</code></em> parameter. Ensure that you do not modify the content of the <code>Texture2DResource</code> object through the pointer that is returned. </p><!-- 3.1.3.1. Texture2DResource オブジェクトの詳細情報 --><h3 class="general" id="PageId_54693530">3.1.3.1. Detailed Information About a Texture2DResource Object </h3>
+<div class="text">
+<p>An object's detailed information (the <code>Texture2DResourceProperties</code> class) has nearly the same settings as the descriptor class that was specified when the object was created. </p><!--code006--><div class="code"><a name="AutoAnchor_54693530_code006"></a>Code 3-6. Texture2DResourceProperties Class Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::gd::</span><span class="nc">Texture2DResourceProperties</span>
+<span class="p">{</span>
+    <span class="kt">u32</span> <span class="n">m_Width</span><span class="p">;</span>
+    <span class="kt">u32</span> <span class="n">m_Height</span><span class="p">;</span>
+    <span class="kt">u32</span> <span class="n">m_CountMipLevels</span><span class="p">;</span>
+    <span class="kt">u32</span> <span class="n">m_PixelSize</span><span class="p">;</span>
+    <span class="nn">nn::gd::Resource::</span><span class="n">NativeFormat</span> <span class="n">m_Format</span><span class="p">;</span>
+    <span class="nn">nn::gd::Memory::</span><span class="n">MemoryLayout</span> <span class="n">m_MemLayout</span><span class="p">;</span>
+    <span class="nn">nn::gd::Memory::</span><span class="n">MemoryLocation</span> <span class="n">m_MemLocation</span><span class="p">;</span>
+    <span class="kt">u8</span><span class="o">*</span> <span class="n">m_MemAddr</span><span class="p">;</span>
+
+    <span class="nn">nn::gd::</span><span class="n">MipmapResourceInfo</span> <span class="n">GetMipmapAddress</span><span class="p">(</span><span class="kt">u32</span> <span class="n">mipmapLevel</span><span class="p">);</span>
+<span class="p">};</span>
+</pre>
+</div>
+<p>The following member variables include only those that could differ from settings in the descriptor class or those that exist only in this class. </p>
+<h5 id="Anchor_54693530_ミップマップレベル（m_CountMipLevels）">Mipmap Levels (m_CountMipLevels) </h5>
+<p>If a value of 0 is specified in the descriptor, this variable is configured with the maximum number of mipmap levels possible for the resource data's width and height. </p>
+<h5 id="Anchor_54693530_ピクセルサイズ（m_PixelSize）">Pixel Size (m_PixelSize) </h5>
+<p>This variable is configured with the number of bits in the resource data's pixel format. </p>
+<h5 id="Anchor_54693530_リソースデータの先頭アドレス（m_MemAddr）">Starting Address of Resource Data (m_MemAddr) </h5>
+<p>This variable specifies the physical starting address of the resource data. </p>
+<h5 id="Anchor_54693530_ミップマップデータのアドレス情報の取得（GetMipmapAddress()）">Getting Address Information for Mipmap Data (GetMipMapAddress) </h5>
+<p>This variable defines a helper function that, given a mipmap level, gets address information (using the <code>MipmapResourceInfo</code> class) for the mipmap data. </p><!--code007--><div class="code"><a name="AutoAnchor_54693530_code007"></a>Code 3-7. Definition of Address Information for Mipmap Data </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::gd::</span><span class="nc">MipmapResourceInfo</span>
+<span class="p">{</span>
+    <span class="kt">u32</span> <span class="n">m_Width</span><span class="p">;</span>
+    <span class="kt">u32</span> <span class="n">m_Height</span><span class="p">;</span>
+    <span class="kt">u8</span><span class="o">*</span> <span class="n">m_MemAddr</span><span class="p">;</span>
+<span class="p">};</span>
+</pre>
+</div>
+<p>This variable defines the width (<code>m_Width</code>), height (<code>m_Height</code>), and the data&rsquo;s starting address (<code>m_MemAddr</code>) of the mipmap data. </p>
+</div>
+</div><!-- 3.1.4. Texture2DResource オブジェクトのデータポインタの取得 --><h2 class="general" id="PageId_54693531">3.1.4. Getting a Data Pointer in a Texture2DResource Object </h2>
+<div class="text">
+<p>You can use the <code>nn::gd::Resource::MapTexture2DResource()</code> function to get a data pointer for accessing resource data. </p><!--code008--><div class="code"><a name="AutoAnchor_54693531_code008"></a>Code 3-8. Getting a Pointer to the Data in a Texture2DResource Object </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">MapTexture2DResource</span><span class="p">(</span>
+        <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">texture2DResource</span><span class="p">,</span>
+        <span class="kt">s32</span> <span class="n">mipLevelIndex</span><span class="p">,</span> <span class="nn">nn::gd::Resource::</span><span class="n">MapUsage</span> <span class="n">usage</span><span class="p">,</span> <span class="kt">void</span><span class="o">**</span> <span class="n">data</span><span class="p">);</span>
+<span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">UnmapTexture2DResource</span><span class="p">(</span>
+        <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">texture2DResource</span><span class="p">);</span>
+</pre>
+</div>
+<p>This function returns a memory address in the <code><em>data</em></code> parameter that indicates the starting address of the texture data, at the mipmap level specified by the <code><em>mipLevelIndex</em></code> parameter, within the resource data of the <code>Texture2DResource</code> object specified by the <code><em>texture2DResource </em></code>parameter. Specify the following mapping methods (types of resource data access) in <code><em>usage</em></code>. </p><!--table003--><div class="table"><a name="AutoAnchor_54693531_table003"></a>Table 3-3. Data Pointer Mapping Methods </div><!--@tablewidths_3_2_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>Definition </th>
+      <th>Mapping Method </th>
+      <th>Device Memory </th>
+      <th>VRAM </th>
+    </tr>
+    <tr>
+      <td><code>Resource::MAP_READ_ONLY</code></td>
+      <td>Read-only </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+    <tr>
+      <td><code>Resource::MAP_WRITE_ONLY</code></td>
+      <td>Write-only </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::MAP_READ_WRITE</code></td>
+      <td>Read/write </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The mapping method is only checked when you get a data pointer. Although writing to the resource data in device memory obtained by <code>MAP_READ_ONLY</code> does not result in an error, the cache is not flushed when the mapping is removed. </p>
+    <p>You cannot directly access resource data in VRAM. Use a DMA transfer or some other means to copy the data to memory that can be directly accessed by the CPU. </p>
+  </div>
+</div>
+<p>After you have finished accessing the resource data, remove the mapping using the <code>nn::gd::Resource::UnmapTexture2DResource()</code> function. If you get a data pointer to resource data in device memory using a mapping method that includes writes, the cache is flushed when the mapping is removed. </p>
+</div><!-- 3.1.5. リソースデータのクリア（Texture2DResource オブジェクト） --><h2 class="general" id="PageId_54693532">3.1.5. Clearing Resource Data (Texture2DResource Objects) </h2>
+<div class="text">
+<p>You can clear resource data using a specified value. You can also specify a range of mipmap levels to clear in resources that have mipmap data. However, <strong>you cannot clear resource data allocated in device memory</strong>. </p><!--code009--><div class="code"><a name="AutoAnchor_54693532_code009"></a>Code 3-9. Clearing Resource Data (Texture2DResource Objects) </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Memory::</span><span class="n">ClearTexture2DResource</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">tex2DResource</span><span class="p">,</span>
+        <span class="kt">s32</span> <span class="n">mipLevelIndexStart</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">mipLevelIndexEnd</span><span class="p">,</span> <span class="k">const</span> <span class="kt">u8</span> <span class="n">Components</span><span class="p">[</span><span class="mi">4</span><span class="p">]);</span>
+<span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Memory::</span><span class="n">ClearTexture2DResource</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">tex2DResource</span><span class="p">,</span>
+        <span class="kt">s32</span> <span class="n">mipLevelIndexStart</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">mipLevelIndexEnd</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">value</span><span class="p">);</span>
+</pre>
+</div>
+<p>This function attempts to clear any resource when the <code><em>value</em></code> parameter is specified, but it is limited to the following pixel formats when the <code><em>Components</em></code> parameter is specified. The right side of the following figure shows how values specified to <code><em>Components</em></code> are applied to the data to be cleared. </p><!--figure001--><div class="figure"><a name="AutoAnchor_54693532_figure001"></a>Figure 3-1. Clearing Resource Data: Structure and Valid Pixel Formats </div><!--@keyword:NATIVE_FORMAT_RGBA_8888 NATIVE_FORMAT_GAS NATIVE_FORMAT_SHADOW NATIVE_FORMAT_RGBA_4444 NATIVE_FORMAT_RGBA_5551 NATIVE_FORMAT_RGB_888 NATIVE_FORMAT_RGB_565 NATIVE_FORMAT_LUMINANCE_ALPHA_88 NATIVE_FORMAT_LUMINANCE_ALPHA_44 NATIVE_FORMAT_ALPHA_8 NATIVE_FORMAT_ALPHA_4 NATIVE_FORMAT_LUMINANCE_8 NATIVE_FORMAT_LUMINANCE_4 NATIVE_FORMAT_HILO_88--><p><img src="../Attachments/Attach_54693532/54821713.png" width="500" alt="NATIVE_FORMAT_RGBA_8888 NATIVE_FORMAT_GAS NATIVE_FORMAT_SHADOW NATIVE_FORMAT_RGBA_4444 NATIVE_FORMAT_RGBA_5551 NATIVE_FORMAT_RGB_888 NATIVE_FORMAT_RGB_565 NATIVE_FORMAT_LUMINANCE_ALPHA_88 NATIVE_FORMAT_LUMINANCE_ALPHA_44 NATIVE_FORMAT_ALPHA_8 NATIVE_FORMAT_ALPHA_4 NATIVE_FORMAT_LUMINANCE_8 NATIVE_FORMAT_LUMINANCE_4 NATIVE_FORMAT_HILO_88 " /></p>
+</div><!-- 3.1.6. リソースデータの部分コピー（Texture2DResource オブジェクト） --><h2 class="general" id="PageId_54693533">3.1.6. Partially Copying Resource Data (Texture2DResource Objects) </h2>
+<div class="text">
+<p>You can specify a mipmap level and rectangular region to create a partial copy of resource data. Its format is not converted because this function calls the <code>nngxAddBlockImageCopyCommand()</code> function. Data is actually copied when the command list is executed. </p><!--code010--><div class="code"><a name="AutoAnchor_54693533_code010"></a>Code 3-10. Partially Copying Resource Data (Texture2DResource Objects) </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Memory::</span><span class="n">CopyTextureSubResource</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">source</span><span class="p">,</span>
+        <span class="kt">s32</span> <span class="n">srcMipLevelIndex</span><span class="p">,</span> <span class="k">const</span> <span class="nn">nn::gd::Memory::</span><span class="n">Rect</span><span class="o">&amp;</span> <span class="n">rect</span><span class="p">,</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">dest</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">dstMipLevelIndex</span><span class="p">,</span>
+        <span class="kt">s32</span> <span class="n">destPosX</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">destPosY</span><span class="p">);</span>
+</pre>
+</div>
+<p>The resource data and the viewport (LCD) use different origins, which this function takes into account. Specify the rectangular region (<code><em>rect</em></code>) and the coordinates to copy to (<code><em>destPosX</em></code> and <code><em>destPosY</em></code>), based on the viewport's origin. </p>
+<p>An error (the <code>ResultInvalidTextureFormat()</code> function) is returned when the source and destination have different pixel sizes. </p>
+</div><!-- 3.1.7. ミップマップデータの自動生成 --><h2 class="general" id="PageId_54693534">3.1.7. Generating Mipmaps Automatically </h2>
+<div class="text">
+<p>You can automatically generate mipmap data for <code>Texture2DResource</code> objects. </p><!--code011--><div class="code"><a name="AutoAnchor_54693534_code011"></a>Code 3-11. Generating Mipmaps Automatically </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Memory::</span><span class="n">GenerateMipMaps</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">tex2DResource</span><span class="p">,</span>
+        <span class="kt">u32</span> <span class="n">mipLevelSourceIndex</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">mipLevelLastDestinationIndex</span><span class="p">);</span>
+</pre>
+</div>
+<p><code><em> The Texture2DResource</code> object specified for <code>tex2DResource</em></code> must be created so that it can hold the resource data generated for the mipmap levels. You can only generate mipmap data automatically for <code>Texture2DResource</code> objects created in the following formats. </p><ul><li><code>nn::gd::Resource::NATIVE_FORMAT_RGBA_8888</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_RGBA_5551</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_RGBA_4444</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_RGB_888</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_RGB_565</code></li></ul><p>You can use the <code>nn::gd::Resource::CreateTexture2DResourceCastFrom()</code> function to convert an object from a format that is not in this list to a format such as <code>NATIVE_FORMAT_RGBA_8888</code>, which generates mipmap data. This method is not guaranteed to produce proper mipmap data, however, because pixels comprise different bits in each format. </p>
+<p>Mipmap data is automatically generated from the level specified by the <code><em>mipLevelSourceIndex</em></code> parameter to the level specified by the <code><em>mipLevelLastDestinationIndex</em></code> parameter. To specify the maximum number of mipmap levels for that resource, specify a value of <code>-1</code> for <code><em>mipLevelLastDestinationIndex</em></code>. </p><!-- 3.1.7.1. CPU によるミップマップデータの自動生成 --><h3 class="general" id="PageId_54693535">3.1.7.1. Using the CPU to Generate Mipmaps Automatically </h3>
+<div class="text">
+<p>You can also call the <code>nn::gd::Resource::Helper::GenerateMipMapsCPU()</code> function to generate mipmap data automatically. This function uses the CPU to generate mipmaps and is slower than <code>nn::gd::Memory::GenerateMipMaps</code>, which uses the GPU, but it has the advantage of supporting more formats and allowing you to generate mipmap data with a minimum width and height of 8 pixels. (The minimum width and height is either 32 or 64 pixels, depending on the format, when the GPU is used.) </p><!--code012--><div class="code"><a name="AutoAnchor_54693535_code012"></a>Code 3-12. Using the CPU to Generate Mipmaps Automatically </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::Helper::</span><span class="n">GenerateMipMapsCPU</span><span class="p">(</span>
+        <span class="nn">nn::gd::Resource::</span><span class="n">NativeFormat</span> <span class="n">format</span><span class="p">,</span>
+        <span class="kt">u32</span> <span class="n">width</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">height</span><span class="p">,</span> <span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">dataSrc</span><span class="p">,</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">dataDst</span><span class="p">,</span>
+        <span class="kt">u32</span> <span class="n">countMipLevelToGenerate</span><span class="p">);</span>
+</pre>
+</div>
+<p>You can specify the following formats for the <code><em>format</em></code> parameter. </p><ul><li><code>nn::gd::Resource::NATIVE_FORMAT_RGBA_8888</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_RGBA_5551</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_RGBA_4444</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_RGB_888</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_RGB_565</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_LUMINANCE_ALPHA_88</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_LUMINANCE_ALPHA_44</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_LUMINANCE_8</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_ALPHA_8</code></li>
+  <li><code>nn::gd::Resource::NATIVE_FORMAT_HILO_88</code></li></ul><p>Specify the width and height of the original resource data in <code><em>width</em></code> and <code><em>height</em></code>, respectively. Both the width and height must be at least 8 and a power of 2. </p>
+<p>Specify the starting address of the resource data in the <code><em>dataSrc</em></code> parameter, and specify the address to store the mipmap data in the <code><em>dataDst</em></code> parameter. Allocate enough memory to store all of the generated mipmap data. </p>
+<p>For the <code><em>countMipLevelToGenerate</em></code> parameter, specify the number of mipmap levels to generate. </p>
+</div>
+</div><!-- 3.1.8. Texture2DResource オブジェクトのフォーマット変換 --><h2 class="general" id="PageId_54693536">3.1.8. Converting a Texture2DResource Object to Another Format </h2>
+<div class="text">
+<p>You can use the following function to convert an existing <code>Texture2DResource</code> object to another format. This allows the resource data for <code>RenderTarget</code> objects that were used for rendering (such as gas textures, shadow textures, and depth buffers) to be reused as texture data (resource data for <code>Texture2D</code> objects). </p><!--code013--><div class="code"><a name="AutoAnchor_54693536_code013"></a>Code 3-13. Converting a Texture2DResource Object to Another Format </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">CreateTexture2DResourceCastFrom</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">initialTexture2DResource</span><span class="p">,</span>
+        <span class="nn">nn::gd::Resource::</span><span class="n">NativeFormat</span> <span class="n">format</span><span class="p">,</span>
+        <span class="nn">nn::gd::Memory::</span><span class="n">MemoryLayout</span> <span class="n">layout</span><span class="p">,</span>
+        <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">**</span> <span class="n">texture2DResource</span><span class="p">);</span>
+</pre>
+</div>
+<p>The object returned in the <code><em>texture2DResource</em></code> parameter has the pixel format and memory layout of the <code>Texture2DResource</code> object specified for the <code><em>initialTexture2DResource</em></code> parameter changed to the values specified by the <code><em>format</em></code> and <code><em>layout</em></code> parameters, respectively. An error is returned if the two pixel formats are not compatible (if they have different pixel sizes). </p>
+<p>This function creates a new <code>Texture2DResource</code> object that contains modified format information. However, the data is not actually converted from one format to another, nor is data actually copied. The original object remains unchanged. All information other than the pixel format and memory layout, such as the location at which data is stored, remains unchanged. If you overwrite resource data using the object created by this function, you also overwrite the resource data of the original object. </p>
+</div>
+</div><!-- 3.2. 頂点バッファリソース --><h1 class="general" id="PageId_54693537">3.2. Vertex Buffer Resources </h1>
+<div class="text">
+<p><i>Vertex buffer resources</i> are vertex coordinates, vertex indices, and other resources that are used as vertex buffers. These resources are handled by <code>VertexBufferResource</code> objects. </p><!-- 3.2.1. VertexBufferResource オブジェクトの作成 --><h2 class="general" id="PageId_54693538">3.2.1. Creating a VertexBufferResource Object </h2>
+<div class="text">
+<p>You can use the <code>nn::gd::Resource::CreateVertexBufferResource()</code> function to create <code>VertexBufferResource</code> objects. </p><!--code014--><div class="code"><a name="AutoAnchor_54693538_code014"></a>Code 3-14. Creating a VertexBufferResource Object </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">CreateVertexBufferResource</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">VertexBufferResourceDescription</span><span class="o">*</span> <span class="n">description</span><span class="p">,</span>
+        <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">initialData</span><span class="p">,</span> <span class="nn">nn::gd::</span><span class="n">VertexBufferResource</span><span class="o">**</span> <span class="n">buffer</span><span class="p">,</span>
+        <span class="n">gdBool</span> <span class="n">copyInitialData</span> <span class="o">=</span> <span class="n">GD_TRUE</span><span class="p">);</span>
+</pre>
+</div>
+<p>Set resource information in a descriptor object (<code>VertexBufferResourceDescription</code>) specified by the <code><em>description</em></code> parameter. For more information about descriptor class settings, see <a href="javascript: Guideline.viewPage('../Pages/Page_54693523.html#PageId_54693539','','3',1,1,1);">3.2.1.1. Descriptor Class for VertexBufferResource Objects</a>. </p>
+<p>If you are creating a resource that has initial data, such as vertex data loaded from a file, specify the starting address of that data in the <code><em>initialData</em></code> parameter. If you specify <code>GD_TRUE</code> for the <code><em>copyInitialData</em></code> parameter, the initial data is copied to the memory specified by the descriptor class when the resource is created. Because this function adds a DMA transfer command request to the command list when the resource data is allocated in VRAM, do not overwrite or deallocate the memory region that contains the initial data until the command list finishes executing. Pay attention to the memory alignment of the address specified in <code><em>initialData</em></code>, because it is used as the resource if you specify <code>GD_FALSE</code> for <code><em>copyInitialData</em></code>. Applications are responsible for deallocating resource memory. </p>
+<p>Specify <code>NULL</code> for <code><em>initialData</em></code> when you create resources that do not have initial data. A memory region large enough to hold the resource data is allocated from the memory specified in the descriptor class. </p>
+<p>The function sets a pointer in the <code><em>buffer</em></code> parameter that you can use to access the <code>VertexBufferResource</code> that it just created. </p><!-- 3.2.1.1. VertexBufferResource オブジェクトのデスクリプタクラス --><h3 class="general" id="PageId_54693539">3.2.1.1. Descriptor Class for VertexBufferResource Objects </h3>
+<div class="text">
+<p>This section introduces the member variables of the descriptor class (<code>VertexBufferResourceDescription</code>) for <code>VertexBufferResource</code> objects and provides setting-related cautions and information. </p><!--code015--><div class="code"><a name="AutoAnchor_54693539_code015"></a>Code 3-15. VertexBufferResourceDescription Class Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::gd::</span><span class="nc">VertexBufferResourceDescription</span>
+<span class="p">{</span>
+    <span class="kt">u32</span> <span class="n">m_ByteSize</span><span class="p">;</span>
+    <span class="nn">nn::gd::Memory::</span><span class="n">MemoryLocation</span> <span class="n">m_MemLocation</span><span class="p">;</span>
+<span class="p">};</span>
+</pre>
+</div>
+<h5 id="Anchor_54693539_頂点バッファのサイズ（m_ByteSize）">Vertex Buffer Size (m_ByteSize) </h5>
+<p>Sets the number of bytes in the vertex buffer (resource data). </p>
+<h5 id="Anchor_54693539_リソースデータを確保するメモリ（m_MemLocation）">Memory to Allocate for Resource Data (m_MemLocation) </h5>
+<p>Specifies the memory that will hold the resource data. </p>
+<p>The memory to be specified can be selected from <code>Memory::FCRAM</code> (device memory), <code>Memory::VRAMA</code> (VRAM-A), or <code>Memory::VRAMB</code> (VRAM-B). </p>
+</div>
+</div><!-- 3.2.2. VertexBufferResource オブジェクトの解放 --><h2 class="general" id="PageId_54693540">3.2.2. Releasing a VertexBufferResource Object </h2>
+<div class="text">
+<p>Call the <code>nn::gd::Resource::ReleaseVertexBufferResource()</code> function to release a <code>VertexBufferResource</code> object. The memory region allocated to create the object is deallocated when the object is released. </p><!--code016--><div class="code"><a name="AutoAnchor_54693540_code016"></a>Code 3-16. Releasing a VertexBufferResource Object </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">ReleaseVertexBufferResource</span><span class="p">(</span>
+        <span class="nn">nn::gd::</span><span class="n">VertexBufferResource</span> <span class="o">*</span><span class="n">buffer</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 3.2.3. VertexBufferResource オブジェクトの詳細情報の取得 --><h2 class="general" id="PageId_54693541">3.2.3. Getting Detailed Information About a VertexBufferResource Object </h2>
+<div class="text">
+<p>You can use the <code>nn::gd::Resource::GetVertexBufferResourceProperties()</code> function to get detailed information (using the <code>VertexBufferResourceProperties</code> class) stored in a <code>VertexBufferResource</code> object. </p><!--code017--><div class="code"><a name="AutoAnchor_54693541_code017"></a>Code 3-17. Getting Detailed Information About a VertexBufferResource Object </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">GetVertexBufferResourceProperties</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">VertexBufferResource</span><span class="o">*</span> <span class="n">buffer</span><span class="p">,</span>
+        <span class="nn">nn::gd::</span><span class="n">VertexBufferResourceProperties</span><span class="o">*</span> <span class="n">properties</span><span class="p">);</span>
+</pre>
+</div>
+<p>This function sets a pointer in the <code><em>properties</em></code> parameter that points to the detailed information stored in the <code>VertexBufferResource</code> object specified in the <code><em>buffer</em></code> parameter. Ensure that you do not modify the content of the <code>VertexBufferResource</code> object using the pointer that you get. </p><!-- 3.2.3.1. VertexBufferResource オブジェクトの詳細情報 --><h3 class="general" id="PageId_54693542">3.2.3.1. Detailed Information About a VertexBufferResource Object </h3>
+<div class="text">
+<p>An object's detailed information (the <code>VertexBufferResourceProperties</code> class) has nearly the same settings as the descriptor class that was specified when the object was created. </p><!--code018--><div class="code"><a name="AutoAnchor_54693542_code018"></a>Code 3-18. VertexBufferResourceProperties Class Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::gd::</span><span class="nc">VertexBufferResourceProperties</span>
+<span class="p">{</span>
+    <span class="kt">u32</span> <span class="n">m_ByteSize</span><span class="p">;</span>
+    <span class="nn">nn::gd::Memory::</span><span class="n">MemoryLocation</span> <span class="n">m_MemLocation</span><span class="p">;</span>
+    <span class="kt">u8</span><span class="o">*</span> <span class="n">m_MemAddr</span><span class="p">;</span>
+<span class="p">};</span>
+</pre>
+</div>
+<p>The rest of this section describes member variables that only exist in this class. </p>
+<h5 id="Anchor_54693542_リソースデータの先頭アドレス（m_MemAddr）">Starting Address of Resource Data (m_MemAddr) </h5>
+<p>This variable specifies the physical starting address of the resource data. </p>
+</div>
+</div><!-- 3.2.4. VertexBufferResource オブジェクトのデータポインタの取得 --><h2 class="general" id="PageId_54693543">3.2.4. Getting a Pointer to the Data in a VertexBufferResource Object </h2>
+<div class="text">
+<p>You can use the <code>nn::gd::Resource::MapVertexBufferResource()</code> function to get a data pointer for accessing resource data. </p><!--code019--><div class="code"><a name="AutoAnchor_54693543_code019"></a>Code 3-19. Getting a Pointer to the Data in a VertexBufferResource Object </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">MapVertexBufferResource</span><span class="p">(</span>
+        <span class="nn">nn::gd::</span><span class="n">VertexBufferResource</span><span class="o">*</span> <span class="n">buffer</span><span class="p">,</span>
+        <span class="nn">nn::gd::Resource::</span><span class="n">MapUsage</span> <span class="n">usage</span><span class="p">,</span> <span class="kt">void</span><span class="o">**</span> <span class="n">data</span><span class="p">);</span>
+<span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Resource::</span><span class="n">UnmapVertexBufferResource</span><span class="p">(</span>
+        <span class="nn">nn::gd::</span><span class="n">VertexBufferResource</span><span class="o">*</span> <span class="n">buffer</span><span class="p">);</span>
+</pre>
+</div>
+<p>The starting address of the resource data for the <code>VertexBufferResource</code> object specified by the <code><em>buffer</em></code> parameter is returned in the <code><em>data</em></code> parameter. Specify the following mapping methods (types of resource data access) in <code><em>usage</em></code>. </p><!--table004--><div class="table"><a name="AutoAnchor_54693543_table004"></a>Table 3-4. Data Pointer Mapping Methods </div><!--@tablewidths_3_2_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>Definition </th>
+      <th>Mapping Method </th>
+      <th>Device Memory </th>
+      <th>VRAM </th>
+    </tr>
+    <tr>
+      <td><code>Resource::MAP_READ_ONLY</code></td>
+      <td>Read-only </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+    <tr>
+      <td><code>Resource::MAP_WRITE_ONLY</code></td>
+      <td>Write-only </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+    <tr>
+      <td><code>Resource::MAP_READ_WRITE</code></td>
+      <td>Read/write </td>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">Error </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The mapping method is only checked when you get a data pointer. Although writing to the resource data in device memory obtained by <code>MAP_READ_ONLY</code> does not result in an error, the cache is not flushed when the mapping is removed. </p>
+    <p>You cannot directly access resource data in VRAM. Use a method such as DMA transfer to copy the data to memory that can be directly accessed by the CPU. </p>
+  </div>
+</div>
+<p>After you have finished accessing the resource data, remove the mapping using the <code>nn::gd::Resource::UnmapVertexBufferResource()</code> function. If you get a data pointer to resource data in device memory using a mapping method that includes writes, the cache is flushed when the mapping is removed. </p>
+</div><!-- 3.2.5. リソースデータの部分コピー（VertexBufferResource オブジェクト） --><h2 class="general" id="PageId_54693544">3.2.5. Partially Copying Resource Data (VertexBufferResource Objects) </h2>
+<div class="text">
+<p>You can create a partial copy of resource data. Data is actually copied when the command list is executed because this function calls the <code>nngxAddBlockImageCopyCommand()</code> function. </p><!--code020--><div class="code"><a name="AutoAnchor_54693544_code020"></a>Code 3-20. Partially Copying Resource Data (VertexBufferResource Objects) </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="n">nnResult</span> <span class="nn">nn::gd::Memory::</span><span class="n">CopyVertexBufferSubResource</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">VertexBufferResource</span><span class="o">*</span> <span class="n">source</span><span class="p">,</span>
+        <span class="kt">u32</span> <span class="n">sourceOffset</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">size</span><span class="p">,</span>
+        <span class="k">const</span> <span class="nn">nn::gd::</span><span class="n">VertexBufferResource</span><span class="o">*</span> <span class="n">dest</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">destOffset</span><span class="p">);</span>
+</pre>
+</div>
+<p>Data is not copied if the arguments passed to the <code><em>sourceOffset</em></code>, <code><em>size</em></code>, and <code><em>destOffset</em></code> parameters are not all multiples of 16. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

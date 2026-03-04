@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>3. Implementation Tips</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 3. 実装のヒント -->
+<div class="pagetitle" id="PageId_54698696">3. Implementation Tips</div>
+<div class="text">
+<p>This chapter provides cautions and other helpful information related to developing an application.</p>
+
+<!-- 3.1. 起動前の初期化処理 -->
+<h1 class="general" id="PageId_54698697">3.1. Initialization Before Starting an Application</h1>
+<div class="text">
+<p>As explained in the <I>CTR System Programming Guide</I>, applications can implement their own versions of the following initialization processes that are run when an application is started.</p>
+<ul>
+  <li>
+    <code>nninitStartUp()</code> function definition</li>
+  <li>C++ static initializers</li>
+  <li>C static initializers</li>
+</ul>
+<p>The <code>nninitStartUp()</code> function definition initializes memory-management features, and does so before the static initializers. This function is defined by a weak symbol. Applications can override it by defining a function with the same name.</p>
+<p>The default implementation can be found in the <code>nninitStartUpDefault()</code> function in <CODE>$CTRSDK_ROOT/sources/libraries/init/init_Default.cpp</CODE>. Nintendo strongly recommends that you replace this function with your own implementation of the <code>nninitStartup()</code> function.</p>
+</div>
+
+<!-- 3.2. エントリ関数 -->
+<h1 class="general" id="PageId_54698698">3.2. Entry Function</h1>
+<div class="text">
+<p>The <code>nnMain()</code> function is the entry (main) function of a program, and is called after initialization. This function implements the application process.</p>
+<p>
+  When the <code>nnMain()</code> function exits, the application closes and control returns to the HOME Menu (or the development menu).</p>
+
+<!-- 3.2.1. 特殊な操作のハンドリング -->
+<h2 class="general" id="PageId_54698699">3.2.1. Handling Special Actions</h2>
+<div class="text">
+<p>Applications must handle the following actions.</p>
+<ul>
+  <li>HOME Button presses.</li>
+  <li>Transitions to Sleep Mode when the system is closed.</li>
+  <li>POWER Button presses.</li>
+</ul>
+<p>For more information, see the <I>3DS Programming Manual: System</I>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

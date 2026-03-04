@@ -1,0 +1,134 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>2. Block Mode Settings</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 2. ブロックモードの設定 -->
+<div class="pagetitle" id="PageId_55575486">2. Block Mode Settings</div>
+<div class="text">
+<p>The 3DS render buffer can be set to block-8 mode or block-32 mode. The render buffer must be in block-32 mode when using early depth tests (described later). If you are not using early depth tests, leave the render buffer in the initial default setting of block-8 mode. </p>
+<p>Use the <code>glRenderBlockModeDMP()</code> function to set the block mode. </p><!--code001--><div class="code"><a name="AutoAnchor_55575486_code001"></a>Code 2-1. glRenderBlockModeDMP Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glRenderBlockModeDMP</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">mode</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>mode</em></code> parameter can take one of the following values. </p><!--table001--><div class="table"><a name="AutoAnchor_55575486_table001"></a>Table 2-1. Block Mode Setting Values </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Setting Value </th>
+      <th>Block Mode </th>
+    </tr>
+    <tr>
+      <td><code>GL_RENDER_BLOCK8_MODE_DMP</code></td>
+      <td>Block-8 mode (default) </td>
+    </tr>
+    <tr>
+      <td><code>GL_RENDER_BLOCK32_MODE_DMP</code></td>
+      <td>Block-32 mode </td>
+    </tr>
+  </tbody>
+</table>
+<p>Unlike block-8 mode, block-32 mode has the following restrictions.</p>
+<ul>
+  <li>The block size is changed to 32, so the render buffer and display buffer width and height must both be in multiples of 32 pixels. Due to this restriction, it is not possible to allocate a render buffer or display buffer of the exact size of the LCD screen. </li>
+  <li>The <code>glCopyTexImage2D()</code> and <code>glCopyTexSubImage2D()</code> functions do not correctly copy images to textures. </li>
+  <li>Rendered results will not be correct when specifying a texture in the framebuffer (render to texture). Due to this restriction, it is not possible to carry out any processing that requires rendering to textures, such as rendering shadows or gases. </li>
+</ul>
+<p>Rendered results are not guaranteed if you render while changing the block mode. All calls to the <code>glDrawElements()</code>, <code>glDrawArrays()</code>, and <code>glReadPixels()</code> functions on the same render buffer must be run in the same block mode. Call the <code>glGetIntegerv()</code> function and pass <code>GL_RENDER_BLOCKMODE_DMP</code> as an argument to get the current block mode. </p><!-- 2.1. アーリーデプステスト --><h1 class="general" id="PageId_55575487">2.1. Early Depth Test </h1>
+<div class="text">
+<p>The early depth test is a depth test that runs at the same time as rasterization. It can be used to discard unnecessary fragments at an earlier stage than the standard depth test. To use this feature, the render buffer must be in block-32 mode. </p>
+<p>The early depth test is run using the early depth buffer. The early depth buffer treats a 32x32-pixel square as one block, with each block represented by one depth value. This representative value is stored with 12-bit precision, and the early depth value for the corresponding block is updated when depth values are written to the standard depth buffer. There is no need to allocate memory for the early depth buffer, and the early depth buffer supports depth buffers up to 1024&amp;times;1024 pixels in size. The test compares the depth value of the polygon currently being rendered, as calculated at rasterization time, against the block's representative depth value (which is either the minimum or maximum depth value). If a block passes the early depth test, all of its fragments are passed along to the next process. If it fails the test, all fragments in the block are discarded. </p>
+<p>The early depth test can be used to reduce the number of fragments sent through the fragment pipeline. However, the early depth test is less precise than the standard depth test, so it sometimes yields different results. Note that performance might improve less than expected, or fragments that are normally rendered might instead be discarded. Any fragments that are normally discarded (but are instead passed) are discarded by the standard depth test, so false passes do not have much effect on performance. However, false failures that discard fragments that are normally passed on for rendering may lead to display problems. </p>
+<p>The early depth test is intended for use as a depth test that runs early in the pipeline, and it must be disabled (along with the standard depth test), whenever the standard depth test is disabled. If the early depth test alone is enabled, fragments that are normally rendered might be left out. </p><!-- 2.1.1. 実行の制御 --><h2 class="general" id="PageId_55575488">2.1.1. Test Control </h2>
+<div class="text">
+<p>Much as with the standard depth test, use the <code>glEnable()</code> and <code>glDisable()</code> functions to enable and disable the early depth test. Use the <code>glIsEnabled()</code> function to determine whether the early depth test is enabled. Pass <code>GL_EARLY_DEPTH_TEST_DMP</code> as the argument for the functions. </p><!--code002--><div class="code"><a name="AutoAnchor_55575488_code002"></a>Code 2-2. Early Depth Test Control </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glEnable</span><span class="p">(</span><span class="n">GL_EARLY_DEPTH_TEST_DMP</span><span class="p">);</span>
+<span class="n">glDisable</span><span class="p">(</span><span class="n">GL_EARLY_DEPTH_TEST_DMP</span><span class="p">);</span>
+<span class="n">glIsEnabled</span><span class="p">(</span><span class="n">GL_EARLY_DEPTH_TEST_DMP</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 2.1.2. バッファのクリア --><h2 class="general" id="PageId_55575489">2.1.2. Clearing the Buffer </h2>
+<div class="text">
+<p>The early depth buffer is independent of the standard depth buffer. It can be cleared independently, but make sure that you also clear the early depth buffer whenever you clear the standard depth buffer. </p>
+<p>To clear the early depth buffer, call the <code>glClear()</code> function and pass <code>GL_EARLY_DEPTH_BUFFER_BIT_DMP</code> for the <code><em>mask</em></code> parameter. Use the <code>glClearEarlyDepthDMP()</code> function to set the value used to clear the buffer. </p><!--code003--><div class="code"><a name="AutoAnchor_55575489_code003"></a>Code 2-3. Setting the Value Used to Clear the Early Depth Buffer </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glClearEarlyDepthDMP</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">depth</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The values used to clear the early depth buffer and the standard depth buffer are very similar, but whereas a <code>GLfloat</code> is used to clear the standard depth buffer, you must specify a positive integer for the early depth buffer. Use the following equation to calculate the value to specify. </p>
+<p style="margin-left: 54.0px;"><img src="../Attachments/Attach_55575489/55804136.png" width="400" /></p>
+<p>Because the early depth test is less precise than the standard depth test, we recommend using a positive value of <code>0x1000</code> or greater for <em>offset</em> when using <code>GL_LESS</code> or <code>GL_LEQUAL</code> modes, and a value of <code>&amp;ndash;0x1000</code> or lower when using <code>GL_GREATER</code> or <code>GL_GEQUAL</code> modes. Valid clear values for the early depth buffer lie in the range from <code>0x000000</code> through <code>0xFFFFFF</code>, so make sure to clamp to within this range if the results after adding <code><em>offset</em></code> ever fall outside these bounds. </p>
+<p>To get the configured clear value, call the <code>glGetIntegerv()</code> function and pass <code>GL_EARLY_DEPTH_CLEAR_VALUE_DMP</code> for the <code><em>pname</em></code> parameter. </p>
+</div><!-- 2.1.3. デプスバッファ更新フラグ --><h2 class="general" id="PageId_55575490">2.1.3. Depth Buffer Update Flag </h2>
+<div class="text">
+<p>The early depth buffer contains early depth values in blocks of 32&amp;times;32 pixels, in addition to update flags of the standard depth buffer (the depth buffer update flags) in 4&amp;times;4 pixel units. This flag is set to <code>1</code> when even one pixel of the corresponding 4&amp;times;4 pixel block in the depth buffer is changed as the result of the standard depth test. The early depth value held in the early depth buffer block that contains that pixel is then updated. When this flag is set to <code>1</code>, the flag does not change, even if pixels in the corresponding block are updated in the depth buffer, and the early depth values are then also not updated. However, when the depth buffer is updated for pixels for which the corresponding flag is still <code>0</code>, even when included in the same early depth buffer block, the flag is set to <code>1</code> and the early depth value is updated. The depth buffer update flag is only cleared to <code>0</code> when the early depth buffer is cleared. </p>
+<p>The early depth test results are strongly dependent on the rendering order of the model, due to this controlling effect of the depth buffer update flag. To increase the effect of the early depth test, set the comparison function to <code>GL_LESS</code> or <code>GL_LEQUAL</code> to render a model from the foreground toward the back, and set to <code>GL_GREATER</code> or <code>GL_GEQUAL</code> to render from the back toward the foreground. </p>
+<p>For example, when the comparison function is set to <code>GL_LESS</code>, rendering model objects farther toward the background first means that objects more in the foreground that are rendered later will not have their early depth buffers updated, causing an increase in the number of fragments that pass the early depth test and resulting in less of an effect from the early depth test. Conversely, rendering objects more in the foreground first results in an increase in the number of fragments discarded by the early depth test, and a greater effect from the test. </p>
+<p>When setting as above and rendering the background first, the early depth test has no effect at all. In such cases, disable the early depth test just when rendering the background and then enable it when rendering other models to get at least some effect from the early depth test. </p>
+<div class="warning">
+  <div class="warning_left"><b>Note:</b> </div>
+  <div class="warning_right">
+    <p>The early depth value is not updated for pixels that have already been rendered once because of the update flag. You must clear the early depth buffer each frame to set the update flag to 0, even though you change the comparison function between even and odd frames to avoid clearing the depth buffer. </p>
+  </div>
+</div>
+</div><!-- 2.1.4. 比較関数の設定 --><h2 class="general" id="PageId_55575491">2.1.4. Setting the Comparison Function </h2>
+<div class="text">
+<p>The comparison function to use for early depth tests must be configured separately from the standard depth test's comparison function. Use the <code>glEarlyDepthFuncDMP()</code> function to set the comparison function. </p><!--code004--><div class="code"><a name="AutoAnchor_55575491_code004"></a>Code 2-4. Setting the Early Depth Test Comparison Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glEarlyDepthFuncDMP</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">func</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>func</em></code> parameter specifies the comparison function. The four comparison functions that can be set are <code>GL_LESS</code>, <code>GL_LEQUAL</code>, <code>GL_GREATER</code>, and <code>GL_GEQUAL</code>. No other comparison function can be set. Setting different comparison functions for the early depth test and standard depth test can cause inconsistencies in the pass/failure results of the tests. </p>
+<p>Due to restrictions on the comparison function for the early depth test, it cannot be changed easily. If you change the depth test comparison function during rendering of a single scene, the early depth test can no longer be used until the early depth buffer is cleared. </p>
+<p>However, this buffer is the only one that needs to be cleared to use the test again. To get the currently set comparison function, call the <code>glGetIntegerv()</code> function and pass <code>GL_EARLY_DEPTH_FUNC_DMP</code> for the <code><em>pname</em></code> parameter. <code>GL_LESS</code> is the default setting. </p>
+<p>If the early depth test is enabled, the corresponding early depth buffer value is updated to the maximum or minimum depth value of the fragments in that block whenever values are written to the standard depth buffer. The early depth buffer is updated to the maximum value when the early depth test comparison function is set to the <code>GL_LESS</code> or <code>GL_LEQUAL</code> mode, and to the minimum value when set to the <code>GL_GREATER</code> or <code>GL_GEQUAL</code> mode. The early depth buffer contents cannot be directly read or set from outside. </p><!-- 2.1.4.1. 比較関数の変更について --><h3 class="general" id="PageId_55575492">2.1.4.1. Changing the Comparison Function </h3>
+<div class="text">
+<p>Regardless of whether you change the early depth test comparison function during the rendering of a single frame, there are several restrictions you must observe whenever you change this comparison function. </p>
+<ul>
+  <li>The comparison function for the early depth test must be the same as for the standard depth test. </li>
+  <li>After an early depth test is set to a particular comparison function, this comparison function cannot be changed until the early depth buffer is cleared. </li>
+  <li>If the standard depth test comparison function is changed for a particular render buffer and something more is rendered to that buffer, the early depth test cannot be enabled until the early depth buffer is cleared. </li>
+  <li>If the standard depth test comparison function is changed to one that cannot be used for the early depth test, the early depth test must be disabled. </li>
+</ul>
+<p>Failing to comply with these restrictions may lead to the wrong fragments being discarded, resulting in incorrectly rendered results. </p>
+<p>Some ways of avoiding these restrictions include: only enabling the early depth test in those locations where you want to improve performance, or always clearing the early depth buffer whenever you change the comparison function. However, clearing the early depth buffer too often can cause an increase in false passes, and prevent any improvements in performance. </p>
+<p>When you clear the standard depth buffer and early depth buffer at different times (such as when you change the comparison function within a single frame), use either the minimum (<code>0x000000</code>) or maximum (<code>0xFFFFFF</code>) clear values to help avoid false test results. </p><!--figure062--><div class="figure"><a name="AutoAnchor_55575492_figure062"></a>Figure 2-1. Example of Workaround for Comparison Function Change Restrictions </div>
+<p><img src="../Attachments/Attach_55575492/96638319.png" width="500" /></p>
+</div>
+</div><!-- 2.1.5. オフセットのあるビューポートを使用したときの問題 --><h2 class="general" id="PageId_55575493">2.1.5. Problems When Using Viewports With an Offset </h2>
+<div class="text">
+<p>There is a hardware bug with the early depth test that prevents the viewport offset from being applied to the coordinates that are read from the early depth buffer. As a result, the early depth test is not run properly when the viewport offset (the <code><em>x</em></code> and <code><em>y</em></code> parameters to the <code>glViewport()</code> function) is not (0, 0).</p>
+<p>Because the viewport offset is applied to the coordinates that are updated in the early depth buffer, the depth value of pixels with the viewport offset applied is compared with the depth values in the early depth buffer without the offset applied. This causes pixels that normally pass the early depth test to fail, and prevents pixels that are normally rendered from being rendered. When a pixel fails the early depth test, its entire 8&times;8 pixel block is mistakenly discarded.</p>
+<p>The following are two ways to work around this issue.</p>
+<ul>
+  <li>Set a viewport offset other than (0, 0) and disable the early depth test. The early depth test is less effective if it switches between being enabled and disabled while a single scene is rendered, but the rendered results are the same because the normal depth test discards any pixels that are normally discarded.</li>
+  <li>Set the viewport offset to (0, 0) and then use a modelview transformation to shift the render region and cut off unnecessary areas with the scissor test.</li>
+</ul>
+<p>&nbsp;</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

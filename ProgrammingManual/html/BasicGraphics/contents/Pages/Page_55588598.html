@@ -1,0 +1,199 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>2. GPU </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 2. GPU --><div class="pagetitle" id="PageId_55588598">2. GPU </div>
+<div class="text">
+<p>A PICA graphics core (268 MHz) developed by Digital Media Professionals (DMP) is installed as the 3DS GPU. It employs a framebuffer architecture. <strong>There are no equivalents of the OBJ and BG concepts</strong> previously employed on the Nintendo DS. Unlike rendering with the 3D engine for the Nintendo DS (which was closely connected with the VSync), on CTR rendering is possible until buffers are swapped. In other words, you can control the trade-off between the frame rate and rendering quality. </p>
+<p>3D graphics features are based on OpenGL ES 1.1, but some of them correspond to OpenGL ES 2.0. Frequently used 3D graphics features are built into the hardware. Shader programs are supported. Programmable vertex shaders and non-programmable pixel shaders are also provided. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>A simple comparison of the GPU reveals that its specifications do not match the Wii or Nintendo GameCube GPU in terms of vertex operations or fill rate. However, built-in hardware features allow richer imagery to be shown for some scenes than is possible with the Wii or Nintendo GameCube. </p>
+  </div>
+</div><!-- 2.1. ハードウェアで搭載されている機能 --><h1 class="general" id="PageId_55588599">2.1. Built-In Hardware Features </h1>
+<div class="text">
+<p>Frequently used graphics features, including some that are not stipulated by the OpenGL ES standard, are built into the hardware. This makes it possible to express varied imagery in a small number of processing steps. </p>
+<p>The following features have been provided. </p>
+<ul>
+  <li>Silhouette generation </li>
+  <li>Particle generation </li>
+  <li>Procedural textures </li>
+  <li>Fragment lighting </li>
+  <li>Gas rendering </li>
+  <li>Self-shadowing and soft shadowing </li>
+  <li>Polygon subdivision </li>
+</ul>
+<p>Shader programs and reserved uniform settings can use these features for graphics processing. </p><!-- 2.1.1. シルエット生成 --><h2 class="general" id="PageId_55588600">2.1.1. Silhouette Generation </h2>
+<div class="text">
+<p><i>Silhouette generation</i> is a feature that uses the GPU to detect object edges and render only those edges. You can use this feature to outline a selected object for emphasis or to render soft shadows. </p>
+</div><!-- 2.1.2. パーティクル生成 --><h2 class="general" id="PageId_55588601">2.1.2. Particle Generation </h2>
+<div class="text">
+<p><i>Particle generation</i> is a feature that renders a large number of random particles. You can use this feature to render explosions, snow, and other effects. </p>
+</div><!-- 2.1.3. プロシージャルテクスチャ --><h2 class="general" id="PageId_55588602">2.1.3. Procedural Textures </h2>
+<div class="text">
+<p><i>Procedural textures</i> represent a feature that automatically generates textures using a combination of random noise and geometric patterns. This feature is a fast, low-cost way to generate textures with regular geometric patterns, in addition to textures that have some randomness in addition to a regular pattern, such as wood grain and marble. </p>
+</div><!-- 2.1.4. フラグメントライティング --><h2 class="general" id="PageId_55588603">2.1.4. Fragment Lighting </h2>
+<div class="text">
+<p><i>Fragment lighting</i> is used on the 3DS system to light scenes on a per-fragment basis. This feature allows you to use bump mapping, apply environment maps, and run lighting calculations quickly. </p>
+</div><!-- 2.1.5. ガスレンダリング --><h2 class="general" id="PageId_55588604">2.1.5. Gas Rendering </h2>
+<div class="text">
+<p><i>Gas rendering</i> is a feature used to render gaseous objects, while accounting for intersections and foreground/background relationships with polygon objects. This feature allows you to render surface boundaries with other objects more naturally than, for example, gaseous objects rendered by particles. </p>
+</div><!-- 2.1.6. セルフシャドウ、ソフトシャドウ --><h2 class="general" id="PageId_55588605">2.1.6. Self-Shadowing and Soft Shadows </h2>
+<div class="text">
+<p>Self-shadowing and soft shadows are supported by the 3DS system. These features allow an object to cast shadows on itself, and soft shadows to be rendered more naturally around the contours of an object. </p>
+</div><!-- 2.1.7. ポリゴンサブディビジョン --><h2 class="general" id="PageId_55588606">2.1.7. Polygon Subdivision </h2>
+<div class="text">
+<p>Polygon subdivision is a feature that takes a group of vertices that are input according to fixed rules and automatically splits them into smooth polygons, using the GPU. This feature allows you to render objects with curved surfaces, given a small number of input vertices. </p><!--@newpage--></div>
+</div><!-- 2.2. レンダリングパイプライン --><h1 class="general" id="PageId_55588607">2.2. Rendering Pipeline </h1>
+<div class="text">
+<p>3D graphics for 3DS are processed in a series of steps known as the rendering pipeline. </p>
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588598.html#AutoAnchor_55588607_figure001','','2',1,1,1);">Figure 2-1</a> shows a block view of the rendering pipeline and <a href="javascript: Guideline.viewPage('../Pages/Page_55588598.html#AutoAnchor_55588607_table001','','2',1,1,1);">Table 2-1</a> shows what each process does. For more information, see the relevant pages for each process. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588607_figure001"></a>Figure 2-1. Schematic View of the Rendering Pipeline </div><!--@keyword:頂点入力 頂点処理 ジオメトリ生成 ラスタライズ トライアングル生成 トライアングルセットアップ フラグメントライティング アーリーデプステスト シザーテスト テクスチャコンバイナ フォグ パーフラグメントオペレーション フレームバッファオペレーション テクセル生成 クリッピング 必ず実行されるプロセス 実行が選択可能なプロセス--><p><img src="../Attachments/Attach_55588607/55806188.png" width="500" alt="Vertex Input, Vertex Operations, Geometry Generation, Rasterization, Triangle Generation, Triangle Setup, Fragment Lighting, Early Depth Test, Scissor Test, Texture Combiners, Fog, Per-Fragment Operations, Framebuffer Operations, Texel Generation, Clipping Processes that must be run Optional processes " /></p><!--table001--><div class="table"><a name="AutoAnchor_55588607_table001"></a>Table 2-1. Actions Performed by Each Process </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Process </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Vertex input </p>
+      </td>
+      <td>
+        <p>Processes vertex data input from the application. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Vertex operations </p>
+      </td>
+      <td>
+        <p>Runs the vertex shaders. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Geometry generation </p>
+      </td>
+      <td>
+        <p>Runs the geometry shaders. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Triangle generation<br />(Triangle setup) </p>
+      </td>
+      <td>
+        <p>Converts all primitives into triangles. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Clipping </p>
+      </td>
+      <td>
+        <p>Uses a clipping volume to clip primitives. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Rasterization </p>
+      </td>
+      <td>
+        <p>Converts primitives into fragments. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Scissor test </p>
+      </td>
+      <td>
+        <p>Eliminates unnecessary fragments via scissoring. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Early depth test </p>
+      </td>
+      <td>
+        <p>Runs depth tests before per-fragment operations. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Fragment lighting </p>
+      </td>
+      <td>
+        <p>Processes per-fragment lighting. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Texel generation </p>
+      </td>
+      <td>
+        <p>Determines texel colors from texture coordinates. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Texture combiners </p>
+      </td>
+      <td>
+        <p>Combines fragment light colors, texture colors, and so on. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Fog </p>
+      </td>
+      <td>
+        <p>Renders fog and gas. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Per-fragment operations </p>
+      </td>
+      <td>
+        <p>Runs tests, blending, logical operations, and other processing on fragments. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Framebuffer operations </p>
+      </td>
+      <td>
+        <p>Copies data from the framebuffer, runs pixel-read operations, and so on. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

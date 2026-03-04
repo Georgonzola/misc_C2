@@ -1,0 +1,1106 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>15. Other </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 15. その他 --><div class="pagetitle" id="PageId_55588934">15. Other </div>
+<div class="text"><!-- 15.1. glFinish() と glFlush() --><h1 class="general" id="PageId_55588935">15.1. glFinish and glFlush Functions </h1>
+<div class="text">
+<p>The <code>glFinish()</code> function is the same as the <code>glFlush()</code> function on a 3DS system. </p><!--code001--><div class="code"><a name="AutoAnchor_55588935_code001"></a>Code 15-1. Definitions of the glFinish and glFlush Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glFinish</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glFlush</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 15.2. OpenGL ES との違い --><h1 class="general" id="PageId_55588936">15.2. Differences From OpenGL ES </h1>
+<div class="text">
+<p>Most features and functions follow the OpenGL ES specifications, but there are some differences. For example, some OpenGL ES functions and features have not been implemented, and others have restrictions. </p><!--table001--><div class="table"><a name="AutoAnchor_55588936_table001"></a>Table 15-1. Differences by Feature </div><!--@tablewidths_1.2_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Features </p>
+      </th>
+      <th>
+        <p>Differences </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALPHA_TEST</code></p>
+      </td>
+      <td>
+        <p>Reserved uniforms are used to control the alpha test. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_CLIP_PLANEi</code></p>
+      </td>
+      <td>
+        <p>Reserved uniforms are used to control clipping. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_COLOR_LOGIC_OP</code></p>
+      </td>
+      <td>
+        <p>Logical operations are not present in OpenGL ES 2.0, but the equivalent features from OpenGL ES 1.1 have been implemented for 3DS. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DITHER</code></p>
+      </td>
+      <td>
+        <p>Dithering is not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FOG</code></p>
+      </td>
+      <td>
+        <p>Reserved uniforms are used to control fog. Fog coefficients are set by a lookup table that takes depth values in window coordinates as input, rather than by the distance from the viewpoint. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INDEX_LOGIC_OP</code></p>
+      </td>
+      <td>
+        <p>Index colors are not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LIGHTING</code></p>
+      </td>
+      <td>
+        <p>Reserved uniforms are used to control lighting. 3DS lighting is a per-fragment operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_POLYGON_OFFSET_FILL</code> <br class="atl-forced-newline" /> <code>GL_POLYGON_OFFSET_LINE</code> <br class="atl-forced-newline" /> <code>GL_POLYGON_OFFSET_POINT</code> </p>
+      </td>
+      <td>
+        <p>Only <code>GL_POLYGON_OFFSET_FILL</code> is supported for controlling polygon offsets. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SAMPLE_COVERAGE</code> <br class="atl-forced-newline" /> <code>GL_SAMPLE_ALPHA_TO_COVERAGE</code> </p>
+      </td>
+      <td>
+        <p>Multisampling is not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SCISSOR_TEST</code></p>
+      </td>
+      <td>
+        <p>The scissor test is run as a subprocess of rasterization. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_2D</code> <br class="atl-forced-newline" /> <code>GL_TEXTURE_CUBE_MAP</code> </p>
+      </td>
+      <td>
+        <p>Reserved uniforms are used to control texture units. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--table002--><div class="table"><a name="AutoAnchor_55588936_table002"></a>Table 15-2. Differences by Function </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Function </p>
+      </th>
+      <th>
+        <p>Differences </p>
+      </th>
+    </tr>
+    <tr>
+      <th colspan="2">
+        <p style="text-align: left;">Shader Functions </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glBufferData</code></p>
+      </td>
+      <td>
+        <p>Only <code>GL_STATIC_DRAW</code> can be specified for <code>usage</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glCompileShader</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glCreateProgram</code></p>
+      </td>
+      <td>
+        <p>This function uses a (13-bit) namespace that is independent of shader objects. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glCreateShader</code></p>
+      </td>
+      <td>
+        <p>This function uses a namespace that is independent of program objects. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>glDrawArrays(), glDrawElements() </p>
+      </td>
+      <td>
+        <p><code>GL_POINTS</code>, <code>GL_LINES</code>, <code>GL_LINE_STRIP</code>, and <code>GL_LINE_LOOP</code> are not supported. You must use the geometry shader to render points and lines. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glGetProgramInfoLog</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glGetShaderInfoLog</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glGetShaderSource()</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>glGetShaderPrecisionFormat</code></td>
+      <td colspan="1">This function is not implemented. </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glLineWidth</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glReleaseShaderCompiler</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glShaderBinary</code></p>
+      </td>
+      <td>
+        <p>Only <code>GL_PLATFORM_BINARY_DMP</code> can be specified for <code><em>binaryformat</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glShaderSource</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glValidateProgram</code></p>
+      </td>
+      <td>
+        <p>This function does nothing when it is called. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glVertexAttribPointer</code></p>
+      </td>
+      <td>
+        <p>Neither <code>GL_FIXED</code> nor <code>GL_UNSIGNED_SHORT</code> can be specified for <code><em>type</em></code>. The data pointer must be 4-byte aligned when specifying <code>GL_FLOAT</code> for <code><em>type</em></code>, or 2-byte aligned when specifying <code>GL_SHORT</code>. This function does not support normalization specified via arguments. </p>
+      </td>
+    </tr>
+    <tr>
+      <th colspan="2">
+        <p style="text-align: left;">Viewport Functions </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glViewport</code></p>
+      </td>
+      <td>
+        <p>You cannot specify a negative value for <code><em>x</em></code> or <code><em>y</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <th colspan="2">
+        <p style="text-align: left;">Texture Functions </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glActiveTexture</code></p>
+      </td>
+      <td>
+        <p>An error is generated when <code>GL_TEXTURE3</code> is specified. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glCompressedTexImage2D</code></p>
+      </td>
+      <td>
+        <p>The width and height must be specified as powers of 2 (from 16 through 1024). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glCompressedTexSubImage2D</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glGenerateMipmap</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glTexImage1D</code> <br class="atl-forced-newline" /> <code>glTexSubImage1D</code> </p>
+      </td>
+      <td>
+        <p>These functions are used to load lookup tables. One-dimensional textures are not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glTexImage2D</code></p>
+      </td>
+      <td>
+        <p>The width and height must be specified as powers of 2 (from 8 through 1024). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glTexSubImage2D</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <th colspan="2">
+        <p style="text-align: left;">Render Buffer Functions </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glClear</code></p>
+      </td>
+      <td>
+        <p>Index colors are not supported. The stencil buffer must be cleared at the same time as the depth buffer. This function is unaffected by the scissor test and masking. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glCopyPixels</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glDrawBuffer</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glDrawPixels</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glFramebufferRenderbuffer</code></p>
+      </td>
+      <td>
+        <p>Because the stencil buffer is combined with the depth buffer, <code>GL_DEPTH_STENCIL_ATTACHMENT</code> must be specified as the attachment point for the stencil buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glFramebufferTexture2D</code></p>
+      </td>
+      <td>
+        <p>The color buffer is the only supported attachment point. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glPixelStorei</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glReadBuffer</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glRenderbufferStorage</code></p>
+      </td>
+      <td>
+        <p>There are restrictions on which formats can be specified. The only format that can be used for the stencil buffer is <code>GL_DEPTH24_STENCIL8_EXT</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glSampleCoverage</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glStencilFuncSeparate</code> <br class="atl-forced-newline" /> <code>glStencilOpSeparate</code> <br class="atl-forced-newline" /> <code>glStencilMaskSeparate</code> </p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <th colspan="2">
+        <p style="text-align: left;">Blending Functions </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glBlendEquation</code> <br class="atl-forced-newline" /> <code>glBlendEquationSeparate</code> </p>
+      </td>
+      <td>
+        <p><code>GL_LOGIC_OP</code>, which can be specified in OpenGL ES 2.0, is not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glBlendFunc</code> <br class="atl-forced-newline" /> <code>glBlendFuncSeparate</code> </p>
+      </td>
+      <td>
+        <p><code>GL_SRC_ALPHA_SATURATE</code> can also be specified for the destination. </p>
+      </td>
+    </tr>
+    <tr>
+      <th colspan="2">
+        <p style="text-align: left;">Other </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glFinish</code></p>
+      </td>
+      <td>
+        <p>This function does the same thing as <code>glFlush</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glFlush</code></p>
+      </td>
+      <td>
+        <p>There is no difference until <code>glFinish</code> is called. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glHint</code></p>
+      </td>
+      <td>
+        <p>This function is not implemented. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>glPolygonOffset</code></p>
+      </td>
+      <td>
+        <p>The value set for <code><em>factor</em></code> is ignored. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 15.3. バッファアクセスのパフォーマンス改善方法 --><h1 class="general" id="PageId_55588937">15.3. Improving Buffer Access Performance </h1>
+<div class="text">
+<p>When you are not using either the color, depth, or stencil buffer, you can explicitly disable that buffer's features to reduce unnecessary processing. Because the same buffer is used for the 3DS depth and stencil buffers, however, settings to access either one have the same performance as settings to access both. </p>
+<p>The following sections describe the conditions for accessing each buffer. Avoid these conditions to prevent unnecessary accesses from occurring. </p><!-- 15.3.1. カラーバッファ への Write アクセス --><h2 class="general" id="PageId_55588938">15.3.1. Write Access to the Color Buffer </h2>
+<div class="text">
+<p>These accesses occur when the <code>glColorMask()</code> function specifies a value of <code>GL_TRUE</code> for any component. </p>
+</div><!-- 15.3.2. カラーバッファへの Read アクセス --><h2 class="general" id="PageId_55588939">15.3.2. Read Access to the Color Buffer </h2>
+<div class="text">
+<p>These accesses occur when write accesses to the color buffer occur and any of the following conditions are met. </p>
+<ul>
+  <li><code>GL_BLEND</code> has been enabled by the <code>glEnable()</code> function. </li>
+  <li>A call of the <code>glColorMask()</code> function has not specified the same values for all components. </li>
+  <li><code>GL_COLOR_LOGIC_OP</code> has been enabled by the <code>glEnable()</code> function. </li>
+</ul>
+<p>&nbsp;</p>
+</div><!-- 15.3.3. デプスバッファへの Write アクセス --><h2 class="general" id="PageId_55588940">15.3.3. Write Access to the Depth Buffer </h2>
+<div class="text">
+<p>These accesses occur when <code>GL_DEPTH_TEST</code> has been enabled by the <code>glEnable()</code> function and <code>GL_TRUE</code> has been specified by the <code>glDepthMask()</code> function. </p>
+</div><!-- 15.3.4. デプスバッファへの Read アクセス --><h2 class="general" id="PageId_55588941">15.3.4. Read Access to the Depth Buffer </h2>
+<div class="text">
+<p>These accesses occur when <code>GL_DEPTH_TEST</code> has been enabled by the <code>glEnable()</code> function. </p>
+</div><!-- 15.3.5. ステンシルバッファへの Write アクセス --><h2 class="general" id="PageId_55588942">15.3.5. Write Access to the Stencil Buffer </h2>
+<div class="text">
+<p>These accesses occur when <code>GL_STENCIL_TEST</code> has been enabled by the <code>glEnable()</code> function, and a nonzero masking setting is used in the <code>glStencilMask()</code> function. </p>
+</div><!-- 15.3.6. ステンシルバッファへの Read アクセス --><h2 class="general" id="PageId_55588943">15.3.6. Read Access to the Stencil Buffer </h2>
+<div class="text">
+<p>These accesses occur when <code>GL_STENCIL_TEST</code> has been enabled by the <code>glEnable()</code> function. </p>
+</div>
+</div><!-- 15.4. CPU パフォーマンスの改善方法 --><h1 class="general" id="PageId_55588944">15.4. Improving CPU Performance </h1>
+<div class="text">
+<p>You may be able to improve processing speed by paying attention to the following points when you implement your application. </p>
+<ul>
+  <li>Link as many vertex shader objects together as possible. You can link multiple shader objects together to generate a single shader binary. It is less resource intensive to switch between shader objects when they are linked to the same shader binary than when they are linked to different shader binaries. </li>
+  <li>Ensure that applications keep the uniform location values obtained by the <code>glGetUniformLocation()</code> function, and use them repeatedly. Location values are static after the <code>glLinkProgram()</code> function is called. They do not change until <code>glLinkProgram</code> is called again. </li>
+  <li>Do not call the <code>nngxSplitDrawCmdlist()</code> function unnecessarily because it generates a split command each time it is called. For example, when the <code>nngxTransferRenderImage()</code> function is called, it generates a split command internally. Calling <code>nngxSplitDrawCmdlist</code> immediately afterwards would generate an unnecessary command. </li>
+  <li>Use a vertex buffer, whenever possible, to send vertex attribute data to a shader. If you do not use a vertex buffer, the CPU accumulates vertex data in the 3D command buffer, and CPU processing increases significantly. </li>
+  <li>Use a texture collection or a vertex state collection when the same texture or vertex buffer is used repeatedly in a particular rendering pass. By binding all textures and setting all vertex arrays at the same time, you can reduce the cost of function calls. </li>
+  <li>When executing the same shader object with different uniform settings, it is less resource intensive to attach that shader object to multiple program objects (each with its own uniform settings) and then switch between the program objects than it is to switch between many uniform settings on a single program object. The reason is that uniform values are saved for each program object. </li>
+  <li>Do not delete and regenerate lookup table objects frequently. After the lookup table data is loaded by the <code>glTexImage1D()</code> function, it is converted into an internal hardware format each time the lookup table object is used. </li>
+</ul>
+<p>&nbsp;</p>
+</div><!-- 15.5. 頂点バッファの使用について --><h1 class="general" id="PageId_55588945">15.5. Using Vertex Buffers </h1>
+<div class="text">
+<p>When a vertex buffer is used, the GPU geometry pipeline loads vertex data. When a vertex buffer is not used, however, the CPU sorts the vertex arrays according to the vertex index arrays, converts all vertex data into 24-bit floating-point values, and then fills the command buffer. This process imposes a considerably high processing load on the CPU, and also decreases the efficiency with which the GPU geometry pipeline loads data. This also requires a larger command buffer. All vertex data is converted into 24-bit floating-point numbers for the x, y, z, and w components when it is loaded into the command buffer, which must be able to hold at least 12 bytes multiplied by both the number of vertices and the number of vertex attributes. </p>
+<p>Vertex buffers can be processed more quickly when they are placed in VRAM than when they are placed in main (device) memory. Splitting them between VRAM and main memory results in the same speed as placing them in main memory. </p><!-- 15.5.1. 頂点アレイのデータ構成 --><h2 class="general" id="PageId_55588946">15.5.1. Data Structure for Vertex Arrays </h2>
+<div class="text">
+<p>A vertex array can either be structured as an interleaved array, which is an array of structures that contain multiple vertex attributes, or as an independent array, which is an array of single vertex attributes. </p>
+<p>When you use a vertex buffer, interleaved arrays are more efficient at loading vertex data than independent arrays. The time spent loading vertex data is often hidden by the time spent for processing later on, such as in the vertex shader and during rasterization. When the vertex buffer is placed in main memory, however, by making the loading of data more efficient, you can sometimes reduce the cost of data access and speed up processing. </p>
+</div>
+</div><!-- 15.6. 各種バッファの先頭アドレスの取得 --><h1 class="general" id="PageId_55588947">15.6. Getting the Starting Address for Each Buffer Type </h1>
+<div class="text">
+<p>You can get the starting addresses of the data regions allocated for each texture object, vertex buffer object, and render buffer object. </p>
+<p>The GPU can directly access all obtained addresses. You cannot get the address of the copy region that is generated by the driver. </p><!--code002--><div class="code"><a name="AutoAnchor_55588947_code002"></a>Code 15-2. Getting the Starting Address for Each Buffer Type </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glGetTexParameteriv</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">params</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glGetBufferParameteriv</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">params</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glGetRenderbufferParameteriv</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">params</span><span class="p">);</span> 
+</pre>
+</div>
+<p>To get the texture address, call the <code>glGetTexParameteriv()</code> function and specify <code>GL_TEXTURE_DATA_ADDR_DMP</code> for <code><em>pname</em></code>. </p>
+<p>To get the vertex buffer address, call the <code>glGetBufferParameteriv()</code> function and specify <code>GL_BUFFER_DATA_ADDR_DMP</code> for <code><em>pname</em></code>. </p>
+<p>To get the render buffer address, call the <code>glGetRenderbufferParameteriv()</code> function and specify <code>GL_RENDERBUFFER_DATA_ADDR_DMP</code> for <code><em>pname</em></code>. </p>
+<p>These functions allow you to get various types of information, depending on the value passed in for <code><em>pname</em></code>. For more information about the information that can be obtained, see the <i>CTR-SDK API Reference</i>. </p>
+</div><!-- 15.7. 各種データのロードサイズ --><h1 class="general" id="PageId_55588948">15.7. Number of Bytes Loaded for Various Data Types </h1>
+<div class="text">
+<p>This section describes the number of bytes that the GPU loads from vertex buffers, textures, and command buffers in a single operation. </p><!-- 15.7.1. 頂点バッファ --><h2 class="general" id="PageId_55588949">15.7.1. Vertex Buffers </h2>
+<div class="text">
+<p>The number of bytes loaded concurrently from a vertex buffer depends on the order of the vertex indices. </p>
+<p>The <code>glDrawElements()</code> function loads 16 vertex indices concurrently from an index array, sorts them, and then loads data from the vertex array in the same order as the sorted indices. Consecutive data is loaded from the vertex array for any consecutive vertex indices. </p>
+<p>Multiple vertex attributes are loaded as an interleaved array from a vertex array if: (1) the array contains vertex attributes and has been enabled by the <code>glEnableVertexAttribArray()</code> function, and (2) the driver interprets the array as an interleaved array (a vertex array that combines multiple vertex attributes) based on the information specified by the <code>glVertexAttribPointer()</code> function. </p>
+<p>Burst reads of up to 256 bytes are used to load consecutive data from a vertex array. If there are more than 256 bytes to be loaded, they are read 256 bytes at a time. Data is read at least 16 bytes at a time, even for non-consecutive data. </p>
+<p>The <code>glDrawArrays()</code> function processes data just like an index array, using consecutive numbers starting at 0. </p>
+</div><!-- 15.7.2. テクスチャ --><h2 class="general" id="PageId_55588950">15.7.2. Textures </h2>
+<div class="text">
+<p>The number of bytes that are loaded at one time depends on the texture format. The following table shows the number of bytes that are transferred from VRAM, avoiding the texture cache. </p><!--table003--><div class="table"><a name="AutoAnchor_55588950_table003"></a>Table 15-3. Texture Format and Loading Units </div><!--@tablewidths_3_2_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>format </p>
+      </th>
+      <th>
+        <p>type </p>
+      </th>
+      <th>
+        <p>Bytes </p>
+      </th>
+    </tr>
+    <tr>
+      <td rowspan="3">
+        <p><code>GL_RGBA</code> <br class="atl-forced-newline" /> <code>GL_RGBA_NATIVE_DMP</code> </p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>128 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_5_5_1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_4_4_4_4</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>GL_RGB</code> <br class="atl-forced-newline" /> <code>GL_RGB_NATIVE_DMP</code> </p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>96 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_SHORT_5_6_5</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>GL_LUMINANCE_ALPHA</code> <br class="atl-forced-newline" /> <code>GL_LUMINANCE_ALPHA_NATIVE_DMP</code> </p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE_4_4_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>GL_LUMINANCE</code> <br class="atl-forced-newline" /> <code>GL_LUMINANCE_NATIVE_DMP</code> </p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_4BITS_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>GL_ALPHA</code> <br class="atl-forced-newline" /> <code>GL_ALPHA_NATIVE_DMP</code> </p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_UNSIGNED_4BITS_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_HILO8_DMP</code> <br class="atl-forced-newline" /> <code>GL_HILO8_DMP_NATIVE_DMP</code> </p>
+      </td>
+      <td>
+        <p><code>GL_UNSIGNED_BYTE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ETC1_RGB8_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>128 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ETC1_ALPHA_RGB8_A4_NATIVE_DMP</code></p>
+      </td>
+      <td>
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 15.7.3. コマンドバッファ --><h2 class="general" id="PageId_55588951">15.7.3. Command Buffer </h2>
+<div class="text">
+<p>A command buffer loads 128 bytes at a time. </p>
+</div>
+</div><!-- 15.8. 特定のピクセルにブロック状のノイズが描画される --><h1 class="general" id="PageId_55588952">15.8. Block-Shaped Noise Is Rendered on Some Pixels </h1>
+<div class="text">
+<p>Data in the 3DS framebuffer is processed 4&times;4 pixels at a time. These blocks of pixels are called <i>block addresses</i> and are also used to manage the framebuffer cache. Tag information in the cache is cleared at several times, including when the <code>glFinish</code>, <code>glFlush</code>, or <code>glClear()</code> function is called; when the framebuffer-related GPU state (<code>NN_GX_STATE_FRAMEBUFFER</code>, <code>NN_GX_STATE_FBACCESS</code>) is validated; and when the command list is split by the <code>nngxSplitDrawCmdlist()</code> function. Cache tags are initialized with their default value of <code>0x3FFF</code> after tag information in the cache is cleared. Consequently, any pixels that you attempt to render immediately afterward at the same block address as the default cache tag value (<code>0x3FFF</code>) mistakenly hit the cache. As a result, an incorrect color is applied to the pixels. </p>
+<p>Block addresses are assigned consecutively, beginning at 0, in 16-pixel blocks from the starting address of the framebuffer (the color buffer, depth buffer, and stencil buffer). Because addresses are assigned to data that has been laid out in the GPU render format, pixel locations in a rendered image correspond to different block addresses in block 8 mode and in block 32 mode. </p>
+<p>The problem described in this section is triggered by pixels that are assigned a block address of <code>0x3FFF</code>. The problem does not occur when the total number of framebuffer blocks is less than or equal to <code>0x3FFF</code> (in other words, when the total number of framebuffer pixels is less than or equal to <code>0x3FFF</code>&times;16, or 262,128 pixels). This is equivalent to a 512&times;512 rectangle). This problem also does not occur when there are no read accesses on the color buffer, depth buffer, or stencil buffer. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Cache tag information is also cleared when a value of 1 is written to GPU register <code>0x0110</code>. </p>
+    <p>For more information about accessing GPU registers directly and controlling the GPU state, block mode, and framebuffer read access, see the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div><!-- 15.8.1. ピクセルとブロックアドレスの対応 --><h2 class="general" id="PageId_55588953">15.8.1. Relationship Between Pixels and Block Addresses </h2>
+<div class="text">
+<p>As mentioned previously, block addresses begin at 0 and are assigned in ascending order, 16 pixels at a time, from the starting addresses of the color buffer and depth/stencil buffer, which are laid out in the GPU render format. Unlike the origin for the <code>glViewport()</code> function, the buffer addresses start with the pixels at the upper-left corner of the image to render. Note, too, that the image width (the horizontal direction) corresponds to the shorter edge of the LCD. </p>
+<p>Because there are different ways to assign addresses, the block mode changes which block address in the cache corresponds to the pixels on an image. </p><!-- 15.8.1.1. ブロック 8 モード --><h3 class="general" id="PageId_55588954">15.8.1.1. Block 8 Mode </h3>
+<div class="text">
+<p>Block address 0 corresponds to the 4&times;4 block of pixels at the upper-left corner of the rendered image; block address 1 corresponds to the 4&times;4 block of pixels immediately to the right of block address 0; block address 2 corresponds to the 4&times;4 block of pixels immediately below block addresses 0; and block address 3 corresponds to the 4&times;4 block of pixels immediately below block address 1. Block addresses increase to the right 8&times;8 pixels at a time. After they reach the edge of the image, they continue from the left edge of the image on the next row. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588954_figure001"></a>Figure 15-1. Block Address Assignments in Block 8 Mode </div><!--@keyword:00 01 04 02 03 06 05 07 08 0A 09 0B N-4 N-2 N-3 N-1 N N+2 N+1 N+3 4ピクセル 4ピクセル--><p><img src="../Attachments/Attach_55588954/55807228.png" width="450" alt="00 01 04 02 03 06 05 07 08 0A 09 0B N-4 N-2 N-3 N-1 N N+2 N+1 N+3 4 pixels 4 pixels " /></p>
+<p>The value of <i>N</i> in the figure is calculated by taking one-quarter the width of the framebuffer (in pixels) and multiplying it by two. </p>
+</div><!-- 15.8.1.2. ブロック 32 モード --><h3 class="general" id="PageId_55588955">15.8.1.2. Block 32 Mode </h3>
+<div class="text">
+<p>In block 32 mode, addresses are assigned in metablocks of 32&times;32 pixels. Metablock address 0 corresponds to the 32&times;32-pixel region at the upper-left corner of the rendered image, and metablock address 1 corresponds to the 32&times;32-pixel region immediately to its right. Metablock addresses increase to the right 32&times;32 pixels at a time. After they reach the edge of the image, they continue from the left edge of the image on the next row. </p>
+<p>As the following figure shows, the block addresses of the pixels are arranged in a zigzag pattern within each metablock, starting with the 4&times;4-pixel block at the upper-left corner. To find the block address of a single pixel in the image, multiply its metablock address by <code>0x40</code>, and then add its block address within the metablock. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55588955_figure002"></a>Figure 15-2. Block Address Assignments in Block 32 Mode </div><!--@keyword:0 1 2 3 N-1 N N+1 32ピクセル 00 01 32ピクセル 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F 20 21 22 23 24 25 26 27 28 29 2A 2B 2C 2D 2E 2F 30 31 32 33 34 35 36 37 38 39 3A 3B 3C 3D 3E 3F 4ピクセル 4ピクセル--><p><img src="../Attachments/Attach_55588955/55807230.png" width="550" alt="0 1 2 3 N-1 N N+1 32 pixels 00 01 32 pixels 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F 20 21 22 23 24 25 26 27 28 29 2A 2B 2C 2D 2E 2F 30 31 32 33 34 35 36 37 38 39 3A 3B 3C 3D 3E 3F 4 pixels 4 pixels " /></p>
+<p>The left side of the figure shows the block addresses (in hexadecimal) for pixels within a metablock. The right side of the figure shows the metablock addresses for the entire image. </p>
+</div>
+</div><!-- 15.8.2. 回避方法 1 --><h2 class="general" id="PageId_55588956">15.8.2. Workaround #1 </h2>
+<div class="text">
+<p>This problem does not occur when the framebuffer has no more than 262,128 pixels (the product of its width and height). In other words, you can work around this problem by using a framebuffer that is no larger than necessary. </p>
+<p>Note that the problem does not occur with a framebuffer that has the same size as one of the LCDs&mdash;240&times;400 (96,000 pixels) or 240&times;320 (76,800 pixels)&mdash;because the total number of pixels does not exceed 262,128. </p>
+<p>Although you specify the framebuffer size with the <code>glRenderbufferStorage()</code> function, if you allocate a large framebuffer and only use a part (240&times;400 region) of it, you can avoid this problem by using no more than the minimum necessary size for the allocated framebuffer region. </p>
+</div><!-- 15.8.3. 回避方法 2 --><h2 class="general" id="PageId_55588957">15.8.3. Workaround #2 </h2>
+<div class="text">
+<p>You can work around this problem by adjusting the size of the framebuffer so that the problematic pixels at block address 0x3FFF are located outside of the rendering region. </p>
+<p>For example, when you allocate a 480&times;800 framebuffer (as you would to apply 2&times;2 antialiasing in block 8 mode), block address <code>0x3FFF</code> is assigned to the 44-pixel region whose upper-left corner is located at pixel coordinates of (124, 548). If you were to extend the size of the framebuffer by 32 pixels to 512&times;800, however, block address <code>0x3FFF</code> would be assigned to the 4&times;4-pixel region whose upper-left corner is located at pixel coordinates (508, 508). By configuring the viewport to display only the 480&times;800 region on the left side of the framebuffer, you can avoid these problematic pixels. </p>
+<p>One disadvantage of this method is that it requires you to allocate a framebuffer that is larger than necessary, which wastes VRAM. However, it is a simple workaround that only involves adjusting the framebuffer size.</p>
+<p>For more information about how differences in the block mode and framebuffer size affect the pixel coordinates to which block address <code>0x3FFF</code> is assigned, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588934.html#PageId_55588953','','15',1,1,1);">15.8.1. Relationship Between Pixels and Block Addresses</a>. </p>
+</div><!-- 15.8.4. 回避方法 3 --><h2 class="general" id="PageId_55588958">15.8.4. Workaround #3 </h2>
+<div class="text">
+<p>You can work around this problem by rendering several pixels that are not at block address <code>0x3FFF</code> to change the content of cache tags immediately after they have been cleared. </p>
+<p>To change the content of the cache tags, you must render four pixels at specific block addresses. When both the color buffer and depth/stencil buffer have been configured to be read, these four pixels must each have a different block address, for which the lower three bits are all 1 (<code>0x7</code>). When only one buffer (either the color buffer or the depth/stencil buffer) has been configured to be read, these four pixels must each have a different block address, for which the lower four bits are all 1 (<code>0xF</code>). </p>
+<p>For example, assume that pixels are rendered at the following block addresses immediately after cache tags are cleared: <code>0x00</code>, <code>0x01</code>, <code>0x0F</code>, <code>0x02</code>, <code>0x1F</code>, <code>0x03</code>, <code>0x0F</code>, <code>0x2F</code>, and <code>0x3F</code>. </p>
+<p style="margin-left: 54.0px;">Block addresses <code>0x00</code> and <code>0x01</code> do not count because their lower four bits are not <code>0xF</code>. </p>
+<p>Block address <code>0x0F</code> is only counted once, even though pixels are rendered there twice. In this example, the workaround is only effective after pixels have been rendered at block addresses <code>0x0F</code>, <code>0x1F</code>, <code>0x2F</code>, and <code>0x3F</code>. If pixels at block address <code>0x3FFF</code> are rendered before the pixels at block address <code>0x3F</code>, the problem would occur. </p>
+<p>You can work around this problem by rendering dummy polygons, with pixels that meet these conditions, immediately after cache tags are cleared, given the following caveats. The following are valid dummy pixels. </p>
+<ul>
+  <li>Pixels that fail the depth test, stencil test, or alpha test. If you use settings that cause dummy pixels to always fail these tests (for example, by specifying <code>GL_NEVER</code> for the depth test function), make sure that you restore the original depth test function when you resume normal rendering. Note that the cache flush command (a command that writes to register <code>0x111</code>) would be required at this time. </li>
+  <li>Pixels that do not affect the color buffer when they are rendered because of alpha blend settings. </li>
+  <li>The following are not valid dummy pixels. Pixels that are clipped by the view volume or user-defined clipping planes. </li>
+  <li>Pixels that are dropped by the scissor test. </li>
+  <li>Pixels that are dropped by the early depth test. </li>
+</ul><!-- 15.8.4.1. ブロック 8 モード --><h3 class="general" id="PageId_55588959">15.8.4.1. Block 8 Mode </h3>
+<div class="text">
+<p>When you render a dummy polygon to work around this problem, you must choose pixels at block addresses whose lower four bits (or lower three bits) are all 1. If you look at how block addresses are arranged in block 8 mode, the lower four bits of the block address follow the same 32&times;8-pixel pattern repeated horizontally, and the lower three bits of the block address follow the same 16&times;8-pixel pattern repeated horizontally. However, depending on the framebuffer width, these patterns may be shifted horizontally by eight pixels, for every eight pixels vertically. </p><!--figure003--><div class="figure"><a name="AutoAnchor_55588959_figure003"></a>Figure 15-3. Block Address Ordering in Block 8 Mode </div><!--@keyword:0x0 0x1 0x4 0x2 0x3 0x6 0x5 0x7 0x8 0xA 0x9 0xB 0xC 0xE 0xD 0xF 0x0 0x1 0x2 0x3 0x4 0x6 0x5 0x7 0x8 0xA 0x9 0xB 0xC 0xE 0xD 0xF 下位4ビット単位 0x0 0x1 0x4 0x2 0x3 0x6 0x5 0x7 0x0 0x1 0x2 0x3 0x4 0x6 0x5 0x7 下位3ビット単位--><p><img src="../Attachments/Attach_55588959/55807232.png" width="500" alt="0x0 0x1 0x4 0x2 0x3 0x6 0x5 0x7 0x8 0xA 0x9 0xB 0xC 0xE 0xD 0xF 0x0 0x1 0x2 0x3 0x4 0x6 0x5 0x7 0x8 0xA 0x9 0xB 0xC 0xE 0xD 0xF Lower 4 bits 0x0 0x1 0x4 0x2 0x3 0x6 0x5 0x7 0x0 0x1 0x2 0x3 0x4 0x6 0x5 0x7 Lower 3 bits " /></p>
+<p>The following table shows rectangle sizes that meet the conditions for a dummy polygon. Note that the rectangle with the smallest possible area must be placed so that the pixels at its four corners have block addresses that meet the necessary conditions. </p><!--table004--><div class="table"><a name="AutoAnchor_55588959_table004"></a>Table 15-4. Rectangles to Render as Dummy Polygons in Block 8 Mode </div><!--@tablewidths_1.3_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Rectangle Shape/Conditions </p>
+      </th>
+      <th>
+        <p>Lower 4 Bits Are All 1 </p>
+      </th>
+      <th>
+        <p>Lower 3 Bits Are All 1 </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Rectangle with the smallest possible area (cannot be placed anywhere). </p>
+      </td>
+      <td>
+        <p>94&times;1 </p>
+      </td>
+      <td>
+        <p>46&times;1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Rectangle that can be placed anywhere. </p>
+      </td>
+      <td>
+        <p>125&times;5<br />29&times;29 </p>
+      </td>
+      <td>
+        <p>61&times;5<br />13&times;29 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 15.8.4.2. ブロック 32 モード --><h3 class="general" id="PageId_55588960">15.8.4.2. Block 32 Mode </h3>
+<div class="text">
+<p>When you render a dummy polygon to work around this problem, you must choose pixels at block addresses whose lower four bits (or lower three bits) are all 1. If you look at how block addresses are arranged in block 32 mode, the lower four bits of the block address follow the same 32&times;32-pixel pattern repeated horizontally, and the lower three bits of the block address follow the same 32&times;16-pixel pattern repeated horizontally. </p><!--figure004--><div class="figure"><a name="AutoAnchor_55588960_figure004"></a>Figure 15-4. Block Address Ordering in Block 32 Mode </div><!--@keyword:0x0 0x1 0x4 0x2 0x3 0x6 0x5 0x7 0x8 0xA 0x9 0xB 0xC 0xE 0xD 0xF 下位4ビット単位 0x0 0x1 0x4 0x2 0x3 0x6 0x5 0x7 下位3ビット単位--><p><img src="../Attachments/Attach_55588960/55807234.png" width="200" alt="0x0 0x1 0x4 0x2 0x3 0x6 0x5 0x7 0x8 0xA 0x9 0xB 0xC 0xE 0xD 0xF Lower 4 bits 0x0 0x1 0x4 0x2 0x3 0x6 0x5 0x7 Lower 3 bits " /></p>
+<p>The following table shows rectangle sizes that meet the conditions for a dummy polygon. Note that the rectangle with the smallest possible area must be placed so that the pixels at its four corners have block addresses that meet the necessary conditions. </p><!--table005--><div class="table"><a name="AutoAnchor_55588960_table005"></a>Table 15-5. Rectangles to Render as Dummy Polygons in Block 32 Mode </div><!--@tablewidths_1.3_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Rectangle Shape/Conditions </p>
+      </th>
+      <th>
+        <p>Lower 4 Bits Are All 1 </p>
+      </th>
+      <th>
+        <p>Lower 3 Bits Are All 1 </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Rectangle with the smallest possible area (cannot be placed anywhere). </p>
+      </td>
+      <td>
+        <p>46&times;1<br />14&times;14 </p>
+      </td>
+      <td>
+        <p>46&times;1<br />14&times;6 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Rectangle that can be placed anywhere. </p>
+      </td>
+      <td>
+        <p>61&times;13<br />29&times;29 </p>
+      </td>
+      <td>
+        <p>61&times;5<br />29&times;13 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div><!-- 15.9. 意図しない線が描画され、フレームバッファ直後の領域が破壊される --><h1 class="general" id="PageId_55588961">15.9. Lines Are Rendered in Error and the Region Following the Framebuffer Is Corrupted </h1>
+<div class="text">
+<p>When rendering an extremely small polygon that has a right edge close to the window&rsquo;s x-coordinate of 0, the system sometimes renders lines in error. This phenomenon is caused by coordinate wraparound when the pixel's x-coordinate becomes negative, due to calculation errors on polygon pixel generation. Because of the extremely large x-coordinate value, the system renders a polygon with extremely elongated dimensions in the positive x direction. </p>
+<p>This phenomenon can also cause corruption in the memory region outside of the rendering memory region. The wrapped x-coordinate becomes 1023, and the system generates pixels from (0, y) through (1023, y), regardless of the size of the rendering region. In other words, the system generates pixels with x-coordinates from 0 through 1023, even when the rendering region size is set to a width smaller than 1024, such as 256&times;256. The framebuffer is accessed at the addresses calculated from the pixel's (x, y) coordinates and the width of the rendering region, but the raw x-coordinate is used for address calculation, even when it is outside of the rendering region's width. Consequently, depending on the y-coordinate value, the system might write pixel color data to memory addresses following the last address of the rendering region. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Memory corruption does not happen when the rendering region is cropped by using a scissor test. We recommend configuring a scissor test to avoid possible memory corruption. Conducting a scissor test does not entail any penalty in terms of GPU performance. </p>
+  </div>
+</div>
+<p>The conditions under which this phenomenon occurs depend solely on the window coordinates. For any set of window coordinates, the problem either always occurs or never occurs. This problem occurs in relation to the view volume or polygons generated as a result of clipping, so it occurs even when the original polygon itself is large, provided that the polygon protrudes beyond the edge of the screen when the window&rsquo;s x-coordinate is 0, producing an extremely small area contained within the view volume. </p>
+<p>One workaround for this issue is to adjust the x-coordinate in the vertex shader. The clipping x-coordinate calculated by the vertex shader is clipped from <code>-w</code> to <code>w</code>, so <code>x</code> values close to <code>-w</code> indicate a vertex close to the screen edge at the window&rsquo;s x-coordinate of 0. You can avoid the erroneous lines by moving any such vertices&mdash;vertices located close to the edge of the screen where the x-coordinate is 0&mdash;away from the edge of the screen by adjusting the <code>x</code> value in the -w direction. This workaround only changes the vertex coordinate by no more than one pixel, so it has almost no effect on rendering results. </p>
+<p>When processing this in the vertex shader, handle the <code>x</code> value after applying a projection transform (the value written to the output register as the vertex coordinate <code>x</code> value) as follows. </p><!--code003--><div class="code"><a name="AutoAnchor_55588961_code003"></a>Code 15-3. Processing to Avoid Rendering Lines in Error </div>
+<div class="code_block">
+  <pre class="code"><span class="k">if</span> <span class="p">(</span> <span class="o">-</span><span class="n">w</span> <span class="o">&lt;</span> <span class="n">x</span> <span class="o">&amp;&amp;</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="o">-</span><span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">epsilon</span><span class="p">)</span> <span class="p">)</span> <span class="n">x</span> <span class="o">=</span> <span class="o">-</span><span class="n">w</span><span class="p">;</span> 
+</pre>
+</div>
+<p>These <code>x</code> and <code>w</code> values are the <code>x</code> and <code>w</code> values of the vertex coordinate after the projection transformation. The <code>epsilon</code>  value is a variable for adjustment that is to be specified as appropriate for the scene you are rendering. </p>
+<p>The following code section is a sample implementation of a vertex shader. Instructions starting from <code>mul</code> are included to avoid displaying lines in error. </p><!--code004--><div class="code"><a name="AutoAnchor_55588961_code004"></a>Code 15-4. Workaround Implementation Example </div>
+<div class="code_block">
+  <pre class="code">// v0    : position attribute
+// o0    : output for position
+// c0-c3 : modelview matrix
+// c4-c7 : projection matrix
+// c8    : (1 - epsilon, 1, any, any)
+m4x4    r0, v0, c0              // modelview transformation
+m4x4    r1, r0, c4              // projection transformation
+mul     r2.xy, -r1.w, c8.xy     // r2.x = -w * (1-epsilon), r2.y = -w
+cmp     2, 4, r1.xx, r2.xy      //
+ifc     1, 1, 1                 // if ((x &lt; -w * (1-epsilon)) &amp;&amp; (x &gt; -w))
+    mov     r1.x, -r1.w         // x = -w;
+endif
+mov     o0, r1 
+</pre>
+</div>
+</div><!-- 15.10. ドライバの内部動作の優先度変更 --><h1 class="general" id="PageId_55588962">15.10. Changing the Priority of Operations Within a Driver </h1>
+<div class="text">
+<p>The CPU in the 3DS has two cores, one dedicated to running applications, and the other dedicated to controlling the processes of the system&rsquo;s devices. </p>
+<p>The core for the system controls multiple devices, and GPU processing has a high priority among these devices. So heavy graphics processing can affect processing for other devices. In such cases, you can use the <code>nngxSetInternalDriverPrioMode()</code> function to set the GPU to a lower priority and minimize the effect on other devices. </p><!--code005--><div class="code"><a name="AutoAnchor_55588962_code005"></a>Code 15-5. Changing the Priority of GPU Driver Operations </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSetInternalDriverPrioMode</span><span class="p">(</span><span class="n">nngxInternalDriverPrioMode</span> <span class="n">mode</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Select from the following values for the <code><em>mode</em></code> parameter. </p><!--table006--><div class="table"><a name="AutoAnchor_55588962_table006"></a>Table 15-6. Internal Operation Priorities </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_INTERNAL_DRIVER_PRIO_MODE_HIGH</code></p>
+      </td>
+      <td>
+        <p>High priority (default) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_INTERNAL_DRIVER_PRIO_MODE_LOW</code></p>
+      </td>
+      <td>
+        <p>Low priority </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Note that lowering the priority for the GPU reduces the performance effect on other devices, but also reduces graphics performance. </p>
+</div><!-- 15.11. ライブラリ内部で管理領域を確保する関数 --><h1 class="general" id="PageId_55588963">15.11. Functions That Allocate Internal Buffers Within the Library </h1>
+<div class="text">
+<p>The library implicitly allocates internal buffers for some of the <code>gl</code> and <code>nngx()</code> functions. </p><!-- 15.11.1. nngxValidateState()、glDraw*() --><h2 class="general" id="PageId_55588964">15.11.1. nngxValidateState, glDraw* </h2>
+<div class="text">
+<p>If a reference table (LUT) is being used, the library allocates an internal buffer. </p>
+<p>When <code>glTexture1D</code> is called and the library is notified that a reference table will be used, the next time <code>nngxValidateState</code> or <code>glDraw*</code> is executed, an intermediate buffer is allocated for loading the reference table. However, when a 3D command is generated directly, and a buffer for the reference table is specified, no intermediate buffer is allocated. </p>
+<p>Note that the allocated region is freed by <code>glDeleteTexture</code> or <code>nngxFinalize</code>. </p>
+</div><!-- 15.11.2. コマンドリスト、ディスプレイリスト、テクスチャなど --><h2 class="general" id="PageId_55588965">15.11.2. Command Lists, Display Lists, Textures, and Similar Objects </h2>
+<div class="text">
+<p>Functions for allocating command lists, display lists, textures, and other objects allocate internal buffers for each object. These buffers are maintained until the corresponding object has been destroyed using <code>nngxDelete*</code> or <code>glDelete*</code>. </p>
+<p>This applies to the following functions. </p>
+<p style="margin-left: 54.0px;"><code>nngxGenCmdlists</code>, <code>nngxGenDisplaybuffers</code>, <code>glCreateProgram</code>, <code>glCreateShader</code>, <code>glGenBuffers</code>, <code>glGenRenderbuffers</code>, <code>glGenTextures</code>, and others. </p>
+</div>
+</div><!-- 15.12. GPU ハングアップの原因の解析 --><h1 class="general" id="PageId_55588966">15.12. Analyzing Causes of GPU Hangs </h1>
+<div class="text">
+<p>The data returned from a call to the <code>nngxGetCmdlistParameteri()</code> function when passing <code>NN_GX_CMDLIST_HW_STATE</code> for <code><em>pname</em></code> includes a number of bits that indicate whether the hardware is busy. This data can be helpful in analyzing the cause of problems in the operation of the hardware, such as when the GPU hangs. </p>
+<p>When the hardware is malfunctioning, the likely cause is modules that are stuck in the busy state. For modules that work in sequence, such as the triangle setup &gt; rasterization &gt; texture unit modules, the busy signal propagates from the last module through to the first module in the chain. When a sequence of modules is busy, the last module in the chain is the most likely cause. However, the per-fragment operation module indicated by bit 6 in the returned data can be stuck in the busy state due to invalid data from a previous module, so the most likely cause could also be an earlier module. </p>
+<p>Roughly speaking, busy signals propagate from rasterizing and pixel processing marked by bits 0 through 7, or from geometry processing marked by bits 8 through 16. </p>
+<p>Rasterizing and pixel processing covers the sequence of modules of triangle setup &gt; rasterization &gt; texture unit &gt; fragment lighting &gt; texture combiner &gt; per-fragment operation, with busy signals from modules later in the chain propagating to modules earlier in the chain. In other words, busy signals propagate in order from bit 5 to bit 0. </p>
+<p>Bit 6 is also a per-fragment operation module busy signal. However, although this does propagate to bits 0 and 1, it does not propagate to bits 2, 3, or 4. </p>
+<p>Bit 7 indicates a busy signal from the early depth test module, which occurs when the system is waiting for the early depth buffer to clear (GPU built-in memory). This busy signal does not propagate to other modules. </p>
+<p>A busy signal in the triangle setup module does not propagate to earlier modules (the vertex cache or geometry generator). In other words, no busy signals propagate between rasterizing and pixel processing and geometry processing. </p>
+<p>Geometry processing takes place as follows. Vertex input process module (which loads command buffers and vertex arrays) &rArr; vertex processor &rArr; post vertex cache (in that order). Busy signals from modules later in the chain propagate to modules earlier in the chain. In other words, busy signals propagate in this order: bit 16 &rArr; (bit 11, bit 12, bit 13, bit 14) &rArr; bit 8 &rArr; bit 9. Bits 11, 12, 13, and 14 correspond to the busy states of vertex processors 0, 1, 2, and 3, but because each vertex processor is allocated in parallel with the vertex loading module and post-vertex cache, a busy signal from the post-vertex cache propagates to one or more of the four vertex processors. The signal might not propagate to all four of the vertex processors. </p>
+<p>This description applies to the situation when the geometry shader is disabled. When it is enabled, vertex processor 0, which is the geometry shader processor, comes after the post-vertex cache. In this case, a busy signal from the geometry shader processor propagates to the post-vertex cache, but it does not propagate to any earlier modules. In other words, a busy signal would propagate in this order: bit 11 &gt; bit 16. A busy signal arising from the post-vertex cache does propagate to earlier modules (vertex processors 1, 2, and 3). In other words, a busy signal would propagate in this order: bit 11 &rArr; bit 16, and bit 16 &rArr; (bit 12, bit 13, bit 14) &rArr; bit 8 &rArr; bit 9. </p>
+<p>The post-vertex cache, indicated by bit 16, outputs a busy signal when it is filled to capacity with vertex data. If the cache cannot output this data to the next module for some reason, such as when the next module is not responding, vertex data fills the post-vertex cache to capacity. If the geometry shader is disabled, the next module is the triangle setup module. If the geometry shader is enabled, the next module is the geometry processor (vertex processor 0). </p>
+<p>The cause of the GPU hanging when the texture unit indicated by bit 2 is busy, can be attributed to a bug in the hardware that occurs when simultaneously using textures, both in and not in, a 4-bit format as a multitexture. </p>
+<p>If the GPU hangs due to an incorrect load array setting (the vertex attribute data load unit to the GPU), bit 8 enters a busy state. </p>
+<p>If the GPU hangs due to the vertex shader&rsquo;s output of NaN (or the geometry shader&rsquo;s output pf NaN when the geometry shader is being used), the rasterization module and the triangle setup (bit 0 and bit 1) enter a busy state. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For more information about the <code>nngxGetCmdlistParamerteri()</code> function and the bits obtained with <code>NN_GX_CMDLIST_HW_STATE</code>, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html#PageId_55588643','','4',1,1,1);">4.1.10. Getting Command List Parameters</a>. </p>
+  </div>
+</div><!-- 15.12.1. GPU ハングアップ時のハードウェア状態の事例 --><h2 class="general" id="PageId_55588967">15.12.1. Hardware State When the GPU Hangs </h2>
+<div class="text">
+<p>The following table provides examples of the hardware state obtained for <code>NN_GX_CMDLIST_HW_STATE</code> when the GPU hangs, and the related cause. </p><!--table007--><div class="table"><a name="AutoAnchor_55588967_table007"></a>Table 15-7. Hardware States and Causes of GPU Hangs </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Hardware State </p>
+      </th>
+      <th>
+        <p>Cause of GPU Hang </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>0x00011303<br />0x00011F03<br />0x00012F03 </p>
+      </td>
+      <td>
+        <p>CPU destroyed content of vertex buffer while GPU was operating. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>0x00010103<br />0x0001011B<br />0x00014303 </p>
+      </td>
+      <td>
+        <p>GPU bug caused content of vertex buffer in VRAM to be discarded in the middle of rendering. </p>
+        <p>For information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588934.html#PageId_55588961','','15',1,1,1);">15.9. Lines Are Rendered in Error and the Region Following the Framebuffer Is Corrupted</a>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>0x00010107<br />0x00011307<br />0x00012307 </p>
+      </td>
+      <td>
+        <p>Hang due to multitexture hardware bug. </p>
+        <p>Conflict with texture addressing of 128-byte alignment. </p>
+        <p>For information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588697','','7',1,1,1);">7.3.1. Formats With 4-Bit Components</a>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>0x00000100 </p>
+      </td>
+      <td>
+        <p>Bit 8 in both PICA registers <code>0x0229</code> and <code>0x0253</code> was not set correctly. </p>
+        <p>These registers must be set again when rendering using a GL function after rendering using a non-GL function. </p>
+        <p>Unused elements of the load array (bits 31 to 28 of register <code>0x0205 + n * 3</code>) are not set to <code>0</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>0x00007300 </p>
+      </td>
+      <td>
+        <p>PICA register <code>0x0289</code> was set to use the geometry shader, but the system instead executed a vertex shader that does not use the geometry shader. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>0x00000000 </p>
+      </td>
+      <td>
+        <p>Related register for the command buffer address jump function was not set properly. </p>
+        <p>While in standby for command request execution, <code>nngxFlush3DCommandPartially</code> was called prior to completing configuration of the related register of the address jump function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>0x00000001<br />0x00000002<br />0x00000003 </p>
+      </td>
+      <td>
+        <p><code>NaN</code> was output from the vertex shader. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For more information about how to set a PICA register, see 3DS Programming Manual: Advanced Graphics. </p>
+  </div>
+</div>
+</div>
+</div><!-- 15.13. 頂点属性の組み合わせによる頂点データの転送速度への影響 --><h1 class="general" id="PageId_55588968">15.13. Effect of Vertex Attribute Combinations on Vertex Data Transfer Speed </h1>
+<div class="text">
+<p>When a vertex buffer is used, the vertex attribute data type and data size combination (the <code><em>type</em></code> and <code><em>size</em></code> parameters in the <code>glVertexAttribPointer()</code> function) affects the speed of vertex data transfer. </p>
+<p>Vertex attribute data stored in the vertex buffer is grouped together as one or multiple vertex attributes and loaded to the GPU. The load array is the unit used in loading the vertex data. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For more information about load arrays, see <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div>
+<p>When the GPU transfers load arrays, it determines whether to perform a read-ahead transfer based on the combination of vertex attribute data types and data sizes comprising the load array. If a read-ahead transfer can be performed, the vertex data transfer speed is faster. </p>
+<p>Read-ahead transfer is performed when data meets the requirements of the conditional equation shown below. </p>
+<p style="margin-left: 54.0px;">(Attribute Number Types Other Than <code>GL_FLOAT</code> + Attribute Number Whose Data Size Is 1) &lt;= (<code>GL_FLOAT</code> Type Attribute Number Whose Data Size Is 4 + <code>GL_FLOAT</code> Type Attribute Number Whose Data Size Is 3 / 2) </p>
+<p>The data size of Attribute Number Types Other Than <code>GL_FLOAT</code> and the data type of Attribute Number Whose Data Size Is 1 are arbitrary. Vertex attributes applying multiple conditions are counted according to each of those conditions. For instance, for <code>GL_BYTE</code> type vertex attributes whose data size is 1, both the attribute type other than <code>GL_FLOAT</code> and the attribute number whose data size is 1 are counted. </p>
+<p>If the conditions for read-ahead transfer are matched, transfer speed depends on the data volume of load arrays. The smaller the data volume, the faster the transfer speed. If the volume of vertex data is the same, transfer speed depends on the number of attributes included in the load array. The fewer the load array attributes, the faster the transfer speed. </p>
+</div><!-- 15.14. 頂点アレイのアドレスアライメント --><h1 class="general" id="PageId_55588969">15.14. Vertex Array Address Alignment </h1>
+<div class="text">
+<p>Efficiency of vertex array transfer processing can be improved by keeping vertex array address alignment to 32 bytes when rendering with the use of a vertex buffer. The vertex array address is a value comprised of the vertex buffer address and an offset specified by the <code>glVertexAttribPointer()</code> function (a value specified in <code><em>ptr</em></code>). </p>
+<p>The extent to which speed is improved in comparison to a vertex array address whose alignment has not been kept within 32 bytes depends on the vertex attribute type, size, location of vertex array storage, and the content of the vertex index. There is no guarantee that this method will be effective. In addition, even if transfer processing performance improves, it will not necessarily improve performance of the overall system unless vertex array transfer processing is causing a noticeable bottleneck. </p>
+</div><!-- 15.15. マルチテクスチャ使用時に GPU がハングアップする --><h1 class="general" id="PageId_55588970">15.15. GPU Hangs When Multitexture Is Used </h1>
+<div class="text">
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>On SNAKE hardware, the GPU does not hang when using multitextures. However, note that hangs can still occur when the application is running on CTR. </p>
+  </div>
+</div>
+<p>The GPU may experience a hang when both of the following conditions are met. </p>
+<ul>
+  <li>Multiple textures are used. </li>
+  <li>There is a considerable difference in performance between texture units. </li>
+</ul>
+<p>Procedural texture is not included in these conditions. This phenomenon does not occur when one normal texture is used simultaneously with a procedural texture. </p>
+<p>This phenomenon can be avoided by taking the following steps. </p>
+<ul>
+  <li>Use only one texture. </li>
+  <li>For all textures used, apply the <code>GL_XXX_MIPMAP_LINEAR</code> setting (the setting for trilinear filter use) to the <code>GL_TEXTURE_MIN_FILTER</code> texture parameter. <br />This parameter must be set even for textures for which there actually is no mipmap. </li>
+</ul>
+<p>In addition, the following methods are recommended as a means of mitigating this phenomenon. </p>
+<ul>
+  <li>Set the <code>GL_TEXTURE_MIN_FILTER</code> texture parameter to the <code>GL_XXX_MIPMAP_LINEAR</code> setting (the setting for trilinear filter use) for a portion of the textures to be used. <br />The problem can be avoided completely by setting all textures to the trilinear filter setting, but the phenomenon&rsquo;s occurrence can be mitigated by using the setting on just a portion of the textures. </li>
+  <li>Place all textures to be used at the same time in the same VRAM. </li>
+  <li>Reduce the number of textures used. </li>
+</ul>
+<p>Because the occurrence of this phenomenon is dependent on timing, changing texture settings as listed below can also avoid the problem much of the time. However, in some cases, the frequency of occurrence could actually worsen. </p>
+<ul>
+  <li>Change the size of textures. </li>
+  <li>Change texture formats. </li>
+  <li>Change the filter mode of the textures. </li>
+  <li>Change the storage locations of textures, switching between VRAM-A, VRAM-B, and FCRAM (device memory). </li>
+</ul>
+<p>For a description of determining whether this phenomenon is the cause of a hang, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588934.html#PageId_55588966','','15',1,1,1);">15.12. Analyzing Causes of GPU Hangs</a>. </p>
+<p>However, note that the same type of hangs can also be caused by being in conflict with restrictions governing the storage location of the 4-bit texture format, making it difficult to determine the cause for certain. </p>
+</div><!-- 15.16. テクスチャコンバイナの GL_INTERPOLATE の計算 --><h1 class="general" id="PageId_55588971">15.16. GL_INTERPOLATE Calculations of the Texture Combiner </h1>
+<div class="text">
+<p>The texture combiner&rsquo;s <code>GL_INTERPOLATE</code> expression is <code>src0 * src2 + src1 * (1 &ndash; src2)</code>. If <code>src2</code> is <code>1</code> or <code>0</code>, you would expect the result of the calculation to be the same value as either <code>src0</code> or <code>src1</code>. However, because of how the specifications have been implemented, if <code>src2</code> is 0 and <code>src0</code> &lt; <code>src1</code>, the output result is not the value of <code>src1</code> as you would expect, but rather something that is one unit less bright than <code>src1</code>. </p>
+<p>To avoid this problem, you must combine <code>GL_MODULATE</code> and <code>GL_MULT_ADD_DMP</code> and perform the calculation in a two-stage combiner. Alternatively, if you change the <code>src2</code> operand to <code>GL_ONE_MINUS_*</code> and switch <code>src0</code> and <code>src1</code>, you may be able to reduce the fragments for which this problem arises. </p>
+</div><!-- 15.17. 同じ頂点座標のポリゴンで描画結果が完全に一致しない --><h1 class="general" id="PageId_96550376">15.17. When Render Results Are a Complete Mismatch for Polygons With the Same Vertex Coordinates </h1>
+<div class="text">
+<p>Even when you render polygons that have exactly the same vertex coordinates, the various attribute values for the fragments might not match at all. </p>
+<p>This phenomenon occurs as a result of calculation errors from fragment interpolation calculations that arise when the order in which the vertices were entered into the rasterization module was different. It will not occur when the input order for the vertices is exactly the same but if you render using the <code>glDrawElements()</code> function with <code>GL_TRIANGLES</code> as a parameter, that input order can change internally as a result of the relationship with the vertex indices for the immediately prior polygon. To ensure your ability to render multiple polygons with completely matching fragments, you must use the same vertex indices when rendering, including those for the polygons that precede and follow your desired polygons. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

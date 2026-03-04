@@ -1,0 +1,676 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>6. Stereoscopic Display </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 6. 立体視表示 --><div class="pagetitle" id="PageId_55575508">6. Stereoscopic Display </div>
+<div class="text">
+<p>Of the two LCD screens on the 3DS system, the upper screen can display images that appear in stereoscopic 3D to the naked eye, with no need for any special equipment. </p>
+<p>Two images must be rendered for stereoscopic display, one for the left eye and one for the right. The CTR-SDK includes the ULCD library, which takes the camera matrix created for normal display and from it calculates the camera matrices needed to render these two images. Always use the camera matrices calculated by the ULCD library when rendering. This additionally serves to standardize the method used for stereoscopic display among various applications. </p>
+<p>This chapter describes the principles of stereoscopic display, how to implement stereoscopic display in an application, and how to coordinate your application with the stereo cameras. </p>
+<p>For convenience, the terms defined below are used in regard to stereoscopic display. </p>
+<h5 id="Anchor_55575508_現実空間">Real Space </h5>
+<p>Stereoscopic display involves various real physical factors, such as the distance between the player and the surface of the upper screen. &quot;Real space&quot; refers to the space in the real world where the player and 3DS system exist, distinct from the space created within an application. </p>
+<h5 id="Anchor_55575508_仮想空間">Virtual Space </h5>
+<p>In contrast to real space, &quot;virtual space&quot; refers to the space created within an application. </p>
+<h5 id="Anchor_55575508_ベースカメラ">Base Camera </h5>
+<p>This refers to the camera configured or created by the application for a scene. The ULCD library calculates the camera matrices for the left and right eyes based on information from this base camera. </p>
+<h5 id="Anchor_55575508_基準面">Base Plane </h5>
+<p>During stereoscopic display, the plane in virtual space that represents the 3DS system's LCD screen is called the &quot;base plane.&quot; The base plane is a cross-section of the camera's viewing volume. </p>
+<h5 id="Anchor_55575508_3Dボリューム">3D Depth Slider </h5>
+<p>This is a slider switch on the 3DS system for adjusting the intensity of the stereoscopic effect. This slider allows different people to adjust the stereoscopic display for the optimal view, or to adjust the effect if feeling any fatigue after extended play. The ULCD library uses the input value from the slider to adjust the distance between the left and right cameras generated in virtual space. </p>
+<h5 id="Anchor_55575508_最適視認位置">Optimal Viewing Position </h5>
+<p>This refers to the viewing position from which the player can best perceive the effect of stereoscopic display. </p><!-- 6.1. 立体視表示の原理 --><h1 class="general" id="PageId_55575515">6.1. Principles of Stereoscopic Display </h1>
+<div class="text">
+<p>Stereoscopic display is the rendering of an object while factoring in the difference in view between the left and right eyes (this difference in view is called &quot;parallax&quot;) to generate the illusion of distance between the object and the viewpoint. The ULCD library offers two different ways of calculating the camera matrices used in stereoscopic rendering: one that keeps the base camera settings unchanged as much as possible (application priority method), and another that automatically changes the base camera settings as needed (realism priority method). </p>
+<p>This section describes the principles underlying each of these calculation methods. </p><!-- 6.1.1. 前提条件 --><h2 class="general" id="PageId_55575516">6.1.1. Preconditions </h2>
+<div class="text">
+<p>The ULCD library assumes the following conditions when calculating the camera matrices used for stereoscopic display. </p><ul><li>The distance <em>Dist<sub>eye</sub></em> between the player's eyes is 62 mm. </li>
+  <li>Let <em>Dist<sub>e2d</sub></em> be the distance between the center of the surface of the LCD screen and the player's eyes. </li>
+  <li><em>Depth<sub>ltd</sub></em> is the limit distance at which depth is naturally perceivable by human eyes, according to existing research. Likewise, <em>P<sub>r_ltd</sub></em> is the limit parallax in real space (on the base plane) that is required to produce this depth. <strong>The CTR Guidelines define the maximum parallax values that are allowed, both for the effect of distance away from the player (depth into the screen), and the effect of distance toward the player (jumping out of the screen).</strong></li>
+  <li>Let <em>Len<sub>disp</sub></em> be the length of the shorter side of the upper screen. </li></ul></div><!-- 6.1.2. 左右のカメラ間の距離と各カメラのビューボリュームの算出方法 --><h2 class="general" id="PageId_55575517">6.1.2. Distance Between the Left and Right Cameras and Calculating Each Camera's Viewing Volume </h2>
+<div class="text">
+<p>The following information is needed as input to calculate the camera matrices. </p><ul><li>The view matrix <em>View<sub>base</sub></em> from which the parallax images for stereoscopic display are generated. </li>
+  <li>The projection matrix <em>Proj<sub>base</sub></em> used as the base from which the left-eye and right-eye camera viewing volumes are generated. </li>
+  <li>The distance <em>D<sub>level</sub></em> in virtual space from the camera to a point that you want to position on the surface of the LCD. </li>
+  <li>A coefficient <em>D<sub>r</sub></em> for adjusting the level of stereoscopy (its value ranges from <code>0.0</code> through <code>1.0</code>). </li></ul><p>You can find the width and height of the base plane from <em>D<sub>level</sub></em> and the viewing volume parameters <em>l<sub>base</sub></em>, <em>r<sub>base</sub></em>, <em>b<sub>base</sub></em>, <em>t<sub>base</sub></em>, <em>n<sub>base</sub></em>, and <em>f<sub>base</sub></em> (left, right, bottom, top, near, far) that can be reverse calculated from the projection matrix <em>Proj<sub>base</sub></em>. </p>
+<p>Width of the base plane: </p>
+<p style="margin-left: 54.0px;"><em>W<sub>level</sub></em> = | <em>r<sub>base</sub></em> - <em>l<sub>base</sub></em> | &times; <em>D<sub>level</sub></em> / <em>n<sub>base</sub></em> </p>
+<p>Height of the base plane: </p>
+<p style="margin-left: 54.0px;"><em>H<sub>level</sub></em> = | <em>t<sub>base</sub></em> - <em>b<sub>base</sub></em> | &times; <em>D<sub>level</sub></em> / <em>n<sub>base</sub></em> </p>
+<p>From this height and width, and from the actual dimensions of the upper screen, we can find the coefficient for converting the real space scale to the virtual space scale. </p>
+<p style="margin-left: 54.0px;"><em>Scale<sub>r2v</sub></em> = <em>H<sub>level</sub></em> / <em>Len<sub>disp</sub></em> </p><!-- 6.1.2.1. アプリケーション優先の算出方法 --><h3 class="general" id="PageId_55575518">6.1.2.1. Application Priority Calculation Method </h3>
+<div class="text">
+<p>This calculation method prioritizes maintaining the view from the base camera (the view originally expected by the application) when it generates the camera matrices for rendering the images for the left and right eyes. </p>
+<p>The limit parallax in real space (the greatest parallax that still feels natural) <em>P<sub>r_ltd</sub></em> can be calculated from the preconditions. </p>
+<p style="margin-left: 54.0px;"><em>P<sub>r_ltd</sub></em> = <em>Dist<sub>eye</sub></em> &times; ( <em>Depth<sub>ltd</sub></em> / ( <em>Dist<sub>e2d</sub></em> + <em>Depth<sub>ltd</sub></em> ) ) </p>
+<p>Figure 6-3 shows the positions and relationships between the terms of these equations. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55575518_figure001"></a>Figure 6-1. Limit Parallax in Real Space </div>
+<p><img src="../Attachments/Attach_55575518/55804201.png" width="400" /></p>
+<p>You can use <em>Scale<sub>r2v</sub></em> to convert <em>P<sub>r_ltd</sub></em> to the virtual-space limit parallax <em>P<sub>v_ltd</sub></em>. </p>
+<p style="margin-left: 54.0px;"><em>P<sub>v_ltd</sub></em>&nbsp;=&nbsp;<em>P<sub>r_ltd</sub></em> &times; <em>Scale<sub>r2v</sub></em> </p>
+<p>Calculate the distance <em>I</em> between the left and right cameras such that the base-plane parallax for displaying objects on the far clipping plane is set to this limit parallax, without changing the depth position of the base camera. Use <em>D<sub>level</sub></em> in this calculation. If the far clipping plane is in an abnormal position (for example closer than the base plane) this distance will be 0. </p>
+<p>The equation to find <em>I</em> is as follows: </p>
+<p style="margin-left: 54.0px;"><em>I</em>&nbsp;=&nbsp;<em>P<sub>v_ltd</sub></em> &times; ( <em>f<sub>base</sub></em> / (&nbsp;<em>f<sub>base</sub></em> -&nbsp;<em>D<sub>level</sub></em> ) ) </p>
+<p>The following figure shows these relationships. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55575518_figure002"></a>Figure 6-2. Distance Between the Left and Right Cameras in Virtual Space </div>
+<p><img src="../Attachments/Attach_55575518/55804199.png" width="400" /></p>
+<p>In this method, parameters related to the viewing volume do not change because the position of the base camera is not changed. </p>
+<p style="margin-left: 54.0px;">Near clipping plane width:  <em>W<sub>n</sub></em> = | <em>r<sub>base</sub></em> - <em>l<sub>base</sub></em> | </p>
+<p style="margin-left: 54.0px;">Near clipping plane height:  <em>H<sub>n</sub></em> = | <em>t<sub>base</sub></em> - <em>b<sub>base</sub></em> | </p>
+</div><!-- 6.1.2.2. 現実感優先の算出方法 --><h3 class="general" id="PageId_55575519">6.1.2.2. Realism Priority Calculation Method </h3>
+<div class="text">
+<p>This method generates camera matrices that render the left and right images so that objects on the base plane appear to look the same as they would in real space. In other words, with this method the cameras are adjusted for the most natural stereoscopic view, assuming that the player is viewing at a distance <em>Dist<sub>e2d</sub></em> from the CTR LCD. </p>
+<p>The distance between the player's two eyes and the distance from their eyes to the CTR LCD in real space are reflected in the relationships between the left and right cameras and base plane in virtual space. The parameters set for the base camera are automatically changed as part of this process. </p>
+<p>You can calculate <em>D<sub>level_new</sub></em> by converting the distance <em>Dist<sub>e2d</sub></em> between the CTR LCD surface and the player's eyes to the scale of the virtual space. </p>
+<p style="margin-left: 54.0px;"><em>D<sub>level_new</sub></em>&nbsp;=&nbsp;<em>Dist<sub>e2d</sub></em> &times; <em>Scale<sub>r2v</sub></em> </p>
+<p>Use this calculated distance, <em>D<sub>level</sub></em>, and <em>Proj<sub>base</sub></em> to find the distances to the clipping planes. In turn, use these to find distances <em>n<sub>new</sub></em> and <em>f<sub>new</sub></em> to the clipping planes of the newly generated camera. </p>
+<p style="margin-left: 54.0px;"><em>n<sub>new</sub></em>&nbsp;=&nbsp;<em>D<sub>level_new</sub></em> - (&nbsp;<em>D<sub>level</sub></em> - <em>n<sub>base</sub></em> ) , <em>f<sub>new</sub></em> =&nbsp;<em>D<sub>level_new</sub></em> + ( <em>f<sub>base</sub></em> -&nbsp;<em>D<sub>level</sub></em> ) </p>
+<p>If the newly calculated near clipping plane is behind the cameras, adjust the clipping planes as follows. </p>
+<p style="margin-left: 54.0px;"><em>n<sub>new</sub></em>&nbsp;=&nbsp;<em>D<sub>level_new</sub></em> &times; 0.01 </p>
+<p>Likewise, adjust as follows if the far clipping plane is closer than the near clipping plane. </p>
+<p style="margin-left: 54.0px;">
+  <em>f<sub>new</sub></em>&nbsp;=&nbsp;<em>n<sub>new</sub></em> &times; 2.0 </p>
+<p>Because you are not moving the base plane, the base camera is moved forward or backward as needed to satisfy the values obtained so far. </p>
+<p>Next find the dimensions of the near clipping plane (width, height), which have changed because it was moved. Also recalculate the near clipping plane's range (left, right, top, bottom). </p>
+<p style="margin-left: 54.0px;">Near clipping plane width: </p>
+<p style="margin-left: 84.0px;">
+  <em>W<sub>n_new</sub></em>&nbsp;= <em>W<sub>level</sub></em> &times; <em>n<sub>new</sub></em> / <em>D<sub>level_new</sub></em></p>
+<p style="margin-left: 54.0px;">Near clipping plane height: </p>
+<p style="margin-left: 84.0px;">
+  <em>H<sub>n_new</sub></em>&nbsp;= <em>H<sub>level</sub></em> &times; <em>n<sub>new</sub></em> / <em>D<sub>level_new</sub></em></p>
+<p style="margin-left: 54.0px;">Near clipping plane range: </p>
+<p style="margin-left: 84.0px;">
+  <em>l<sub>new</sub></em>&nbsp;=&nbsp;<em>tmp</em> &times;&nbsp;<em>l<sub>base</sub></em> , <em>r<sub>new</sub></em> =&nbsp;<em>tmp</em> &times; <em>r<sub>base</sub></em> ,</p>
+<p style="margin-left: 84.0px;">
+  <em>t<sub>new</sub></em>&nbsp;=&nbsp;<em>tmp</em> &times; <em>t<sub>base</sub></em> , <em>b<sub>new</sub></em> =&nbsp;<em>tmp</em> &times; <em>b<sub>base</sub></em></p>
+<p style="margin-left: 84.0px;">
+  <em>tmp</em> =&nbsp;<em>H<sub>n_new</sub></em> / |&nbsp;<em>t<sub>base</sub></em> -&nbsp;<em>b<sub>base</sub></em> |</p>
+<p>The following equation applies the distance between the player's eyes to the distance <em>l</em> between the left and right cameras in virtual space. </p>
+<p style="margin-left: 54.0px;">
+  <em>I</em> =&nbsp;<em>Dist<sub>eye</sub></em> &times; <em>Scale<sub>r2v</sub></em> </p>
+<p>Figure 6-3 shows the positions and relationships between the terms of these equations. </p><!--figure003--><div class="figure"><a name="AutoAnchor_55575519_figure003"></a>Figure 6-3. Realism Priority Calculation Method </div>
+<p>
+  <img src="../Attachments/Attach_55575519/55804203.png" width="500" />
+</p>
+</div>
+</div>
+
+<!-- 6.1.3. プロジェクション行列の生成 -->
+<h2 class="general" id="PageId_55575520">6.1.3. Generating Projection Matrices </h2>
+<div class="text">
+<p>The adjustment coefficient <em>vol</em> and the value of the 3DS system's 3D depth slider <em>D<sub>r</sub></em> are applied to the distance <em>l</em> between the left and right cameras, which you found earlier. There is no sense of depth at the lowest 3D depth slider value, at which the right and left cameras match the base camera. </p>
+<p style="margin-left: 54.0px;"><em>I</em>&nbsp;=&nbsp;<em>I</em> &times;&nbsp;<em>vol</em> &times; <em>D<sub>r</sub></em>&nbsp; (0.0 &le;&nbsp;<em>vol</em> &le; 1.0)</p>
+<p>The parameters of the base camera's viewing volume differ depending on which calculation method is used, but for convenience, the following uniform notations are used: the near clipping plane width is <em>W<sub>n</sub></em>, the near clipping plane height is <em>H<sub>n</sub></em>, the distance from the base camera to the base plane is <em>D<sub>level</sub></em>, and the parameters related to the viewing volume are <em>l</em>, <em>r</em>, <em>t</em>, <em>b</em>, <em>n</em>, and <em>f</em> for the left, right, top, bottom, near, and far planes, respectively. To get the respective viewing volumes for the left and right cameras, find the parallax <em>P<sub>n</sub></em> at the near clipping plane. Assume that the left and right cameras are equidistant from the base camera position. </p>
+<p style="margin-left: 54.0px;">
+  <em>P<sub>n</sub></em>&nbsp;= <em>I</em> &times; 0.5 &times; (( <em>D<sub>level</sub></em> - <em>n</em> ) / <em>D<sub>level</sub></em> )</p>
+<p>Based on this parallax, you can calculate the position of the near clipping plane in the respective left and right camera viewing volumes. The top, bottom, near, and far planes are common between the left and right cameras because these cameras have only been moved horizontally. </p>
+<p style="margin-left: 54.0px;">Position of the near clipping plane for the left camera:  <em>l<sub>left</sub></em> = ( <em>l</em> - <em>P<sub>n</sub></em> ) + <em>I</em> &times; 0.5, <em>r<sub>left</sub></em> = ( <em>r</em> - <em>P<sub>n</sub></em> ) + <em>I</em> &times;0.5 </p>
+<p style="margin-left: 54.0px;">Position of the near clipping plane for the right camera:  <em>l<sub>right</sub></em> = ( <em>l</em> + <em>P<sub>n</sub></em> ) - <em>I</em> &times; 0.5, <em>r<sub>right</sub></em> = ( <em>r</em> + <em>P<sub>n</sub></em> ) - <em>I</em> &times;0.5 </p>
+<p>Calculate the projection matrices for the left and right cameras based on parameters that follow from these equations. The figure below shows the viewing volumes yielded thus far. To generate a stereoscopic image, an object must be placed in the region where the viewing volumes intersect (shown by the central portion of the figure). </p><!--figure004--><div class="figure"><a name="AutoAnchor_55575520_figure004"></a>Figure 6-4. Viewing Volumes for the Left and Right Cameras </div>
+<p>
+  <img src="../Attachments/Attach_55575520/55804205.png" width="500" />
+</p>
+</div>
+
+<!-- 6.1.4. ビュー行列の生成 -->
+<h2 class="general" id="PageId_55575521">6.1.4. Generating View Matrices </h2>
+<div class="text">
+<p>Generate the left and right camera view matrices using the distance <em>l</em> between the left and right cameras and the base camera information derived from <em>View<sub>base</sub></em>. This base camera information consists of its position <em>Pos<sub>base</sub></em>, its direction <em>Dir<sub>base</sub></em>, and its right-hand direction <em>E<sub>right</sub></em>, which are all 3D vectors. <em>Dir<sub>base</sub></em> and <em>E<sub>right</sub></em> are unit vectors with a length of <code>1</code>. </p>
+<p>When the distance between the cameras has been found using the realism priority method, the left and right camera positions may have moved forward or backward (along the depth direction) relative to the original base camera. The base camera's position is updated as follows. </p>
+<p style="margin-left: 54.0px;">
+  <em>Pos<sub>base</sub></em>&nbsp;=&nbsp;<em>Pos<sub>base</sub></em> - (&nbsp;<em>D<sub>level_new</sub></em> -&nbsp;<em>D<sub>level</sub></em> ) &times; <em>Dir<sub>base</sub></em></p>
+<p>Because the base camera is midway between the left and right cameras, the positions of the left and right cameras relative to the base camera will be equal to the base camera's position, plus or minus half of the distance between the left and right cameras. In the following equations, the left and right camera positions are <em>Pos<sub>left</sub></em> and <em>Pos<sub>right</sub></em>, and the direction of their look-at points are <em>Tgt<sub>left</sub></em> and <em>Tgt<sub>right</sub></em>, respectively (we do not need to find the precise position of the look-at points because we only need to know the camera orientation). </p>
+<p style="margin-left: 54.0px;">
+  <em>Pos<sub>left</sub></em> =&nbsp;<em>Pos<sub>base</sub></em> -&nbsp;<em>I</em> &times; 0.5 &times; <em>E<sub>right</sub></em> ,&nbsp;<em>Tgt<sub>left</sub></em> =&nbsp;<em>Pos<sub>left</sub></em> + <em>Dir<sub>base</sub></em></p>
+<p style="margin-left: 54.0px;">
+  <em>Pos<sub>right</sub></em> =&nbsp;<em>Pos<sub>base</sub></em> + <em>I</em> &times; 0.5 &times; <em>E<sub>right</sub></em> ,&nbsp;<em>Tgt<sub>right</sub></em> =&nbsp;<em>Pos<sub>right</sub></em> + <em>Dir<sub>base</sub></em></p>
+<p> Using these equations, you can generate the view matrices for the left and right cameras. </p>
+</div>
+
+<!-- 6.1.5. オブジェクトを任意の位置に表示するために必要な視差 -->
+<h2 class="general" id="PageId_55575522">6.1.5. Parallax Required to Display an Object at an Arbitrary Position </h2>
+<div class="text">
+<p>Using the matrices calculated by the ULCD library, you can implement stereoscopic display without keeping track of how much parallax is necessary for each 3D object rendered in perspective projection. However, to stereoscopically display a 2D image or a 3D object rendered using orthographic projection, your application must create the left-eye and right-eye images itself. </p>
+<p>The figure below shows the parallax required to display objects &quot;in front of&quot; the LCD screen (closer to the viewer than the screen) or &quot;behind&quot; the LCD screen (farther from the viewer than the screen), using the left and right cameras generated by the library. </p><!--figure005--><div class="figure"><a name="AutoAnchor_55575522_figure005"></a>Figure 6-5. Parallax Used to Display Objects at Arbitrary Positions </div><!--@keyword:ファークリップ面 基準面 ニアクリップ面 Left Base Right--><p>  <img src="../Attachments/Attach_55575522/55804207.png" width="500" alt="Far clipping plane / Base plane / Near clipping plane / Left / Base / Right " /></p>
+<p>Object M1 is positioned at distance <em>d</em>1 from the cameras. To display M1 closer to the viewer than the LCD is, render M1 at the positions where straight lines connecting the cameras to M1 would intersect the base plane. These positions are R1 and L1 for the right and left eyes, respectively. In other words, to display M1 in front of the LCD, the parallax R1L1 is required. You can calculate this parallax length by taking the distance <em>l</em> between the left and right cameras and the distance <em>D<sub>level</sub></em> from the cameras to the base plane, and using trigonometry. </p>
+<p style="margin-left: 54.0px;">R1L1 =&nbsp;<em>I</em> &times; (&nbsp;<em>D<sub>level</sub></em> -&nbsp;<em>d</em>1 ) /&nbsp;<em>d</em>1&nbsp;, but <em>D<sub>level</sub></em> &ge; <em>d</em>1 </p>
+<p>Similarly, you can use the parallax R2L2 to display object M2, which is positioned at distance <em>d</em>2 (behind the LCD). </p>
+<p style="margin-left: 54.0px;">R2L2 =&nbsp;<em>I</em> &times; (&nbsp;<em>d</em>2 - <em>D<sub>level</sub></em> ) /&nbsp;<em>d</em>2&nbsp;, but <em>D<sub>level</sub></em> &lt; <em>d</em>2 </p>
+<p>If an object is positioned like M3 and included in only one of the left/right camera viewing volumes, only one camera can pass a line through it and intersect the base plane. It is not possible to implement stereoscopic parallax for such objects. </p>
+</div>
+
+<!-- 6.1.6. 無限遠におけるオブジェクトのずれ -->
+<h2 class="general" id="PageId_55575523">6.1.6. Appropriate Parallax for Objects Located at the Maximum Possible Distance From the Base Plane </h2>
+<div class="text">
+<p>This section explains the appropriate degree to offset the left-eye and right-eye images (whether of a 2D image or an object rendered using orthogonal projection) from each other to make that image or object appear to have the maximum possible stereoscopic depth, where it is located the maximum possible distance from the viewer. </p>
+<p>Objects positioned at maximum possible depth can be represented by offsetting the left and right images by a distance equal to the limit parallax <em>P<sub>r_ltd</sub></em> (this distance is the actual physical offset on the surface of the LCD, which is also the base plane). In other words, to represent a far-off background with stereoscopic display enabled, the images rendered to the render buffers for the left and right eyes are each offset from the position of the base camera by half of the limit parallax. In practice, however, you must use <em>P<sub>v_ltd</sub></em> (the result of converting <em>P<sub>r_ltd</sub></em> to the scale of virtual space) as the offset during rendering. </p>
+<p>In principle, this technique can also be used to display stereoscopic images that appear to be jumping out in front of the LCD screen (toward the user) to the farthest extent possible. However, you must be careful when doing so because objects that appear to be located in front of the screen do not have as wide a display range as those that appear to be located behind the screen. This difference in range is shown in <a href="javascript: Guideline.viewPage('../Pages/Page_55575508.html#AutoAnchor_55575522_figure005','','6',1,1,1);">Figure 6-5</a>. </p>
+</div>
+</div>
+
+<!-- 6.2. アプリケーションでの実装方法 -->
+<h1 class="general" id="PageId_55575524">6.2. How to Implement in an Application </h1>
+<div class="text">
+<p>You must follow the general process below to implement stereoscopic display in your application. </p><ul>  <li>Set the display mode of the upper screen to stereoscopic display. </li>
+  <li>Prepare a display buffer for displaying the right-eye image. </li>
+  <li>For perspective projection, use the ULCD library to calculate the camera matrices for the left and right eyes. </li>
+  <li>Render the images for the left and right eyes, and transfer them to the corresponding display buffers. </li>
+  <li>Display the content of the display buffers on the LCD. </li></ul><p>&nbsp;</p>
+
+<!-- 6.2.1. 表示モードの設定 -->
+<h2 class="general" id="PageId_55575525">6.2.1. Setting the Display Mode </h2>
+<div class="text">
+<p>
+  Call the <code>nngxSetDisplayMode()</code> function to set the display mode and enable or disable stereoscopic display on the upper screen. If you change the mode during display, do so just after a V-Sync operation. </p>
+  <!--code001-->
+  <div class="code">
+  <a name="AutoAnchor_55575525_code001"></a>Code 6-1. Setting the Display Mode </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSetDisplayMode</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">mode</span><span class="p">);</span>
+</pre>
+</div>
+<p>
+  Specify <code>NN_GX_DISPLAYMODE_STEREO</code> for the <em>mode</em> parameter to enable stereoscopic display. Specify <code>NN_GX_DISPLAYMODE_NORMAL</code> to disable stereoscopic display. Specifying any other value results in a <code>GL_ERROR_9003_DMP</code> error. The default mode is <code>NN_GX_DISPLAYMODE_NORMAL</code>, in which stereoscopic display is disabled. </p>
+<p>Enabling stereoscopic display causes two screens&mdash;one for the left eye and one for the right eye&mdash;to both be displayed on the upper LCD screen. The resolutions, formats, and memory region locations (whether in main memory, VRAM-A, or VRAM-B) must be the same for both of these screens. If they are not the same, a call to the <code>nngxSwapBuffers()</code> function results in an error. Note that this has no effect on the lower screen. </p>
+<p>To specify the screen for the left eye, use <code>NN_GX_DISPLAY0</code>, which is the same value that indicates normal (non-stereoscopic) display. Use the added value <code>NN_GX_DISPLAY0_EXT</code> to specify the screen for the right eye. When you specify the screen for the right eye, you must still perform the same sequence of operations that are required for other screens. This sequence includes specifying the screen (<code>nngxActiveDisplay</code>), binding the display buffer (<code>nngxBindDisplayBuffer</code>), and setting the offset for LCD output (<code>nngxDisplayEnv</code>), among other required processing. </p>
+<p>To make it easier to tell which screen you are specifying, the SDK defines aliases: <code>NN_GX_DISPLAY0_LEFT</code> is equivalent to <code>NN_GX_DISPLAY0</code>, and <code>NN_GX_DISPLAY0_RIGHT</code> is equivalent to <code>NN_GX_DISPLAY0_EXT</code>. </p>
+</div>
+
+<!-- 6.2.2. ディスプレイバッファの確保 -->
+<h2 class="general" id="PageId_55575526">6.2.2. Allocating Display Buffers </h2>
+<div class="text">
+<p>When stereoscopic display is enabled, the upper LCD screen displays different images for the left and right eyes. Applications handle the image that is seen by the left eye and the image that is seen by the right eye as images displayed on separate LCD screens. For this reason, specifying <code>NN_GX_DISPLAY0</code> in calls to functions now specifies the left-eye screen, instead of simply specifying the upper screen as this value did formerly. To specify the right-eye screen, use the new value <code>NN_GX_DISPLAY0_EXT</code>. </p>
+<p>Because the left-eye and right-eye screens are actually treated as separate LCD screens, they need separate display buffers. When using multibuffering, note that the number of required display buffers will increase accordingly. </p>
+<p>The following code sample shows how to allocate a display buffer of the size of the upper LCD screen and use it for double-buffering the right-eye screen. </p><!--code002--><div class="code"><a name="AutoAnchor_55575526_code002"></a>Code 6-2. Allocating the Display Buffer for the Right Eye </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLuint</span> <span class="n">m_Display0BuffersExt</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+<span class="c1">// For right eye - Upper (DISPLAY0_EXT)
+</span><span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">NN_GX_DISPLAY0_EXT</span><span class="p">);</span>
+<span class="n">nngxGenDisplaybuffers</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">m_Display0BuffersExt</span><span class="p">);</span>
+<span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">m_Display0BuffersExt</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+<span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">GL_RGB8_OES</span><span class="p">,</span> 
+    <span class="n">NN_GX_DISPLAY0_WIDTH</span><span class="p">,</span> <span class="n">NN_GX_DISPLAY0_HEIGHT</span><span class="p">,</span> <span class="n">NN_GX_MEM_FCRAM</span><span class="p">);</span>
+<span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">m_Display0BuffersExt</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+<span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">GL_RGB8_OES</span><span class="p">,</span> 
+    <span class="n">NN_GX_DISPLAY0_WIDTH</span><span class="p">,</span> <span class="n">NN_GX_DISPLAY0_HEIGHT</span><span class="p">,</span> <span class="n">NN_GX_MEM_FCRAM</span><span class="p">);</span>
+<span class="n">nngxDisplayEnv</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+</pre>
+</div>
+</div>
+
+<!-- 6.2.3. ULCD ライブラリの使用方法 -->
+<h2 class="general" id="PageId_55575527">6.2.3. Using the ULCD Library </h2>
+<div class="text">
+<p>When the application is rendering in perspective projection, it can use the matrices calculated by the ULCD library to implement stereoscopic display. Because the ULCD library uses the base camera to calculate the left and right cameras and associated information needed for stereoscopic display, the application does not need to keep track of how much parallax is necessary. </p>
+<p>The ULCD library provides the <code>nn::ulcd::StereoCamera</code> class, which creates camera matrices that account for parallax. You must include the <code>nn/ulcd.h</code> header file to use this class in your application. Note that a function to get the 3D depth slider value was made public as of CTR-SDK 3.3.1, but it is intended for adding secondary effects to 3D viewing. For this reason, unless you use this class, you cannot use the 3D depth slider to adjust the intensity of the stereoscopic effect in your application. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>If you intend to use the function that gets the 3D depth slider value, you must contact Nintendo in advance. </p>
+  </div>
+</div>
+
+<!-- 6.2.3.1. 初期化処理 -->
+<h3 class="general" id="PageId_55575528">6.2.3.1. Initializing </h3>
+<div class="text">
+<p>
+  Generate an instance of the <code>nn:ulcd::StereoCamera</code> class and call the <code>Initialize</code> member function to initialize. </p>
+<!--code003-->
+<div class="code">
+<a name="AutoAnchor_55575528_code003"></a>Code 6-3. Initialization </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">Initialize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+</pre>
+</div>
+<p>This function initializes all the internally stored information. </p>
+</div>
+
+<!-- 6.2.3.2. 限界視差の設定と取得 -->
+<h3 class="general" id="PageId_55575529">6.2.3.2. Setting and Getting the Limit Parallax </h3>
+<div class="text">
+<p>Use the member functions <code>SetLimitParallax</code> and <code>GetLimitParallax</code> to set and get the limit parallax. </p>
+<!--code004-->
+<div class="code">
+  <a name="AutoAnchor_55575529_code004"></a>Code 6-4. Setting and Getting the Limit Parallax</div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">SetLimitParallax</span><span class="p">(</span><span class="k">const</span> <span class="kt">f32</span> <span class="n">limit</span><span class="p">);</span>
+<span class="kt">f32</span>  <span class="n">GetLimitParallax</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+</pre>
+</div>
+<p>
+  For the <em>limit</em> parameter, specify the limit parallax to set, in millimeters. The maximum limit parallax is set forth in the CTR Guidelines, and for the depth direction (into the screen) you can set any positive value up to this maximum. The limit parallax set here affects the calculated camera matrices. </p>
+<p>
+  The <code>GetLimitParallax()</code> function gets the current limit parallax value. If the <code>SetLimitParallax()</code> function has not yet been called, the function returns the maximum value (for depth into the screen) that is set forth in the guidelines. </p>
+</div>
+
+<!-- 6.2.3.3. ベースカメラの情報 -->
+<h3 class="general" id="PageId_55575530">6.2.3.3. Base Camera Information </h3>
+<div class="text">
+<p>Use the <code>SetBaseFrustum()</code> and <code>SetBaseCamera()</code> member functions to set information for the base camera. </p>
+<!--code005-->
+<div class="code">
+<a name="AutoAnchor_55575530_code005"></a>Code 6-5. Setting the Base Camera </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">SetBaseFrustum</span><span class="p">(</span><span class="k">const</span> <span class="nn">nn::math::</span><span class="n">Matrix44</span> <span class="o">*</span><span class="n">proj</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">SetBaseFrustum</span><span class="p">(</span><span class="k">const</span> <span class="kt">f32</span> <span class="n">left</span><span class="p">,</span> <span class="k">const</span> <span class="kt">f32</span> <span class="n">right</span><span class="p">,</span> <span class="k">const</span> <span class="kt">f32</span> <span class="n">bottom</span><span class="p">,</span> 
+                    <span class="k">const</span> <span class="kt">f32</span> <span class="n">top</span><span class="p">,</span> <span class="k">const</span> <span class="kt">f32</span> <span class="n">near</span><span class="p">,</span> <span class="k">const</span> <span class="kt">f32</span> <span class="n">far</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">SetBaseCamera</span><span class="p">(</span><span class="k">const</span> <span class="nn">nn::math::</span><span class="n">Matrix34</span> <span class="o">*</span><span class="n">view</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">SetBaseCamera</span><span class="p">(</span><span class="k">const</span> <span class="nn">nn::math::</span><span class="n">Vector3</span> <span class="o">*</span><span class="n">position</span><span class="p">,</span> 
+                   <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">Vector3</span> <span class="o">*</span><span class="n">rightDir</span><span class="p">,</span> 
+                   <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">Vector3</span> <span class="o">*</span><span class="n">upDir</span><span class="p">,</span> 
+                   <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">Vector3</span> <span class="o">*</span><span class="n">targetDir</span><span class="p">);</span>
+</pre>
+</div>
+<p>
+  The <code>SetBaseFrustum()</code> function mainly sets the near and far clipping planes. You can either set each of the parameters individually, or pass in a projection matrix created by the <code>nn::math::MTX44Frustum</code> or <code>nn::math::MTX44Perspective()</code> functions, from which the parameters will be calculated. If you specify a projection matrix in <code>nn::math::Matrix44</code> format, the base frustum is not calculated correctly unless the projection matrix was calculated based on the definition of the viewing volume of the 3DS graphics system. (Specifically, the z-coordinate must be clipped to the range from <code>0</code> to <code>-Wc</code>.) </p>
+<p>
+  The <code>SetBaseCamera()</code> function mainly sets the position and other parameters of the base camera. You can either set each of the parameters individually, or pass in a view matrix created by a function such as <code>nn::math::MTX34LookAt</code>, from which the parameters will be calculated. When specifying a view matrix or specifying vectors, make sure that you use the right-handed coordinate system adopted by the 3DS graphics system. </p>
+</div>
+
+<!-- 6.2.3.4. 左右のカメラの行列計算 -->
+<h3 class="general" id="PageId_55575531">6.2.3.4. Calculating the Left and Right Camera Matrices </h3>
+<div class="text">
+<p>As described in <a href="javascript: Guideline.viewPage('../Pages/Page_55575508.html#PageId_55575515','','6',1,1,1);">6.1 Principles of Stereoscopic Display</a>, the SDK provides two methods for calculating the left and right camera matrices: one that keeps the base camera settings unchanged as much as possible (application priority method), and another that automatically changes the base camera settings (realism priority method). </p>
+<p>Use the <code>CalculateMatrices</code> member function to calculate matrices that prioritize the application, and use the <code>CalculateMatricesReal</code> member function to calculate matrices that prioritize realism. </p><!--code006--><div class="code"><a name="AutoAnchor_55575531_code006"></a>Code 6-6. Calculating the Left and Right Camera Matrices </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">CalculateMatrices</span><span class="p">(</span>
+        <span class="nn">nn::math::</span><span class="n">Matrix44</span><span class="o">*</span> <span class="n">projL</span><span class="p">,</span> <span class="nn">nn::math::</span><span class="n">Matrix34</span><span class="o">*</span> <span class="n">viewL</span><span class="p">,</span>
+        <span class="nn">nn::math::</span><span class="n">Matrix44</span><span class="o">*</span> <span class="n">projR</span><span class="p">,</span> <span class="nn">nn::math::</span><span class="n">Matrix34</span><span class="o">*</span> <span class="n">viewR</span><span class="p">,</span>
+        <span class="k">const</span> <span class="kt">f32</span> <span class="n">depthLevel</span><span class="p">,</span> <span class="k">const</span> <span class="kt">f32</span> <span class="n">factor</span><span class="p">,</span>
+        <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">PivotDirection</span> <span class="n">pivot</span> <span class="o">=</span> <span class="nn">nn::math::</span><span class="n">PIVOT_UPSIDE_TO_TOP</span><span class="p">,</span>
+        <span class="k">const</span> <span class="kt">bool</span> <span class="n">update3DVolume</span> <span class="o">=</span> <span class="kc">true</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">CalculateMatricesReal</span><span class="p">(</span>
+        <span class="nn">nn::math::</span><span class="n">Matrix44</span><span class="o">*</span> <span class="n">projL</span><span class="p">,</span> <span class="nn">nn::math::</span><span class="n">Matrix34</span><span class="o">*</span> <span class="n">viewL</span><span class="p">,</span>
+        <span class="nn">nn::math::</span><span class="n">Matrix44</span><span class="o">*</span> <span class="n">projR</span><span class="p">,</span> <span class="nn">nn::math::</span><span class="n">Matrix34</span><span class="o">*</span> <span class="n">viewR</span><span class="p">,</span>
+        <span class="k">const</span> <span class="kt">f32</span> <span class="n">depthLevel</span><span class="p">,</span> <span class="k">const</span> <span class="kt">f32</span> <span class="n">factor</span><span class="p">,</span>
+        <span class="k">const</span> <span class="nn">nn::math::</span><span class="n">PivotDirection</span> <span class="n">pivot</span> <span class="o">=</span> <span class="nn">nn::math::</span><span class="n">PIVOT_UPSIDE_TO_TOP</span><span class="p">,</span>
+        <span class="k">const</span> <span class="kt">bool</span> <span class="n">update3DVolume</span> <span class="o">=</span> <span class="kc">true</span><span class="p">);</span>
+</pre>
+</div>
+<p>Both functions take the same arguments and differ only in their results. </p>
+<p>
+  For the     <em>projL</em>  and <em>viewL</em> parameters, specify the storage location of the projection matrix and view matrix for the left eye. For the <em>projR</em> and <em>viewR</em> parameters, specify the corresponding matrices for the right eye. The functions write values to these matrices, so you need instances for these structures. </p><p>
+  Set <code>
+    <em>depthLevel</em>
+  </code> equal to the distance <em>D<sub>level</sub></em> from the base camera to the base plane, and set <code><em>factor</em></code> equal to the stereoscopic adjustment coefficient <em>D<sub>r</sub></em>.  The factor parameter is used to correct internally calculated results. If this parameter is set equal to <code>0.0</code>, there is zero parallax. If this parameter is set equal to <code>1.0</code>, there is zero correction of the results. In addition to the effects of this value, the calculated results are also affected by the input value from the 3D depth slider. </p>
+<p>These functions multiply the output projection matrix by a rotation matrix so that the camera's upward direction matches the direction specified in the <em>pivot</em> parameter. The default argument value is <code>nn::math::PIVOT_UPSIDE_TO_TOP</code>, which creates a rotation matrix in which the camera's upward direction matches the upper screen's upward direction after the projection matrix is rotated. (The upper screen's upward direction is the direction from its center toward the center of its long side, opposite the lower screen.) Specify <code>nn::math::PIVOT_NONE</code> if rotation is unnecessary, such as when rotation has been factored into the base camera settings. </p><p>
+  The <code>
+    <em>update3DVolume</em>
+  </code> parameter specifies whether to get and use the 3D depth slider value when calculating the matrix. The value is used (<code>true</code>) by default if no argument is specified.  When the 3D depth slider value is used for matrix calculations, if your implementation calls these functions multiple times per frame, any changes to the 3D depth slider value in the middle of a calculation could affect the rendering result. </p>
+<p>For implementations that use this technique, disable (specify <code>false</code>) the <code><em>update3DVolume</em></code> parameter and call the <code>Update3DVolume</code> member function at the start of each frame. If you do not call this function, adjustments to the 3D depth slider will not affect the rendering result. </p>
+<div class="code">
+<a name="AutoAnchor_55575531_code007"></a>Code 6-7. Updating the 3D Depth Slider Value </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">Update3DVolume</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+</pre>
+</div>
+</div>
+
+<!-- 6.2.3.5. 視差情報の取得 -->
+<h3 class="general" id="PageId_55575532">6.2.3.5. Getting Parallax Information </h3>
+<div class="text">
+<p>
+  The class provides member functions that use the results from the most recent matrix calculation to get the parallax required to produce an image at the specified distance from the camera. These functions cannot get the parallax if the class has since been initialized with the <code>Initialize()</code> function. </p>
+<p>
+  <a name="Anchor_55575532_code007"></a>
+</p>
+<div class="code">
+<a name="AutoAnchor_55575532_code008"></a>Code 6-8. Getting Parallax Information</div>
+<div class="code_block">
+  <pre class="code"><span class="kt">f32</span> <span class="n">GetParallax</span><span class="p">(</span><span class="k">const</span> <span class="kt">f32</span> <span class="n">distance</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+<span class="kt">f32</span> <span class="n">GetMaxParallax</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+</pre>
+</div>
+<p>
+  The <code>GetParallax()</code> function gets the parallax required to place an object at a position separated from the camera by <em>distance</em>, and returns the ratio of this parallax to the LCD screen width. The <code>GetMaxParallax()</code> function returns this ratio for an object at maximum possible depth. In the return value, <code>1.0</code> is equivalent to 100 percent of the screen width. Multiply the return value by the LCD screen resolution to find how many pixels to shift the object to the left and the right from its position, as seen by the base camera, to render it stereoscopically. </p>
+<p>
+  The return value is positive if the position specified by <code>
+    <em>distance</em>
+  </code> is behind the base plane, and negative if the position is in front of the base plane. The return value is <code>0</code> if <code><em>distance</em></code> is negative. </p>
+<p>When rendering a 3D object in perspective projection, developers previously did not need to worry about parallax when using the matrices generated by the library, but when rendering 2D objects or when rendering in an orthographic projection, you will have to calculate the parallax for each object. However, calling the <code>GetParallax()</code> function for each object to calculate the parallax causes a resource intensive CPU load. To speed up this process, use the function below to obtain a partially calculated parallax value, and shift the remainder of the calculation to the vertex shader. </p>
+<!--code008-->
+<div class="code">
+<a name="AutoAnchor_55575532_code009"></a>Code 6-9. Getting a Partially Calculated Parallax Value </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">f32</span> <span class="n">GetCoefficientForParallax</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+</pre>
+</div>
+<p>Multiply the return value by ((<em>distance</em> &ndash; <em>depthLevel</em>) ÷ <em>distance</em>) to derive the same value returned by the <code>GetParallax()</code> function. </p>
+<p>Like the functions that get parallax, there are member functions that get the distance from the base camera to the base plane, near clipping plane, and far clipping plane. All these distances are based on the most recent calculation results. </p>
+<!--code009-->
+<div class="code">
+<a name="AutoAnchor_55575532_code010"></a>Code 6-10. Getting the Distance From the Base Camera to the Base Plane, Near Clipping Plane, and Far Clipping Plane </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">f32</span> <span class="n">GetDistanceToLevel</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+<span class="kt">f32</span> <span class="n">GetDistanceToNearClip</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+<span class="kt">f32</span> <span class="n">GetDistanceToFarClip</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+</pre>
+</div>
+<p>These functions are mainly used to get the updated base camera information when using the realism priority method. When using the application priority method, these functions simply return the information originally passed to the calculation. </p>
+</div>
+
+<!-- 6.2.3.6. 終了 -->
+<h3 class="general" id="PageId_55575533">6.2.3.6. Finalization </h3>
+<div class="text">
+<p>
+  After an instance of the <code>nn::ulcd::StereoCamera</code> class is no longer needed, call the <code>Finalize</code> member function. </p>
+<p>
+  <a name="Anchor_55575533_code010"></a>
+</p>
+<div class="code">
+<a name="AutoAnchor_55575533_code011"></a>Code 6-11. Finalization </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+</pre>
+</div>
+<p>Always call this function explicitly from the application, even though it is also called by the destructor.</p>
+</div>
+</div>
+
+<!-- 6.2.4. レンダリングとディスプレイバッファへの転送 -->
+<h2 class="general" id="PageId_55575534">6.2.4. Rendering and Transferring to Display Buffers </h2>
+<div class="text">
+<p>When you render 3D objects using perspective projection, you can use the projection and view matrices calculated for the left and right cameras by the ULCD library. This allows you to render without needing to keep track of the parallax. However, to render a 2D object or to render a 3D object using orthographic projection, your application must keep track of the parallax because it must render the left-eye and right-eye images itself. 2D objects can be rendered without needing to know parallax, if you render them using perspective projection, but you must keep track of the positions of objects so you can take into account their foreground/background relationships. </p>
+<p>Images are rendered to color buffers and transferred to display buffers for display on the LCD screen. Note that the images for the left and right eyes must be transferred to different display buffers. </p>
+</div>
+
+<!-- 6.2.5. LCD への表示 -->
+<h2 class="general" id="PageId_55575535">6.2.5. Displaying on the LCD Screen </h2>
+<div class="text">
+<p>Bind the display buffers for the left and right eyes to the screens specified by <code>NN_GX_DISPLAY0</code> and <code>NN_GX_DISPLAY0_EXT</code>, respectively. Next you must swap the display buffers, but because during stereoscopic display the right-eye display buffer is handled simultaneously, when the upper screen (<code>NN_GX_DISPLAY0</code>) is specified, you do not need to also pass <code>NN_GX_DISPLAY0_EXT</code> to the <code>nngxSwapBuffers()</code> function. </p>
+<!--code011-->
+<div class="code">
+  <a name="AutoAnchor_55575535_code011"></a>Code 6-12. Binding Display Buffers and Swapping Buffers </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// UpperLCD for Left Eye
+</span><span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">NN_GX_DISPLAY0</span><span class="p">);</span>
+<span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">m_Display0Buffers</span><span class="p">[</span><span class="n">m_CurrentDispBuf0</span><span class="p">]);</span>
+<span class="c1">// UpperLCD for Right Eye
+</span><span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">NN_GX_DISPLAY0_EXT</span><span class="p">);</span>
+<span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">m_Display0BufferExt</span><span class="p">[</span><span class="n">m_CurrentDispBuf0Ext</span><span class="p">]);</span>
+<span class="c1">// Swap buffers
+</span><span class="n">nngxSwapBuffers</span><span class="p">(</span><span class="n">NN_GX_DISPLAY0</span><span class="p">);</span>
+</pre>
+</div>
+</div>
+
+<!-- 6.2.6. 3D ボリュームの入力について -->
+<h2 class="general" id="PageId_55575536">6.2.6. 3D Depth Slider Input </h2>
+<div class="text">
+<p>Tune your application so that players who have maximized the 3D depth slider (and who have no difficulty with stereoscopic display at this setting) enjoy your recommended &quot;best&quot; level of the effect. </p>
+<p>When the 3D depth slider is used to reduce the 3D depth until the screen switches from stereoscopic (3D) display to normal 2D display, the system automatically turns off the LCD shutter. The system also automatically handles switching from 2D to 3D display and changing the brightness of the LCD backlight, so you do not need to control these from the application, other than for debugging purposes. </p>
+</div>
+
+<!-- 6.2.7. 立体視表示の無効化について -->
+<h2 class="general" id="PageId_55575537">6.2.7. Disabling Stereoscopic Display </h2>
+<div class="text">
+<p>When the display of 3D images is restricted by Parental Controls in System Settings, and also when the 3D depth slider has been moved all the way down to 0 (the minimum value), stereoscopic display is forcibly disabled. In this state, attempts to set the display mode or to display the right-eye image on the LCD screen are ignored, and normal (2D) display is used without exception. </p>
+<p>You can call the <code>nn::gx::IsStereoVisionAllowed()</code> function to determine whether stereoscopic display is enabled. This function returns a value of <code>true</code> when stereoscopic display is enabled, and <code>false</code> when stereoscopic display has been forcibly disabled. This status is not affected by the display mode setting. </p>
+</div>
+
+<!-- 6.2.8. 左右を反転する場合 -->
+<h2 class="general" id="PageId_55575538">6.2.8. Flipping Left-to-Right </h2>
+<div class="text">
+<p>You cannot simply invert the x-axis of the projection matrix to flip a scene left-to-right, and then stereoscopically display it. This causes positions in the depth direction to be inverted about the base plane. </p>
+<p>To resolve this problem, use a projection matrix with an inverted s-axis to create modelview and projection matrices for stereoscopic display, and then switch those left and right matrices. </p>
+<!--code012-->
+<div class="code">
+  <a name="AutoAnchor_55575538_code012"></a>Code 6-13. Flipping Left-to-Right in Stereoscopic Display </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::math::</span><span class="n">Matrix44</span> <span class="n">proj</span><span class="p">,</span><span class="n">rev</span><span class="p">;</span>
+<span class="nn">nn::math::</span><span class="n">Matrix44</span> <span class="n">projL</span><span class="p">,</span> <span class="n">projR</span><span class="p">;</span>
+<span class="nn">nn::math::</span><span class="n">Matrix34</span> <span class="n">viewL</span><span class="p">,</span> <span class="n">viewR</span><span class="p">;</span>
+<span class="c1">// SetBaseFrustum
+</span><span class="n">MTX44Frustum</span><span class="p">(</span><span class="o">&amp;</span><span class="n">proj</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">f</span><span class="p">);</span>
+<span class="n">MTX44Identity</span><span class="p">(</span><span class="o">&amp;</span><span class="n">rev</span><span class="p">);</span>
+<span class="n">rev</span><span class="p">.</span><span class="n">m</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0f</span><span class="p">;</span>
+<span class="n">MTX44Mult</span><span class="p">(</span><span class="o">&amp;</span><span class="n">proj</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">proj</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">rev</span><span class="p">);</span>         <span class="c1">// Flip on the x-axis.
+</span><span class="n">s_StereoCamera</span><span class="p">.</span><span class="n">SetBaseFrustum</span><span class="p">(</span><span class="o">&amp;</span><span class="n">proj</span><span class="p">);</span>
+<span class="c1">// SetBaseCamera
+</span><span class="nn">nn::math::</span><span class="n">Matrix34</span> <span class="n">cam</span><span class="p">;</span>
+<span class="nn">nn::math::</span><span class="n">Vector3</span> <span class="n">camUp</span><span class="p">(</span><span class="mf">0.f</span><span class="p">,</span> <span class="mf">1.f</span><span class="p">,</span> <span class="mf">0.f</span><span class="p">);</span>
+<span class="nn">nn::math::</span><span class="n">MTX34LookAt</span><span class="p">(</span><span class="o">&amp;</span><span class="n">cam</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">camPos</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">camUp</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">focus</span><span class="p">);</span>
+<span class="n">s_StereoCamera</span><span class="p">.</span><span class="n">SetBaseCamera</span><span class="p">(</span><span class="o">&amp;</span><span class="n">cam</span><span class="p">);</span>
+<span class="c1">// CalculateMatrices
+</span><span class="n">s_StereoCamera</span><span class="p">.</span><span class="n">CalculateMatrices</span><span class="p">(</span>
+    <span class="o">&amp;</span><span class="n">projR</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">viewR</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">projL</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">viewL</span><span class="p">,</span>    <span class="c1">// Specify left/right matrices in reverse order.
+</span>    <span class="n">depthLevel</span><span class="p">,</span> <span class="n">factor</span><span class="p">,</span> <span class="nn">nn::math::</span><span class="n">PIVOT_UPSIDE_TO_TOP</span><span class="p">);</span>
+</pre>
+</div>
+<p>The following figure shows the principles of flipping left-to-right in stereoscopic display. </p>
+<!--figure006-->
+<div class="figure">
+  <a name="AutoAnchor_55575538_figure006"></a>Figure 6-6. Principles of Flipping Left-to-Right in Stereoscopic Display </div>
+<!--@keyword:左目 右目 プロジェクション行列のX軸を反転 生成された行列の左右を入れ替える 正しい奥行きで左右反転される 奥行きが反転してしまう！-->
+<p>
+  <img src="../Attachments/Attach_55575538/55804211.png" width="600" alt="Left eye / Right eye / Flip projection matrix on the x-axis / Swap left and right generated matrices / Flipped left-to-right at the correct depth / Depth is inverted! " />
+</p>
+</div>
+</div>
+
+<!-- 6.3. 予約フラグメントシェーダを使用する場合 -->
+<h1 class="general" id="PageId_55575539">6.3. Using the Reserved Fragment Shader </h1>
+<div class="text">
+<p>When the rendering pipeline uses shadows, the shadow textures consist of depth values in relation to lights in the scene, so the changes to the view matrices caused by stereoscopic display have no effect on shadow texture generation. View matrices are pertinent to object rendering, so you must render twice, once for the left eye and once for the right. When doing so, you must be careful with the texture coordinate transformation matrices that you use to apply the shadow textures. </p>
+<p>When the rendering pipeline uses gas rendering, the view matrices are involved in the generation of depth values during the first pass, so to use stereoscopic display, all passes must be run separately for the left and right eyes. </p>
+<p>When the rendering pipeline uses fog, the lookup table input values are depth values in window coordinates, so you must regenerate the lookup table whenever the projection matrix is updated because of stereoscopic display. If you are using the application priority method, you can create the lookup table from the base camera's projection matrix, even in stereoscopic display. However, if you are using the realism priority method, the near and far clipping planes change from the base camera values, so you must regenerate the lookup table, even when the only change is an adjustment to the 3D depth slider. </p>
+<p>For fragment lighting in general, if light positions are affected by the view matrices, the light positions you use when you render must take into account both the left and right view matrices. (This issue is also affected by how you standardize coordinate systems.) </p>
+</div>
+
+<!-- 6.4. ステレオカメラとの連動 -->
+<h1 class="general" id="PageId_55575540">6.4. Coordinating With the Stereo Cameras </h1>
+<div class="text">
+<p>The left and right cameras are connected to two different ports. Note that port 1 captures images for the right eye (<code>NN_GX_DISPLAY0_EXT</code>), and port 2 for the left eye (<code>NN_GX_DISPLAY0</code>). The cameras output image data to their respective buffers from these two ports, but because there is only one YUVtoRGB circuit, the application must take measures such as mutual exclusion when converting YUV-format images captured by the cameras into RGB format. The left and right images must also be obtained from the same frame, or stereoscopic display may not work properly. </p>
+<p>Simply displaying the images obtained from the left and right cameras as is also produces a stereoscopic display, but note that this produces a different distance between the two cameras as compared to the distance between the user's eyes. </p>
+
+<!-- 6.4.1. ステレオカメラのキャリブレーション -->
+<h2 class="general" id="PageId_55575541">6.4.1. Calibrating the Stereo Cameras </h2>
+<div class="text">
+<p>The two outer cameras are designed to be positioned horizontally 35 mm apart, but manufacturing mounting tolerances may produce some degree of deviation, leading to a mismatch between the left and right camera images. The application must correct for this mismatch because the camera library does not automatically correct for such mounting variance. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Perfect correction might not be possible, leaving some mismatch around the edges of corrected images. </p>
+  </div>
+</div>
+<p>Call the <code>nn::camera::GetStereoCameraCalibrationData()</code> function to get the stereo camera calibration data. The data is stored in an <code>nn::camera::StereoCameraCalibrationData</code> structure. </p>
+<!--code013-->
+<div class="code">
+<a name="AutoAnchor_55575541_code013"></a>Code 6-14. Getting the Stereo Camera Calibration Data </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::camera::</span><span class="n">GetStereoCameraCalibrationData</span><span class="p">(</span>
+        <span class="nn">nn::camera::</span><span class="n">StereoCameraCalibrationData</span> <span class="o">*</span> <span class="n">pDst</span><span class="p">);</span>
+</pre>
+</div>
+<p>Taken together, the calibration data member variables indicate the correction required to align the left and right camera images (zoom, optical axis rotation, translation) and the measurement conditions for the correction values. </p>
+<!--table001-->
+<div class="table">
+<a name="AutoAnchor_55575541_table001"></a>Table 6-2. Bit Arrays and Post-Concatenation Values in Individual Mode </div>
+<!--@tablewidths_1_1_2-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Item </th>
+      <th>Member </th>
+      <th>Range of Obtainable Valid Values </th>
+    </tr>
+    <tr>
+      <td>Zoom/shrink</td>
+      <td>
+        <code>Scale</code>
+      </td>
+      <td>0.9604 through 1.0405 </td>
+    </tr>
+    <tr>
+      <td>Z-axis (optical axis) rotation angle</td>
+      <td>
+        <code>rotationZ</code>
+      </td>
+      <td>&ndash;1.6 through +1.6 (degrees) </td>
+    </tr>
+    <tr>
+      <td>Amount of horizontal (x-axis) translation</td>
+      <td>
+        <code>translationX</code>
+      </td>
+      <td>&ndash;154 through &ndash;19 (pixels) </td>
+    </tr>
+    <tr>
+      <td>Amount of vertical (y-axis) translation </td>
+      <td>
+        <code>TranslationY</code>
+      </td>
+      <td>&ndash;70 through +70 (pixels) </td>
+    </tr>
+  </tbody>
+</table>
+<p>The range of possible values for two vertical translations is quite broad, so just moving the image from the left camera and adjusting could lead to problems such as the image edges being visible within the display area, which results in rendering incomplete edges of the display. When using calibration data for 3D display, use the CAMERA library functions for calculating correction matrices. These include a function to expand an image to the display size if the edges are incomplete, even when the stereo camera placement error is at the limit. When using calibration data for purposes other than 3D display (such as for image recognition), be careful to avoid possible bugs or errors, such as reduced processing accuracy resulting from certain calibration data values. </p>
+<p>Call the following functions to use the calibration data to calculate the correction matrix that must be multiplied against the left camera image. </p>
+<!--code014-->
+<div class="code">
+<a name="AutoAnchor_55575541_code014"></a>Code 6-15. Calculating the Correction Matrix </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::camera::</span><span class="n">GetStereoCameraCalibrationMatrix</span><span class="p">(</span>
+        <span class="nn">nn::math::</span><span class="n">MTX34</span> <span class="o">*</span> <span class="n">pDst</span><span class="p">,</span> 
+        <span class="k">const</span> <span class="nn">nn::camera::</span><span class="n">StereoCameraCalibrationData</span> <span class="o">&amp;</span> <span class="n">cal</span><span class="p">,</span> 
+        <span class="k">const</span> <span class="kt">f32</span> <span class="n">translationUnit</span><span class="p">,</span> <span class="k">const</span> <span class="kt">bool</span> <span class="n">isIncludeParallax</span> <span class="o">=</span> <span class="kc">true</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::camera::</span><span class="n">GetStereoCameraCalibrationMatrixEx</span><span class="p">(</span>
+        <span class="nn">nn::math::</span><span class="n">MTX34</span> <span class="o">*</span> <span class="n">pDstR</span><span class="p">,</span> <span class="nn">nn::math::</span><span class="n">MTX34</span> <span class="o">*</span> <span class="n">pDstL</span><span class="p">,</span> <span class="kt">f32</span> <span class="o">*</span> <span class="n">pDstScale</span><span class="p">,</span> 
+        <span class="k">const</span> <span class="nn">nn::camera::</span><span class="n">StereoCameraCalibrationData</span> <span class="o">&amp;</span> <span class="n">cal</span><span class="p">,</span> 
+        <span class="k">const</span> <span class="kt">f32</span> <span class="n">translationUnit</span><span class="p">,</span> <span class="k">const</span> <span class="kt">f32</span> <span class="n">parallax</span><span class="p">,</span> 
+        <span class="k">const</span> <span class="kt">s16</span> <span class="n">orgWidth</span><span class="p">,</span> <span class="k">const</span> <span class="kt">s16</span> <span class="n">orgHeight</span><span class="p">,</span>
+        <span class="k">const</span> <span class="kt">s16</span> <span class="n">dstWidth</span><span class="p">,</span> <span class="k">const</span> <span class="kt">s16</span> <span class="n">dstHeight</span><span class="p">);</span>
+<span class="kt">f32</span> <span class="nn">nn::camera::</span><span class="n">GetParallax</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::camera::</span><span class="n">StereoCameraCalibrationData</span> <span class="o">&amp;</span> <span class="n">cal</span><span class="p">,</span> <span class="kt">f32</span> <span class="n">distance</span><span class="p">);</span>
+</pre>
+</div>
+<p>
+  You can get the correction matrix in the <em>pDst</em> parameter by calling the <code>nn::camera::GetStereoCameraCalibrationMatrix()</code> function with the calibration data passed to the <em>cal</em> parameter and the amount of translation in 3D space (see Note) necessary to move by one pixel passed to the <em>translationUnit</em> parameter. Pass <code>true</code> in the <em>isIncludeParallax</em> parameter to include the parallax from the measurement chart in the correction matrix. Including this parallax places the camera focus 250 mm away from the cameras. Pass <code>false</code> in the <em>isIncludeParallax</em> parameter to only correct for mounting mismatch.</p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b></div>
+  <div class="notice_right">
+    <p>
+       The 
+        <em>translationUnit</em>
+       parameter specifies the value of the amount of translation (the amount of translation required in 3D space to move the camera image by one pixel) multiplied by the ratio between the VGA image and display image widths. However, this is the method for specifying the value when displaying an image as is at a different size than the VGA image, or when zooming an image after applying a correction matrix. If you are instead zooming an object with an image applied before the image has had a correction matrix applied, and you want the subject to be displayed in the image at the same size as the subject displayed pixel-by-pixel in the VGA image, specify the amount of translation without modification. </p>
+  </div>
+</div>
+<p>
+  The <code>nn::camera::GetStereoCameraCalibrationMatrixEx()</code> function gets a correction matrix that allows stereoscopic images to be displayed at the edge of the screen when the camera placement error has reached its limit. Because this function uses the parallax obtained by the <code>nn::camera::GetParallax()</code> function, the correction matrix is calculated to place the focus at a particular distance. We recommend that you use this function to calculate the correction matrix, unless you have some reason to do otherwise. </p>
+<p>The <code>nn::camera::GetStereoCameraCalibrationMatrixEx()</code> function takes the same values in <em>cal</em> and <em>translationUnit</em> as <code>nn::camera::GetStereoCameraCalibrationMatrix</code>. Use the <code>GetParallax()</code> function to calculate the parallax (in pixels) of the VGA images to pass to the <em>parallax</em> parameter. The parallax is calculated with the focal point at the distance (in meters) specified by the <em>distance</em> parameter. Specify the width and height (in pixels) of the (trimmed) camera image in <em>orgWidth</em> and <em>orgHeight</em>, respectively. Specify the necessary width and height (in pixels) for rendering in <em>dstWidth</em> and <em>dstHeight</em>. </p>
+<p>The correction matrices to be multiplied with the left and right cameras are returned in <em>pDstL</em> and <em>dDstR</em>, respectively. The scaling factor necessary for the rendering size is returned in <em>pDstScale</em>. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For more information about how the correction matrix is calculated, see the <i>CTR-SDK API Reference</i>. </p>
+  </div>
+</div>
+<p>
+  Call the <code>nn::camera::GetParallaxOnChart()</code> function to get the parallax from the measurement chart (the parallax that causes the cameras to focus on objects 250 mm away) in pixels. </p>
+  <!--code015-->
+  <div class="code">
+  <a name="AutoAnchor_55575541_code015"></a>Code 6-16. Getting Parallax From the Measurement Chart </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">f32</span> <span class="nn">nn::camera::</span><span class="n">GetParallaxOnChart</span><span class="p">(</span>
+        <span class="k">const</span> <span class="nn">nn::camera::</span><span class="n">StereoCameraCalibrationData</span> <span class="o">&amp;</span> <span class="n">cal</span><span class="p">);</span>
+</pre>
+</div>
+<p>The horizontal mounting variance is equal to the result of subtracting the <code>translationX</code> member of the calibration data from the value obtained by this function. </p>
+</div>
+
+<!-- 6.4.2. ステレオカメラの明るさを連動させる -->
+<h2 class="general" id="PageId_55575542">6.4.2. Linking Stereo Camera Brightness </h2>
+<div class="text">
+<p>Automatic exposure and other internal processing for the left camera is independent of the same processing for the right camera, and consequently the brightness differs between the left and right cameras for some subjects. The CAMERA library provides a function, <code>nn::camera::SetBrightnessSynchronization</code>, to automatically link the brightness of stereo camera images. </p>
+<!--code016-->
+<div class="code">
+<a name="AutoAnchor_55575542_code016"></a>Code 6-17. Linking Stereo Camera Brightness </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::camera::</span><span class="n">SetBrightnessSynchronization</span><span class="p">(</span><span class="kt">bool</span> <span class="n">enable</span><span class="p">);</span> 
+</pre>
+</div>
+<p>When 
+  <code>
+    <em>enable</em>
+  </code> is <code>true</code>, the two cameras use the same brightness (they are linked). The default setting is disabled (<code>false</code>). This is disabled (<code>false</code>) by default, and only works for the stereo cameras. </p>
+<p>You can call this function even when the (left and right) outer cameras have not been started. After the two cameras have been linked, this setting is remembered, even if the cameras later enter standby mode. They will continue to be linked when they are restarted. </p>
+<p>This feature links the brightness of stereo camera images by periodically writing the exposure setting for the right outer camera to the left outer camera. In particular, the exposure for the right outer camera changes the exposure for the left outer camera when auto-exposure is enabled. The exposure settings may be delayed by heavy processing because they are linked by a low-priority thread created by the library, which does not consume application resources. </p>
+<p>This function call fails for any of the following camera settings. After the cameras have been linked, each of the following settings will fail. </p>
+<ul>
+  <li>White-balance setting other than <code>WHITE_BALANCE_NORMAL</code> </li>
+  <li>Disabled auto-white balance </li>
+  <li>Capture mode of <code>PHOTO_MODE_LANDSCAPE</code> </li>
+  <li>Contrast setting of <code>CONTRAST_PATTERN_10</code> </li>
+</ul>
+<p>&nbsp;</p>
+<div class="warning">
+  <div class="warning_left">Warning:</div>
+  <div class="warning_right">
+    <p>Processing may block in the library for a long time if this function is called while the cameras are being restarted. </p>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- 6.5. 注意点など -->
+<h1 class="general" id="PageId_55575543">6.5. Notes</h1>
+<div class="text">
+<div class="notice">
+  <div class="notice_left">Note:</div>
+  <div class="notice_right">
+    <p>The content of this section may be revised or expanded to comply with guidelines that are being reviewed separately. </p>
+  </div>
+</div>
+
+<!-- 6.5.1. 手前へのオブジェクト配置 -->
+<h2 class="general" id="PageId_55575544">6.5.1. Placing Objects in Front of the LCD Screen </h2>
+<div class="text">
+<p>When you use stereoscopic display to position objects so that they appear to jump out in front of the surface of the LCD, you must position them so that they do not touch any edge of the LCD screen. If an object does overlap the edge of the screen, the screen's border, which appears (from the viewer's point of view) to be behind the object, covers up an object that is supposed to be in front of it. This causes an unnatural effect, destroying the illusion of 3D depth for the player. </p>
+<p>You must also be careful when positioning the near clipping plane. Normally the near clipping plane is very close to the camera. However, this usual distance to the near clipping plane does not match the boundary distance from the screen toward the player that allows the player to experience the correct 3D sense of depth. When an object gets too close to the camera, stereoscopic display of the object becomes impossible. </p>
+<p>This is not a problem that can be solved by simply placing the near clipping plane far from the camera. In each individual application, you must consider and apply ways to prevent objects from getting too close to the camera. </p>
+</div>
+
+<!-- 6.5.2. 2D オブジェクトとの混合配置 -->
+<h2 class="general" id="PageId_55575545">6.5.2. Positioning When 2D Objects and 3D Objects Are Displayed Together </h2>
+<div class="text">
+<p>It is possible to display 2D and 3D objects at the same time by combining orthographic projection with objects rendered at camera settings that vary in a way that mimics perspective projection. When you do this, you must adjust the position, size, and order with which you render the 2D objects to ensure that the 2D and 3D objects have the proper foreground/background relationship.</p>
+<p>If you use perspective projection to render the 2D objects in addition to the 3D objects, you do not have to adjust the 2D objects themselves. However, you must still consider the foreground/background relationship of the 3D and 2D objects when deciding where to position your 2D objects. This is because 2D objects could be unintentionally hidden by 3D objects. </p>
+</div>
+
+<!-- 6.5.3. 本体を傾けたときの対処 -->
+<h2 class="general" id="PageId_55575546">6.5.3. Handling a Tilted System </h2>
+<div class="text">
+<p>Although the system can be tilted toward or away from the user without any problems while stereoscopic images are being displayed, it may become difficult to display stereoscopic images if the system is tilted left and right or rotated because the LCD will no longer face the user directly.</p>
+<p>To handle this problem, Face Raiders (installed on the system) uses the gyro sensor to determine whether the system has been tilted. If so, it is designed to make the 3D adjustment coefficients weak (decrease the strength of the stereoscopic effect). We recommend that you use the gyro sensor to detect how the system is tilted and adjust the stereoscopic strength accordingly if your application displays stereoscopic images while the system is being moved aggressively. </p>
+</div>
+
+<!-- 6.5.4. 表示モードで立体視表示を無効にしたときの注意点 -->
+<h2 class="general" id="PageId_55575547">6.5.4. Cautions When Using the Display Mode to Disable 3D Display </h2>
+<div class="text">
+<p>The <code>nn::ulcd::CalculateMatrices()</code> function returns values based on the 3D volume, even when the application calls <code>nngxSetDisplayMode(NN_GX_DISPLAYMODE_NORMAL)</code> to disable 3D display. Consequently, using the matrices calculated by the ULCD library (as is) for display results in on-screen changes linked to 3D volume, even though the 3D LED is turned off. </p>
+<p>
+  You can avoid this situation by either not using <code>CalculateMatrices</code> after disabling 3D display, by calling <code>nngxSetDisplayMode</code>, or by passing in a value of <code>0.0</code> for the <em>factor</em> parameter. </p>
+<p>This issue does not occur when 3D display is forcibly disabled, as described in <a href="javascript: Guideline.viewPage('../Pages/Page_55575508.html#PageId_55575537','','6',1,1,1);">6.2.7 Disabling Stereoscopic Display</a>. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

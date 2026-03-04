@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>8. Appendix: Cautions for Wireless Communication Environments </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 8. 付録：無線通信環境に関する諸注意 --><div class="pagetitle" id="PageId_55598846">8. Appendix: Cautions for Wireless Communication Environments </div>
+<div class="text">
+<p>The 2.4 GHz wireless frequency bandwidth used by the 3DS for wireless communication continues to become an extremely crowded bandwidth, as it is used for a wide variety of wireless devices, first and foremost among them, Wi-Fi devices. In addition, worsening wireless conditions sometimes result in instability for 3DS wireless communication&mdash;a problem that cannot be solved with technology. Ideally, development would use wireless communication features and prepare conditions to remove interference from other devices. The unique characteristics of wireless communication mean that it is not easy to create these conditions. In addition, a lack of understanding of wireless conditions can mistakenly lead people to believe that an environment is clear when it is not. This misunderstanding can add development time in many instances when trying to isolate the causes of a bug in communication. </p>
+<p>This appendix describes several types of information related to interference between wireless devices, to further your understanding of wireless environments. It describes how to prepare a wireless environment free from the effects of other devices. </p><!-- 8.1. 無線通信環境を用意する際に注意すべきこと --><h1 class="general" id="PageId_55598847">8.1. Cautions When Preparing a Wireless Communication Environment </h1>
+<div class="text">
+<p>The following section describes what you need to know to avoid interference between two wireless devices, and includes cautions to help you confirm whether you have set up a good wireless environment. </p><!-- 8.1.1. ほかの Wi-Fi 機器のチャンネル設定 --><h2 class="general" id="PageId_55598848">8.1.1. Setting Channels for Other Wi-Fi Devices </h2>
+<div class="text">
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55598846.html#AutoAnchor_55598848_figure001','','8',1,1,1);">Figure 8-1</a> shows an example of assigning frequency channels in the 2.4 GHz bandwidth used by for 3DS wireless communication. As shown in the figure, 3DS wireless communication, and Wi-Fi communication in general, uses a wider amount of bandwidth than is assigned to a single channel. As a result, when devices are set with channels close to another, it results in interference in the communication of <I>both</I> devices. When you set channels to avoid interfering with other devices, we recommend a separation between devices of at least five channels. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55598848_figure001"></a>Figure 8-1. Assigning Channels in the 2.4 GHz Bandwidth </div><!--@keyword:1 2 3 4 5 6 7 8 9 10 11 12 13 2412 2437 2462 チャンネル 周波数[MHz] 使用帯域幅(22MHz) 5MHz--><p><img src="../Attachments/Attach_55598848/55807759.png" width="500" alt="1 2 3 4 5 6 7 8 9 10 11 12 13 2412 2437 2462 Channel Frequency (MHz) Bandwidth Used (22 MHz) 5 MHz " /></p>
+<p>The channels available for use differ by country. </p>
+<p>However, even when devices are separated by at least five channels, it is impossible to completely eliminate mutual interference during communications. For example, even when two devices use channels 1 and 13 for communication, but are physically close to one another, they can both interfere with each other. To eliminate the effect on both devices, set them to channels that are at least five channels apart and at a distance of at least two meters. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>The necessary distance varies depending on amplification, signal strength, receive frequency, and device send output. </p>
+  </div>
+</div>
+</div><!-- 8.1.2. Wi-Fi 機器以外の機器の影響 --><h2 class="general" id="PageId_55598849">8.1.2. Interference From Devices Other Than Wi-Fi Devices </h2>
+<div class="text">
+<p>In addition to 3DS wireless communication and other general Wi-Fi communication under the IEEE 802.11 standard, the 2.4 GHz bandwidth is host to a wide variety of other communication methods and electronic devices. Such devices include microwave ovens, cordless phones, and Bluetooth devices (including peripherals for PCs and smartphones). There is no feature allowing for their efficient co-existence with IEEE 802.11, so interference from their signals can make communication unstable. </p>
+<p>For a clear wireless environment, you must halt these other devices. Of particular concern is the smartphone, which now comes standard with Bluetooth. You must be cautious when bringing smartphones into the testing environment. </p>
+</div><!-- 8.1.3. パケットキャプチャ使用時の注意 --><h2 class="general" id="PageId_55598850">8.1.3. Caution Using Packet Capture </h2>
+<div class="text">
+<p>A wireless packet can be captured using packet capture tools available on the market, such as AirPcap (a wireless LAN protocol analyzer made by Riverbed Technology). While there are probably developers using packet capture tools to facilitate communication testing, the use of these tools does nothing to help determine how good or bad a wireless environment is, so take caution. In other words, even when the captured wireless packets are few in number or in an &quot;empty state,&quot; communication may be unstable. </p>
+<p>Packet capture tools do not capture packets using communication methods other than those set forth in IEEE 802.11. In addition, even when a wireless packet is IEEE 802.11-compliant, large portions of data might not be captured because they could not be decoded correctly due to weak signal reception. Note that even when a wireless packet is not captured, it can still be strong enough to have an effect on low-level processing such as the physical and MAC layers. In that case, such wireless packets indicate unstable communication. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>When reception strength is weak, the protocol of the MAC layer sometimes does not operate correctly. A wireless packet that cannot be captured can have a more serious effect on communication than a wireless packet that can be captured. </p>
+  </div>
+</div>
+</div>
+</div><!-- 8.2. ほかの機器からの影響を受けない無線通信環境を用意する方法 --><h1 class="general" id="PageId_55598851">8.2. Preparing a Wireless Communication Environment Unaffected by Other Devices </h1>
+<div class="text">
+<p>Given the intense pace at which wireless devices that use the 2.4 GHz bandwidth are spreading, it is likely to be difficult to yield a truly clear wireless environment, short of using an advanced electromagnetic black box or black room. Although it will not be completely clear, a comparatively clear wireless environment can be implemented through the use of commercially available electromagnetic shielding and coaxial cables. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>Even with the wireless environment prepared using the methods introduced below, perform development and testing with the understanding that you cannot completely eliminate interference from other wireless devices. Being aware of the potential problems can help avoid unnecessary confusion and foster more efficient work. </p>
+  </div>
+</div><!-- 8.2.1. 電波シールドの使用 --><h2 class="general" id="PageId_55598852">8.2.1. Using an Electromagnetic Shield </h2>
+<div class="text">
+<p>One way to yield a clear wireless environment is to use a shield that blocks out electromagnetic field signals. There are a wide variety of shielding products on the market, ranging from the simple bag and box types to larger tent types. These products possess a degree of ability to shield electrical devices from external interference, so that more stable communication can be expected. However, take caution, as the majority of shielding products on the market reduce external interference, but cannot completely block it out. </p>
+<p>As a general guideline, if the dampening capacity (attenuation capacity) of the shielding product is 40 dB or less, it cannot block, at a minimum, a wireless signal that is in the same room. To yield a clear wireless environment, use a shield with a dampening capacity of at least 60 dB, and avoid placing wireless devices near the shield. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>Caution is needed because the shield can foster the harmful effects from dampened wireless packets. </p>
+  </div>
+</div><!--figure002--><div class="figure"><a name="AutoAnchor_55598852_figure002"></a>Figure 8-2. Various Electromagnetic Shields </div>
+<p><img src="../Attachments/Attach_55598852/55807761.png" width="500" /></p>
+</div><!-- 8.2.2. 同軸ケーブルの使用 --><h2 class="general" id="PageId_55598853">8.2.2. Using Coaxial Cables </h2>
+<div class="text">
+<p>With a debugger, devices can be connected by coaxial cable instead of the wireless antenna, and communication can occur using the coaxial cable. As with the electromagnetic shield, this has the benefit of controlling the effect of other wireless communication. However, because the signal that is exchanged via the cable is the same as the signal exchanged in wireless communication, there is no way to completely eliminate all external interference. When you use a coaxial cable, you must assume that there will be interference from wireless devices within a radius of a few meters. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

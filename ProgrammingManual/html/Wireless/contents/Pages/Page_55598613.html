@@ -1,0 +1,295 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>2. Overview of Wireless Communication </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 2. 無線通信の概要 --><div class="pagetitle" id="PageId_55598613">2. Overview of Wireless Communication </div>
+<div class="text">
+<p>This chapter describes the types of wireless communication that can be performed by applications, and the system&rsquo;s wireless-enabled and wireless-disabled modes. </p><!-- 2.1. 無線通信の種類 --><h1 class="general" id="PageId_55598614">2.1. Types of Wireless Communication </h1>
+<div class="text">
+<p>3DS wireless communication is mainly split into two types: <I>foreground communication</I>, which is carried out by the application intentionally; and <I>background communication</I>, which is performed in the background. </p>
+<p>Multiple libraries are provided for both foreground and background communication, depending on the intended use. </p><!--table001--><div class="table"><a name="AutoAnchor_55598614_table001"></a>Table 2-1. Wireless Communication Categorized as Foreground Communication </div><!--@tablewidths_1.5_1_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Type of Wireless Communication </p>
+      </th>
+      <th>
+        <p>Library Name </p>
+      </th>
+      <th>
+        <p>Namespace </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Local Communication (UDS Communication) </p>
+      </td>
+      <td>
+        <p>UDS </p>
+      </td>
+      <td>
+        <p><code>nn::uds</code></p>
+      </td>
+      <td>
+        <p>Direct wireless communication between 3DS systems. </p>
+        <p>Up to 16 (TBD) systems can connect to a single network. Broadcasts are also supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Nintendo 3DS Download Play </p>
+      </td>
+      <td>
+        <p>DLP </p>
+      </td>
+      <td>
+        <p><code>nn::dlp</code></p>
+      </td>
+      <td>
+        <p>Wireless communication for distributing child communication programs. </p>
+        <p>You can distribute programs up to 32 MB in size. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Automatic Connection </p>
+      </td>
+      <td>
+        <p>AC </p>
+      </td>
+      <td>
+        <p><code>nn::ac</code></p>
+      </td>
+      <td>
+        <p>A library that automatically establishes an Internet connection, through a wireless access point or otherwise, in accordance with System Settings. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Reliable local communication<br />(RDT) </p>
+      </td>
+      <td>
+        <p>RDT </p>
+      </td>
+      <td>
+        <p><code>nn::rdt</code></p>
+      </td>
+      <td>
+        <p>Wireless communication for reliable one-to-one data transmission. </p>
+        <p>Uses UDS communication internally. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>Nintendo supports 16 simultaneous UDS communication connections, but operation has not been adequately tested when 13 or more systems are simultaneously connected. Consequently, proper operation with 13 or more connected systems is not currently guaranteed. </p>
+  </div>
+</div>
+<p>&nbsp;</p><!--table002--><div class="table"><a name="AutoAnchor_55598614_table002"></a>Table 2-2. Wireless Communication Categorized as Background Communication </div><!--@tablewidths_1.5_1_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Type of Wireless Communication </p>
+      </th>
+      <th>
+        <p>Library Name </p>
+      </th>
+      <th>
+        <p>Namespace </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>StreetPass </p>
+      </td>
+      <td>
+        <p>CEC </p>
+      </td>
+      <td>
+        <p><code>nn::cec</code></p>
+      </td>
+      <td>
+        <p>Wireless communications for sending and receiving data when two CTR systems approach and discover each other as communication peers. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>SpotPass </p>
+      </td>
+      <td>
+        <p>BOSS </p>
+      </td>
+      <td>
+        <p><code>nn::boss</code></p>
+      </td>
+      <td>
+        <p>Wireless communications that use SpotPass functionality. </p>
+        <p>SpotPass executes tasks registered by an application in the background. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Presence feature </p>
+      </td>
+      <td>
+        <p>FRIENDS </p>
+      </td>
+      <td>
+        <p><code>nn::friends</code></p>
+      </td>
+      <td>
+        <p>Feature for setting the presence information reported to friends and for getting the presence information about friends. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 2.2. 無線オンモードと無線オフモード --><h1 class="general" id="PageId_55598615">2.2. Wireless-Enabled and Wireless-Disabled Modes </h1>
+<div class="text">
+<p>The wireless switch incorporated into the CTR and SPR systems provides hardware controls that use the wireless communication module. The SNAKE and FTR systems, which do not include a physical wireless switch, have a wireless switch on the HOME Menu that fulfills the same role. </p>
+<p>The term <I>wireless-disabled mode</I> refers to the state where the wireless communication module has been turned off using the wireless switch. </p>
+<p>Wireless signals are not actually sent and received even in wireless-enabled mode unless communications are being performed by the wireless module in the background or by the UDS library. </p>
+<p>If the system is in wireless-disabled mode, wireless signals are never sent or received. </p>
+<p>The yellow LED indicator for wireless operations turns on and off according to the status of the wireless communication module. </p><!--table003--><div class="table"><a name="AutoAnchor_55598615_table003"></a>Table 2-3. Correspondence Between Wireless Communication Module Status and Wireless LED Status </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Wireless Communication Module Status </p>
+      </th>
+      <th>
+        <p>Wireless LED Status </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Wireless-enabled mode </p>
+      </td>
+      <td>
+        <p>Lit </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Wireless off mode </p>
+      </td>
+      <td>
+        <p>Off </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Transmitting wireless data </p>
+      </td>
+      <td>
+        <p>Flashing </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>No functions have been prepared for checking wireless-enabled mode and wireless-disabled mode. When in wireless-disabled mode, the library&rsquo;s functions for initialization and for wireless sending and receiving return values that indicate it is in wireless-disabled mode. </p>
+</div><!-- 2.3. 無線通信の暗号化の処理負荷 --><h1 class="general" id="PageId_55598616">2.3. Processing Load of Encrypted Wireless Communication </h1>
+<div class="text">
+<p>Encryption is necessary for communication with access points configured with WEP or WPA authentication, and the wireless communication module performs this encryption in the hardware. Although the CPU performs some of the processing for WPA connections, this processing takes place in the system core. </p>
+<p>The application does not need to take the processing load of encrypted wireless communication into account. </p>
+</div><!-- 2.4. 無線通信モジュールのエラー --><h1 class="general" id="PageId_55598617">2.4. Errors From the Wireless Communication Module </h1>
+<div class="text">
+<p>Due to differences between individual 3DS systems, there is a small chance that errors occur between the CPU and the wireless communications module. This type of error cannot be resolved through software revisions. As a workaround, we have implemented automatic recovery when such an error occurs. </p>
+<p>However, one of the errors that can occur due to individual differences in systems cannot be handled by the automatic recovery. It is RSL:F9606C02 (RSL is a result code displayed on a FATAL screen), and occurs when local communication or an automatic connection is being initialized or the communication mode of background communication is changing and the process is terminated. When this error occurs, a FATAL screen is displayed, so there is no need for the application to do anything. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>If the RSL:F9606C02 error occurs frequently when using development tools or a test unit, it may be because the wireless communication module is damaged, and not due to individual system differences. Please consult with Nintendo if this is the case. </p>
+  </div>
+</div>
+<p>When a wireless communication module error occurs, the behavior can differ as described below, according to the communication mode. </p><ul><li>Local Communication (UDS, RDT, or Nintendo 3DS Download Play)<br />Automatic recovery works. As a result, if an API is called and this error occurs, values such as <code>nn::uds::ResultWirelessOff</code> or <code>nn::dlp::ResultWirelessOff</code> are returned, indicating that wireless communication is in off mode. </li>
+  <li>Automatic Connection (AC)<br />Automatic recovery works. As a result, if an AC API is called and this error occurs, the value <code>nn::ac::ResultWifiOff</code> is returned, indicating that wireless communication is in off mode. </li>
+  <li>Background Communication (system is open)<br />Automatic recovery works in any communication mode (StreetPass, SpotPass, Friend Presence).  The application does not need to do anything. </li>
+  <li>Background Communication (system is closed)<br />Automatic recovery is not performed, and system power is turned off.  The application does not need to do anything. </li>
+  <li>Wireless-disabled mode<br />The communication error will not occur. </li></ul><p>&nbsp;</p>
+<p>The following is a list of FATAL errors that could occur for each communication mode. </p><!--table004--><div class="table"><a name="AutoAnchor_55598617_table004"></a>Table 2-4. Fatal Errors by Communication Mode </div><!--@tablewidths_1_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Communication Mode </p>
+      </th>
+      <th>
+        <p>Result Code and Frequency </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Local communication </p>
+      </td>
+      <td>
+        <p>RSL:F9606C02 </p>
+        <p>Occurrence Frequency: Very low </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Automatic Connection </p>
+      </td>
+      <td>
+        <p>RSL:F9606C02 </p>
+        <p>Occurrence Frequency: Very low </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Background Communication (system is open) </p>
+      </td>
+      <td>
+        <p>RSL:F9606C02 </p>
+        <p>Occurrence Frequency: Very low </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Background Communication (system is closed) </p>
+      </td>
+      <td>
+        <p>Power is turned off without displaying a FATAL screen. </p>
+        <p>Occurrence Frequency: Very low </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Wireless off mode </p>
+      </td>
+      <td>
+        <p>Does not occur. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,73 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>4. Dynamic Stereoscopic Camera Settings </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 4. ダイナミック立体視カメラの設定 --><div class="pagetitle" id="PageId_71310103">4. Dynamic Stereoscopic Camera Settings </div>
+<div class="text">
+<p>With the previously defined theoretical model in mind, you can relax some constraints to enable some control over the camera for artistic, comfort, or technical reasons. </p>
+<p>To implement the following features, you must consider the position of the user&rsquo;s eyes in two different ways: in terms of the absolute position of the user, and in terms of the relative positions of the eyes. This enables you to understand stereoscopic effects and dynamic perspective effects independently. </p>
+<p>For dynamic perspective effects, the center point between the eyes is used as the user&rsquo;s position. For stereoscopic effects, the positions of the eyes relative to this center point are used. </p><!--@keyword:ユーザー位置 目の中間位置--><div class="figure"><a name="AutoAnchor_71310103_figure001"></a>Figure 4-1. Decoupling Stereoscopic Effects From Dynamic Perspective Effects </div>
+<p><img src="../Attachments/Attach_71310103/70750854.png" alt="User's position   Center position of eyes on   Center position of eyes   " /></p><!-- 4.1. ワイド FOV --><h1 class="general" id="PageId_71310247">4.1. Wide FOV </h1>
+<div class="text">
+<p>When dealing with a base camera, using a specific FOV is natural for game developers. However, ideal stereoscopy needs a fixed FOV&mdash;a standard FOV&mdash;that matches the angular appearance of the screen as seen by the user. </p>
+<p>Most of the time, these specific FOVs are larger than the standard FOV. These larger FOVs are called <i>wide FOVs</i>. </p><!--@keyword:ワイド FOV カメラ--><div class="figure"><a name="AutoAnchor_71310247_figure001"></a>Figure 4-2. Wide-FOV Camera </div>
+<p><img src="../Attachments/Attach_71310247/70750855.png" alt="Wide-FOV Camera mera " /></p>
+<p>It is possible to compute a realistic camera that matches the standard FOV and whose window matches the window of the base camera. However, using another FOV may be needed for artistic reasons. </p>
+<p>If you want to use a wide FOV, you can reduce the deformation of objects displayed in the center of the screen by adeptly setting the distance between the left and right cameras. To minimize these deformations, match the direction at which both cameras are pointing toward the center of the window to the direction at which the user is looking toward the center of the screen. </p>
+<p>As shown in <a href="javascript: Guideline.viewPage('../Pages/Page_71310103.html#AutoAnchor_71310247_figure002','','4',1,1,1);">Figure 4-3</a>, deformation is minimized by setting the inter-camera distance for the ideal stereo cameras and the distance between the left and right wide FOV cameras proportional to their distances from the window. </p><!--@keyword:ワイドFOVカメラ 理想的なカメラ間距離--><div class="figure"><a name="AutoAnchor_71310247_figure002"></a>Figure 4-3. Ideal Inter-Camera Distance for Wide-FOV Cameras </div>
+<p><img src="../Attachments/Attach_71310247/70750856.png" alt="Ideal Inter-Camera Distance for Wide-FOV Cameras istance for Wide-FOV Cameras " /></p>
+<p>When using dynamic perspective, you need to consider methods for computing the camera movement from the user&rsquo;s position. Consider the following methods. </p>
+<p>The first method scales the movement as the inter-eye distance was scaled. The effect of this method is that an object at the center of the screen is viewed from the appropriate angle. However, far objects seem to move less than is normal. </p>
+<p>The second method reproduces the movement of the user on the cameras without scaling. This method gives the impression that far objects move realistically, while near objects seem to rotate or deform. </p>
+<p>Both methods can be justified, and intermediate behaviors can be useful depending on the scene. Any intermediate behavior can be described by a scalar factor between 0 and 1, the wide FOV motion factor. </p><!--@keyword:FOV 動作係数 0 FOV 動作係数 1--><div class="figure"><a name="AutoAnchor_71310247_figure003"></a>Figure 4-4. FOV Motion Factor Set to 0 </div>
+<p><img src="../Attachments/Attach_71310247/70750857.png" alt="FOV Motion Factor 0     FOV Motion Factor 1    FOV Motion Factor 1 " /></p>
+<div class="figure"><a name="AutoAnchor_71310247_figure004"></a>Figure 4-5. FOV Motion Factor Set to 1 </div>
+<p><img src="../Attachments/Attach_71310247/70750858.png" /></p>
+</div><!-- 4.2. 現実に即した FOV 係数 --><h1 class="general" id="PageId_71310366">4.2. Realistic FOV Factor </h1>
+<div class="text">
+<p>If you want to smoothly transform a wide FOV stereoscopic camera to an ideal stereoscopic camera, try interpolating between them for an interesting result. Use linear interpolation to move the virtual camera from one position to another. This linear interpolation factor is the realistic FOV factor. </p><!--@keyword:現実に即した FOV 係数 理想的な立体視カメラ--><div class="figure"><a name="AutoAnchor_71310366_figure001"></a>Figure 4-6. Realistic FOV Factor </div>
+<p><img src="../Attachments/Attach_71310366/70750860.png" alt="Realistic FOV factor    Ideal stereoscopic camera Ideal stereoscopic camera " /></p>
+</div><!-- 4.3. ダイナミックパースペクティブ振幅係数 --><h1 class="general" id="PageId_71310381">4.3. Dynamic Perspective Amplitude </h1>
+<div class="text">
+<p>You can amplify or reduce a dynamic perspective effect by applying a multiplicative factor. This dynamic perspective amplitude factor corresponds to the user&rsquo;s displacement from the standard position. </p>
+<p>You can modify this amplitude independently on each axis depending on the desired effect or specific constraints. </p>
+</div><!-- 4.4. ダイナミックパースペクティブクランプ係数 --><h1 class="general" id="PageId_71310400">4.4. Dynamic Perspective Clamping </h1>
+<div class="text">
+<p>The area where the user can be detected by the system is limited by the field of view of the camera. When the user leaves this area, the system loses the user's  position. To provide visual feedback to the user before leaving this area, you can clamp the maximum viewing angle to a narrower one. </p>
+<p>This clamping can also be used to control the volume of space that can be seen by the camera. </p>
+</div><!-- 4.5. 傾きと立体カメラの改善 --><h1 class="general" id="PageId_71310543">4.5. Tilt and Improved Static Stereoscopic Camera </h1>
+<div class="text">
+<p>If camera displacement is deactivated by setting either the clamping factor or the amplitude factor to <code>0</code>, the camera works like a static stereoscopic camera. </p>
+<p>Even so, the angle between the user and the console can be determined from the detected position of the eyes, and this tilt information can be applied to the virtual cameras. This can improve stereoscopic quality when the user tilts the screen as if turning a steering wheel. </p><!--@keyword:静的な立体視カメラ--><div class="figure"><a name="AutoAnchor_71310543_figure001"></a>Figure 4-7. Improved Static Stereoscopic Camera </div>
+<p><img src="../Attachments/Attach_71310543/70750861.png" alt="Static stereoscopic camera ereoscopic camera " /></p>
+<p>However, in rare instances using tilt this way can cause problems. Also, moving the virtual camera can generate artifacts. If there are problems, disable the tilt so that the camera remains horizontal. </p>
+</div><!-- 4.6. 限界視差 --><h1 class="general" id="PageId_71310547">4.6. Parallax Distance Limit </h1>
+<div class="text">
+<p>To guarantee the comfort of the user, the developer can specify a maximum parallax distance. A maximum inter-camera distance is derived from this constraint, such that an object on the far plane would have at most this parallax distance. However, this constraint is not enforced for objects on the near plane. </p>
+</div><!-- 4.7. 3D ボリュームと立体視係数 --><h1 class="general" id="PageId_71310556">4.7. 3D Slider and Stereo Factor </h1>
+<div class="text">
+<p>For users to tune the 3D effect to their liking, the inter-camera distance must be adjusted using the 3D slider. The developer can provide a stereo factor that takes values in the range from 0 through 1. The inter-camera distance can be shortened by multiplying the 3D slider value by this factor. You can use this technique to reduce the 3D effect if necessary, or to perform smooth transitions between 2D and 3D images. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

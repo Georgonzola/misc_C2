@@ -1,0 +1,2143 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>6. Debugging Libraries </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 6. デバッグ用ライブラリ --><div class="pagetitle" id="PageId_55598801">6. Debugging Libraries </div>
+<div class="text">
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>No developer support is offered for these libraries, and these libraries generally cannot be included in retail products. Contact Nintendo (support@noa.com) if you want to do so. </p>
+  </div>
+</div>
+<p>Limited debugging libraries are available for checking network connectivity, such as socket communication using the wireless module. </p><!--table001--><div class="table"><a name="AutoAnchor_55598801_table001"></a>Table 6-1. Debugging Libraries </div><!--@tablewidths_1_1_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Feature </p>
+      </th>
+      <th>
+        <p>Library Name </p>
+      </th>
+      <th>
+        <p>Namespace </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Socket Communication </p>
+      </td>
+      <td>
+        <p>SOCKET </p>
+      </td>
+      <td>
+        <p><code>nn::socket</code></p>
+      </td>
+      <td>
+        <p>Library for implementing data transmission to and from a remote host via sockets. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>SSL Communication </p>
+      </td>
+      <td>
+        <p>SSL </p>
+      </td>
+      <td>
+        <p><code>nn::ssl</code></p>
+      </td>
+      <td>
+        <p>Helper library for secure communication via SSL. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>HTTP Communication </p>
+      </td>
+      <td>
+        <p>HTTP </p>
+      </td>
+      <td>
+        <p><code>nn::http</code></p>
+      </td>
+      <td>
+        <p>Library for communication via HTTP. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The HTTP library conducts socket communications internally, and the process is not affected by the socket API operations of the application. </p>
+    <p>For example, the application can call functions like <code>nn::socket::Initialize()</code> and <code>nn::socket::Finalize()</code> while using the HTTP library without affecting the processing of the HTTP library. </p>
+  </div>
+</div><!-- 6.1. ソケット通信 --><h1 class="general" id="PageId_55598802">6.1. Socket Communication </h1>
+<div class="text">
+<p>The SOCKET library for socket communication handles communication with a remote host via sockets bound to addresses and port numbers. Sockets provide a means for low-level communication between the local machine and remote hosts for transmitting data, waiting for connections from remote hosts, and connecting from the local host to a remote host. </p><!-- 6.1.1. 初期化 --><h2 class="general" id="PageId_55598803">6.1.1. Initializing </h2>
+<div class="text">
+<p>Call the <code>nn::socket::Initialize()</code> function to initialize the SOCKET library. </p><!--code001--><div class="code"><a name="AutoAnchor_55598803_code001"></a>Code 6-1. Initializing the SOCKET Library </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">size_t</span> <span class="nn">nn::socket::</span><span class="n">GetRequiredMemorySize</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">bufferSizeForSockets</span><span class="p">,</span> 
+                                         <span class="kt">s32</span> <span class="n">maxSessions</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::socket::</span><span class="n">Initialize</span><span class="p">(</span><span class="kt">uptr</span> <span class="n">bufferAddress</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufferSize</span><span class="p">,</span>
+                                  <span class="kt">s32</span> <span class="n">bufferSizeForSockets</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">maxSessions</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>bufferAddress</em></code> and <code><em>bufferSize</em></code> parameters specify the starting address of the working memory used by the library and the size of that memory. The starting address of the working memory must be <code>nn::socket::BUFFER_ALIGNMENT</code> (4,096 bytes) aligned and <strong>must be allocated from non-device memory</strong>. Call the <code>nn::socket::GetRequiredMemorySize()</code> function, passing the size of the send/receive buffer to allocate for an entire socket (<code><em>bufferSizeForSockets</em></code>) and the maximum number of sessions (<code><em>maxSessions</em></code>) as arguments, to get the required size of the working memory. The size of the communication buffer (<code><em>bufferSizeForSockets</em></code>) specified here must be a multiple of <code>nn::socket::BUFFER_UNITSIZE_FOR_SOCKETS</code> (4,096 bytes).  </p>
+<p>You can use the <code>nn::socket::SetSockOpt()</code> function to specify the send/receive buffer to assign to each socket. By default, a 16-KB send/receive buffer (8 KB for sending and 8 KB for receiving) is assigned to a single TCP socket, and a 32-KB send/receive buffer is assigned to a single UDP socket. Even if the maximum number of sockets is 1, allocate at least 64 KB with <code><em>bufferSizeForSockets</em></code>. </p>
+<p>The <code><em>maxSessions</em></code> argument specifies the number of threads that use sockets (the maximum number of sessions). The library can handle calls to blocking library functions from the specified number of threads. Strictly speaking, the library can handle function calls from more than the specified number of threads (as long as they are not calling blocking library functions), but we do not recommend this approach. Both asynchronous and synchronous library function calls block, until there is a free session, if they exceed the maximum number of sessions. Processing blocks until there is an open session, even when other conditions to unblock have been satisfied, such as when data has finished being received or sent. Note that this may cause processing that is meant to be asynchronous to work synchronously instead. You can check socket states with a single call to the <code>nn::socket::Poll()</code> function, which allows you to reduce the number of required sessions. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The size of the send/receive buffer assigned by default may be subject to change. </p>
+  </div>
+</div>
+</div><!-- 6.1.2. ソケットの作成 --><h2 class="general" id="PageId_55598804">6.1.2. Creating a Socket </h2>
+<div class="text">
+<p>Both the remote host and the local host must create sockets before socket communication can occur. Call the <code>nn::socket::Socket()</code> function to create a socket. The number of sockets that an application can use simultaneously is limited to 16. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The number of sockets that can be used simultaneously may be subject to change. </p>
+  </div>
+</div><!--code002--><div class="code"><a name="AutoAnchor_55598804_code002"></a>Code 6-2. Creating a Socket </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Socket</span><span class="p">(</span><span class="kt">s32</span> <span class="n">af</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">type</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">protocol</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>af</em></code> may only specify <code>PF_INET</code>. </p>
+<p><code><em>type</em></code> specifies the type of socket to create as either <code>SOCK_STREAM</code> for stream sockets or <code>SOCK_DGRAM</code> for datagram sockets. Stream sockets require that the sockets on both sides of the communication establish a connection, whereas datagram sockets allow for one-way sending or receiving of data blocks. Stream sockets also guarantee the order of arrival of data blocks. Datagram sockets do not, but as a consequence transmit faster. </p>
+<p><code><em>protocol</em></code> specifies the protocol the socket uses, but currently only <code>0</code> may be specified. A <code><em>protocol</em></code> value of 0 indicates the use of the default protocol for the protocol family and type specified in the <code><em>af</em></code> and <code><em>type</em></code> parameters. The default protocol is TCP for stream sockets and UDP for datagram sockets. </p>
+<p>If the return value is 1 or greater, the return value is a socket descriptor for identifying the socket. A value of 0 or less indicates an error. The following table lists the errors that may occur. </p><!--table002--><div class="table"><a name="AutoAnchor_55598804_table002"></a>Table 6-2. Errors When Creating a Socket </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAFNOSUPPORT</code></p>
+      </td>
+      <td>
+        <p>Specified protocol family not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EPROTONOSUPPORT</code></p>
+      </td>
+      <td>
+        <p>Specified protocol is not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EMFILE</code></p>
+      </td>
+      <td>
+        <p>No more socket descriptors can be created. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOMEM</code></p>
+      </td>
+      <td>
+        <p>Insufficient memory to allocate working memory. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EPROTOTYPE</code></p>
+      </td>
+      <td>
+        <p>Specified socket type not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid call. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETDOWN</code></p>
+      </td>
+      <td>
+        <p>Local network interface is down. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy.  There may be a shortage of sessions specified by <code>Initialize()</code>.  </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.3. アドレスとポート番号の結び付け --><h2 class="general" id="PageId_55598805">6.1.3. Binding Addresses and Port Numbers </h2>
+<div class="text">
+<p>A socket cannot be used for communication unless it is bound to a socket address indicating which address and which port number to use. A freshly created socket does not have a socket address bound to it. Call the <code>nn::socket::Bind()</code> function to bind a socket address to a socket. </p><!--code003--><div class="code"><a name="AutoAnchor_55598805_code003"></a>Code 6-3. Binding an Address and Port Number </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Bind</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="k">const</span> <span class="nn">nn::socket::</span><span class="n">SockAddrIn</span><span class="o">*</span> <span class="n">sockAddr</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>s</em></code> specifies the socket descriptor for the created socket. An error occurs if the specified socket already has a socket address bound to it. </p>
+<p><code><em>sockAddr</em></code> specifies a pointer to the <code>nn::socket::SockAddrIn</code> structure in which the socket address (address family, port number, address) has been set. Only IPv4 addresses are supported. </p>
+<p>A return value of 0 indicates success. A nonzero return value indicates an error. The following table lists the errors that may occur. </p><!--table003--><div class="table"><a name="AutoAnchor_55598805_table003"></a>Table 6-3. Errors When Binding Addresses and Port Numbers </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETDOWN</code></p>
+      </td>
+      <td>
+        <p>Local network interface is down. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid operation (such as when the socket is already bound). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAFNOSUPPORT</code></p>
+      </td>
+      <td>
+        <p>Specified address family not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EADDRINUSE</code></p>
+      </td>
+      <td>
+        <p>Specified socket address already in use. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.4. 動作モード --><h2 class="general" id="PageId_55598806">6.1.4. Operating Modes </h2>
+<div class="text">
+<p>Call the <code>nn::socket::Fcntl()</code> function to get or set a socket&rsquo;s operating mode. </p><!--code004--><div class="code"><a name="AutoAnchor_55598806_code004"></a>Code 6-4. Getting and Setting a Socket&rsquo;s Operating Mode </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Fcntl</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">cmd</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">val</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>s</em></code> specifies the socket descriptor for the socket for which to set or get the operating mode. </p>
+<p><code><em>cmd</em></code> specifies whether to set (<code>F_SETFL</code>) or get (<code>F_GETFL</code>) the socket&rsquo;s operating mode. </p>
+<p><code><em>val</em></code> specifies either <code>0</code> or a bitwise OR of the flags to set for the operating mode. This parameter is ignored when the <code><em>cmd</em></code> value is <code>F_GETFL</code>. </p>
+<p>The only flag that may be set is <code>O_NONBLOCK</code> for non-blocking operation. Sockets that do not have this flag set operate in blocking mode instead. Sockets are set to blocking mode when first created. </p>
+<p>When <code><em>cmd</em></code> is <code>F_GETFL</code>, the return value is a bitwise OR of the operating mode flags that have been set. When <code><em>cmd</em></code> is <code>F_SETFL</code>, a return value of 0 indicates successful completion. For any <code><i>cmd</i></code> value, a negative return value indicates an error. The following table lists the errors that may occur. </p><!--table004--><div class="table"><a name="AutoAnchor_55598806_table004"></a>Table 6-4. Errors When Getting or Setting a Socket&rsquo;s Operating Mode </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETDOWN</code></p>
+      </td>
+      <td>
+        <p>Local network interface is down. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid process (invalid value specified for <code><em>cmd</em></code>). </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.5. 接続の待ち受け --><h2 class="general" id="PageId_55598807">6.1.5. Waiting for Connections </h2>
+<div class="text">
+<p>Datagram sockets can send and receive data right after a socket address is bound, but stream sockets must establish a connection before data may be transmitted. </p>
+<p>The stream socket on the server side creates a queue for connection requests from client-side stream sockets by calling the <code>nn::socket::Listen()</code> function, and then accepts incoming connection requests by calling the <code>nn::socket::Accept()</code> function. </p><!--code005--><div class="code"><a name="AutoAnchor_55598807_code005"></a>Code 6-5. Waiting for Connections </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Listen</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">backlog</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Accept</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="nn">nn::socket::</span><span class="n">SockAddrIn</span><span class="o">*</span> <span class="n">sockAddr</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>s</em></code> parameter for both functions specifies the socket to use for incoming requests. This socket must have been created as a stream socket, and must have a socket address bound. </p>
+<p><code><em>backlog</em></code> specifies the maximum number of items in the queue used as the socket listening backlog. A value of 0 or a negative number is treated as a value of 1. </p>
+<p><code><em>sockAddr</em></code> specifies a pointer to an <code>nn::socket::SockAddrIn</code> structure storing the socket address of the socket that received the request. </p>
+<p>A return value of 0 for the <code>nn::socket::Listen()</code> function indicates success. A negative return value indicates an error. </p>
+<p>For the <code>nn::socket::Accept()</code> function, if there is no socket awaiting connection in the queue, processing blocks if the socket used to wait for connections is in synchronous mode. A return value of 1 or greater is the socket descriptor for a newly created socket that has the same address as the socket used to wait for connections. A value of 0 or less indicates an error. </p>
+<p>The following table lists the errors that may occur. </p><!--table005--><div class="table"><a name="AutoAnchor_55598807_table005"></a>Table 6-5. Errors When Waiting for Connections </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EOPNOTSUPP</code></p>
+      </td>
+      <td>
+        <p>Unsupported operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOBUFS</code></p>
+      </td>
+      <td>
+        <p>Insufficient resources. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAGAIN</code></p>
+      </td>
+      <td>
+        <p>No socket is waiting for connections. (Non-blocking mode) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ECONNABORTED</code></p>
+      </td>
+      <td>
+        <p>Connection attempt canceled. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EMFILE</code></td>
+      <td colspan="1">No more socket descriptors can be created. </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOMEM</code></p>
+      </td>
+      <td>
+        <p>Insufficient memory to create the listening backlog. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EWOULDBLOCK</code></p>
+      </td>
+      <td>
+        <p>Same as <code>EAGAIN</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>ENETDOWN</code></td>
+      <td colspan="1">Local network interface is down. </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.6. リモートホストへの接続 --><h2 class="general" id="PageId_55598808">6.1.6. Connecting to a Remote Host </h2>
+<div class="text">
+<p>The client-side stream socket attempts a connection to the server-side stream socket using the <code>nn::socket::Connect()</code> function, and cannot send or receive data until a connection is established. A call to <code>nn::socket::Connect</code> by a datagram socket only overwrites the sending target socket address. </p><!--code006--><div class="code"><a name="AutoAnchor_55598808_code006"></a>Code 6-6. Connecting to a Remote Host </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Connect</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="k">const</span> <span class="nn">nn::socket::</span><span class="n">SockAddrIn</span><span class="o">*</span> <span class="n">sockAddr</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>s</em></code> specifies the socket descriptor for the socket used for the connection. If this socket has no socket address bound, the function binds the socket to an unused local socket address. </p>
+<p><code><em>sockAddr</em></code> specifies a pointer to an <code>nn::socket::SockAddrIn</code> structure to which the connection target socket address has been set. </p>
+<p>A return value of 0 indicates success. A nonzero return value indicates an error. The following table lists the errors that may occur. </p><!--table006--><div class="table"><a name="AutoAnchor_55598808_table006"></a>Table 6-6. Errors When Connecting to a Remote Host </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EAFNOSUPPORT</code></td>
+      <td colspan="1">Specified protocol family not supported. </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EALREADY</code></p>
+      </td>
+      <td>
+        <p>Already attempting to connect in non-blocking mode. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ECONNREFUSED</code></p>
+      </td>
+      <td>
+        <p>Connection reset by remote host after the local and remote host simultaneously became open. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ECONNRESET</code></p>
+      </td>
+      <td>
+        <p>Connection was reset. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINPROGRESS</code></p>
+      </td>
+      <td>
+        <p>Specified socket is currently changing state. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid process (invalid value specified for <code><em>sockAddr</em></code>). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EISCONN</code></p>
+      </td>
+      <td>
+        <p>Socket already in use and cannot be used for other processing. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETDOWN</code></p>
+      </td>
+      <td>
+        <p>Local network interface is down. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETUNREACH</code></p>
+      </td>
+      <td>
+        <p>Could not reach the connection target. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOBUFS</code></p>
+      </td>
+      <td>
+        <p>Failed to allocate the temporary socket address for the empty socket. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ETIMEDOUT</code></p>
+      </td>
+      <td>
+        <p>Response from connection target timed out. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+<p>If the socket specified by <code><em>s</em></code> is a datagram socket, the function only overwrites the socket&rsquo;s sending target socket address with the socket address set in <code><em>sockAddr</em></code>, with no difference in operation for different operating modes. </p>
+<p>If the socket specified by <code><em>s</em></code> is a stream socket and the operating mode is synchronous, the function blocks until a connection is established. If the operating mode is asynchronous, the function returns immediately, and the <code>nn::socket::Poll()</code> function can be used to check if a connection has been established. </p><!--code007--><div class="code"><a name="AutoAnchor_55598808_code007"></a>Code 6-7. Checking a Connection to a Remote Host </div>
+<div class="code_block">
+  <pre class="code"><span class="k">struct</span> <span class="nn">nn::socket::</span><span class="n">PollFd</span>
+<span class="p">{</span>
+    <span class="kt">s32</span>         <span class="n">fd</span><span class="p">;</span>
+    <span class="kt">s32</span>         <span class="n">events</span><span class="p">;</span>
+    <span class="kt">s32</span>         <span class="n">revents</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Poll</span><span class="p">(</span><span class="nn">nn::socket::</span><span class="n">PollFd</span> <span class="n">fds</span><span class="p">[],</span> <span class="kt">u32</span> <span class="n">nfds</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">timeout</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>nn::socket::Poll()</code> function surveys multiple socket descriptors for sockets that can send and receive. </p>
+<p><code><em>fds</em></code> specifies an array of <code>nn::socket::PollFd</code> structures that contain the socket descriptors and survey conditions. The structure member variable <code>fd</code> contains a socket descriptor to survey, and the <code>events</code> member variable contains the survey conditions. The <code>revents</code> member stores the survey results. Set it to <code>0</code> when calling the function. </p>
+<p>If a connection could not be established by a call to <code>nn::socket::Connect</code>, the <code>POLLRDNORM</code> and <code>POLLWRNORM</code> flags are set in <code>revents</code>, and an error is then returned when data is transmitted. The following table lists the flags set for the survey conditions set in <code>events</code> and for the survey results set in <code>revents</code>. </p><!--table007--><div class="table"><a name="AutoAnchor_55598808_table007"></a>Table 6-7. Flags Set for Survey Conditions and Survey Results </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Flag </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLRDNORM</code></p>
+      </td>
+      <td>
+        <p>Indicates an ability to receive. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLRDBAND</code></p>
+      </td>
+      <td>
+        <p>Indicates an ability to receive (for priority data). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLPRI</code></p>
+      </td>
+      <td>
+        <p>Indicates an ability to receive (for highest-priority data). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLWRNORM</code></p>
+      </td>
+      <td>
+        <p>Indicates an ability to send. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLWRBAND</code></p>
+      </td>
+      <td>
+        <p>Indicates an ability to send (for priority data). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLERR</code></p>
+      </td>
+      <td>
+        <p>Indicates that an error occurred. Only set for survey results. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLHUP</code></p>
+      </td>
+      <td>
+        <p>Indicates that the socket was disconnected. Only set for survey results. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLNVAL</code></p>
+      </td>
+      <td>
+        <p>Indicates that an invalid socket descriptor was specified. Only set for survey results. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLIN</code></p>
+      </td>
+      <td>
+        <p>Indicates an ability to receive. Bitwise OR of <code>POLLRDNORM</code> and <code>POLLRDBAND</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POLLOUT</code></p>
+      </td>
+      <td>
+        <p>Indicates an ability to send. Same as <code>POLLWRNORM</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p><code><em>nfds</em></code> specifies the number of elements in the array specified in <code><em>fds</em></code>. </p>
+<p><code><em>timeout</em></code> specifies the number of milliseconds to wait until timing out when no sockets are found matching the conditions. Specify as a number greater than 0 or as <code>INFTIM</code> (no timeout). </p>
+<p>A call to <code>nn::socket::Poll</code> blocks until a socket is found that matches the conditions. However, the block is released if the specified timeout period passes with no matching sockets found, if the socket is disconnected, or if an error occurs in the socket. </p>
+<p>A return value of 1 or greater is the number of sockets that matched the conditions. A return value of 0 indicates that the function timed out. A negative return value indicates an error. The following table lists the errors that may occur. </p><!--table008--><div class="table"><a name="AutoAnchor_55598808_table008"></a>Table 6-8. Errors When Checking Connection to a Remote Host </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETDOWN</code></p>
+      </td>
+      <td>
+        <p>Local network interface is down. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.7. データの受信 --><h2 class="general" id="PageId_55598809">6.1.7. Receiving Data </h2>
+<div class="text">
+<p>You can receive data using the <code>nn::socket::RecvFrom</code>, <code>nn::socket::Recv</code>, or <code>nn::socket::Read()</code> functions. For stream sockets, data cannot be received unless a connection has been established on both the server and client side. </p><!--code008--><div class="code"><a name="AutoAnchor_55598809_code008"></a>Code 6-8. Receiving Data </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">RecvFrom</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="kt">void</span><span class="o">*</span> <span class="n">buf</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">len</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">flags</span><span class="p">,</span> 
+                         <span class="nn">nn::socket::</span><span class="n">SockAddrIn</span><span class="o">*</span> <span class="n">sockFrom</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Recv</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="kt">void</span><span class="o">*</span> <span class="n">buf</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">len</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">flags</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Read</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="kt">void</span><span class="o">*</span> <span class="n">buf</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">len</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">SockAtMark</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>s</em></code> specifies a socket descriptor for a local socket. </p>
+<p><code><em>buf</em></code> specifies a pointer to a buffer for storing the received data, and <code><em>len</em></code> specifies the size of that buffer in bytes. </p>
+<p><code><em>flags</em></code> specifies flags for any special operations to carry out when receiving. If <code>MSG_DONTWAIT</code> is specified, the function does not block even if the socket is in synchronous mode. If <code>MSG_PEEK</code> is specified, data that is received but the state is not changed, and the same data can be received again. If <code>MSG_OOB</code> is specified, out-of-band data can be received. Check whether the <code>nn::socket::SockAtMark()</code> function&rsquo;s return value is 1 to determine whether out-of-band data is included in the receivable data. This function can also be used to check whether the last byte of TCP protocol &quot;urgent data&quot; is at the start of receivable data. </p>
+<p>If the <code><em>sockFrom</em></code> parameter specifies a pointer to an <code>nn::socket::SockAddrIn</code> structure, the socket address of the sender of the data is stored. </p>
+<p>If receiving via a stream socket and the operating mode is synchronous, the function blocks until data is received. If the mode is asynchronous or if <code><em>flags</em></code> specifies <code>MSG_DONTWAIT</code>, only that data that is receivable when the function is called is stored in the buffer, and the function does not block. </p>
+<p>If receiving via a datagram socket, all of the data to receive must be received in a single function call. If the data exceeds the size of the receive buffer and <code>MSG_PEEK</code> is not specified for <code><em>flags</em></code>, any data that does not fit in the buffer is discarded. The maximum amount of data that can be received by a single function call is 1500 bytes. </p>
+<p>A return value of 1 or greater is the number of bytes of received data. A return value of 0 when using a stream socket indicates that the remote host has finished sending data. The return value will never be 0 when using a datagram socket. A negative return value indicates an error. The following table lists the errors that may occur. </p><!--table009--><div class="table"><a name="AutoAnchor_55598809_table009"></a>Table 6-9. Errors When Receiving Data </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAGAIN</code></p>
+      </td>
+      <td>
+        <p>No socket is waiting for connections (The non-blocking mode or <code><em>flags</em></code> specifies <code>MSG_DONTWAIT</code>). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EOPNOTSUPP</code></p>
+      </td>
+      <td>
+        <p>Unsupported operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOTCONN</code></p>
+      </td>
+      <td>
+        <p>Specified socket is not connected to the remote host. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ECONNRESET</code></p>
+      </td>
+      <td>
+        <p>Connection was reset. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINTR</code></p>
+      </td>
+      <td>
+        <p>Process interrupted. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ETIMEDOUT</code></p>
+      </td>
+      <td>
+        <p>The process timed out. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETDOWN</code></p>
+      </td>
+      <td>
+        <p>Local network interface is down. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EWOULDBLOCK</code></p>
+      </td>
+      <td>
+        <p>Same as <code>EAGAIN</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.8. データの送信 --><h2 class="general" id="PageId_55598810">6.1.8. Sending Data </h2>
+<div class="text">
+<p>You can receive data using the <code>nn::socket::SendTo</code>, <code>nn::socket::Send</code>, or <code>nn::socket::Write()</code> functions. For stream sockets, data cannot be sent unless a connection has been established on both the server and client side. </p><!--code009--><div class="code"><a name="AutoAnchor_55598810_code009"></a>Code 6-9. Sending Data </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">SendTo</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">buf</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">len</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">flags</span><span class="p">,</span> 
+                       <span class="k">const</span> <span class="nn">nn::socket::</span><span class="n">SockAddrIn</span><span class="o">*</span> <span class="n">sockTo</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Send</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">buf</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">len</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">flags</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Write</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">buf</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">len</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>s</em></code> specifies a socket descriptor for a local socket. </p>
+<p><code><em>buf</em></code> specifies a pointer to a buffer for storing the data to send, and the <code><em>len</em></code> parameter specifies the size of that buffer in bytes. </p>
+<p><code><em>flags</em></code> specifies flags for any special operations to carry out when sending. </p>
+<p>If <code><em>sockTo</em></code> specifies a pointer to an <code>nn::socket::SockAddrIn</code> structure, the function sends the data to the socket address set in the structure. </p>
+<p>The function blocks until data sending has completed. </p>
+<p>If sending with a datagram socket, the maximum amount of data that can be sent by a single function call is 1500 bytes. </p>
+<p>A return value of 0 indicates success. A negative return value indicates an error. The following table lists the errors that may occur. </p><!--table010--><div class="table"><a name="AutoAnchor_55598810_table010"></a>Table 6-10. Errors When Sending Data </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EAFNOSUPPORT</code></td>
+      <td colspan="1">Specified protocol family not supported. </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAGAIN</code></p>
+      </td>
+      <td>
+        <p>If in blocking mode, the prior send attempt was blocked. </p>
+        <p>If the socket is a stream socket in non-blocking mode, data to be sent out-of-band cannot be reserved for sending in the internal send buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ECONNRESET</code></p>
+      </td>
+      <td>
+        <p>Connection was reset. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINTR</code></p>
+      </td>
+      <td>
+        <p>Process interrupted. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EOPNOTSUPP</code></p>
+      </td>
+      <td>
+        <p>Unsupported operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EDESTADDRREQ</code></p>
+      </td>
+      <td>
+        <p>If the socket is a stream socket, the socket is being used to accept connection requests. </p>
+        <p>If the socket is a datagram socket, the socket address for the communication target to send data to has not been determined. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EMSGSIZE</code></p>
+      </td>
+      <td>
+        <p>Data exceeds the size of the internal send buffer. (Datagram sockets only.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETDOWN</code></p>
+      </td>
+      <td>
+        <p>Local network interface is down. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETUNREACH</code></p>
+      </td>
+      <td>
+        <p>Could not reach the connection target. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOBUFS</code></p>
+      </td>
+      <td>
+        <p>Failed to allocate the temporary socket address for the empty socket. Alternatively, failed to allocate the temporary send buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOTCONN</code></p>
+      </td>
+      <td>
+        <p>Specified socket is not connected to the remote host. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ETIMEDOUT</code></p>
+      </td>
+      <td>
+        <p>The process timed out. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EWOULDBLOCK</code></p>
+      </td>
+      <td>
+        <p>Same as <code>EAGAIN</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.9. オプション設定 --><h2 class="general" id="PageId_55598811">6.1.9. Setting Options </h2>
+<div class="text">
+<p>Call the <code>nn::socket::SetSockOpt</code> or <code>nn::socket::GetSockOpt()</code> functions to set and get socket options, such as internal socket setting values and internal state information. </p><!--code010--><div class="code"><a name="AutoAnchor_55598811_code010"></a>Code 6-10. Setting Options </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">SetSockOpt</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">level</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">optname</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">optval</span><span class="p">,</span> 
+                           <span class="kt">s32</span> <span class="n">optlen</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">GetSockOpt</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">level</span><span class="p">,</span> <span class="kt">int</span> <span class="n">optname</span><span class="p">,</span> <span class="kt">void</span><span class="o">*</span> <span class="n">optval</span><span class="p">,</span> 
+                           <span class="kt">int</span><span class="o">*</span> <span class="n">optlen</span><span class="p">)</span> 
+</pre>
+</div>
+<p>For more information about the values that can be specified for these function parameters, see the header file <code>nn/socket/socket_User.autogen.h</code>. </p>
+<p>A return value of 0 indicates success. A negative return value indicates an error. The following table lists the errors that may occur. </p><!--table011--><div class="table"><a name="AutoAnchor_55598811_table011"></a>Table 6-11. Errors When Setting Options </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETDOWN</code></p>
+      </td>
+      <td>
+        <p>Local network interface is down. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOMEM</code></p>
+      </td>
+      <td>
+        <p>Insufficient memory to allocate working memory. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOPROTOOPT</code></p>
+      </td>
+      <td>
+        <p>Unsupported option. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.10. ソケットの切断 --><h2 class="general" id="PageId_55598812">6.1.10. Disconnecting a Socket </h2>
+<div class="text">
+<p>Call the <code>nn::socket::Shutdown()</code> function to halt socket communications and disconnect a socket. </p><!--code011--><div class="code"><a name="AutoAnchor_55598812_code011"></a>Code 6-11. Disconnecting a Socket </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Shutdown</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">how</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>s</em></code> specifies the socket descriptor for the socket to shut down. </p>
+<p><code><em>how</em></code> specifies how to shut down the socket. Specify <code>SHUT_RD</code> to stop receiving data, <code>SHUT_WR</code> to stop sending data, and <code>SHUT_RDWR</code> to stop both sending and receiving. </p>
+<p>A return value of 0 indicates success. A negative return value indicates an error. The following table lists the errors that may occur. </p><!--table012--><div class="table"><a name="AutoAnchor_55598812_table012"></a>Table 6-12. Errors When Disconnecting a Socket </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOTCONN</code></p>
+      </td>
+      <td>
+        <p>Specified socket is not connected to the remote host. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.11. ソケットの破棄 --><h2 class="general" id="PageId_55598813">6.1.11. Closing a Socket </h2>
+<div class="text">
+<p>Only a limited number of sockets may be used at any one time. Close any unneeded sockets by calling the <code>nn::socket::Close()</code> function. </p><!--code012--><div class="code"><a name="AutoAnchor_55598813_code012"></a>Code 6-12. Closing a Socket </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">Close</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>s</em></code> parameter specifies the socket descriptor for the socket to close. </p>
+<p>A socket can no longer be used after it has been closed. If a function blocks after being called using a closed socket, the blocks are released and an error is returned. When closing a stream socket in asynchronous mode, the socket is closed according to the <code>Linger</code> option setting. </p>
+<p>The default behavior for the <code>Close()</code> function is to return immediately without blocking. Any remaining data to send is then sent in the background, after which the socket releases the resources it was using. </p>
+<p>A return value of 0 indicates success. A negative return value indicates an error. The following table lists the errors that may occur. </p><!--table013--><div class="table"><a name="AutoAnchor_55598813_table013"></a>Table 6-13. Errors When Closing a Socket </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOTCONN</code></p>
+      </td>
+      <td>
+        <p>Specified socket is not connected to the remote host. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.1.12. 終了 --><h2 class="general" id="PageId_55598814">6.1.12. Finalizing </h2>
+<div class="text">
+<p>When no longer using the SOCKET library, call the <code>nn::socket::Finalize()</code> function to finalize the library. </p><!--code013--><div class="code"><a name="AutoAnchor_55598814_code013"></a>Code 6-13. Finalizing the SOCKET Library </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::socket::</span><span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>This releases any resources in use by the library and destroys any socket descriptors in use. </p>
+</div><!-- 6.1.13. ユーティリティ関数 --><h2 class="general" id="PageId_55598815">6.1.13. Utility Functions </h2>
+<div class="text">
+<p>The SOCKET library includes various utility functions for purposes such as getting socket addresses, getting network adapter information, getting remote host information via DNS, converting addresses to and from strings and numeric values, and converting numbers to the host byte order and the network byte order. </p><!--code014--><div class="code"><a name="AutoAnchor_55598815_code014"></a>Code 6-14. Getting a Socket Address </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">GetSockName</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="nn">nn::socket::</span><span class="n">SockAddrIn</span><span class="o">*</span> <span class="n">sockAddr</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">GetPeerName</span><span class="p">(</span><span class="kt">s32</span> <span class="n">s</span><span class="p">,</span> <span class="nn">nn::socket::</span><span class="n">SockAddrIn</span><span class="o">*</span> <span class="n">sockAddr</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>nn::socket::GetSockName()</code> function gets the local socket address for the socket indicated by the socket descriptor passed in <code><em>s</em></code> and puts it in <code><em>sockAddr</em></code>. The local socket address is the communication source socket address. If no local socket address has been configured using the <code>nn::socket::Bind</code> or <code>nn::socket::Connect()</code> functions, this function returns an address of <code>0.0.0.0</code> if called on a UDP-protocol socket (a datagram socket), and returns an error if called on a TCP-protocol socket (a stream socket). </p>
+<p>The <code>nn::socket::GetPeerName()</code> function gets the remote socket address for the socket indicated by the socket descriptor passed in <code><em>s</em></code> and puts it in <code><em>sockAddr</em></code>. The remote socket address is the communication target socket address. </p>
+<p>A return value of 0 indicates success for either function. A negative return value indicates an error. The following table lists the errors that may occur. </p><!--table014--><div class="table"><a name="AutoAnchor_55598815_table014"></a>Table 6-14. Errors When Getting a Socket Address </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETRESET</code></p>
+      </td>
+      <td>
+        <p>Library not initialized. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EBADF</code></p>
+      </td>
+      <td>
+        <p>The specified socket descriptor is not valid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENOTCONN</code></p>
+      </td>
+      <td>
+        <p>Not connected to remote host or no communication target. (Only for the <code>GetPeerName()</code> function.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EINVAL</code></p>
+      </td>
+      <td>
+        <p>Invalid operation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENETDOWN</code></p>
+      </td>
+      <td>
+        <p>Local network interface is down. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EBUSY</code></td>
+      <td colspan="1">The internal process is busy. There may be a shortage of sessions specified by <code>Initialize()</code>. </td>
+    </tr>
+  </tbody>
+</table><!--code015--><div class="code"><a name="AutoAnchor_55598815_code015"></a>Code 6-15. Getting Network Adapter Information </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">u32</span> <span class="nn">nn::socket::</span><span class="n">GetHostId</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>nn::socket::GetHostId()</code> function returns the IPv4 address of the local host. A return value of 0 indicates that the network cannot be used. The returned IP address is a 32-bit numeric value in network byte order. </p><!--code016--><div class="code"><a name="AutoAnchor_55598815_code016"></a>Code 6-16. Getting Remote Host Information via DNS </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::socket::</span><span class="n">HostEnt</span><span class="o">*</span> <span class="nn">nn::socket::</span><span class="n">GetHostByName</span><span class="p">(</span><span class="k">const</span> <span class="kt">char8</span><span class="o">*</span> <span class="n">name</span><span class="p">);</span>
+<span class="nn">nn::socket::</span><span class="n">HostEnt</span><span class="o">*</span> <span class="nn">nn::socket::</span><span class="n">GetHostByAddr</span><span class="p">(</span><span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">addr</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">len</span><span class="p">,</span> 
+                                               <span class="kt">s32</span> <span class="n">type</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">GetAddrInfo</span><span class="p">(</span><span class="k">const</span> <span class="kt">char8</span><span class="o">*</span> <span class="n">nodeName</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char8</span><span class="o">*</span> <span class="n">servName</span><span class="p">,</span> 
+                <span class="k">const</span> <span class="nn">nn::socket::</span><span class="n">AddrInfo</span><span class="o">*</span> <span class="n">hints</span><span class="p">,</span> <span class="nn">nn::socket::</span><span class="n">AddrInfo</span><span class="o">**</span> <span class="n">res</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::socket::</span><span class="n">FreeAddrInfo</span><span class="p">(</span><span class="nn">nn::socket::</span><span class="n">AddrInfo</span><span class="o">*</span> <span class="n">head</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">GetNameInfo</span><span class="p">(</span><span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">sa</span><span class="p">,</span> <span class="kt">char8</span><span class="o">*</span> <span class="n">node</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">nodeLen</span><span class="p">,</span> 
+                            <span class="kt">char8</span><span class="o">*</span> <span class="n">service</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">serviceLen</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">flags</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>nn::socket::GetHostByName()</code> and <code>nn::socket::GetHostByAddr()</code> functions both get information for the specified host. <code>GetHostByName()</code> searches for a host based on either the host&rsquo;s name or address string in dot-decimal notation, and <code>GetHostByAddr()</code> searches based on the host&rsquo;s address. Processing blocks while searching, and the function may query the DNS server. The actual representation of the structure holding the return value is a buffer internal to the library, so neither of these functions is thread-safe. </p>
+<p><code>nn::socket::GetAddrInfo</code> gets information for the host found based on hostname and service name. Configure the search parameters using the <code>flags</code> member of the <code>nn::socket::AddrInfo</code> structure passed in the <code><em>hints</em></code> parameter. The <code>flags</code> member stores a bitwise OR of the flags defined by the <code>nn::socket::AddrInfoFlag</code> enumerators. </p><!--table015--><div class="table"><a name="AutoAnchor_55598815_table015"></a>Table 6-15. <code>nn::socket::AddrInfoFlag</code> Enumerators </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Flag </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>AI_PASSIVE</code></p>
+      </td>
+      <td>
+        <p>Uses <code>0.0.0.0</code> when <code><em>nodeName</em></code> specifies <code>NULL</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>AI_CANONNAME</code></p>
+      </td>
+      <td>
+        <p>Gets the canonical name for <code><em>nodeName</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>AI_NUMERICHOST</code></p>
+      </td>
+      <td>
+        <p><code><em>nodeName</em></code> specifies an address in dot-decimal notation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>AI_NUMERICSERV</code></p>
+      </td>
+      <td>
+        <p><code><em>servName</em></code> specifies a port number as a string. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Processing blocks while searching, and the function may query the DNS server. The search results structure returned in <code><em>res</em></code> is stored in memory allocated by the library from the allocator specified in the <code>nn::socket::Initialize()</code> function. Be sure to release this memory when the search results are no longer needed by calling the <code>nn::socket::FreeAddrInfo()</code> function. </p>
+<p>A return value of 0 indicates success for the <code>nn::socket::GetAddrInfo()</code> function. A negative return value indicates an error. The following table lists the errors that may occur. </p><!--table016--><div class="table"><a name="AutoAnchor_55598815_table016"></a>Table 6-16. Errors When Getting Host Information With nn::socket::GetAddrInfo </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EAI_BADFLAGS</code></td>
+      <td colspan="1">The <em><code>nodeName</code></em> is either <code>NULL</code> or an empty string even though <code>AI_CANONNAME</code> is specified for <code><em>hints</em></code>. </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAI_FAIL</code></p>
+      </td>
+      <td>
+        <p>An unrecoverable error has occurred. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EAI_FAMILY</code></td>
+      <td colspan="1">The address family specified in <em><code>hints</code></em> is not supported. </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAI_MEMORY</code></p>
+      </td>
+      <td>
+        <p>Failed to allocate memory. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAI_NONAME</code></p>
+      </td>
+      <td>
+        <p>Could not find the specified host. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EAI_SOCKTYPE</code></td>
+      <td colspan="1">
+        <p>The socket type, socket protocol, and socket combinations specified in <em><code>hints</code></em> are not supported. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EAI_SYSTEM</code></td>
+      <td colspan="1">A system error occurred. This occurs when this function is called without <code>Initialize</code> is called. </td>
+    </tr>
+  </tbody>
+</table>
+<p>The <code>nn::socket::GetNameInfo()</code> function searches for the hostname and service name based on an address. Configure the search parameters by specifying a bitwise OR of the flags defined by the <code>nn::socket::NameInfoFlag</code> enumerators in the <code><em>flags</em></code> parameter. </p><!--table017--><div class="table"><a name="AutoAnchor_55598815_table017"></a>Table 6-17. nn::socket::NameInfoFlag Enumerators </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Flag </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NI_NOFQDN</code></p>
+      </td>
+      <td>
+        <p>Gets only the node name portion of a fully qualified domain name as the hostname. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NI_NUMERICHOST</code></p>
+      </td>
+      <td>
+        <p>Stores the host address in <code><em>node</em></code> after converting to a dot-decimal notation string. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NI_NAMEREQD</code></p>
+      </td>
+      <td>
+        <p>If the specified host cannot be found, the numeric host address is converted to a string, not replaced, and handled as an error (<code>EAI_NONAME</code>). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NI_NUMERICSERV</code></p>
+      </td>
+      <td>
+        <p>Stores the service (port number) in <code><em>service</em></code>, converted to a numeric string. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Processing blocks while searching, and the function may query the DNS server. </p>
+<p>A return value of 0 indicates success. A negative return value indicates an error. The following table lists the errors that may occur. </p><!--table018--><div class="table"><a name="AutoAnchor_55598815_table018"></a>Table 6-18. Errors When Getting Host Information With nn::socket::GetNameInfo </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Error Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAI_FAMILY</code></p>
+      </td>
+      <td>
+        <p>Unsupported protocol family included in the socket address specified in <code><em>sa</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>EAI_NONAME</code></p>
+      </td>
+      <td>
+        <p>Invalid buffer size specified in <code><em>nodeLen</em></code> or <code><em>serviceLen</em></code>. </p>
+        <p>If <code>NI_NAMEREQD</code> was specified in <code><em>flags</em></code>, the specified host was not found. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>EAI_SYSTEM</code></td>
+      <td colspan="1">A system error occurred. This occurs when this function is called without <code>Initialize</code> is called. </td>
+    </tr>
+  </tbody>
+</table><!--code017--><div class="code"><a name="AutoAnchor_55598815_code017"></a>Code 6-17. Converting an Address </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">InetAtoN</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">cp</span><span class="p">,</span> <span class="nn">nn::socket::</span><span class="n">InAddr</span><span class="o">*</span> <span class="n">inp</span><span class="p">);</span>
+<span class="kt">char</span><span class="o">*</span> <span class="nn">nn::socket::</span><span class="n">InetNtoA</span><span class="p">(</span><span class="nn">nn::socket::</span><span class="n">InAddr</span> <span class="n">in</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::socket::</span><span class="n">InetPtoN</span><span class="p">(</span><span class="kt">int</span> <span class="n">af</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">src</span><span class="p">,</span> <span class="kt">void</span><span class="o">*</span> <span class="n">dst</span><span class="p">);</span>
+<span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="nn">nn::socket::</span><span class="n">InetNtoP</span><span class="p">(</span><span class="kt">int</span> <span class="n">af</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">src</span><span class="p">,</span> <span class="kt">char</span><span class="o">*</span> <span class="n">dst</span><span class="p">,</span> 
+                                 <span class="kt">unsigned</span> <span class="n">len</span><span class="p">);</span>
+</pre>
+</div>
+<p>Call the <code>nn::socket::InetAtoN()</code> and <code>nn::socket::InetNtoA()</code> functions to convert an address between a numeric string and the <code>nn::socket::InAddr</code> structure&rsquo;s numeric format. These functions can convert IPv4 host addresses. The <code>nn::socket::InetPtoN()</code> and <code>nn::socket::InetNtoP()</code> functions previously allowed various values for the <code>af</code> address family argument, but on the CTR-SDK these functions only take the value <code>AF_INET</code> for this argument. </p>
+<p>These functions can be used even if <code>nn::socket::Initialize</code> has not been called. </p><!--code018--><div class="code"><a name="AutoAnchor_55598815_code018"></a>Code 6-18. Converting Byte Order </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bit32</span> <span class="nn">nn::socket::</span><span class="n">HtoNl</span><span class="p">(</span><span class="kt">bit32</span> <span class="n">v</span><span class="p">);</span>
+<span class="kt">bit32</span> <span class="nn">nn::socket::</span><span class="n">NtoHl</span><span class="p">(</span><span class="kt">bit32</span> <span class="n">v</span><span class="p">);</span>
+<span class="kt">bit16</span> <span class="nn">nn::socket::</span><span class="n">HtoNs</span><span class="p">(</span><span class="kt">bit16</span> <span class="n">v</span><span class="p">);</span>
+<span class="kt">bit16</span> <span class="nn">nn::socket::</span><span class="n">NtoHs</span><span class="p">(</span><span class="kt">bit16</span> <span class="n">v</span><span class="p">);</span>
+</pre>
+</div>
+<p>Use these functions to convert a numeric value from host byte order to network byte order (<code>HtoN</code>) and back again (<code>NtoH</code>). The functions ending in &quot;<code>l</code>&quot; take 32-bit values, while those ending in &quot;<code>s</code>&quot; take 16-bit values. </p>
+</div>
+</div><!-- 6.2. SSL 通信 --><h1 class="general" id="PageId_55598816">6.2. SSL Communication </h1>
+<div class="text">
+<p>The SSL library is a wrapper for SSL communication to help keep communication secure. </p><!-- 6.2.1. 初期化 --><h2 class="general" id="PageId_55598817">6.2.1. Initializing </h2>
+<div class="text">
+<p>Call the <code>nn::ssl::Initialize()</code> function to initialize the SSL library. </p><!--code019--><div class="code"><a name="AutoAnchor_55598817_code019"></a>Code 6-19. Initializing the SSL Library </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ssl::</span><span class="n">Initialize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+</pre>
+</div>
+</div><!-- 6.2.2. 接続クラスの生成 --><h2 class="general" id="PageId_55598818">6.2.2. Generating an Instance of the Connection Class </h2>
+<div class="text">
+<p>SSL communication is handled by the <code>nn::ssl::Connection</code> class, which itself is a wrapper for sockets. </p><!--code020--><div class="code"><a name="AutoAnchor_55598818_code020"></a>Code 6-20. Connection Class Constructor and Assigning Sockets </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ssl::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="k">explicit</span> <span class="n">Connection</span><span class="p">(</span><span class="kt">s32</span> <span class="n">socket</span><span class="p">);</span>
+    <span class="k">explicit</span> <span class="n">Connection</span><span class="p">();</span>
+    <span class="kt">bool</span> <span class="n">AssignSocket</span><span class="p">(</span><span class="kt">s32</span> <span class="n">socket</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Two constructors are available: one that takes a socket descriptor as an argument, and one that does not. For <code>Connection</code> class instances generated without an argument, you must call the <code>AssignSocket</code> member function to bind a socket. </p>
+</div><!-- 6.2.3. 通信先の設定 --><h2 class="general" id="PageId_55598819">6.2.1. Setting the Communication Target </h2>
+<div class="text">
+<p>Use the <code>Initialize</code> member function to set the communication target server to the connection class. </p><!--code021--><div class="code"><a name="AutoAnchor_55598819_code021"></a>Code 6-21. Setting the Communication Target </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ssl::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pServerName</span><span class="p">,</span> 
+                          <span class="kt">u32</span> <span class="n">verifyOpt</span> <span class="o">=</span> <span class="n">VERIFY_NONE</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p><code><em>pServerName</em></code> specifies the hostname of the communication target server. When using SSL communication, this hostname is compared against the <code>dnsName/ipAddress</code> values in the <code>subjectAltName</code> extended region or the <code>CommonName</code> of the server certificate, and a communication error occurs if these values do not match. The maximum length of the specifiable hostname string, including the string terminator, is <code>nn::socket::MAXDNAME</code> bytes. </p>
+<p><code><em>verifyOpt</em></code> specifies any options for server verification during SSL communication. Omit this parameter to use the default server verification. When implementing a server verification option that is not implemented by default, specify in <code><em>verifyOpt</em></code> an enumerator value from the <code>nn::ssl:VerifyOption</code> enumerated type that specifies this option. To use multiple verification options simultaneously, specify the bitwise OR of these values. This parameter can take the following values. </p><!--table019--><div class="table"><a name="AutoAnchor_55598819_table019"></a>Table 6-19. Specifiable Values for Server Verification Options </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Value </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>VERIFY_DATE</code></p>
+      </td>
+      <td>
+        <p>Verify the certificate&rsquo;s expiration date. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>USE_SESSION_CACHE</code></p>
+      </td>
+      <td>
+        <p>Use SSL resumption and attempt to reuse the session when connecting to the same host multiple times in a row. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>VERIFY_EV</code></p>
+      </td>
+      <td>
+        <p>Verifies the EV certificate. Verification succeeds unless the server certificate is linked to an EV certificate. </p>
+        <p>Trusted EV certificates can be set using <code>AddEVPolicyID</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>VERIFY_IGNORE</code></p>
+      </td>
+      <td>
+        <p>Verifies the server certificate, but ignores results and proceeds. Call <code>GetCertVerifyErrors</code> to get verification results. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GET_ALL_SERVER_CERT_CHAIN</code></p>
+      </td>
+      <td>
+        <p>Saves all certificate data in the certificate chain when saving the server certificate in the buffer specified by <code>SetServerCertBuffer</code>. Omit this option to save only the server certificate. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Other options not in the table are implemented by default, as defined in the <code>nn::ssl::VerifyOption</code> enumerated type. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>When saving all certificates in the certificate chain, each certificate is saved with the first four bytes indicating the length of the certificate data, followed by the certificate data itself. The data layout starts with the first certificate in the chain (the server certificate) and continues through to the last certificate in the chain (the CA certificate). However, if CA verification fails, the CA certificate cannot be designated and is excluded. </p>
+  </div>
+</div>
+</div><!-- 6.2.4. 証明書と CRL の設定 --><h2 class="general" id="PageId_55598820">6.2.4. Setting the Certificate and CRL </h2>
+<div class="text">
+<p>Use the following function to configure the connection class with the certificate and CRL stores and the client certificate to use in the handshake with the server. </p><!--code022--><div class="code"><a name="AutoAnchor_55598820_code022"></a>Code 6-22. Setting the Certificate and CRL </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ssl::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetServerCertStore</span><span class="p">(</span><span class="nn">nn::ssl::</span><span class="n">CertStore</span><span class="o">&amp;</span> <span class="n">certStore</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetClientCert</span><span class="p">(</span><span class="nn">nn::ssl::</span><span class="n">ClientCert</span><span class="o">&amp;</span> <span class="n">clientCert</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetCRLStore</span><span class="p">(</span><span class="nn">nn::ssl::</span><span class="n">CrlStore</span><span class="o">&amp;</span> <span class="n">crlStore</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Use the <code>SetServerCertStore()</code> function to set a server certificate store, use <code>SetCRLStore</code> to set a CRL store, and use <code>SetClientCert</code> to set a client certificate. </p><!-- 6.2.4.1. 証明書ストアのクラス --><h3 class="general" id="PageId_55598821">6.2.4.1. Certificate Store Class </h3>
+<div class="text">
+<p>The certificate store class is defined by <code>nn::ssl::CertStore</code>. </p><!--code023--><div class="code"><a name="AutoAnchor_55598821_code023"></a>Code 6-23. Certificate Store Class </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ssl::</span><span class="nc">CertStore</span>
+<span class="p">{</span>
+    <span class="k">explicit</span> <span class="n">CertStore</span><span class="p">();</span>
+    <span class="k">virtual</span> <span class="o">~</span><span class="n">CertStore</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">RegisterCert</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pCertData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">certDataSize</span><span class="p">,</span> 
+                            <span class="nn">nn::ssl::</span><span class="n">CertId</span><span class="o">*</span> <span class="n">pCertIdCourier</span><span class="o">=</span><span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">RegisterCert</span><span class="p">(</span><span class="nn">nn::ssl::</span><span class="n">InternalCaCert</span> <span class="n">inCaCertName</span><span class="p">,</span> 
+                            <span class="nn">nn::ssl::</span><span class="n">CertId</span><span class="o">*</span> <span class="n">pCertIdCourier</span><span class="o">=</span><span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">UnRegisterCert</span><span class="p">(</span><span class="nn">nn::ssl::</span><span class="n">CertId</span> <span class="n">certId</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>The constructor has no arguments. Generate an instance and call the <code>Initialize()</code> function. </p>
+<p>Call the <code>RegisterCert</code> member function to register a certificate to the certificate store. <code><em>pCertData</em></code> and <code><em>certDataSize</em></code> specify the certificate data and its size in bytes. Specify <code>nn::ssl::InternalCaCert</code> as the argument instead to set a certificate stored internally to the certificate store. <code><em>pCertIdCourier</em></code> may be omitted unless you need to unregister an individual certificate. Call the <code>Finalize()</code> function to unregister all certificates that have not been individually unregistered. Call the <code>RegisterCert</code> member function multiple times to register multiple certificates to the certificate store. </p>
+<p>Use the <code>UnRegisterCert</code> member function to unregister an individual certificate from the certificate store. Specify the certificate ID obtained in <code><em>pCertIdCourier</em></code> when registering the certificate via <code>RegisterCert</code> as the value for the <code><em>certId</em></code> argument. </p>
+<p>Be sure to call the <code>Finalize()</code> function when the certificate store is no longer needed. </p>
+</div><!-- 6.2.4.2. CRL ストアのクラス --><h3 class="general" id="PageId_55598822">6.2.4.2. CRL Store Class </h3>
+<div class="text">
+<p>The CRL store class is defined by <code>nn::ssl::CrlStore</code>. </p><!--code024--><div class="code"><a name="AutoAnchor_55598822_code024"></a>Code 6-24. CRL Store Class </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ssl::</span><span class="nc">CrlStore</span>
+<span class="p">{</span>
+    <span class="k">explicit</span> <span class="n">CrlStore</span><span class="p">();</span>
+    <span class="k">virtual</span> <span class="o">~</span><span class="n">CrlStore</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">RegisterCrl</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pCrlData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">crlDatasize</span><span class="p">,</span> 
+                           <span class="nn">nn::ssl::</span><span class="n">CrlId</span><span class="o">*</span> <span class="n">pCrlIdCourier</span><span class="o">=</span><span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">RegisterCrl</span><span class="p">(</span><span class="nn">nn::ssl::</span><span class="n">InternalCrl</span> <span class="n">inCrlName</span><span class="p">,</span> 
+                           <span class="nn">nn::ssl::</span><span class="n">CrlId</span><span class="o">*</span> <span class="n">pCrlIdCourier</span><span class="o">=</span><span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">UnRegisterCrl</span><span class="p">(</span><span class="nn">nn::ssl::</span><span class="n">CrlId</span> <span class="n">crlId</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>The constructor has no arguments. Generate an instance and call the <code>Initialize()</code> function. </p>
+<p>Call the <code>RegisterCrl</code> member function to register a CRL to the CRL store. <code><em>pCrlData</em></code> and <code><em>crlDataSize</em></code> specify the CRL data and its size in bytes. Specify <code>nn::ssl::InternalCrl</code> as the argument instead to set a CRL stored internally to the CRL store. <code><em>pCrlIdCourier</em></code> may be omitted unless you need to unregister an individual CRL. Call the <code>Finalize()</code> function to unregister all CRLs that have not been individually unregistered. Call the <code>RegisterCrl</code> member function multiple times to register multiple CRLs to the CRL store. </p>
+<p>Use the <code>UnRegisterCrl</code> member function to unregister an individual CRL from the CRL store. Specify the CRL ID obtained in <code><em>pCrlIdCourier</em></code> when registering the certificate via <code>RegisterCrl</code> as the value for the <code><em>crlId</em></code> argument. </p>
+<p>Be sure to call the <code>Finalize()</code> function when the CRL store is no longer needed. </p>
+</div><!-- 6.2.4.3. クライアント証明書のクラス --><h3 class="general" id="PageId_55598823">6.2.4.3. Client Certificate Class </h3>
+<div class="text">
+<p>The client certificate class is defined by <code>nn::ssl::ClientCert</code>. </p><!--code025--><div class="code"><a name="AutoAnchor_55598823_code025"></a>Code 6-25. Client Certificate Class </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ssl::</span><span class="nc">ClientCert</span>
+<span class="p">{</span>
+    <span class="k">explicit</span> <span class="n">ClientCert</span><span class="p">();</span>
+    <span class="k">virtual</span> <span class="o">~</span><span class="n">ClientCert</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pCertData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">certDataSize</span><span class="p">,</span> 
+                          <span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pPrivateKeyData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">privateKeyDataSize</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="nn">nn::ssl::</span><span class="n">InternalClientCert</span> <span class="n">inClientCertName</span><span class="p">);</span>
+   &nbsp;<span class="nn">nn::</span><span class="n">Result</span> <span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>The constructor has no arguments. Generate an instance and call the <code>Initialize()</code> function. </p>
+<p><code><em>pCertData</em></code> and <code><em>certDataSize</em></code> specify the client certificate data and its size in bytes. <code><em>pPrivateKeyData</em></code> and <code><em>privateKeyDataSize</em></code> specify the private key data and its size in bytes. Specify <code>nn::ssl::InternalClientCert</code> instead to use an internal client certificate. </p>
+<p>Be sure to call the <code>Finalize()</code> function when the client certificate is no longer needed. </p>
+</div>
+</div><!-- 6.2.5. ハンドシェイク --><h2 class="general" id="PageId_55598824">6.2.5. Handshaking </h2>
+<div class="text">
+<p>Call the <code>DoHandshake()</code> function of the <code>Connection</code> class to use the configured certificate and CRL stores and client certificate to handshake with the connection target server. </p><!--code026--><div class="code"><a name="AutoAnchor_55598824_code026"></a>Code 6-26. Handshaking </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ssl::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetServerCertBuffer</span><span class="p">(</span><span class="kt">uptr</span> <span class="n">bufferAddress</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufferSize</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">DoHandshake</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">DoHandshake</span><span class="p">(</span><span class="kt">size_t</span><span class="o">*</span> <span class="n">pServerCertSize</span><span class="p">,</span> 
+                           <span class="kt">u32</span><span class="o">*</span>    <span class="n">pServerCertNum</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Call the <code>DoHandshake()</code> function version with arguments when you need information about a server certificate sent from the server. The size of the server certificate in bytes is stored in the variable pointer specified in <code><em>pServerCertSize</em></code>. </p>
+<p>Specify the buffer to store the server certificate by calling the <code>SetServerCertBuffer()</code> function. The buffer specified must be allocated from outside of device memory. The starting address of the buffer specified must be aligned to <code>nn::ssl::Connection::BUFFER_ALIGNMENT</code> (4,096 bytes), and the size of the buffer must be a multiple of <code>nn::ssl::Connection::BUFFER_UNITSIZE</code> (4,096 bytes). Calling the <code>DoHandshake()</code> function version with arguments without specifying a buffer via <code>SetServerCertBuffer</code> is effectively identical to calling the <code>DoHandshake()</code> function version that has no arguments. </p>
+</div><!-- 6.2.6. データの送受信 --><h2 class="general" id="PageId_55598825">6.2.6. Transferring Data </h2>
+<div class="text">
+<p>After confirming a successful handshake, you can start sending and receiving data via SSL communication. </p><!--code027--><div class="code"><a name="AutoAnchor_55598825_code027"></a>Code 6-27. Sending and Receiving Data via an SSL Connection </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ssl::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Read</span><span class="p">(</span><span class="kt">u8</span><span class="o">*</span> <span class="n">pDataBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">dataBufSize</span><span class="p">,</span> 
+                    <span class="kt">size_t</span><span class="o">*</span> <span class="n">pReadSizeCourier</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Peek</span><span class="p">(</span><span class="kt">u8</span><span class="o">*</span> <span class="n">pDataBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">dataBufSize</span><span class="p">,</span> 
+                    <span class="kt">size_t</span><span class="o">*</span> <span class="n">pReadSizeCourier</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Write</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pDataBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">dataBufSize</span><span class="p">,</span> 
+                     <span class="kt">size_t</span><span class="o">*</span> <span class="n">pWrittenDataSizeCourier</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>The <code>Read()</code> and <code>Peek()</code> member functions both receive data. <code>Peek</code> does not change the state of data received, and data received this way can be received again. <code><em>pDataBuf</em></code> and <code><em>dataBufSize</em></code> specify a buffer to receive the data and its size in bytes. Specify a pointer to a variable in <code><em>pReadSizeCourier</em></code> for receiving the data size if you need the size in bytes of the received data. </p>
+<p>The <code>Write()</code> member function sends data. <code><em>pDataBuf</em></code> and <code><em>dataBufSize</em></code> specify a buffer to store the data to send and its size in bytes. Specify a pointer to a variable in <code><em>pWrittenDataSizeCourier</em></code> for receiving the data size if you need the size in bytes of the sent data. </p>
+</div><!-- 6.2.7. 接続の切断 --><h2 class="general" id="PageId_55598826">6.2.7. Disconnecting </h2>
+<div class="text">
+<p>Only a limited number of SSL connections may be used at any one time. Be sure to call the <code>Shutdown</code> member function on class instances that are no longer needed to disconnect SSL connections and finalize the instances. </p><!--code028--><div class="code"><a name="AutoAnchor_55598826_code028"></a>Code 6-28. Disconnecting an SSL Connection </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::ssl::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Shutdown</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+</div><!-- 6.2.8. 終了 --><h2 class="general" id="PageId_55598827">6.2.8. Finalizing </h2>
+<div class="text">
+<p>When you are no longer using the SSL library, call the <code>nn::ssl::Finalize()</code> function to finalize the library. </p><!--code029--><div class="code"><a name="AutoAnchor_55598827_code029"></a>Code 6-29. Finalizing the SSL Library </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ssl::</span><span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> &nbsp;
+</pre>
+</div>
+</div>
+</div><!-- 6.3. HTTP 通信 --><h1 class="general" id="PageId_55598828">6.3. HTTP Communication </h1>
+<div class="text">
+<p>The HTTP library handles connecting to the specified URL and communicating over the network via the HTTP protocol. The library also supports the HTTPS protocol. </p><!-- 6.3.1. 初期化 --><h2 class="general" id="PageId_55598829">6.3.1. Initializing </h2>
+<div class="text">
+<p>Call the <code>nn::http::Initialize()</code> function to initialize the HTTP library. </p><!--code030--><div class="code"><a name="AutoAnchor_55598829_code030"></a>Code 6-30. Initializing the HTTP Library </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::http::</span><span class="n">Initialize</span><span class="p">(</span><span class="kt">uptr</span> <span class="n">bufferAddress</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufferSize</span> <span class="o">=</span> <span class="mi">0</span><span class="p">);</span>
+</pre>
+</div>
+<p>You must call this function before using the HTTP library. The function returns <code>nn::http::ResultAlreadyInitialized</code> if called after the library is already initialized. </p>
+<p>Specify <code><em>bufferAddress</em></code> and <code><em>bufferSize</em></code>.  The buffer you pass for communications <strong>must be allocated from outside of device memory</strong>. The starting address of the buffer must be aligned to <code>nn::http::BUFFER_ALIGNMENT</code> (4,096 bytes), and the size of the buffer must be a multiple of <code>nn::http::BUFFER_UNITSIZE</code> (4,096 bytes). </p>
+</div><!-- 6.3.2. 接続クラスの生成 --><h2 class="general" id="PageId_55598830">6.3.2. Generating an Instance of the Connection Class </h2>
+<div class="text">
+<p>Use the <code>nn::http::Connection</code> class to work with HTTP connections. You must generate one instance of this class for each URL to connect to. The number of connections that can be used at one time by the system as a whole and by the application is limited, so take care when managing connections. </p>
+<p>There are two constructor versions: one with arguments and one without. After generating an instance using the constructor with no arguments, you must call the <code>Initialize</code> member function to configure the URL to connect to, the connection method, and whether to use a default proxy. </p><!--code031--><div class="code"><a name="AutoAnchor_55598830_code031"></a>Code 6-31. HTTP Connection Class Constructors and Initialization </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="k">explicit</span> <span class="n">Connection</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="k">explicit</span> <span class="n">Connection</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pUrl</span><span class="p">,</span> 
+                        <span class="n">RequestMethod</span> <span class="n">method</span> <span class="o">=</span> <span class="n">REQUEST_METHOD_GET</span><span class="p">,</span> 
+                        <span class="kt">bool</span> <span class="n">isUseDefaultProxy</span> <span class="o">=</span> <span class="kc">true</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pUrl</span><span class="p">,</span> 
+                          <span class="n">RequestMethod</span> <span class="n">method</span> <span class="o">=</span> <span class="n">REQUEST_METHOD_GET</span><span class="p">,</span> 
+                          <span class="kt">bool</span> <span class="n">isUseDefaultProxy</span> <span class="o">=</span> <span class="kc">true</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Specify the URL to connect to in the <code><em>pUrl</em></code> parameter. </p>
+<p>Specify the HTTP request method in the <code><em>method</em></code> parameter. Select from one of the following three types. </p><!--table020--><div class="table"><a name="AutoAnchor_55598830_table020"></a>Table 6-20. List of Method Types </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>REQUEST_METHOD_GET</code></p>
+      </td>
+      <td>
+        <p><code>GET</code> method. The parameters indicating which data to get are embedded in the URL. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>REQUEST_METHOD_POST</code></p>
+      </td>
+      <td>
+        <p><code>POST</code> method. The data to send to the server is added as <code>POST</code> data in the body of the request. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>REQUEST_METHOD_HEAD</code></p>
+      </td>
+      <td>
+        <p><code>HEAD</code> method. Similar to the <code>GET</code> method, but only retrieves the message header for the specified URL. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Specify <code>true</code> for the <code><em>isUseDefaultProxy</em></code> parameter to use the default proxy when connecting. Specify <code>false</code> to use a different proxy, and configure that separately. </p>
+<p>In case of any error occurring during initialization, check the <code>Description</code> property of the <code>nn::Result</code> class instance returned by the <code>Initialize()</code> function. </p><!--table021--><div class="table"><a name="AutoAnchor_55598830_table021"></a>Table 6-21. Errors Occurring During Initialization </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Description Value </p>
+      </th>
+      <th>
+        <p>Cause of Error </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ER_CONN_ADD</code></p>
+      </td>
+      <td>
+        <p>The system as a whole has no free communications resources. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ER_REQ_URL</code></p>
+      </td>
+      <td>
+        <p>The specified URL is invalid. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ER_ALREADY_ASSIGN_HOST</code></p>
+      </td>
+      <td>
+        <p>A destination URL has already been specified </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ER_CONN_PROCESS_MAX</code></p>
+      </td>
+      <td>
+        <p>No free application-allocated communications resources. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.3.3. 通信設定 --><h2 class="general" id="PageId_55598831">6.3.3. Configuring Communication </h2>
+<div class="text">
+<p>Use these functions to configure various aspects of communication, such as proxy settings, basic verification, or the receive buffer size of the socket used in communication. These settings must be configured before initiating a connection. </p><!--code032--><div class="code"><a name="AutoAnchor_55598831_code032"></a>Code 6-32. Configuring Communication </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetProxy</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pProxyName</span><span class="p">,</span> <span class="kt">u16</span> <span class="n">port</span><span class="p">,</span> 
+                        <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pUserName</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pPassword</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetBasicAuthorization</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pUserName</span><span class="p">,</span> 
+                                     <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pPassword</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Call the <code>SetProxy()</code> function to use a proxy other than the default. Specify the proxy URL and port in the <code><em>pProxyName</em></code> and <code><em>port</em></code> parameters, and specify the verification user name and password in the <code><em>pUserName</em></code> and <code><em>pPassword</em></code> parameters. </p>
+<p>Call the <code>SetBasicAuthorization()</code> function if you need to configure basic user verification on connection. Specify the user name and password to use in the <code><em>pUserName</em></code> and <code><em>pPassword</em></code> parameters. </p><!-- 6.3.3.1. HTTPS 通信を行う場合の設定 --><h3 class="general" id="PageId_55598832">6.3.3.1. Configuring for HTTPS Communication </h3>
+<div class="text">
+<p>To use the HTTPS protocol, you must first configure SSL communication settings, such as the CA, CRL, and client certificates. </p><!--code033--><div class="code"><a name="AutoAnchor_55598832_code033"></a>Code 6-33. Configuring HTTPS Communication </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetRootCa</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pCertData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">certDataSize</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetRootCa</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">InternalCaCertId</span> <span class="n">inCaCertName</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetRootCaStore</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">CertStore</span><span class="o">&amp;</span> <span class="n">certStore</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetCrl</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pCrlData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">crlDataSize</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetCrl</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">InternalCrlId</span> <span class="n">inCrlName</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetCrlStore</span><span class="p">(</span><span class="n">CrlStore</span><span class="o">&amp;</span> <span class="n">crlStore</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetClientCert</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pCertData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">certDataSize</span><span class="p">,</span> 
+                             <span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pPrivateKeyData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">privateKeyDataSize</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetClientCert</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">InternalClientCertId</span> <span class="n">inClientCertName</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetClientCert</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">ClientCert</span><span class="o">&amp;</span> <span class="n">clientCert</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetSslError</span><span class="p">(</span><span class="kt">s32</span><span class="o">*</span> <span class="n">pResultCodeBuf</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetVerifyOption</span><span class="p">(</span><span class="kt">u32</span> <span class="n">verifyOption</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">DisableVerifyOptionForDebug</span><span class="p">(</span><span class="kt">u32</span> <span class="n">excludeVerifyOptions</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Call the <code>SetRootCa()</code> function to register a CA certificate. You can register the certificate data directly, or specify <code>nn::http::InternalCaCertId</code> to use the internal CA certificate included in the system. </p>
+<p>If you need to register multiple CA certificates, either call <code>SetRootCa()</code> multiple times, or call <code>SetRootCaStore()</code> and specify an instance of the <code>nn::http::CerStore</code> class as an argument. This allows you to use the same set of CA certificates for multiple connections. </p>
+<p>Do not destroy the instance of the <code>nn::http::CertStore</code> class until you have finished using the set of CA certificates. </p><!--code034--><div class="code"><a name="AutoAnchor_55598832_code034"></a>Code 6-34. nn::http::CertStore Class Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">CertStore</span>
+<span class="p">{</span>
+    <span class="k">explicit</span> <span class="n">CertStore</span><span class="p">();</span>
+    <span class="k">virtual</span> <span class="o">~</span><span class="n">CertStore</span> <span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">RegisterCert</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pCertData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">certDataSize</span><span class="p">,</span> 
+                            <span class="nn">nn::http::</span><span class="n">CertId</span><span class="o">*</span> <span class="n">pCertIdCourier</span><span class="o">=</span><span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">RegisterCert</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">InternalCaCertId</span> <span class="n">inCaCertName</span><span class="p">,</span> 
+                            <span class="nn">nn::http::</span><span class="n">CertId</span><span class="o">*</span> <span class="n">pCertIdCourier</span><span class="o">=</span><span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">UnRegisterCert</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">CertId</span> <span class="n">certId</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Be sure to call the <code>Initialize</code> member function when using an <code>nn::http::CertStore</code> class instance. Call the <code>RegisterCert()</code> function to register a CA certificate. Call the function multiple times to register multiple CA certificates to use them together as a set. </p>
+<p>To register an individual CA certificate, call the <code>UnRegisterCert()</code> function, passing as an argument the value returned in the <code><em>pCertIdCourier</em></code> parameter when you registered the certificate. After you finish using a class instance, you must call the <code>Finalize()</code> function to destroy the instance. </p>
+<p>Call the <code>SetCrl()</code> function to set a CRL.  You can set the CRL data directly, or specify <code>nn::http::InternalCrlId</code> to use the internal CA certificates included in the system. Note that there are no internal CRLs at present. </p>
+<p>Much as for CA certificates, if you need to register multiple CRLs, either call <code>SetCrl()</code> multiple times, or call <code>SetCrlStore()</code> and specify an instance of the <code>nn::http::CrlStore</code> class as an argument.  Use the <code>nn::http::CrlStore</code> class the same way you would use the <code>nn::http::CertStore</code> class. </p>
+<p><a name="Anchor_55598832_code034b"></a></p>
+<div class="code"><a name="AutoAnchor_55598832_code035"></a>Code 6-35. nn::http::CrlStore Class Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">CrlStore</span>
+<span class="p">{</span>
+    <span class="k">explicit</span> <span class="n">CrlStore</span><span class="p">();</span>
+    <span class="k">virtual</span> <span class="o">~</span><span class="n">CrlStore</span> <span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">RegisterCrl</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pCrlData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">crlDataSize</span><span class="p">,</span> 
+                            <span class="nn">nn::http::</span><span class="n">CrlId</span><span class="o">*</span> <span class="n">pCrlIdCourier</span><span class="o">=</span><span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">RegisterCrl</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">InternalCrlId</span> <span class="n">inCrlName</span><span class="p">,</span> 
+                            <span class="nn">nn::http::</span><span class="n">CrlId</span><span class="o">*</span> <span class="n">pCrlIdCourier</span><span class="o">=</span><span class="nb">NULL</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">UnRegisterCrl</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">CrlId</span> <span class="n">crlId</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Call the <code>SetClientCert()</code> function to register a client certificate. You can configure the certificate by specifying the certificate data and secret key, by specifying the system&rsquo;s internal client certificate, or by using an <code>nn::http::ClientCert</code> class instance to use the same set of client certificates for multiple connections. </p>
+<p>When using an <code>nn::http::ClientCert</code> class instance with multiple connections, do not destroy the instance until you finish using it. </p><!--code035--><div class="code"><a name="AutoAnchor_55598832_code036"></a>Code 6-36. nn::http::ClientCert Class Definition </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">ClientCert</span>
+<span class="p">{</span>
+    <span class="k">explicit</span> <span class="n">ClientCert</span><span class="p">();</span>
+    <span class="k">virtual</span> <span class="o">~</span><span class="n">ClientCert</span> <span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pCertData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">certDataSize</span><span class="p">,</span> 
+                          <span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pPrivateKeyData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">privateKeyDataSize</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Initialize</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">InternalClientCertId</span> <span class="n">inClientCertName</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>The <code>nn::http::ClientCert</code> class includes two versions of its <code>Initialize()</code> function, one that allows you to specify the certificate data and secret key, and one that uses the system&rsquo;s internal client certificate. After you finish using a class instance, you must call the <code>Finalize()</code> function to destroy the instance. </p>
+<p>Call the <code>SetVerifyOption()</code> function to enable any server verification option that is disabled by default. The options enabled by default are <code>VERIFY_COMMON_NAME</code> (<code>CommonName</code> verification), <code>VERIFY_ROOT_CA</code> (RootCA verification), and <code>VERIFY_SUBJECT_ALT_NAME</code> (<code>SubjectAlternativeName</code> verification). </p>
+<p>Other options that you can enable in the current SDK version are <code>VERIFY_DATE</code> (checks for certificate expiration), <code>USE_SESSION_CACHE</code> (allows for sessions to be resumed), and <code>VERIFY_EV</code> (EV certificate verification). </p>
+<p>You can call the <code>DisableVerifyOptionForDebug()</code> function to disable all verification options, but note that this is intended only for debugging purposes. </p>
+<p>Check for any errors occurring during HTTPS communication by calling the <code>GetSslError()</code> function and examining the value stored in the <code><em>pResultCodeBuf</em></code> parameter. These error code values are defined by the <code>nn::ssl::ResultCode</code> class. </p>
+</div>
+</div><!-- 6.3.4. 送信データの設定 --><h2 class="general" id="PageId_55598833">6.3.4. Configuring Data to Send </h2>
+<div class="text">
+<p>Before initiating a connection and sending data, you must first add a message field header or <code>POST</code> data. Use the lazy <code>POST</code> data setting mode to add <code>POST</code> data after initiating a connection. </p>
+<p><a name="Anchor_55598833_code036"></a></p>
+<div class="code"><a name="AutoAnchor_55598833_code037"></a>Code 6-37. Adding a Header or Data Before Sending </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">AddHeaderField</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pLabel</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pValue</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetPostDataEncoding</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">EncodingType</span> <span class="n">type</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">AddPostDataAscii</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pLabel</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pValue</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">AddPostDataBinary</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pLabel</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pValue</span><span class="p">,</span> 
+                                 <span class="kt">size_t</span> <span class="n">valueSize</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">AddPostDataRaw</span><span class="p">(</span><span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pValue</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">valueSize</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Call the <code>AddHeaderField()</code> function to add a header to the message field. For example, specify the strings <code>Connection</code> for the <code><em>pLabel</em></code> parameter and <code>keep-alive</code> for the <code><em>pValue</em></code> parameter to add a header with the label <code>Connection</code> and the content <code>keep-alive</code>. </p>
+<p>Call the <code>SetPostDataEncoding()</code> function to specify the <code>POST</code> data encoding method, and then call <code>AddPostDataAscii</code> or another appropriate function to add the data. </p>
+<p>Specify a value defined by the <code>nn::http::EncodingType</code> enumerated type for the <code><em>type</em></code> argument. </p><!--table022--><div class="table"><a name="AutoAnchor_55598833_table022"></a>Table 6-22. <code>POST</code> Data Encoding Methods </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENCODING_TYPE_AUTO</code></p>
+      </td>
+      <td>
+        <p>Sends data in URL encoding if all data was added using the <code>AddPostDataAscii()</code> function. Sends as multipart if any data was added using the <code>AddPostDataBinary()</code> function. (Default.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENCODING_TYPE_URL</code></p>
+      </td>
+      <td>
+        <p>Sends data in URL encoding. Call the <code>AddPostDataAscii()</code> function to add <code>POST</code> data. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ENCODING_TYPE_MULTIPART</code></p>
+      </td>
+      <td>
+        <p>Sends data without encoding it. <code>POST</code> data added using the <code>AddPostDataAscii()</code> function is not encoded. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p><code>POST</code> data added using the <code>AddPostDataAscii()</code> function (ASCII string data) and sent in URL encoding has both labels and data encoded. <code>POST</code> data that includes binary data or for which the encoding method is specified as multi-part is sent without encoding either the labels or data. </p>
+<p><code>POST</code> data added using the <code>AddPostDataBinary()</code> function (binary data) is sent as is, without encoding. </p>
+<p>Call the <code>AddPostDataRaw()</code> function to add multiple <code>POST</code> data items at the same time, unlike the two functions above. This function only allows you to specify binary <code>POST</code> data. Calling either the <code>AddPostDataAscii</code> or <code>AddPostDataBinary()</code> functions after calling <code>AddPostDataRaw</code> returns an error with <code>ER_POST_ADDED_ANOTHER</code> set for the <code>Description</code>. Calling <code>AddPostDataRaw</code> a second time discards the data added the first time, adding instead the <code>POST</code> data specified in this second call. </p><!-- 6.3.4.1. POST データ遅延設定モード --><h3 class="general" id="PageId_55598834">6.3.4.1. Lazy POST Data Setting Mode </h3>
+<div class="text">
+<p>Use the lazy <code>POST</code> data setting mode to send <code>POST</code> data after initiating a connection. Note that the <code>SendPostData*()</code> functions execute synchronously when sending <code>POST</code> data in this mode, so processing blocks until sending is finished. However, you can impose a timeout by specifying a value for the <code><em>timeout</em></code> parameter of the overloaded version. This causes the function to call <code>Cancel</code> internally after the timeout period has passed, canceling the connection. </p>
+<p><a name="Anchor_55598834_code037"></a></p>
+<div class="code"><a name="AutoAnchor_55598834_code038"></a>Code 6-38. Sending in the Lazy POST Data Setting Mode </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SetLazyPostDataSetting</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">PostDataType</span> <span class="n">dataType</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">NotifyFinishSendPostData</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SendPostDataAscii</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pLabel</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pValue</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SendPostDataAscii</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pLabel</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pValue</span><span class="p">,</span> 
+                                 <span class="k">const</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span><span class="o">&amp;</span> <span class="n">timeout</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SendPostDataBinary</span><span class="p">(</span>
+                <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pLabel</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pValue</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">valueSize</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SendPostDataBinary</span><span class="p">(</span>
+                <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pLabel</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pValue</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">valueSize</span><span class="p">,</span> 
+                <span class="k">const</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span><span class="o">&amp;</span> <span class="n">timeout</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SendPostDataRaw</span><span class="p">(</span><span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pValue</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">valueSize</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">SendPostDataRaw</span><span class="p">(</span><span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pValue</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">valueSize</span><span class="p">,</span> 
+                               <span class="k">const</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span><span class="o">&amp;</span> <span class="n">timeout</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>Call the <code>SetLazyPostDataSetting()</code> function to use this mode. The function to call and the sending method used for the POST data differ depending on the value specified for the sending data type specified in <code><em>dataType</em></code>. Specify a value defined by the <code>nn::http::PostDataType</code> enumerated type for the <code><i>dataType</i></code> parameter. </p><!--table023--><div class="table"><a name="AutoAnchor_55598834_table023"></a>Table 6-23. Sending Data Types in the Lazy POST Data Setting Mode </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POST_DATA_TYPE_URLENCODE</code></p>
+      </td>
+      <td>
+        <p>Sends data in URL encoding. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POST_DATA_TYPE_MULTIPART</code></p>
+      </td>
+      <td>
+        <p>Sends data in multi-part format. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POST_DATA_TYPE_RAW</code></p>
+      </td>
+      <td>
+        <p>Sends data in raw format. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>When sending in URL encoding, you can call either the <code>SendPostDataAscii</code> or <code>SendPostDataBinary()</code> functions. Call <code>SendPostDataAscii</code> to send the data in URL encoding with a format where (<i>label name</i>)=(<i>data content</i>), and call <code>SendPostDataBinary</code> to send identical but unencoded data. </p>
+<p>When sending in multi-part format, you can call either the <code>SendPostDataAscii</code> or <code>SendPostDataBinary()</code> functions. Data is sent in chunks, with each chunk starting with boundary data and header fields. Both functions add a header field after the boundary data with the label <code>Content-Disposition: form-data; name=[label]</code>, but the <code>SendPostDataBinary()</code> function precedes this header field with another one containing the text <code>Content-Type: application/octet-stream\r\nContent-Transfer-Encoding: binary\r\n</code>. </p>
+<p>When sending data in RAW format. You can only call the <code>SendPostDataRaw()</code> function. Data is sent in chunks as chunked data. </p>
+<p>You must call the <code>NotifyFinishSendPostData()</code> function after you finish sending all POST data. After calling this function, the system waits to receive an HTTP response. </p>
+</div>
+</div><!-- 6.3.5. 接続の開始 --><h2 class="general" id="PageId_55598835">6.3.5. Opening a Connection </h2>
+<div class="text">
+<p>Initiate an HTTP connection to the URL specified in initialization. There are two ways to start a connection. Call either the <code>Connect()</code> function, which blocks until a connection is established, or the <code>ConnectAsync()</code> function, which returns immediately. Call the <code>Cancel()</code> function to cancel a connection. </p>
+<p><a name="Anchor_55598835_code038"></a></p>
+<div class="code"><a name="AutoAnchor_55598835_code039"></a>Code 6-39. Initiating and Canceling a Connection </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Connect</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">ConnectAsync</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Cancel</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p><code>Connect</code> still blocks even if all HTTP connections available to the system are already in use, whereas <code>ConnectAsync</code> returns an error immediately. </p>
+<p>Call the <code>Cancel()</code> function to cancel an HTTP connection, with that instance of the <code>Connection</code> class halting communication. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>When a connection is initiated using the <code>nn::http::Connection::Connect</code> or <code>nn::http::Connection::ConnectAsync()</code> function, if the WAN cable to the access point is removed while the function is receiving the header information, the function continues to wait forever. </p>
+    <p>To prevent this situation from occurring, you must implement your program in a way that terminates communication (by calling <code>nn::http::Connection::Cancel</code>) after a timeout period. </p>
+  </div>
+</div>
+</div><!-- 6.3.6. レスポンスの受信 --><h2 class="general" id="PageId_55598836">6.3.6. Receiving a Response </h2>
+<div class="text">
+<p>After calling <code>Connect</code> or a similar function to start the connection, call the <code>Read()</code> function to get the HTTP response message body, <code>GetStatusCode</code> to get the response status, <code>GetHeaderField</code> to get a specific message header, and <code>GetHeaderAll</code> to get all headers. You can impose a timeout by specifying a value for the <code><em>timeout</em></code> parameter of the overloaded version. This causes the function to call <code>Cancel</code> internally after the timeout period has passed, canceling the connection. </p>
+<p><a name="Anchor_55598836_code039"></a></p>
+<div class="code"><a name="AutoAnchor_55598836_code040"></a>Code 6-40. Receiving a Response </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Read</span><span class="p">(</span><span class="kt">u8</span><span class="o">*</span> <span class="n">pBodyBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufLen</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Read</span><span class="p">(</span><span class="kt">u8</span><span class="o">*</span> <span class="n">pBodyBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufLen</span><span class="p">,</span> 
+                    <span class="k">const</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span><span class="o">&amp;</span> <span class="n">timeout</span><span class="p">);</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetStatusCode</span><span class="p">(</span><span class="kt">s32</span><span class="o">*</span> <span class="n">pStatusCodeCourier</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetStatusCode</span><span class="p">(</span><span class="kt">s32</span><span class="o">*</span> <span class="n">pStatusCodeCourier</span><span class="p">,</span> 
+                             <span class="k">const</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span><span class="o">&amp;</span> <span class="n">timeout</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetHeaderField</span><span class="p">(</span>
+                <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pLabel</span><span class="p">,</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pFieldBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufSize</span><span class="p">,</span> 
+                <span class="kt">size_t</span><span class="o">*</span> <span class="n">pFieldLengthCourier</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetHeaderField</span><span class="p">(</span>
+                <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pLabel</span><span class="p">,</span> <span class="kt">char</span><span class="o">*</span> <span class="n">pFieldBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufSize</span><span class="p">,</span> 
+                <span class="k">const</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span><span class="o">&amp;</span> <span class="n">timeout</span><span class="p">,</span> 
+                <span class="kt">size_t</span><span class="o">*</span> <span class="n">pFieldLengthCourier</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetHeaderAll</span><span class="p">(</span>
+                <span class="kt">char</span><span class="o">*</span> <span class="n">pHeaderBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufSize</span><span class="p">,</span> 
+                <span class="kt">size_t</span><span class="o">*</span> <span class="n">pLengthCourier</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetHeaderAll</span><span class="p">(</span>
+                <span class="kt">char</span><span class="o">*</span> <span class="n">pHeaderBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufSize</span><span class="p">,</span> 
+                <span class="k">const</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span><span class="o">&amp;</span> <span class="n">timeout</span><span class="p">,</span> 
+                <span class="kt">size_t</span><span class="o">*</span> <span class="n">pLengthCourier</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>When calling the <code>Read()</code> function, specify the buffer to store the message body in the <code><em>pBodyBuf</em></code> parameter and its size in the <code><em>bufLen</em></code> parameter. If the message body is too big to fit in the buffer, the function stores as much of the body as fits and then returns <code>nn::http::ResultBodyBufShortage</code>, in which case you can call <code>Read</code> again to read the remainder of the message body. Any other error returned indicates a failure to receive the HTTP response. However, HTTP status errors for events such as authentication failures are sent with the error message as the message body, so that <code>Read</code> operates as normal, as a successful connection, returning <code>nn::http::ResultBodyBufShortage</code> if the message body is too big to fit in the buffer, and returning an instance whose <code>IsSuccess</code> member returns <code>true</code> upon reading through to the end of the message body. </p>
+<p>When calling the <code>GetStatusCode()</code> function, specify an <code>s32</code> variable in the <code><em>pStatusCodeCourier</em></code> parameter to store the response status. Check this response status to find out if any communication errors have occurred. If called when receiving the message header, this function blocks until the header has been fully received. If called after calling <code>Read</code>, the header has already been fully received, and this function returns immediately. </p>
+<p>When calling the <code>GetHeaderField()</code> function, specify the label of the header field to get in the <code><em>pLabel</em></code> parameter, the buffer to store this data in the <code><em>pFieldBuf</em></code> parameter, and the buffer size in the <code><em>bufSize</em></code> parameter. As long as <code><em>pFieldBuf</em></code> is not <code>NULL</code>, <code><em>bufSize</em></code> is not <code>0</code>, and <code><em>pFieldLengthCourier</em></code> is not <code>NULL</code>, the size in bytes of the specified label&rsquo;s header field is stored in the variable specified in <code><em>pFieldLengthCourier</em></code>. </p>
+<p>When calling the <code>GetHeaderAll()</code> function, specify the buffer to store all header fields in the <code><em>pHeaderBuf</em></code> parameter and the buffer size in the <code><em>bufSize</em></code> parameter. As long as <code><em>pHeaderBuf</em></code> is not <code>NULL</code>, <code><em>bufSize</em></code> is not <code>0</code>, and <code><em>pLengthCourier</em></code> is not <code>NULL</code>, the size in bytes of the buffer required to store all message headers is stored in the variable specified in <code><em>pLengthCourier</em></code>. If called when receiving the message header, these functions block until the header has been fully received. If called after calling <code>Read</code>, the header has already been fully received, and these functions return immediately. </p>
+</div><!-- 6.3.7. 接続状況などの取得 --><h2 class="general" id="PageId_55598837">6.3.7. Getting Connection State and Other Information </h2>
+<div class="text">
+<p>The <code>Connection</code> class includes functions to get the state of the class, the codes of any errors that have occurred, and response reception progress. </p>
+<p><a name="Anchor_55598837_code040"></a></p>
+<div class="code"><a name="AutoAnchor_55598837_code041"></a>Code 6-41. Getting Connection State and Other Information </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetStatus</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">Status</span><span class="o">*</span> <span class="n">pStatusBuf</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetError</span><span class="p">(</span><span class="nn">nn::http::</span><span class="n">ResultCode</span><span class="o">*</span> <span class="n">pResultCodeBuf</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">GetProgress</span><span class="p">(</span><span class="kt">size_t</span><span class="o">*</span> <span class="n">pReceivedLen</span><span class="p">,</span> <span class="kt">size_t</span><span class="o">*</span> <span class="n">pContentLen</span><span class="p">)</span> <span class="k">const</span><span class="p">;</span>
+<span class="p">}</span>
+</pre>
+</div>
+<p>When calling the <code>GetStatus()</code> function, specify a buffer in the <code><em>pStatusBuf</em></code> parameter to store the connection state. The stored value is an <code>nn::http::Status</code> enumerated type. </p>
+<p>When calling the <code>GetError()</code> function, specify a buffer in <code><em>pResultCodeBuf</em></code> parameter to store the error code. The stored value is an <code>nn::http::ResultCode</code> enumerated type. </p>
+<p>When calling the <code>GetProgress()</code> function, specify a variable in the <code><em>pReceivedLen</em></code> parameter to store the size in bytes of the message body received so far, and specify a variable in the <code><em>pContentLen</em></code> parameter to store the total length of the message body. This total length is the value of the <code>Content-Length</code> HTTP response header, so <code><em>pContentLen</em></code> stores <code>0</code> if the <code>Content-Length</code> header is missing. </p>
+</div><!-- 6.3.8. 接続の終了 --><h2 class="general" id="PageId_55598838">6.3.8. Closing a Connection </h2>
+<div class="text">
+<p>After fully receiving the HTTP response and after the class instance is no longer needed, make sure that you call the <code>Finalize()</code> function to destroy it. You do not need to call the function for instances that have not been initialized and do not specify a target URL. </p>
+<p><a name="Anchor_55598838_code041"></a></p>
+<div class="code"><a name="AutoAnchor_55598838_code042"></a>Code 6-42. Closing a Connection </div>
+<div class="code_block">
+  <pre class="code"><span class="k">class</span> <span class="nn">nn::http::</span><span class="nc">Connection</span>
+<span class="p">{</span>
+    <span class="nn">nn::</span><span class="n">Result</span> <span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="p">}</span>
+</pre>
+</div>
+</div><!-- 6.3.9. 終了 --><h2 class="general" id="PageId_55598839">6.3.9. Finalizing </h2>
+<div class="text">
+<p>Call <code>nn::http::Finalize</code> after you finish using the HTTP library. The function returns <code>nn::http::ResultNotInitializedErr</code> if the library has not been initialized. </p>
+<p><a name="Anchor_55598839_code042"></a></p>
+<div class="code"><a name="AutoAnchor_55598839_code043"></a>Code 6-43. Finalizing the HTTP Library </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::http::</span><span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

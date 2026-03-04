@@ -1,0 +1,406 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>13. Supplemental Libraries </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 13. 補助ライブラリ --><div class="pagetitle" id="PageId_55582779">13. Supplemental Libraries </div>
+<div class="text">
+<p>This chapter describes supplemental libraries provided for using internal system resources, such as power and the pedometer, and shared resources such as internal fonts. </p><!-- 13.1. PTM ライブラリ --><h1 class="general" id="PageId_55582780">13.1. PTM Library </h1>
+<div class="text">
+<p>The PTM library is provided for getting power-related information and using RTC-based alarms. </p><!-- 13.1.1. 初期化と終了 --><h2 class="general" id="PageId_55582781">13.1.1. Initializing and Finalizing </h2>
+<div class="text">
+<p>The PTM is initialized and finalized using the <code>nn::ptm::Initialize()</code> function and the <code>nn::ptm::Finalize()</code> function. </p><!--code001--><div class="code"><a name="AutoAnchor_55582781_code001"></a>Code 13-1. Initializing and Finalizing the PTM Library </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ptm::</span><span class="n">Initialize</span><span class="p">();</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ptm::</span><span class="n">Finalize</span><span class="p">();</span> 
+</pre>
+</div>
+<p>Neither function returns an error as long as the hardware is not damaged. </p>
+</div><!-- 13.1.2. 電源に関する情報の取得 --><h2 class="general" id="PageId_55582782">13.1.2. Getting Power-Related Information </h2>
+<div class="text">
+<p>The following power-related information can be obtained: connection status of the power adapter, charge status of the battery, and the battery level. </p><!--code002--><div class="code"><a name="AutoAnchor_55582782_code002"></a>Code 13-2. Getting Power-Related Information </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::ptm::</span><span class="n">AdapterState</span>       <span class="nn">nn::ptm::</span><span class="n">GetAdapterState</span><span class="p">();</span>
+<span class="nn">nn::ptm::</span><span class="n">BatteryChargeState</span> <span class="nn">nn::ptm::</span><span class="n">GetBatteryChargeState</span><span class="p">();</span>
+<span class="nn">nn::ptm::</span><span class="n">BatteryLevel</span>       <span class="nn">nn::ptm::</span><span class="n">GetBatteryLevel</span><span class="p">();</span> 
+</pre>
+</div>
+<p>You can get the connection status of the power adapter by calling the <code>nn::ptm::GetAdapterState </code>function. The following table shows the possible return values. </p><!--table001--><div class="table"><a name="AutoAnchor_55582782_table001"></a>Table 13-1. nn::ptm::AdapterState Enumerator </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Values </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ADAPTERSTATE_NOCONNECTED</code></p>
+      </td>
+      <td>
+        <p>Power adapter not connected </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>ADAPTERSTATE_CONNECTED</code></p>
+      </td>
+      <td>
+        <p>Power adapter connected </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>You can get the battery charge status by calling the <code>nn::ptm::GetBatteryChargeState()</code> function. The following table shows the possible return values. </p><!--table002--><div class="table"><a name="AutoAnchor_55582782_table002"></a>Table 13-2. nn::ptm::BatteryChargeState Enumerator </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Values </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>BATTERYCHARGESTATE_NOCHARGING</code></p>
+      </td>
+      <td>
+        <p>Not charging </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>BATTERYCHARGESTATE_CHARGING</code></p>
+      </td>
+      <td>
+        <p>Charging </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>You can get the battery level by calling the <code>nn::ptm::GetBatteryLevel()</code> function. The following table shows the possible return values. </p><!--table003--><div class="table"><a name="AutoAnchor_55582782_table003"></a>Table 13-3. nn::ptm::BatteryLevel Enumerator </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Values </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>BATTERYLEVEL_0</code> (<code>BATTERYLEVEL_MIN</code>) </p>
+      </td>
+      <td>
+        <p>Battery level is 0% </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>BATTERYLEVEL_1</code></p>
+      </td>
+      <td>
+        <p>Battery level is 1% to 5% </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>BATTERYLEVEL_2</code></p>
+      </td>
+      <td>
+        <p>Battery level is 6% to 10% </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>BATTERYLEVEL_3</code></p>
+      </td>
+      <td>
+        <p>Battery level is 11% to 30% </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>BATTERYLEVEL_4</code></p>
+      </td>
+      <td>
+        <p>Battery level is 31% to 60% </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>BATTERYLEVEL_5</code> (<code>BATTERYLEVEL_MAX</code>) </p>
+      </td>
+      <td>
+        <p>Battery level is 61% to 100% </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 13.1.3. RTC を利用したアラーム --><h2 class="general" id="PageId_55582783">13.1.3. Alarms Using the RTC </h2>
+<div class="text">
+<p>For information about this feature, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582667.html#PageId_55582674','','8',1,1,1);">8.5.2. RTC Alarm Feature</a>. </p>
+</div>
+</div><!-- 13.2. PL ライブラリ --><h1 class="general" id="PageId_55582784">13.2. PL Library </h1>
+<div class="text">
+<p>The PL library is provided so that applications can use features and resources built into the 3DS system such as the pedometer and internal (shared) fonts. Although there are no functions for initializing or finalizing the PL library itself, other libraries may need to be initialized in order to use these features and resources. </p><!-- 13.2.1. 歩数計 --><h2 class="general" id="PageId_55582785">13.2.1. Pedometer </h2>
+<div class="text">
+<p>Pedometer information is recorded in terms of the number of steps for each hour for up to 120 months (approximately 10 years). Because pedometer information is stored in the power-related module, you must initialize the PTM library ahead of time in order to access pedometer information. For information about initializing the PTM library, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582779.html#PageId_55582781','','13',1,1,1);">13.1.1. Initializing and Finalizing</a>. </p>
+<p>Use the following functions to get pedometer-related information. </p><!--code003--><div class="code"><a name="AutoAnchor_55582785_code003"></a>Code 13-3. Functions for Getting Pedometer Information </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::pl::</span><span class="n">GetPedometerState</span><span class="p">();</span>
+<span class="kt">u32</span> <span class="nn">nn::pl::</span><span class="n">GetTotalStepCount</span><span class="p">();</span>
+<span class="kt">s8</span> <span class="nn">nn::pl::</span><span class="n">GetStepHistoryEntry</span><span class="p">(</span><span class="nn">nn::pl::</span><span class="n">PedometerEntry</span><span class="o">*</span> <span class="n">pEntry</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::pl::</span><span class="n">GetStepHistory</span><span class="p">(</span><span class="kt">u16</span> <span class="n">pStepCounts</span><span class="p">[],</span> <span class="kt">s32</span> <span class="n">numHours</span><span class="p">,</span> 
+                            <span class="nn">nn::fnd::</span><span class="n">DateTime</span> <span class="n">start</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::pl::</span><span class="n">GetStepHistoryAll</span><span class="p">(</span><span class="nn">nn::pl::</span><span class="n">PedometerHistoryHeader</span><span class="o">&amp;</span> <span class="n">header</span><span class="p">,</span> 
+                                     <span class="nn">nn::pl::</span><span class="n">PedometerHistoryData</span><span class="o">&amp;</span> <span class="n">data</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>nn::pl::GetPedometerState()</code> function returns whether the accelerometer is functioning as a pedometer. The accelerometer functions as a pedometer when the power is on and the system is closed. Applications therefore do not need to track whether the accelerometer is functioning as a pedometer because they have usually transitioned into Sleep Mode. </p>
+<p>The <code>nn::pl::GetTotalStepCount()</code> function returns the number of steps accumulated so far. </p>
+<p>The <code>nn::pl::GetStepHistoryEntry()</code> function stores the year and month of recorded step count entries in the <code>nn::pl::PedometerEntry</code> array specified by <code><em>pEntry</em></code> and returns the number of entries stored as its return value. Allocate enough memory for the array specified by <code><em>pEntry</em></code> so that the maximum number of entries (<code>NUM_MONTHHISTORIES</code>) can be stored. </p>
+<p>The <code>nn::pl::GetSetpHistory()</code> function stores step count information for each hour for the number of hours specified by <code><em>numHours</em></code> (future direction only) starting from and including the hour specified by <code><em>start</em></code> in the array specified by <code><em>pStepCounts</em></code>. Zero is stored for hours for which there is no step count information. </p>
+<p>The <code>nn::pl::GetHistoryAll()</code> function is used to get all step count information. The step count information obtained is split into header information and data. The order of data corresponds to the order of header information, but header information is not necessarily arranged in order of year and month. The year and month associated with step count information can be confirmed using <code>monthInfo</code> included in header information. If <code>INVALID_COUNTER</code> is stored in <code>unusedCounter</code> for an entry, it indicates that the data is invalid and no step count data has been recorded for that entry. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>CTR-SDK includes the PedometerChanger development tool, which lets you view and manipulate the pedometer information. </p>
+  </div>
+</div>
+</div><!-- 13.2.2. 内蔵フォント --><h2 class="general" id="PageId_55582786">13.2.2. Internal Fonts </h2>
+<div class="text">
+<p>Internal fonts are provided as shared resources that can be accessed by applications. The type of internal fonts loaded as standard differs depending on the region set for the system. </p>
+<p>The types of internal fonts that can be used are defined as shown below by the <code>nn::pl::SharedFontType</code> enumerator type. </p><!--table004--><div class="table"><a name="AutoAnchor_55582786_table004"></a>Table 13-4. nn::pl::SharedFontType Enumerator </div><!--@tablewidths_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Values </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_TYPE_STD</code></p>
+      </td>
+      <td>
+        <p>European fonts. Standard for the Japanese, European, and United States regions. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_TYPE_CN</code></p>
+      </td>
+      <td>
+        <p>Chinese fonts. Standard for the Chinese region. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_TYPE_KR</code></p>
+      </td>
+      <td>
+        <p>Korean fonts. Standard for the Korean region. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_TYPE_TW</code></p>
+      </td>
+      <td>
+        <p>Taiwanese fonts. Standard for the Taiwanese region. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 13.2.2.1. 内蔵フォントのロード --><h3 class="general" id="PageId_55582787">13.2.2.1. Loading Internal Fonts </h3>
+<div class="text">
+<p>Internal fonts are loaded using the <code>nn::pl::InitializeSharedFont()</code> function. Although fonts for all regions are built into systems for any region, the <code>InitializeSharedFont()</code> function only loads those fonts associated with the system region. </p><!--code004--><div class="code"><a name="AutoAnchor_55582787_code004"></a>Code 13-4. Loading Internal Fonts </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::pl::</span><span class="n">InitializeSharedFont</span><span class="p">();</span>
+<span class="nn">nn::pl::</span><span class="n">SharedFontLoadState</span> <span class="nn">nn::pl::</span><span class="n">GetSharedFontLoadState</span><span class="p">();</span> 
+</pre>
+</div>
+<p>Calling the <code>nn::pl::InitializeSharedFont()</code> function starts loading internal fonts. However, loading of internal fonts may not yet be complete when the function finishes executing. The return value (<code>nn::pl::SharedFontLoadState</code>) of the <code>nn::pl::GetSharedFontLoadState()</code> function can be used to verify that fonts have finished loading. </p><!--table005--><div class="table"><a name="AutoAnchor_55582787_table005"></a>Table 13-5. nn::pl::SharedFontLoadState Enumerator </div><!--@tablewidths_1_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Values </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_LOAD_STATE_NULL</code></p>
+      </td>
+      <td>
+        <p>Load not started. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_LOAD_STATE_LOADING</code></p>
+      </td>
+      <td>
+        <p>Loading. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_LOAD_STATE_LOADED</code></p>
+      </td>
+      <td>
+        <p>Load complete. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_LOAD_STATE_FAILED</code></p>
+      </td>
+      <td>
+        <p>Load failed. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>You can get the start address, size, and font type of loaded font data using the <code>nn::pl::GetSharedFontAddress</code>, <code>nn::pl::GetSharedFontSize</code>, and <code>nn::pl::GetSharedFontType()</code> functions, respectively. </p><!--code005--><div class="code"><a name="AutoAnchor_55582787_code005"></a>Code 13-5. Getting Loaded Font Data Information </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span><span class="o">*</span>                  <span class="nn">nn::pl::</span><span class="n">GetSharedFontAddress</span><span class="p">();</span>
+<span class="kt">size_t</span>                 <span class="nn">nn::pl::</span><span class="n">GetSharedFontSize</span><span class="p">();</span>
+<span class="nn">nn::pl::</span><span class="n">SharedFontType</span> <span class="nn">nn::pl::</span><span class="n">GetSharedFontType</span><span class="p">();</span> 
+</pre>
+</div>
+<p>If you want to display characters only included in the internal font of a region other than the system region to, for example, display messages sent from a system of another region, you must mount the internal font archive using the <code>nn::pl::MountSharedFont()</code> function and have the application load the corresponding internal font. </p><!--code006--><div class="code"><a name="AutoAnchor_55582787_code006"></a>Code 13-6. Loading Internal Fonts (Other Regions) </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::pl::</span><span class="n">MountSharedFont</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span><span class="p">,</span> 
+        <span class="nn">nn::pl::</span><span class="n">SharedFontType</span> <span class="n">sharedFontType</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">maxFile</span><span class="p">,</span> 
+        <span class="kt">size_t</span> <span class="n">maxDirectory</span><span class="p">,</span> <span class="kt">void</span><span class="o">*</span> <span class="n">workingMemory</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">workingMemorySize</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::pl::</span><span class="n">UnmountSharedFont</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::pl::</span><span class="n">GetSharedFontRequiredMemorySize</span><span class="p">(</span>
+        <span class="kt">s32</span><span class="o">*</span> <span class="n">pOut</span><span class="p">,</span> <span class="nn">nn::pl::</span><span class="n">SharedFontType</span> <span class="n">sharedFontType</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">maxFile</span><span class="p">,</span> 
+        <span class="kt">size_t</span> <span class="n">maxDirectory</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>archiveName</em></code> specifies the archive name of the font archive to be mounted. </p>
+<p><code><em>sharedFontType</em></code> specifies the type of internal font to be mounted. The files loaded differ depending on the type of internal font specified here. If the specified font does not exist, <code>nn::pl::ResultSharedFontNotFound</code> is returned as the return value. </p><!--table006--><div class="table"><a name="AutoAnchor_55582787_table006"></a>Table 13-6. Internal Font Types and Associated Filenames (When &quot;font&quot; Is Specified in the Archive Name) </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Internal Font Type </p>
+      </th>
+      <th>
+        <p>Filename </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_TYPE_STD</code></p>
+      </td>
+      <td>
+        <p><code>font:/cbf_std.bcfnt.lz</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_TYPE_CN</code></p>
+      </td>
+      <td>
+        <p><code>font:/cbf_zh-Hans-CN.bcfnt.lz</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_TYPE_KR</code></p>
+      </td>
+      <td>
+        <p><code>font:/cbf_ko-Hang-KR.bcfnt.lz</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SHARED_FONT_TYPE_TW</code></p>
+      </td>
+      <td>
+        <p><code>font:/cbf_zh-Hant-TW.bcfnt.lz</code></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Font files are compressed in LZ77 format and should be decompressed using the CX library before using them as fonts. </p>
+<p>Specify the number of files and directories that can be opened simultaneously in <code><em>maxFile</em></code> and <code><em>maxDirectory</em></code>, respectively. Pass the working memory and its size to <code><em>workingMemory</em></code> and <code><em>workingMemorySize</em></code>. Use the <code>nn::pl::GetSharedFontRequiredMemorySize()</code> function to get the size of the working memory required. </p>
+<p>Unmount the archive using the <code>nn::pl::UnmountSharedFont()</code> function after font files have finished loading. </p>
+</div><!-- 13.2.2.2. フォントデータの使用 --><h3 class="general" id="PageId_55582788">13.2.2.2. Using Font Data </h3>
+<div class="text">
+<p>The same format as BCFNT files converted using <code>ctr_FontConverter</code> is used for internal font data. The <code>nn::font::ResFont</code> class of the FONT library must be used to display internal fonts. </p>
+<p>For information about how to display fonts using the FONT library, see the API Reference and sample demos. </p>
+</div>
+</div><!-- 13.2.3. ゲームコイン --><h2 class="general" id="PageId_55582789">13.2.3. Play Coins </h2>
+<div class="text">
+<p>Play Coins accumulate as the user walks around with their system. You are free to make use of these accumulated Play Coins. For example, users might exchange Play Coins for bonus items in your application. </p>
+<p>To use Play Coins, you must include the header file <code>nn/pl/CTR/pl_GameCoin.h</code> and add the library file <code>libnn_plCoin</code>. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>CTR-SDK includes a development tool (PlayCoinSetter) for setting the number of Play Coins a system has. </p>
+  </div>
+</div><!-- 13.2.3.1. 初期化と終了 --><h3 class="general" id="PageId_55582790">13.2.3.1. Initialization and Finalization </h3>
+<div class="text">
+<p>The initialization and finalization of the library are performed by calling the <code>nn::pl::InitializeGameCoin()</code> and <code>nn::pl::FinalizeGameCoin()</code> functions. </p><!--code007--><div class="code"><a name="AutoAnchor_55582790_code007"></a>Code 13-7. Initializing and Finalizing the Play Coin Library </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::pl::</span><span class="n">InitializeGameCoin</span><span class="p">();</span>
+<span class="kt">void</span> <span class="nn">nn::pl::</span><span class="n">FinalizeGameCoin</span><span class="p">();</span> 
+</pre>
+</div>
+<p>Before initializing the Play Coin library, you must initialize the FS and PTM libraries. Because there is no support for nested initialization calls, even if you call the initialization function multiple times, calling the <code>nn::pl::FinalizeGameCoin()</code> function once will finalize use of the library. </p>
+</div><!-- 13.2.3.2. 所持枚数の取得 --><h3 class="general" id="PageId_55582791">13.2.3.2. Getting the Number of Play Coins Held </h3>
+<div class="text">
+<p>You can get the number of Play Coins held by the system with the <code>nn::pl::GetGameCoinCount()</code> function. </p><!--code008--><div class="code"><a name="AutoAnchor_55582791_code008"></a>Code 13-8. Getting the Number of Play Coins Held </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::pl::</span><span class="n">GetGameCoinCount</span><span class="p">(</span><span class="kt">u16</span><span class="o">*</span> <span class="n">pCount</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The currently held number of Play Coins is stored in <code><em>pCount</em></code>. </p>
+<p>This function has a high load and entails a write to system NAND memory. Other than when starting the application, call it only when there is a possibility that the number of Play Coins might have increased or decreased, such as when recovering from Sleep Mode, the HOME Menu, or a library applet. </p>
+<p>When this function returns <code>nn::pl::ResultGameCoinDataReset</code>, it indicates that the Play Coins have been reset due to corrupt data or some other reason, but it is handled as a success (meaning that the <code>IsSuccess()</code> function returns <code>true</code>). When informing the user that the Play Coins have been reset, check whether this value has been returned. </p>
+</div><!-- 13.2.3.3. ゲームコインの消費 --><h3 class="general" id="PageId_55582792">13.2.3.3. Spending Play Coins </h3>
+<div class="text">
+<p>Play Coins are spent with the <code>nn::pl::UseGameCoin()</code> function. </p><!--code009--><div class="code"><a name="AutoAnchor_55582792_code009"></a>Code 13-9. Spending Play Coins </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::pl::</span><span class="n">UseGameCoin</span><span class="p">(</span><span class="kt">u16</span><span class="o">*</span> <span class="n">pCount</span><span class="p">,</span> <span class="kt">u16</span> <span class="n">useCount</span><span class="p">);</span> 
+</pre>
+</div>
+<p>When the process is successful, the number of Play Coins after spending is stored in <code><em>pCount</em></code>. When the process fails, an undefined value is stored there. </p>
+<p>Specify the number of Play Coins to spend in <code><em>useCount</em></code>. When the number specified is more than the number held, no Play Coins are spent, and <code>nn::pl::ResultLackOfGameCoin</code> is returned to indicate that there were not enough Play Coins. </p>
+<p>This function&rsquo;s load is high and it entails a write to system NAND memory. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

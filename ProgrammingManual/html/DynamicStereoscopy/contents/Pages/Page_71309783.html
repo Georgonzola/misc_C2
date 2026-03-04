@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>2. Ideal Image Capture and Display </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 2. 理想的な画像のキャプチャーと表示 --><div class="pagetitle" id="PageId_71309783">2. Ideal Image Capture and Display </div>
+<div class="text"><!-- 2.1. 理想的な単一カメラ表現 --><h1 class="general" id="PageId_71309793">2.1. Ideal Monoscopic Effect </h1>
+<div class="text">
+<p>When computing an image from a 3D scene using a perspective matrix, a central projection is used to transform 3D points into 2D points. (See <a href="javascript: Guideline.viewPage('../Pages/Page_71309783.html#AutoAnchor_71309793_figure001','','2',1,1,1);">Figure 2-1</a>.) </p>
+<p>With a monoscopic effect, the projection plane can be placed at any distance from the center of the camera. The window content is rescaled to match the viewport size. </p>
+<p>When a picture is displayed in a viewport, the ideal viewing position is at the point where the viewport has the same angular appearance as the window from the center of projection. The only degree of freedom for ideal display configuration is scale. Increasing the display size increases the ideal viewing position distance to the screen proportionally. </p>
+<div class="figure"><a name="AutoAnchor_71309793_figure001"></a>Figure 2-1. Top: Capture Configuration; Bottom: Ideal Display Configuration </div><!--@keyword:キャプチャー構成 理想的な表示構成--><p><img src="../Attachments/Attach_71309793/70750848.png" alt="Capture Configuration    Ideal Display Configuration tion    Ideal Display Configuration " /></p>
+<p>&nbsp;</p>
+<p>The ideal viewing position is usually when the user is in front of the center of the screen, at a particular distance. This leads to the use of cameras that have a symmetric frustum, and where only field of view (FOV) is taken into account. However, it might be necessary to use an asymmetric frustum when the viewport does not cover the entire screen. </p>
+<p>For the sake of simplicity, the following sections assume that the viewport covers the entire screen. </p>
+<p>However, viewing a picture from a position that does not match the ideal viewing position does not break the comprehension of the picture. In fact, this effect can be used artistically. For instance, cinema frequently uses different fields of view to convey different impressions to the audience. Some special effects can be performed by changing the field of view dynamically. (A common example is the dolly zoom.) </p>
+</div><!-- 2.2. 理想的な立体視表現 --><h1 class="general" id="PageId_71309869">2.2. Ideal Stereoscopic Effect </h1>
+<div class="text">
+<p>3D viewing is performed by displaying two images on the same screen. One image is seen by the left eye, and the other by the right eye. </p>
+<p>You can achieve an ideal stereoscopic effect by displaying the images such that the ideal viewing positions in virtual space match the positions of the eyes of the user in the standard viewing position. </p>
+<p>The standard viewing position of the user is in front of the center of the screen. In this configuration there is horizontal symmetry. The standard eye positions are then positioned on each side of the center line. (See <span class="confluence-link"><a href="javascript: Guideline.viewPage('../Pages/Page_71309783.html#AutoAnchor_71309869_figure001','','2',1,1,1);">Figure 2-2</a></span>.) </p><!--@keyword:標準的な視点設定--><div class="figure"><a name="AutoAnchor_71309869_figure001"></a>Figure 2-2. Standard Viewing Configuration </div>
+<p><img src="../Attachments/Attach_71309869/70750849.png" alt="Standard Viewing Configuration  Viewing Configuration " /></p>
+<p>A stereoscopic camera comprises two base cameras that match the standard eye positions in virtual space. </p>
+<p>An ideal stereoscopic camera is created by horizontally displacing two base cameras so that they match the eye positions and FOV of the user in the standard viewing position. </p>
+<p>However, one degree of freedom remains. The virtual window can be placed at any distance from the center of the camera (see <a href="javascript: Guideline.viewPage('../Pages/Page_71309783.html#AutoAnchor_71309869_figure002','','2',1,1,1);">Figure 2-3</a>). As the developer, you must determine the position of this window for stereoscopy. You must decide which plane in virtual space will be the plane of the screen, and which objects will appear on, behind, and in front of the screen. Changing the window depth (that is, its position) changes the apparent size of displayed objects. </p><!--@keyword:ベースカメラ設定 立体視カメラ--><div class="figure"><a name="AutoAnchor_71309869_figure002"></a>Figure 2-3. Left: Base Camera Configuration; Center: Stereoscopic Camera Configuration Using Window 1; Right: Stereoscopic Camera Configuration Using Window 2 </div>
+<p><img src="../Attachments/Attach_71309869/70750850.png" alt="Base Camera Configuration     Stereoscopic Camera figuration     Stereoscopic Camera " /></p>
+<p>The window can be set at any distance from the base camera. Consider window 1 and window 2 in Figure 2-3. In the stereoscopic camera configuration using window 1 (center), objects appear behind the screen. In the configuration using window 2 (right), objects appear in front of the screen. </p>
+<p>As shown in <a href="javascript: Guideline.viewPage('../Pages/Page_71309783.html#AutoAnchor_71309869_figure002','','2',1,1,1);">Figure 2-3</a>, the windows for both cameras must coincide. As a result, the camera viewing directions (the window plane normals) must be the same, and their frustums must be made asymmetrical to encompass the window. </p>
+<p>The FOV on the screen is determined by the standard viewing distance, based on the size of the screen. For ideal stereoscopy, have the camera use this FOV. </p>
+<p>&nbsp;</p>
+</div><!-- 2.3. 理想的なダイナミック単一カメラ --><h1 class="general" id="PageId_71309926">2.3. Ideal Dynamic Base Camera </h1>
+<div class="text">
+<p>If you can detect the user position relative to the screen, you can compute an image whose ideal position matches the current viewing position. This method is called a <i>dynamic perspective</i>. </p><!--@keyword:ダイナミックパースペクティブ--><div class="figure"><a name="AutoAnchor_71309926_figure001"></a>Figure 2-4. Dynamic Perspective </div>
+<p><img src="../Attachments/Attach_71309926/70750851.png" alt="Dynamic Perspective ctive " /></p>
+<p>&nbsp;</p>
+<p>Assume that you know the exact position of the user in the viewport frame of reference. To position the camera, you must define the window frame of reference in the virtual world. You can derive the window from the base camera that corresponds to the standard viewing position in real space. </p>
+<p>You can position the window on any plane orthogonal to the viewing direction, at any positive distance. The window is the positional center of rotation, so the appearance of rendered objects changes depending on the distance from the camera to the window. To achieve an ideal dynamic camera, you must rotate the base camera, such as to the position of the dynamic camera in <a href="javascript: Guideline.viewPage('../Pages/Page_71309783.html#AutoAnchor_71309926_figure001','','2',1,1,1);">Figure 2-4</a>. The same is true for a stereoscopic camera. </p>
+</div><!-- 2.4. 理想的なダイナミック立体視カメラ --><h1 class="general" id="PageId_71309944">2.4. Ideal Dynamic Stereoscopic Camera </h1>
+<div class="text">
+<p>To develop a dynamic stereoscopic camera, define the position of the window in the virtual world, and use the positions of both user eyes to position cameras, as was the case for dynamic base cameras. </p>
+</div><!-- 2.5. スクリーンを部分的にカバーするビューポートの利用 --><h1 class="general" id="PageId_71309965">2.5. Using a Viewport Not Covering the Entire Screen </h1>
+<div class="text">
+<p>The operations described to this point assume that a picture is displayed on the entire screen. However, displaying a 3D picture in a sub-area needs special care. </p>
+<p>The system can only know the relative position of the user to the screen. If the developer plans to display a 3D picture in a sub-area of the screen, the viewport and the position of the user relative to the viewport must be expressed to compute the correct camera position. To do so, the developer must specify the exact position of the viewport in the screen to the ideal dynamic stereo camera. </p><!--@keyword:ダイナミックカメラ ビューポート--><div class="figure"><a name="AutoAnchor_71309965_figure001"></a>Figure 2-5. Dynamic Camera and Viewport </div>
+<p><img src="../Attachments/Attach_71309965/70750853.png" alt="Dynamic Camera and Viewport nd Viewport " /></p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

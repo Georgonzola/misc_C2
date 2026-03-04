@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>2. NFP Library Features </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 2. NFP ライブラリでできること --><div class="pagetitle" id="PageId_57056846">2. NFP Library Features </div>
+<div class="text">
+<p>The NFP library is for reading and writing NFP tags (IC tags formatted for NFP) using the NFC (Near Field Communication) Reader/Writer for CTR or the built-in NFC module on the SNAKE system. </p>
+<p>The NFP library currently supports the following features. </p>
+<div class="table"><a name="AutoAnchor_57056846_table001"></a>Table 2-1. Features Supported by the NFP Library </div><!--@tablewidths_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Feature </th>
+      <th>Comments </th>
+    </tr>
+    <tr>
+      <td>NFC Tag Detection </td>
+      <td>
+        <p>The NFC Reader/Writer can detect amiibo, and SNAKE can detect amiibo and transport system IC cards (Suica, PASMO, Kitaca, TOICA, manaca, ICOCA, SUGOCA, nimoca, HAYAKAKEN). This documentation refers to all detectable IC tags and cards as <i>NFC tags</i>. </p>
+        <p>NFC tags other than those listed above may also be detected, but there is no guarantee that the NFP library will operate. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>Reading and Writing NFP Tags </td>
+      <td>The library can read from and write to NFP tags only. </td>
+    </tr>
+    <tr>
+      <td>Backing Up NFP Tags </td>
+      <td>
+        <p>When an application writes data to an NFP tag using the NFP library, the library automatically backs up the data to the system (under save data in the <b>amiibo Settings</b> application). </p>
+        <p>If the data on the NFP tag ever becomes corrupted, the application can explicitly restore the data on the NFP tag using the backup. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>No more than one tag can be used at a time. &nbsp;Recognition of two or more tags at the same time is not supported and results in abnormal operation. Attempting to use the NFC Reader/Writer in this way may cause the NFC Reader/Writer to stop responding, and you will have to power-cycle the system. </p>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

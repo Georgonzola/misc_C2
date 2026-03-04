@@ -1,0 +1,261 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>2. Basic Flow of Operations </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 2. 基本的な処理の流れ --><div class="pagetitle" id="PageId_54693514">2. Basic Flow of Operations </div>
+<div class="text">
+<p>The following list shows the minimum number and (with slight variations) the order of operations necessary to display graphics using the GD library. </p><ul><li>Initializing the GD Library </li>
+  <li>Allocating the Framebuffer </li>
+  <li>Loading a Shader Program </li>
+  <li>Preparing Vertex Data </li>
+  <li>Viewport Settings </li>
+  <li>Rendering </li>
+  <li>Displaying the Rendered Results </li>
+  <li>Finalization </li></ul><p>For all other operations, see other chapters, such as <a href="javascript: Guideline.viewPage('../Pages/Page_54693545.html','','4',1,1,1);">4. Module Descriptions</a>. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>This chapter does not provide detailed information on each function. For more information, see later chapters in this document or the <I>CTR-SDK API Reference</I>. </p>
+  </div>
+</div><!-- 2.1. GD ライブラリの初期化 --><h1 class="general" id="PageId_54693515">2.1. Initializing the GD Library </h1>
+<div class="text">
+<p>The <code>nn::gd::System::Initialize()</code> function initializes the GD library. The GD library must be initialized before any other GD functions are called. </p>
+<p>The <code>nn::gd::System::Initialize()</code> function uses the allocator passed to the <code>nngxInitialize()</code> function to allocate internal working memory. You must initialize the GX library using <code>nngxInitialize()</code> and allocate a command list for the 3D commands executed within functions before you initialize the GD library. </p>
+<p>The following example shows the steps needed to initialize the GD library. </p><!--code001--><div class="code"><a name="AutoAnchor_54693515_code001"></a>Code 2-1. Initialization Sample </div>
+<div class="code_block">
+  <pre class="code"><span class="n">nngxInitialize</span><span class="p">(...);</span>
+
+<span class="n">nngxGenCmdlists</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">cmdListId</span><span class="p">);</span>
+<span class="n">nngxBindCmdlist</span><span class="p">(</span><span class="n">cmdListId</span><span class="p">);</span>
+<span class="n">nngxCmdlistStorage</span><span class="p">(</span><span class="mh">0x80000</span><span class="p">,</span> <span class="mi">128</span><span class="p">);</span>
+<span class="n">nnResult</span> <span class="n">result</span> <span class="o">=</span> <span class="nn">nn::gd::System::</span><span class="n">Initialize</span><span class="p">();</span> 
+</pre>
+</div>
+<p>The GD library can be used in parallel with other frameworks (such as NintendoWare) even when they use the same command lists. However, if command lists are already allocated outside the GD library, do not allocate other command lists until you have initialized the GD library. </p>
+<p>The GD library does not have any functions for allocating display buffers. Use <code>nngx()</code> functions to allocate display buffers. </p>
+</div><!-- 2.2. フレームバッファの確保 --><h1 class="general" id="PageId_54693516">2.2. Allocating the Framebuffer </h1>
+<div class="text">
+<p>Allocate a color buffer and depth (stencil) buffer with the GD library. </p>
+<p>Although they have different descriptor class settings, both buffers require the creation of a <code>Texture2DResource</code> object. To make it more efficient to clear and render the buffers, we recommend that you allocate the color and depth (stencil) buffers separately in VRAM-A and VRAM-B, as shown in the following sample code. </p><!--code002--><div class="code"><a name="AutoAnchor_54693516_code002"></a>Code 2-2. Creating the Texture2DResource Objects Used by the Framebuffer </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">s_texture2DResource_ColorBuffer</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">static</span> <span class="nn">nn::gd::</span><span class="n">Texture2DResource</span><span class="o">*</span> <span class="n">s_texture2DResource_DepthStencilBuffer</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+
+<span class="c1">//Color buffer
+</span><span class="nn">nn::gd::</span><span class="n">Texture2DResourceDescription</span> <span class="n">Text2DResDesc_ColorBuffer</span> <span class="o">=</span>
+       <span class="p">{</span><span class="nn">nn::gx::</span><span class="n">DISPLAY0_WIDTH</span><span class="p">,</span> <span class="nn">nn::gx::</span><span class="n">DISPLAY0_HEIGHT</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="nn">nn::gd::Resource::</span><span class="n">NATIVE_FORMAT_RGBA_8888</span><span class="p">,</span>
+        <span class="nn">nn::gd::Memory::</span><span class="n">LAYOUT_BLOCK_8</span><span class="p">,</span> <span class="nn">nn::gd::Memory::</span><span class="n">VRAMA</span><span class="p">};</span>
+<span class="n">nnResult</span> <span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::Resource::</span><span class="n">CreateTexture2DResource</span><span class="p">(</span>
+        <span class="o">&amp;</span><span class="n">Text2DResDesc_ColorBuffer</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GD_FALSE</span><span class="p">,</span>
+        <span class="o">&amp;</span><span class="n">s_texture2DResource_ColorBuffer</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span>
+
+<span class="c1">//Depth stencil buffer
+</span><span class="nn">nn::gd::</span><span class="n">Texture2DResourceDescription</span> <span class="n">Text2DResDesc_DepthStencilBuffer</span> <span class="o">=</span>
+       <span class="p">{</span><span class="nn">nn::gx::</span><span class="n">DISPLAY0_WIDTH</span><span class="p">,</span> <span class="nn">nn::gx::</span><span class="n">DISPLAY0_HEIGHT</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="nn">nn::gd::Resource::</span><span class="n">NATIVE_FORMAT_DEPTH_24_STENCIL_8</span><span class="p">,</span>
+        <span class="nn">nn::gd::Memory::</span><span class="n">LAYOUT_BLOCK_8</span><span class="p">,</span> <span class="nn">nn::gd::Memory::</span><span class="n">VRAMB</span><span class="p">};</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::Resource::</span><span class="n">CreateTexture2DResource</span><span class="p">(</span>
+        <span class="o">&amp;</span><span class="n">Text2DResDesc_DepthStencilBuffer</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">GD_FALSE</span><span class="p">,</span>
+        <span class="o">&amp;</span><span class="n">s_texture2DResource_DepthStencilBuffer</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span> 
+</pre>
+</div>
+<p>Using the <code>Texture2DResource</code> objects that were created, create a <code>RenderTarget</code> object for the color buffer and a <code>DepthStencilTarget</code> object for the depth (stencil) buffer. </p><!--code003--><div class="code"><a name="AutoAnchor_54693516_code003"></a>Code 2-3. Creating the RenderTarget and DepthStencilTarget Objects </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::gd::</span><span class="n">RenderTarget</span><span class="o">*</span> <span class="n">s_RenderTarget</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">static</span> <span class="nn">nn::gd::</span><span class="n">DepthStencilTarget</span><span class="o">*</span> <span class="n">s_DepthStencilTarget</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+
+<span class="c1">//Color buffer
+</span><span class="nn">nn::gd::</span><span class="n">RenderTargetDescription</span> <span class="n">descRenderTarget</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::OutputStage::</span><span class="n">CreateRenderTarget</span><span class="p">(</span>
+        <span class="n">s_texture2DResource_ColorBuffer</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">descRenderTarget</span><span class="p">,</span>
+        <span class="o">&amp;</span><span class="n">s_RenderTarget</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span>
+
+<span class="c1">//Depth stencil buffer
+</span><span class="nn">nn::gd::</span><span class="n">DepthStencilTargetDescription</span> <span class="n">descDepthStencilTarget</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::OutputStage::</span><span class="n">CreateDepthStencilTarget</span><span class="p">(</span>
+        <span class="n">s_texture2DResource_DepthStencilBuffer</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">descDepthStencilTarget</span><span class="p">,</span>
+        <span class="o">&amp;</span><span class="n">s_DepthStencilTarget</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span> 
+</pre>
+</div>
+<p>Configure the pipeline in the output stage, calling the <code>SetRenderTarget()</code> function for the <code>RenderTarget</code> object and the <code>SetDepthStencilTarget()</code> function for the <code>DepthStencilTarget</code> object. </p><!--code004--><div class="code"><a name="AutoAnchor_54693516_code004"></a>Code 2-4. Configuring the Pipeline's Framebuffer </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">//Set the color/depthstencil targets.
+</span><span class="nn">nn::gd::OutputStage::</span><span class="n">SetRenderTarget</span><span class="p">(</span><span class="n">s_RenderTarget</span><span class="p">);</span>
+<span class="nn">nn::gd::OutputStage::</span><span class="n">SetDepthStencilTarget</span><span class="p">(</span><span class="n">s_DepthStencilTarget</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 2.3. シェーダプログラムのロード --><h1 class="general" id="PageId_54693517">2.3. Loading a Shader Program </h1>
+<div class="text">
+<p>You must perform the following procedures before applying a shader program to the pipeline so that it can be used for rendering. </p><ul><li>Load a shader binary. </li>
+  <li>Create a <code>ShaderBinary</code> object. </li>
+  <li>Create a <code>Shader</code> object. </li>
+  <li>Create a <code>ShaderPipeline</code> object. </li>
+  <li>Apply settings to the pipeline. </li></ul><p>The following sample code applies the vertex shader included in a shader binary (with an <code><i>rSize</i></code>-byte file already loaded in <code><i>rBuf</i></code>) to the pipeline. </p><!--code005--><div class="code"><a name="AutoAnchor_54693517_code005"></a>Code 2-5. Loading a Shader Program </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::gd::</span><span class="n">ShaderBinary</span><span class="o">*</span> <span class="n">shaderBinary</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">static</span> <span class="nn">nn::gd::</span><span class="n">ShaderPipeline</span><span class="o">*</span> <span class="n">shaderPipeline</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">static</span> <span class="nn">nn::gd::</span><span class="n">Shader</span><span class="o">*</span> <span class="n">vertexShader</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+
+<span class="n">nnResult</span> <span class="n">res</span><span class="p">;</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::ShaderStage::</span><span class="n">CreateShaderBinary</span><span class="p">(</span><span class="n">rBuf</span><span class="p">,</span> <span class="n">rSize</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">shaderBinary</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::ShaderStage::</span><span class="n">CreateShader</span><span class="p">(</span><span class="n">shaderBinary</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">vertexShader</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::ShaderStage::</span><span class="n">CreateShaderPipeline</span><span class="p">(</span>
+                            <span class="n">vertexShader</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">shaderPipeline</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span>
+
+<span class="nn">nn::gd::ShaderStage::</span><span class="n">SetShaderPipeline</span><span class="p">(</span><span class="n">shaderPipeline</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The register values used by the shader program are set through <code>UniformLocation</code> objects that are obtained by specifying a <code>ShaderPipeline</code> object and data name as arguments to the <code>GetShaderUniformLocation()</code> function in the shader stage. </p><!--code006--><div class="code"><a name="AutoAnchor_54693517_code006"></a>Code 2-6. Setting Register Values Using Uniform Settings </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::gd::</span><span class="n">UniformLocation</span> <span class="n">s_shaderVariable_proj</span><span class="p">;</span>
+<span class="k">static</span> <span class="nn">nn::gd::</span><span class="n">UniformLocation</span> <span class="n">s_shaderVariable_view</span><span class="p">;</span>
+
+<span class="n">s_shaderVariable_proj</span> <span class="o">=</span> <span class="nn">nn::gd::ShaderStage::</span><span class="n">GetShaderUniformLocation</span><span class="p">(</span>
+                            <span class="n">shaderPipeline</span><span class="p">,</span> <span class="s">&quot;uProjection&quot;</span><span class="p">);</span>
+<span class="n">s_shaderVariable_view</span> <span class="o">=</span> <span class="nn">nn::gd::ShaderStage::</span><span class="n">GetShaderUniformLocation</span><span class="p">(</span>
+                            <span class="n">shaderPipeline</span><span class="p">,</span> <span class="s">&quot;uModelView&quot;</span><span class="p">);</span>
+<span class="n">NN_ASSERT</span><span class="p">(</span><span class="n">s_shaderVariable_proj</span><span class="p">.</span><span class="n">IsValid</span><span class="p">());</span>
+<span class="n">NN_ASSERT</span><span class="p">(</span><span class="n">s_shaderVariable_view</span><span class="p">.</span><span class="n">IsValid</span><span class="p">());</span>
+
+<span class="nn">nn::math::</span><span class="n">Matrix44</span> <span class="n">proj</span><span class="p">,</span> <span class="n">mv</span><span class="p">;</span>
+<span class="nn">nn::gd::ShaderStage::</span><span class="n">SetShaderPipelineConstantFloat</span><span class="p">(</span>
+        <span class="n">shaderPipeline</span><span class="p">,</span> <span class="n">s_shaderVariable_proj</span><span class="p">,</span> <span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">proj</span><span class="p">));</span>
+<span class="nn">nn::gd::ShaderStage::</span><span class="n">SetShaderPipelineConstantFloat</span><span class="p">(</span>
+        <span class="n">shaderPipeline</span><span class="p">,</span> <span class="n">s_shaderVariable_view</span><span class="p">,</span> <span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">f32</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">mv</span><span class="p">));</span> 
+</pre>
+</div>
+</div><!-- 2.4. 頂点データの準備 --><h1 class="general" id="PageId_54693518">2.4. Preparing Vertex Data </h1>
+<div class="text">
+<p>The GD library requires the use of vertex buffers to render primitives. </p>
+<p>To use a vertex buffer, you must do the following. </p><ul><li>Create an <code>InputLayout</code> object. </li>
+  <li>Create a <code>VertexBufferResource</code> object. </li>
+  <li>Apply the settings (the input layout and vertex buffer) to the pipeline. </li></ul><p>The following sample code uses vertex coordinates and vertex color as interleaved vertex data. </p><!--code007--><div class="code"><a name="AutoAnchor_54693518_code007"></a>Code 2-7. Preparing Vertex Data </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">u16</span> <span class="n">idxs</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">};</span>
+<span class="n">nnResult</span> <span class="n">res</span><span class="p">;</span>
+
+<span class="kt">float</span> <span class="n">coords_color</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span>
+     <span class="mf">0.5f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.f</span><span class="p">,</span> <span class="mf">1.f</span><span class="p">,</span> <span class="mf">1.f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span>
+    <span class="o">-</span><span class="mf">0.5f</span><span class="p">,</span> <span class="mf">0.5f</span><span class="p">,</span> <span class="mf">0.f</span><span class="p">,</span> <span class="mf">1.f</span><span class="p">,</span> <span class="mf">0.f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span>
+    <span class="o">-</span><span class="mf">0.5f</span><span class="p">,</span><span class="o">-</span><span class="mf">0.5f</span><span class="p">,</span> <span class="mf">0.f</span><span class="p">,</span> <span class="mf">1.f</span><span class="p">,</span> <span class="mf">0.f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span>
+<span class="p">};</span>
+
+<span class="nn">nn::gd::</span><span class="n">InputElementDescription</span> <span class="n">descs</span><span class="p">[]</span> <span class="o">=</span>
+<span class="p">{</span>
+    <span class="p">{</span> <span class="mi">0</span><span class="p">,</span> <span class="s">&quot;aPosition&quot;</span><span class="p">,</span>
+         <span class="nn">nn::gd::VertexInputStage::</span><span class="n">STREAM_TYPE_FLOAT</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">},</span>
+    <span class="p">{</span> <span class="mi">0</span><span class="p">,</span> <span class="s">&quot;aColor&quot;</span><span class="p">,</span>
+         <span class="nn">nn::gd::VertexInputStage::</span><span class="n">STREAM_TYPE_FLOAT</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">float</span><span class="p">)</span> <span class="o">*</span> <span class="mi">4</span><span class="p">},</span>
+<span class="p">};</span>
+<span class="kt">u32</span> <span class="n">strides</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">float</span><span class="p">)</span> <span class="o">*</span> <span class="mi">7</span> <span class="p">};</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::VertexInputStage::</span><span class="n">CreateInputLayout</span><span class="p">(</span>
+        <span class="n">descs</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">strides</span><span class="p">,</span> <span class="n">vertexShader</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">inputLayout</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span>
+
+<span class="nn">nn::gd::</span><span class="n">VertexBufferResourceDescription</span> <span class="n">desc</span><span class="p">;</span>
+<span class="n">desc</span><span class="p">.</span><span class="n">m_ByteSize</span> <span class="o">=</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">coords_color</span><span class="p">);</span>
+<span class="n">desc</span><span class="p">.</span><span class="n">m_MemLocation</span> <span class="o">=</span> <span class="nn">nn::gd::Memory::</span><span class="n">FCRAM</span><span class="p">;</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::Resource::</span><span class="n">CreateVertexBufferResource</span><span class="p">(</span>
+        <span class="o">&amp;</span><span class="n">desc</span><span class="p">,</span> <span class="n">coords_color</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">bufferCoord</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span>
+
+<span class="n">desc</span><span class="p">.</span><span class="n">m_ByteSize</span> <span class="o">=</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">idxs</span><span class="p">);</span>
+<span class="n">res</span> <span class="o">=</span> <span class="nn">nn::gd::Resource::</span><span class="n">CreateVertexBufferResource</span><span class="p">(</span><span class="o">&amp;</span><span class="n">desc</span><span class="p">,</span> <span class="n">idxs</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">bufferIndex</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span> <span class="n">GD_NNRESULT_IS_FAILURE</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span><span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);}</span>
+
+<span class="nn">nn::gd::</span><span class="n">VertexBufferResource</span><span class="o">*</span> <span class="n">buffers</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span> <span class="n">bufferCoord</span> <span class="p">};</span>
+<span class="kt">u32</span> <span class="n">offsets</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span> <span class="mi">0</span> <span class="p">};</span>
+<span class="nn">nn::gd::VertexInputStage::</span><span class="n">SetVertexBuffers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">buffers</span><span class="p">,</span> <span class="n">offsets</span><span class="p">);</span>
+<span class="nn">nn::gd::VertexInputStage::</span><span class="n">SetInputLayout</span><span class="p">(</span><span class="n">inputLayout</span><span class="p">);</span>
+<span class="nn">nn::gd::VertexInputStage::</span><span class="n">SetIndexBuffer</span><span class="p">(</span>
+        <span class="n">bufferIndex</span><span class="p">,</span> <span class="nn">nn::gd::VertexInputStage::</span><span class="n">INDEX_FORMAT_USHORT</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 2.5. ビューポートの設定 --><h1 class="general" id="PageId_54693519">2.5. Configuring the Viewport </h1>
+<div class="text">
+<p>Use the <code>SetViewport()</code> function in the rasterizer stage to configure the viewport. </p>
+<p>The following sample code configures the viewport using information about the render target obtained by calling the <code>GetRenderTargetProperties()</code> function in the output stage. </p>
+<p><a name="Anchor_54693519_code008:"></a></p>
+<div class="code"><a name="AutoAnchor_54693519_code008"></a>Code 2-8. Configuring the Viewport </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::gd::</span><span class="n">TargetProperties</span> <span class="n">renderTargetProperty</span><span class="p">;</span>
+<span class="nn">nn::gd::OutputStage::</span><span class="n">GetRenderTargetProperties</span><span class="p">(</span>
+        <span class="n">s_RenderTarget</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">renderTargetProperty</span><span class="p">);</span>
+<span class="nn">nn::gd::</span><span class="n">Viewport</span> <span class="n">viewPort</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">renderTargetProperty</span><span class="p">.</span><span class="n">m_Width</span><span class="p">,</span> <span class="n">renderTargetProperty</span><span class="p">.</span><span class="n">m_Height</span><span class="p">);</span>
+<span class="nn">nn::gd::RasterizerStage::</span><span class="n">SetViewport</span><span class="p">(</span><span class="n">viewPort</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 2.6. 描画の実行 --><h1 class="general" id="PageId_54693520">2.6. Rendering </h1>
+<div class="text">
+<p>You call different rendering functions depending on whether you use vertex indices. Call the <code>nn::gd::System::DrawIndexed()</code> function when you use vertex indices and the <code>nn::gd::System::Draw()</code> function when you do not. The library also provides <code>nn::gd::System::DrawImmediate()</code> and <code>nn::gd::System::DrawImmediateIndexed()</code> for rendering without using a vertex buffer resource. Although it is more flexible to handle vertex data if you render without using a vertex buffer resource, rendering is performed more slowly. </p>
+<p>Use the <code>nn::gd::Memory::ClearTargets()</code> function to clear the framebuffer. </p>
+<p>The following sample code clears the framebuffer and then uses vertex indices for rendering. </p><!--code009--><div class="code"><a name="AutoAnchor_54693520_code009"></a>Code 2-9. Rendering </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">//Clear the render buffers.
+</span><span class="kt">u8</span> <span class="n">clearColor</span><span class="p">[]</span> <span class="o">=</span> <span class="p">{</span><span class="mi">25</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">122</span><span class="p">,</span> <span class="mi">255</span><span class="p">};</span>
+<span class="nn">nn::gd::Memory::</span><span class="n">ClearTargets</span><span class="p">(</span><span class="n">s_RenderTarget</span><span class="p">,</span> <span class="n">s_DepthStencilTarget</span><span class="p">,</span>
+                             <span class="n">clearColor</span><span class="p">,</span> <span class="mf">1.f</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="c1">//Draw.
+</span><span class="nn">nn::gd::System::</span><span class="n">DrawIndexed</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 2.7. 描画結果の表示 --><h1 class="general" id="PageId_54693521">2.7. Displaying the Rendered Results </h1>
+<div class="text">
+<p>Use the <code>nn::gd::Memory::CopyTexture2DResourceBlockToLinear()</code> function to copy the content of the color buffer to the display buffer and then display the rendered results on the LCDs. This function has nearly the same functionality as the <code>nngxTransferRenderImage()</code> function, but the application must use a function such as <code>nngxGetDisplaybufferParameteri</code> to get the copy destination address. </p><!--code010--><div class="code"><a name="AutoAnchor_54693521_code010"></a>Code 2-10. Displaying the Rendered Results </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">//Transfer the framebuffer to the display buffer.
+</span><span class="kt">int</span> <span class="n">dstAddr</span><span class="p">;</span>
+<span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">NN_GX_DISPLAY0</span><span class="p">);</span>
+<span class="n">nngxGetDisplaybufferParameteri</span><span class="p">(</span><span class="n">NN_GX_DISPLAYBUFFER_ADDRESS</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">dstAddr</span><span class="p">);</span>
+<span class="nn">nn::gd::Memory::</span><span class="n">CopyTexture2DResourceBlockToLinear</span><span class="p">(</span>
+    <span class="n">s_texture2DResource_ColorBuffer</span><span class="p">,</span>            <span class="c1">//source
+</span>    <span class="mi">0</span><span class="p">,</span>                                          <span class="c1">//sourceMipLevelIndex
+</span>    <span class="mi">0</span><span class="p">,</span>                                          <span class="c1">//srcOffsetY
+</span>    <span class="p">(</span><span class="kt">u8</span><span class="o">*</span><span class="p">)</span><span class="n">dstAddr</span><span class="p">,</span>                               <span class="c1">//dstAddr
+</span>    <span class="nn">nn::gx::</span><span class="n">DISPLAY0_WIDTH</span><span class="p">,</span>                     <span class="c1">//dstWidth
+</span>    <span class="nn">nn::gx::</span><span class="n">DISPLAY0_HEIGHT</span><span class="p">,</span>                    <span class="c1">//dstHeight
+</span>    <span class="nn">nn::gd::Resource::</span><span class="n">NATIVE_FORMAT_RGB_888</span><span class="p">,</span>    <span class="c1">//dstFormat
+</span>    <span class="nn">nn::gd::Memory::</span><span class="n">DOWNSCALING_NONE</span><span class="p">,</span>           <span class="c1">//DownScalingMode
+</span>    <span class="n">GD_FALSE</span>                                    <span class="c1">//yFlip
+</span><span class="p">);</span>
+<span class="n">nngxWaitCmdlistDone</span><span class="p">();</span>
+<span class="n">nngxSwapBuffers</span><span class="p">(</span><span class="n">NN_GX_DISPLAY_BOTH</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 2.8. 終了処理 --><h1 class="general" id="PageId_54693522">2.8. Finalizing </h1>
+<div class="text">
+<p>The <code>nn::gd::System::Finalize()</code> function shuts down the GD library. You can no longer call GD functions after this function has completed. </p>
+<p>Finalization automatically deallocates memory, including resources managed by the library and those allocated by the application. However, when possible, have applications explicitly deallocate objects that they create (such as state and resource objects). </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

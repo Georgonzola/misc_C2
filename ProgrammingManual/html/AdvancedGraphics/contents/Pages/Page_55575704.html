@@ -1,0 +1,415 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>9. Profiling Features</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 9. プロファイル機能 -->
+<div class="pagetitle" id="PageId_55575704">9. Profiling Features</div>
+<div class="text">
+<p>The 3DS GPU includes profiling features to allow you to benchmark and fine-tune your hardware performance. </p>
+<p>The following table lists the profiling features. </p><!--table001--><div class="table"><a name="AutoAnchor_55575704_table001"></a>Table 9-1. List of Profiling Features </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Feature</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>Busy Counter</td>
+      <td>
+        <p>Compares the number of times each module outputs a busy signal within a set interval and determines which module output the most busy signals.</p>
+        <p>This is repeated a specified number of times, and the number of times each module was determined to output the most busy signals is counted.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>Shader Execution Clock Counter</td>
+      <td>Counts the number of times each of the four shader processors&rsquo; program counters have transitioned and the clock cycles they have stalled.</td>
+    </tr>
+    <tr>
+      <td>Vertex Cache Input Vertex Counter</td>
+      <td>Counts the number of vertices input into the post-vertex cache.</td>
+    </tr>
+    <tr>
+      <td>Input/Output Polygon Counter</td>
+      <td>Counts the number of vertices and polygons input into, and the number of polygons output from, the triangle setup module.</td>
+    </tr>
+    <tr>
+      <td>Input Fragment Counter</td>
+      <td>Counts the number of fragments input into the per-fragment operation module.</td>
+    </tr>
+    <tr>
+      <td>Memory Access Counter</td>
+      <td>Counts the number of times that memory, such as VRAM or the vertex buffer, has been accessed.</td>
+    </tr>
+  </tbody>
+</table>
+<div class="warning">
+  <div class="warning_left"><B>Note:</B></div>
+  <div class="warning_right">
+    <p>Do not call the profiling feature functions while a command list is executing. Doing so does not cause an error, but it can cause the GPU to perform illegal operations.</p>
+  </div>
+</div><!-- 9.1. プロファイル機能の開始と停止 --><h1 class="general" id="PageId_55575705">9.1. Starting and Stopping the Profiling Features </h1>
+<div class="text">
+<p>Some of the profiling features must be explicitly started or stopped by calling the following functions from your application. </p><!--code001--><div class="code"><a name="AutoAnchor_55575705_code001"></a>Code 9-1. Starting and Stopping the Profiling Features </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxStartProfiling</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">item</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxStopProfiling</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">item</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>item</em></code> parameter, specify one of the profiling feature values defined in the following table. Specifying any value that is not defined in this table causes a <code>GL_ERROR_80A2_DMP</code> error on calls to <code>nngxStartProfiling()</code>, and a <code>GL_ERROR_80A3_DMP</code> error on calls to <code>nngxStopProfiling()</code>. </p><!--table002--><div class="table"><a name="AutoAnchor_55575705_table002"></a>Table 9-2. Defined Values for Starting and Stopping the Profiling Features </div><!--@tablewidths_1_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Defined Value</th>
+      <th>Profiling Feature</th>
+    </tr>
+    <tr>
+      <td><code>NN_GX_PROFILING_BUSY</code></td>
+      <td>Busy Counter. (Make sure that you set the parameters to specify the counter&rsquo;s measurement period.) </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_PROFILING_VERTEX_CACHE</code></td>
+      <td>Vertex Cache Input Vertex Counter. (Running this can increase power consumption. Make sure that you stop this counter when not using it.) </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 9.2. プロファイル機能のパラメータ --><h1 class="general" id="PageId_55575706">9.2. Profiling Feature Parameters </h1>
+<div class="text">
+<p>Call the following function to set parameters for some of the profiling features. </p><!--code002--><div class="code"><a name="AutoAnchor_55575706_code002"></a>Code 9-2. Setting Parameters for the Profiling Features </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSetProfilingParameter</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">param</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The following table shows how the values you can specify for <code><em>param</em></code> differ depending on the defined value specified for <code><em>pname</em></code>. </p><!--table003--><div class="table"><a name="AutoAnchor_55575706_table003"></a>Table 9-3. List of Profiling Feature Parameters </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>Defined Value Specified for <I><CODE>pname</CODE></I></th>
+      <th>Value Specified for <I><CODE>param</CODE></I></th>
+    </tr>
+    <tr>
+      <td><code>NN_GX_PROFILING_BUSY_SAMPLING_TIME</code></td>
+      <td>Specify the measurement period for each busy counter measurement (number of GPU clock cycles) as a nonzero 16-bit value. </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_PROFILING_BUSY_SAMPLING_TIME_MICRO_SECOND</code></td>
+      <td>
+        <p><code>NN_GX_PROFILING_BUSY_SAMPLING_TIME</code> is specified in units of microseconds. </p>
+        <p>When this value is converted to the number of GPU clock cycles, the converted value must fit into 16 bits. So specify the value in the range from <code>1</code> through <code>244</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_PROFILING_BUSY_SAMPLING_TIME_NANO_SECOND</code></td>
+      <td>
+        <p><code>NN_GX_PROFILING_BUSY_SAMPLING_TIME</code> is specified in units of nanoseconds. </p>
+        <p>When this value is converted to the number of GPU clock cycles, the converted value must fit into 16 bits. So specify the value in the range from <code>1</code> through <code>244537</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td><code>NN_GX_PROFILING_BUSY_SAMPLING_COUNT</code></td>
+      <td>
+        <p>Specify the number of times to measure the busy counter as a 16-bit value.</p>
+        <p>When specifying 0, the busy counter continues counting until explicitly told to stop (on each occurrence, counting for the time specified by <code>NN_GX_PROFILING_BUSY_SAMPLING_TIME</code>, and repeating until stopped).</p>
+        <p>When specifying any other value, the busy counter stops after being explicitly told to stop, or after (measurement time &times; measurement count) number of clock ticks has passed since the busy counter started.</p>
+        <p>When a value of 1 or greater is set, and the result is retrieved after the measurements have completed, the total of the busy counter measurement results for all modules equals the total number of measurements.</p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--table004--><div class="table"><a name="AutoAnchor_55575706_table004"></a>Table 9-4. Errors Generated by the nngxSetProfilingParameter() Function </div><!--@tablewidths_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Error </th>
+      <th>Cause </th>
+    </tr>
+    <tr>
+      <td><code>GL_ERROR_80A5_DMP</code></td>
+      <td>An invalid value was specified for <em><code>pname</code></em>. </td>
+    </tr>
+    <tr>
+      <td><code>GL_ERROR_80A6_DMP</code></td>
+      <td>An invalid value was specified for <em><code>param</code></em>. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Measured times can be converted to GPU clock cycles using a frequency of 268 MHz (268,000,000 Hz).</p>
+  </div>
+</div>
+<div class="warning">
+  <div class="warning_left"><B>Note:</B></div>
+  <div class="warning_right">
+    <p>The parameter initial values are undefined, so you must set values for all relevant parameters.</p>
+  </div>
+</div>
+</div><!-- 9.3. プロファイル結果の取得 --><h1 class="general" id="PageId_55575707">9.3. Getting Profiling Results </h1>
+<div class="text">
+<p>Call the following function to get the results of profiling. </p><!--code003--><div class="code"><a name="AutoAnchor_55575707_code003"></a>Code 9-3. Function for Getting Profiling Results </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxGetProfilingResult</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">item</span><span class="p">,</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">result</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>item</em></code> parameter, specify the profiling feature for which to get results. <code>GL_ERROR_80A4_DMP</code> An invalid value was specified for <i><code>item</code></i>. </p>
+<p>The <code><em>result</em></code> parameter stores the results of the specified profiling feature. Note that the size of the buffer required to hold these results changes depending on the profiling feature specified. </p>
+<p>For more information about the profiling features you can specify for <code><em>item</em></code> and the results stored in <code><em>result</em></code>, see the following sections. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>All profiling features that do not require explicit starting and stopping run constantly. These profiling feature counters are reset when the hardware is booted. Consequently, when getting profiling results, use the difference between results obtained at the start of the measurement period and results obtained at the end of this period.</p>
+    <p>Profiling counters restart at zero when they overflow.</p>
+  </div>
+</div><!-- 9.3.1. ビジーカウンタ --><h2 class="general" id="PageId_55575708">9.3.1. Busy Counter </h2>
+<div class="text">
+<p>Specify a value of <code>NN_GX_PROFILING_BUSY</code> for <code><em>item</em></code> to get the results of the busy counter. For <code><em>result</em></code>, specify an array of <code>GLuint</code> types of the same number of elements as <code>NN_GX_PROFILING_RESULT_BUFSIZE_BUSY</code>. </p>
+<p>The busy counter is reset to zero when it is started by a call to the <code>nngxStartProfiling()</code> function. It compares the number of times that busy is output in each period of a set length, and counts the number of times each module is busy the most, until the counter is stopped. In addition, each time you get the measurement results, the counter is reset to zero. As a result, if the profiling function is initiated, and then the results are retrieved before the function has stopped, the results retrieved will be those calculated from the previous time the function was run. </p>
+<p>The results for each module are stored as 16-bit values. These results are stored for each module in the following order. </p><!--table004--><div class="table"><a name="AutoAnchor_55575708_table004"></a>Table 9-5. Busy Counter Data Storage Order </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Data</th>
+      <th>Module</th>
+    </tr>
+    <tr>
+      <td>result[0] bits [31:16]</td>
+      <td>Shader processor 0 (shared with the geometry processor)</td>
+    </tr>
+    <tr>
+      <td>result[0] bits [15:0]</td>
+      <td>Command buffer and vertex array load module</td>
+    </tr>
+    <tr>
+      <td>result[1] bits [31:16]</td>
+      <td>Rasterization module</td>
+    </tr>
+    <tr>
+      <td>result[1] bits [15:0]</td>
+      <td>Triangle setup</td>
+    </tr>
+    <tr>
+      <td>result[2] bits [31:16]</td>
+      <td>Fragment lighting</td>
+    </tr>
+    <tr>
+      <td>result[2] bits [15:0]</td>
+      <td>Texture units</td>
+    </tr>
+    <tr>
+      <td>result[3] bits [31:16]</td>
+      <td>Per-fragment operation module</td>
+    </tr>
+    <tr>
+      <td>result[3] bits [15:0]</td>
+      <td>Texture combiners</td>
+    </tr>
+  </tbody>
+</table>
+<p>The busy counter result is the number of times a module output the busy signal the most often, not the number of times the busy signal was output. </p>
+<p>When the busy counter measurement is started, the number of times each module outputs a busy signal in each measurement period is compared, and the counter for the module outputting the most busy signals is incremented. This measurement is repeated a specified number of times. If multiple modules are tied for outputting the most number of busy signals in a measurement cycle, the counter for the module among these that is at the earliest stage is incremented. When the busy signal output count for all modules is zero, the counter for the earliest-stage command buffer or vertex array load module is incremented. For this reason, if the number of measurements is set to one or more and the results are obtained after measurements have completed, the sum of the values for all modules will equal the total number of measurements. </p>
+<p>You can assume that the modules with the largest values in the measurement results are acting as the bottleneck for the largest amounts of time. Focus your optimization efforts on these modules to fine-tune performance. </p><!-- 9.3.1.1. トライアングルセットアップ/ラスタライゼーションモジュールのボトルネック解析 --><h3 class="general" id="PageId_96550110">9.3.1.1. Resolving Bottlenecks in Triangle Setup/Rasterization Module </h3>
+<div class="text">
+<p>You can analyze the possibility that triangle setup (TS) or the rasterization module (RAS) are becoming bottlenecks from the busy counter result. </p>
+<p>TS is affected by the polygon count and RAS is affected by both the polygon count and the number of generated pixels. For this reason, they have the following characteristics. </p>
+<ul>
+  <li>As long as the processed polygon count, the polygon coordinates, and the number of generated pixels do not change, it does not matter to the performance of TS and RAS whether the polygons are generated by loading vertex data or using a geometry shader. </li>
+  <li>As long as the processed polygon count, the polygon coordinates, and the number of generated pixels do not change, it does not matter to the performance of TS and RAS how many times the draw function is called and rendered. </li>
+  <li>Changes in the number of vertex attributes (such as the number of texture coordinates) do not affect the performance of TS and RAS. </li>
+</ul>
+<p>If you suspect that TS or RAS may be bottlenecks, check whether performance changes if you insert up to 30 or 40 nop in the vertex shader, or when you enable scissoring on the entire screen. If performance does not change in either case, there is a high probability that TS or RAS are bottlenecks. Reduce the polygon count to reduce the processing load on TS. Some methods to achieve this include using the LOD of the rendered object or clipping the object with the CPU. If the load on TS is reduced, the load on RAS will also be reduced. </p>
+</div>
+</div><!-- 9.3.2. シェーダ実行クロック数カウンタ --><h2 class="general" id="PageId_55575709">9.3.2. Shader Execution Clock Counter </h2>
+<div class="text">
+<p>To get the results of the shader execution clock counter, specify the defined value <code>NN_GX_PROFILING_VERTEX_SHADER<em>n</em></code> (where <code><em>n</em></code> is a value from <code>0</code> through <code>3</code> that indicates the processor number), corresponding to the shader processor to get, as the value of <code><em>item</em></code>. For <code><em>result</em></code>,  specify an array of <code>GLuint</code> types of the same number of elements as <code>NN_GX_PROFILING_RESULT_BUFSIZE_VERTEX_SHADER<em>n</em></code> (where <code><em>n</em></code> is a value from <code>0</code> through <code>3</code> that indicates the processor number). The geometry processor is shared with shader processor 0. </p>
+<p>The shader execution clock counter is reset to zero when the hardware is booted, and it runs constantly. </p>
+<p>The results are stored as 32-bit values. The following table shows the storage order and the corresponding information. </p><!--table005--><div class="table"><a name="AutoAnchor_55575709_table005"></a>Table 9-6. Shader Execution Clock Counter Data Storage Order </div><!--@tablewidths_1_6--><table class="table">
+  <tbody>
+    <tr>
+      <th>Data</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>result[0]</td>
+      <td>Program counter transition count (same as the number of executed shader assembler commands)</td>
+    </tr>
+    <tr>
+      <td>result[1]</td>
+      <td>Clock count for stalls due to shader assembler command dependencies (for <code>NN_GX_PROFILING_VERTEX_SHADER0</code> only, this also includes instances when  the geometry shader is valid and the later modules are busy, causing a <code>vout</code> instruction to delay being issued)</td>
+    </tr>
+    <tr>
+      <td>result[2]</td>
+      <td>Clock count for stalls due to address register updates (<code>mova</code> commands issued)</td>
+    </tr>
+    <tr>
+      <td>result[3]</td>
+      <td>Clock count for stalls due to status register updates (<code>cmp</code> commands issued)</td>
+    </tr>
+    <tr>
+      <td>result[4]</td>
+      <td>Clock count for stalls due to program pre-fetch misses (such as when the program counter makes a nonsequential transition due to a branching command)</td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 9.3.3. 頂点キャッシュ入力頂点数カウンタ --><h2 class="general" id="PageId_55575710">9.3.3. Vertex Cache Input Vertex Counter </h2>
+<div class="text">
+<p>Specify a value of <code>NN_GX_PROFILING_VERTEX_CACHE</code> for <code><em>item</em></code> to get the results of the vertex cache input vertex counter. For <code><em>result</em></code>, specify an array of <code>GLuint</code> types of the same number of elements as <code>NN_GX_PROFILING_RESULT_BUFSIZE_BUSY</code>. </p>
+<p>The vertex cache input vertex counter is reset to zero when a render is begun that uses the vertex buffer (writes a <code>1</code> to register <code>0x022F</code>). Consequently, you can only get the measurement results for the last executed render. Compare this against the total number of vertex indices used in rendering to estimate the efficiency of the post-vertex cache. However, the count may be slightly high or low depending on differences in when vertex indices are loaded and on whether later modules are busy, even when rendering the same vertex data. In addition, it is possible to get profiling results as if the counter were running, even without calling the <code>nngxStartProfiling()</code> function to start the counter, but such results will probably be incorrect. Make sure that you call the <code>nngxStartProfiling()</code> function to start measurements to get the correct results. </p>
+<p>The results are stored as 32-bit values. The following table shows the storage order and the corresponding information. </p><!--table006--><div class="table"><a name="AutoAnchor_55575710_table006"></a>Table 9-7. Vertex Cache Input Vertex Counter Data Storage Order </div><!--@tablewidths_1_6--><table class="table">
+  <tbody>
+    <tr>
+      <th>Data</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>result[0]</td>
+      <td>Count of vertices input into the post-vertex cache</td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 9.3.4. 入出力ポリゴン数カウンタ --><h2 class="general" id="PageId_55575711">9.3.4. Input/Output Polygon Counter </h2>
+<div class="text">
+<p>Specify a value of <code>NN_GX_PROFILING_POLYGON</code> for <code><em>item</em></code> to get the results of the input polygon counter. For <code><em>result</em></code>, specify an array of <code>GLuint</code> types of the same number of elements as <code>NN_GX_PROFILING_RESULT_BUFSIZE_BUSY</code>. </p>
+<p>The input polygon counter is reset to zero when the hardware is booted, and runs constantly. </p>
+<p>The results are stored as 32-bit values. The following table shows the storage order and the corresponding information. </p><!--table007--><div class="table"><a name="AutoAnchor_55575711_table007"></a>Table 9-8. Input Polygon Counter Data Storage Order </div><!--@tablewidths_1_6--><table class="table">
+  <tbody>
+    <tr>
+      <th>Data</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>result[0]</td>
+      <td>Number of vertices input into the triangle setup module</td>
+    </tr>
+    <tr>
+      <td>result[1]</td>
+      <td>Number of polygons input into the triangle setup module</td>
+    </tr>
+    <tr>
+      <td>result[2]</td>
+      <td>Number of polygons output from the triangle setup module</td>
+    </tr>
+  </tbody>
+</table>
+<p>The number of output polygons is the value of the input polygon count minus the number of polygons stripped out by clipping and culling. Any polygon that intersects the clipping volume is output as multiple polygons, but it is only counted as one polygon.</p>
+</div><!-- 9.3.5. 入力フラグメント数カウンタ --><h2 class="general" id="PageId_55575712">9.3.5. Input Fragment Counter </h2>
+<div class="text">
+<p>Specify a value of <code>NN_GX_PROFILING_FRAGMENT</code> for <code><em>item</em></code> to get the results of the input fragment counter. For <code><em>result</em></code>, specify an array of <code>GLuint</code> types of the same number of elements as <code>NN_GX_PROFILING_RESULT_BUFSIZE_FRAGMENT</code>. </p>
+<p>The input fragment counter is reset to zero when the hardware is booted, and runs constantly. </p>
+<p>The results are stored as 32-bit values. The following table shows the storage order and the corresponding information. </p><!--table008--><div class="table"><a name="AutoAnchor_55575712_table008"></a>Table 9-9. Input Polygon Counter Data Storage Order </div><!--@tablewidths_1_6--><table class="table">
+  <tbody>
+    <tr>
+      <th>Data</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>result[0]</td>
+      <td>Number of fragments input into the per-fragment operation module</td>
+    </tr>
+  </tbody>
+</table>
+<p>The number of fragments does not include fragments discarded by clipping, or by scissor or early depth tests. Fragments are counted before the alpha, stencil, and depth tests, so these test results have no effect on the count.</p>
+</div><!-- 9.3.6. メモリアクセス数カウンタ --><h2 class="general" id="PageId_55575713">9.3.6. Memory Access Counter </h2>
+<div class="text">
+<p>Specify a value of <code>NN_GX_PROFILING_MEMORY_ACCESS</code> for <code><em>item</em></code> to get the results of the memory access counter. For <code><em>result</em></code>, specify an array of <code>GLuint</code> types of the same number of elements as <code>NN_GX_PROFILING_RESULT_BUFSIZE_MEMORY_ACCESS</code>. </p>
+<p>The memory access counter is reset to zero when the hardware is booted, and it runs constantly. </p>
+<p>The results are stored as 32-bit values. The following table shows the storage order and the corresponding information. </p><!--table009--><div class="table"><a name="AutoAnchor_55575713_table009"></a>Table 9-10. Input Polygon Counter Data Storage Order </div><!--@tablewidths_1_6--><table class="table">
+  <tbody>
+    <tr>
+      <th>Data</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>result[0]</td>
+      <td>GPU reads of VRAM (A channel)</td>
+    </tr>
+    <tr>
+      <td>result[1]</td>
+      <td>GPU writes to VRAM (A channel)</td>
+    </tr>
+    <tr>
+      <td>result[2]</td>
+      <td>GPU reads of VRAM (B channel)</td>
+    </tr>
+    <tr>
+      <td>result[3]</td>
+      <td>GPU writes to VRAM (B channel)</td>
+    </tr>
+    <tr>
+      <td>result[4]</td>
+      <td>Reads of command buffers, vertex arrays, and index arrays by modules loading command buffers and vertex arrays</td>
+    </tr>
+    <tr>
+      <td>result[5]</td>
+      <td>Texture unit reads of texture memory</td>
+    </tr>
+    <tr>
+      <td>result[6]</td>
+      <td>Per-fragment operation module reads of depth and stencil buffers</td>
+    </tr>
+    <tr>
+      <td>result[7]</td>
+      <td>Per-fragment operation module writes to depth and stencil buffers</td>
+    </tr>
+    <tr>
+      <td>result[8]</td>
+      <td>Per-fragment operation module reads of color buffer</td>
+    </tr>
+    <tr>
+      <td>result[9]</td>
+      <td>Per-fragment operation module writes to color buffer</td>
+    </tr>
+    <tr>
+      <td>result[10]</td>
+      <td>Upper LCD controller reads of the display buffer</td>
+    </tr>
+    <tr>
+      <td>result[11]</td>
+      <td>Lower LCD controller reads of the display buffer</td>
+    </tr>
+    <tr>
+      <td>result[12]</td>
+      <td>Post-transfer module reads (transfers by functions such as <code>nngxTransferRenderImage()</code> and <code>glCopyTexImage2D()</code>)</td>
+    </tr>
+    <tr>
+      <td>result[13]</td>
+      <td>Post-transfer module writes (transfers by functions such as <code>nngxTransferRenderImage()</code> and <code>glCopyTexImage2D()</code>)</td>
+    </tr>
+    <tr>
+      <td>result[14]</td>
+      <td>Memory fill module channel 0 buffer writes (buffer clears using functions like <code>glClear()</code>)</td>
+    </tr>
+    <tr>
+      <td>result[15]</td>
+      <td>Memory fill module channel 1 buffer writes (buffer clears using functions like <code>glClear()</code>)</td>
+    </tr>
+    <tr>
+      <td>result[16]</td>
+      <td>CPU reads of VRAM (using functions like <code>glReadPixels()</code>)</td>
+    </tr>
+    <tr>
+      <td>result[17]</td>
+      <td>CPU (DMA transfer) writes to VRAM (DMA transfers via functions like <code>nngxAddVramDmaCommand()</code>)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

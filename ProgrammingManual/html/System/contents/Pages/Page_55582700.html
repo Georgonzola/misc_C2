@@ -1,0 +1,570 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>10. Sound </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 10. サウンド --><div class="pagetitle" id="PageId_55582700">10. Sound </div>
+<div class="text">
+<p>The CTR-SDK sound library controls sound playback by communicating with the components loaded by the DSP library. The sound library comes with 24 voice objects. An application can allocate the required number of voice objects from this selection and then play back sounds by registering a wave buffer (information about sound source data). </p><!--figure001--><div class="figure"><a name="AutoAnchor_55582700_figure001"></a>Figure 10-1. How Sound-Related Libraries Interact </div><!--@keyword:DSP Library SND Library Voice WaveBuffer ChannelCount SampleFormat SampleRate Pitch Priority State MixParam Volume MasterVolume Status Data DefaultComponent DspCycles SyncObject status loopFlag userParam bufferAddress sampleLength Component Send Allocate Append Signal pAdpcmContext Member [R/W] Member [Read] next Id Class/Structure Member [Write] Member [Hidden] AdpcmParam InterpolationType AuxReturnVolume AuxCallback--><p><img src="../Attachments/Attach_55582700/55805797.png" width="600" alt="DSP Library SND Library Voice WaveBuffer ChannelCount SampleFormat SampleRate Pitch Priority State MixParam Volume MasterVolume Status Data DefaultComponent DspCycles SyncObject status loopFlag userParam bufferAddress sampleLength Component Send Allocate Append Signal pAdpcmContext Member [R/W] Member [Read] next Id Class/Structure Member [Write] Member [Hidden] AdpcmParam InterpolationType AuxReturnVolume AuxCallback " /></p><!-- 10.1. 初期化 --><h1 class="general" id="PageId_55582701">10.1. Initialization </h1>
+<div class="text">
+<p>You must use the DSP library to play back sound on the system. Consequently, before initializing the SND library used for sound playback, you must initialize the DSP library and load the components for sound playback. </p>
+<p>Use the <code>nn::dsp::Initialize()</code> function to initialize the DSP library, and then use the <code>nn::dsp::LoadDefaultComponent()</code> function to load the components for sound playback. </p>
+<p>Call the <code>nn::snd::Initialize()</code> function to initialize the SND library. </p><!--code001--><div class="code"><a name="AutoAnchor_55582701_code001"></a>Code 10-1. Initializing the DSP and SND Libraries </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="n">result</span><span class="p">;</span>
+<span class="n">result</span> <span class="o">=</span> <span class="nn">nn::dsp::</span><span class="n">Initialize</span><span class="p">();</span>
+<span class="n">result</span> <span class="o">=</span> <span class="nn">nn::dsp::</span><span class="n">LoadDefaultComponent</span><span class="p">();</span>
+<span class="n">result</span> <span class="o">=</span> <span class="nn">nn::snd::</span><span class="n">Initialize</span><span class="p">();</span> 
+</pre>
+</div><!-- 10.1.1. 出力バッファ数の設定 --><h2 class="general" id="PageId_55582702">10.1.1. Setting the Number of Output Buffers </h2>
+<div class="text">
+<p>You can use the <code>nn::snd::SetOutputBufferCount()</code> function to specify the number of output buffers for the sound data that is ultimately output from the DSP. </p><!--code002--><div class="code"><a name="AutoAnchor_55582702_code002"></a>Code 10-2. Setting the Number of Output Buffers </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::snd::</span><span class="n">SetOutputBufferCount</span><span class="p">(</span><span class="kt">s32</span> <span class="n">count</span><span class="p">);</span>
+<span class="kt">s32</span> <span class="nn">nn::snd::</span><span class="n">GetOutputBufferCount</span><span class="p">();</span> 
+</pre>
+</div>
+<p>You can specify a <code><em>count</em></code> of either 2 or 3. The default is 2. </p>
+<p>Two output buffers minimize the delay until sound data is actually played, but sound may break up if there are delays in sound thread processing. </p>
+<p>Three output buffers cause sound to be delayed by approximately five milliseconds more than two output buffers, but they also prevent sound from breaking up when there are slight delays in the sound thread. </p>
+<p>This function clears the content of the output buffers. Call it immediately after the library is initialized or at another time when sound is not being played. </p>
+<p>You can get the current setting with the <code>nn::snd::GetOutputBufferCount()</code> function. </p>
+</div>
+</div><!-- 10.2. ボイスオブジェクトの確保 --><h1 class="general" id="PageId_55582703">10.2. Allocating Voice Objects </h1>
+<div class="text">
+<p>The SND library synthesizes and then plays sounds on the basis of the information about the sound source data bound to the library's 24 voice objects. In other words, the library can play sounds from up to 24 sound sources at the same time. </p>
+<p>Voice objects are limited resources. An application must use the <code>nn::snd::AllocVoice()</code> function to allocate voice objects to bind to the sound source data for playback. </p><!--code003--><div class="code"><a name="AutoAnchor_55582703_code003"></a>Code 10-3. Allocating Voice Objects </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::snd::</span><span class="n">Voice</span><span class="o">*</span> <span class="nn">nn::snd::</span><span class="n">AllocVoice</span><span class="p">(</span>
+        <span class="kt">s32</span> <span class="n">priority</span><span class="p">,</span> <span class="nn">nn::snd::</span><span class="n">VoiceDropCallbackFunc</span> <span class="n">callback</span><span class="p">,</span> <span class="kt">uptr</span> <span class="n">userArg</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>priority</em></code> parameter specifies the priority of the voice object to allocate in the range from 0 to <code>nn::snd::VOICE_PRIORITY_NODROP</code> (<code>0x7FFF</code> = 32767). The higher the value, the higher the priority. If you specify a value outside of this range, an assert fails and processing halts. </p>
+<p>Specifying a value for <code><em>priority</em></code> changes the behavior of the function when the maximum number of voice objects has already been allocated. </p>
+<p>When <code><em>priority</em></code> is set to <code>nn::snd::VOICE_PRIORITY_NODROP</code> and the lowest-priority allocated voice objects are also <code>nn::snd::VOICE_PRIORITY_NODROP</code>, voice object allocation fails and the function returns <code>NULL</code>. For any other value, the lowest-priority allocated voice object is dropped. Attempting to allocate a lowest-priority voice object will fail. </p>
+<p>The <code><em>callback</em></code> parameter specifies the callback function to be called after the library forcibly drops a voice object. No callback occurs when this value is <code>NULL</code>. The <code><em>userArg</em></code> parameter specifies any arguments to be passed to the callback. Specify <code>NULL</code> if this is not needed. </p>
+<p>The types of the callback functions are defined as follows. </p><!--code004--><div class="code"><a name="AutoAnchor_55582703_code004"></a>Code 10-4 Voice Object Drop Callback Function </div>
+<div class="code_block">
+  <pre class="code"><span class="k">typedef</span> <span class="kt">void</span> <span class="p">(</span><span class="o">*</span> <span class="n">VoiceDropCallbackFunc</span><span class="p">)(</span><span class="nn">nn::snd::</span><span class="n">Voice</span> <span class="o">*</span><span class="n">pVoice</span><span class="p">,</span> <span class="kt">uptr</span> <span class="n">userArg</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>pVoice</em></code> parameter takes a pointer to the dropped voice object, and the <code><em>userArg</em></code> parameter takes any arguments specified at allocation. </p><!-- 10.2.1. ボイスドロップ処理のモード --><h2 class="general" id="PageId_55582704">10.2.1. Dropped-Voice Mode </h2>
+<div class="text">
+<p>The SND library releases (drops) low-priority voice objects when an attempt is made to allocate more than the maximum number of voice objects and when internal DSP processing is in danger of increasing. </p>
+<p>Two modes exist to control this latter restriction; you can use the <code>nn::snd::SetVoiceDropMode()</code> function to configure them. </p><!--code005--><div class="code"><a name="AutoAnchor_55582704_code005"></a>Code 10-5 Setting the Dropped-Voice Mode </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::snd::</span><span class="n">SetVoiceDropMode</span><span class="p">(</span><span class="nn">nn::snd::</span><span class="n">VoiceDropMode</span> <span class="n">mode</span><span class="p">);</span> 
+</pre>
+</div>
+<p>When <code><em>mode</em></code> is <code>VOICE_DROP_MODE_DEFAULT</code>, only predicted values are used to determine whether to drop voice objects. </p>
+<p>When <i><code>mode</code></i> is <code>VOICE_DROP_MODE_REAL_TIME</code>, both predicted values and the actual processing load are used to determine whether to drop voice objects. You must configure three output buffers to be used when you set this mode. </p>
+</div>
+</div><!-- 10.3. 音源データ情報の設定 --><h1 class="general" id="PageId_55582705">10.3. Setting Sound Source Data Information </h1>
+<div class="text">
+<p>The memory region (buffer region) for storing sound source data must be allocated as a contiguous 32-byte-aligned region in device memory. The buffer region must be 32-byte aligned and sized to a multiple of 32 bytes. When allocating sound source data buffers from this region, buffers must be contiguous memory regions and the starting addresses must be 32-byte aligned, but the 32-byte multiple size restriction does not apply. </p>
+<p>In some cases, sound source data written to a buffer might only be written to the cache. Be sure to call the <code>nn::snd::FlushDataCache()</code> function to write the data to memory. </p>
+<p>Pass the sound source data to the DSP as an <code>nn::snd::WaveBuffer</code> sound source data information structure. Sound source data information must be initialized with the <code>nn::snd::InitializeWaveBuffer </code>function before configuring information about the sound source data. This is also the case when reusing information about sound source data that has already been played. </p>
+<p>After initializing the sound source data, set the following member variables: <code>bufferAddress</code> for the starting address of the buffer, <code>sampleLength</code> for the sample length, and <code>loopFlag</code> for marking whether to loop playback. Specify the DSP ADPCM sample format using the <code>pAdpcmContext</code> member variable. You can specify a value of your own choosing for the user parameter (<code>userParam</code>). Do not change the values of the other members of this structure. </p>
+<p>Set other information about the sound source data (number of channels, sample format, sampling rate, and basic information about ADPCM parameters) in the voice object. </p>
+<p>Use the <code>nn::snd::Voice::SetChannelCount()</code> function to set the number of channels. Set this number to <code>1</code> for monaural data, and <code>2</code> for stereo data. Any other values are invalid. </p>
+<p>Use the <code>nn::snd::Voice::SetSampleFormat()</code> function to set the sample format. The SND library supports 8-bit, 16-bit PCM, and DSP ADPCM formats. </p><!--table001--><div class="table"><a name="AutoAnchor_55582705_table001"></a>Table 10-1. List of Sample Formats </div><!--@tablewidths_1.2_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Value </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Stereo Playback </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SAMPLE_FORMAT_PCM8</code></p>
+      </td>
+      <td>
+        <p>8-bit PCM </p>
+      </td>
+      <td>
+        <p>Interleaved </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SAMPLE_FORMAT_PCM16</code></p>
+      </td>
+      <td>
+        <p>16-bit PCM </p>
+      </td>
+      <td>
+        <p>Interleaved </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SAMPLE_FORMAT_ADPCM</code></p>
+      </td>
+      <td>
+        <p>DSP ADPCM </p>
+      </td>
+      <td>
+        <p>No </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>When the sample format is DSP ADPCM, set the ADPCM parameters using the <code>nn::snd::Voice::SetAdpcmParam()</code> function. Set the <code>nn::snd::WaveBuffer</code> member variable <code>pAdpcmContext</code> to the address of the ADPCM context data structure stored in the sound source data, and do not change the context data until after playback has finished. </p>
+<p>Use the <code>nn::snd::Voice::SetSampleRate()</code> function to set the sampling rate. Use the frequency of the sound source data. </p>
+<p>Use the <code>nn::snd::Voice::SetInterpolationType()</code> function to set the method of interpolating the sound data. Use the <code>nn::snd::Voice::GetInterpolationType()</code> function to get the current setting. Three interpolation methods are supported, as shown in the following table. The default value is <code>INTERPOLATION_TYPE_POLYPHASE</code>. </p>
+<p><a name="Anchor_55582705_table0002"></a></p>
+<div class="table"><a name="AutoAnchor_55582705_table002"></a>Table 10-2. List of Interpolation Methods </div><!--@tablewidths_1_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Value </p>
+      </th>
+      <th>
+        <p>Interpolation Method </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INTERPOLATION_TYPE_POLYPHASE</code></p>
+      </td>
+      <td>
+        <p>Interpolation using four points. The optimal coefficients are chosen based on the specified sampling rate and pitch. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INTERPOLATION_TYPE_LINEAR</code></p>
+      </td>
+      <td>
+        <p>Linear interpolation. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INTERPOLATION_TYPE_NONE</code></p>
+      </td>
+      <td>
+        <p>No interpolation. Noise occurs in the sound played back when the sound source data sampling frequency is not 32,728 Hz. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>After setting all the information about the sound source, use the <code>nn::snd::Voice::AppendWaveBuffer()</code> function to register the sound source to the voice object. Multiple sound sources can be registered consecutively, but 4 is the maximum number of sound sources that can be played back by one voice object in one sound frame (roughly 4.889 ms). </p>
+<p>Use the <code>nn::snd::WaveBuffer</code> member variable <code>Status</code> to check the state of a sound source after registration. This state is <code>STATUS_FREE</code> before a voice object is registered, <code>STATUS_WAIT</code> while waiting for playback, <code>STATUS_PLAY</code> during playback, and <code>STATUS_DONE</code> after playback has finished. Sound source data is managed by the voice object when in <code>STATUS_WAIT</code> and <code>STATUS_PLAY</code>, so do not change any settings when in these states. </p>
+<p>You can modify a registered sound source by calling <code>nn::snd::Voice::UpdateWaveBuffer</code>. However, the only information that can be modified is the sample length (<code>sampleLength</code>) and loop specification flag (<code>loopFlag</code>). Additionally, depending on when the data is updated using <code>SendParameterToDsp</code>, data after the specified sample length might be played back, or modifications might be invalid because playback is already completed. </p>
+<p>You can delete a registered sound source by calling <code>nn::snd::Voice::DeleteWaveBuffer</code>. Do not overwrite this data by using <code>SendParameterToDsp</code> to update the data until playback is complete. </p>
+<p>For streaming playback of DSP ADPCM sound source data, you only have to set the <code>pAdpcmContext</code> member variable of the first sound source data registered to the voice object. The context is not updated for sound source data registered later if their <code>pAdpcmContext</code> member variables are set to <code>NULL</code>. </p>
+</div><!-- 10.4. サウンドスレッドの作成 --><h1 class="general" id="PageId_55582706">10.4. Creating Sound Threads </h1>
+<div class="text">
+<p>Design your application to create threads (sound threads) and have the threads wait for notifications from the DSP library to the SND library. Notifications occur roughly every 4.889 ms. Set the priority of the created threads as high as possible and avoid any intensive processing within the threads to keep sound playback from being interrupted. </p>
+<p>Basically, what sound threads do is loop the following processes. </p>
+<ol>
+  <li>The sound thread waits for notification from the DSP library using the <code>nn::snd::WaitForDspSync()</code> function. </li>
+  <li>The application checks the state of the sound source data information registered to the allocated voice object. After playback has finished, it registers the next sound source data information for playback using the <code>nn::snd::Voice::AppendWaveBuffer()</code> function. When doing so it normally only registers the sound source data information within the sounds thread, while another thread has already loaded the sound source data to be used for sound playback into a buffer. </li>
+  <li>The sound thread calls the <code>nn::snd::SendParameterToDsp()</code> function to send any parameters that have changed since the previous notification and any newly registered sound source data information to the DSP to update sound playback. </li>
+</ol>
+<p>&nbsp;</p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Functions that manipulate voice objects are not thread-safe, with the exception of <code>nn::snd::AllocVoice</code> and <code>nn::snd::FreeVoice</code>. You must ensure mutual exclusion (for example, by using a critical section) when calling these functions by threads other than the sound thread. </p>
+  </div>
+</div>
+</div><!-- 10.5. サウンドの再生 --><h1 class="general" id="PageId_55582707">10.5. Sound Playback </h1>
+<div class="text">
+<p>Starting, stopping, and pausing sound playback is carried out by changing the state of a voice object. Use the <code>nn::snd::Voice::SetState</code> and <code>nn::snd::Voice::GetState()</code> functions to set and get the voice object state. Set the state to <code>STATE_PLAY</code> to start playback, <code>STATE_STOP</code> to stop playback, and <code>STATE_PAUSE</code> to pause playback. </p><!--table003--><div class="table"><a name="AutoAnchor_55582707_table003"></a>Table 10-3. Voice Object States </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>State </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>STATE_PLAY</code></p>
+      </td>
+      <td>
+        <p>Order to start sound playback or an indication that playback is underway. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>STATE_STOP</code></p>
+      </td>
+      <td>
+        <p>Order to stop sound playback or an indication that playback is stopped. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>STATE_PAUSE</code></p>
+      </td>
+      <td>
+        <p>Order to pause sound playback or an indication that playback is paused. Set the state to <code>STATE_PLAY</code> to resume playback. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>State changes may not be applied immediately. There may be a slight lag until parameters are sent by the <code>nn::snd::SendParameterToDsp()</code> function (in other words, until the sound frame update period (roughly 4.889 ms) has passed). </p>
+<p>There are various other playback settings aside from states. </p>
+<h5 id="Anchor_55582707_優先順位">Priority </h5>
+<p>Use the <code>nn::snd::Voice::SetPriority()</code> function to set the priority of a voice object. Use the <code>nn::snd::Voice::GetPriority </code>function to get the current setting. Sounds are played in the order of voice object priority (for objects of the same priority, the most recently allocated object is played first), so there is a chance that low-priority voice objects might not be played if the processing load is too great. </p>
+<h5 id="Anchor_55582707_マスターボリューム">Master Volume </h5>
+<p>The master volume is the overall volume for the SND library. Use the <code>nn::snd::SetMasterVolume()</code> function to set this. Set to a value of <code>1.0</code> to play sounds at their normal volume. Call the <code>nn::snd::GetMasterVolume()</code> function to get the current setting. </p>
+<h5 id="Anchor_55582707_ボリューム">Volume </h5>
+<p>Represents the volume for each voice object. Use the <code>nn::snd::Voice::SetVolume()</code> function to set the volume. Use the <code>nn::snd::Voice::GetVolume()</code> function to get the current setting. Set the volume to <code>1.0</code> to specify unity gain. </p>
+<h5 id="Anchor_55582707_ミックスパラメータ">Mix Parameters </h5>
+<p>Mix parameters control the gain for four channels (<code>FrontLeft/FrontRight/RearLeft/RearRight</code>). </p>
+<p>Use the <code>nn::snd::Voice::SetMixParam()</code> function to set these parameters. Use the <code>nn::snd::Voice::GetMixParam </code>function to get the current settings. The gain values for the left and right channels are stored in the members of the <code>nn::snd::MixParam</code> structure. Set the gain to <code>1.0</code> to play the channel at its normal volume. </p>
+<p>The sound playback volume is the product of the master volume, volume, and mix parameter values. </p>
+<h5 id="Anchor_55582707_ピッチ">Pitch </h5>
+<p>Pitch is the speed applied to the sampling rate of the sound source data. Use the <code>nn::snd::Voice::SetPitch()</code> function to set the pitch. Use the <code>nn::snd::Voice::GetPitch </code>function to get the current setting. Set the pitch to <code>1.0</code> to play the data at its normal rate. Setting the pitch to 0.5 for sound source data with a sampling rate of 32 kHz would cause it to play at 16 kHz. </p>
+<h5 id="Anchor_55582707_問い合わせ">Checking </h5>
+<p>Use the <code>nn::snd::Voice::IsPlaying()</code> function to check whether a sound is currently playing. </p>
+<p>Use the <code>nn::snd::Voice::GetPlayPosition()</code> function to get the current playback position. The value that is returned indicates the starting position (measured in the number of samples) in main memory of the next value that will be processed by the DSP. </p>
+<h5 id="Anchor_55582707_AUXバス">AUX Buses </h5>
+<p>The two AUX buses (A and B) can be used to apply effects like delay to the sounds being played. To set and get the volume of the AUX buses, call <code>nn::snd::SetAuxReturnVolume()</code> and <code>nn::snd::GetAuxReturnVolume()</code>, respectively. Set the volume to <code>1.0</code> to specify unity gain. Because the mix parameters contain members for setting the gain of the AUX buses, you can adjust the audio data that is sent to the AUX buses for each channel independently. </p>
+<p>To apply an effect to sounds on the AUX buses, set a callback function for each bus. Set callbacks using <code>nn::snd::RegisterAuxCallback</code>, and clear callbacks using <code>nn::snd::ClearAuxCallback</code>. To get the callback that is currently set, call <code>nn::snd::GetAuxCallback</code>. The types of the callback functions are defined as follows. </p><!--code006--><div class="code"><a name="AutoAnchor_55582707_code006"></a>Code 10-6. Callback Functions for AUX Buses </div>
+<div class="code_block">
+  <pre class="code"><span class="k">typedef</span> <span class="kt">void</span><span class="p">(</span><span class="o">*</span><span class="n">AuxCallback</span><span class="p">)(</span><span class="nn">nn::snd::</span><span class="n">AuxBusData</span><span class="o">*</span> <span class="n">data</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">sampleLength</span><span class="p">,</span>
+                           <span class="kt">uptr</span> <span class="n">userData</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The sampling length (not the size in bytes) is passed into the <code><em>sampleLength </em></code>parameter, and the sound data is passed into the <code><em>data</em></code> parameter. Buffer addresses are set for each channel; by overwriting the data in these buffers, you can play sound data with effects applied as the output from the AUX buses. </p>
+<h5 id="Anchor_55582707_ボイスの補間方法">Voice Interpolation </h5>
+<p>You can set the interpolation method used when converting from the sound source data&rsquo;s sampling rate to the desired playback frequency. Call the <code>nn::snd::Voice::SetInterpolationType</code> or <code>nn::snd::Voice::GetInterpolationType()</code> functions to set or get the interpolation method. </p>
+<p>You can set the interpolation method to the default four-point (<code>INTERPOLATION_TYPE_POLYPHASE</code>), linear (<code>INTERPOLATION_TYPE_LINEAR</code>), or none (<code>INTERPOLATION_TYPE_NONE</code>). With four-point interpolation, the library chooses the optimal coefficients based on the sampling rate and pitch. </p>
+<h5 id="Anchor_55582707_フィルタ">Filters </h5>
+<p>You can apply a filter to each voice object. Call the <code>nn::snd::Voice::SetFilterType</code> or <code>nn::snd::Voice::GetFilterType</code> to set or get the filter setting. You can set the filter to monopolar (<code>FILTER_TYPE_MONOPOLE</code>), bipolar (<code>FILTER_TYPE_BIQUAD</code>), or the default (<code>FILTER_TYPE_NONE</code>). There are also functions for setting the coefficients for each filter. </p>
+<p>Call the <code>nn::snd::Voice::SetMonoFilterCoefficients</code> or <code>nn::snd::Voice::GetMonoFilterCoefficients()</code> functions to set or get the monopolar filter coefficients. Even if you don&rsquo;t alter the coefficients, you can specify a cutoff frequency to act as a monopolar low-pass filter. </p>
+<p>Call the <code>nn::snd::Voice::SetBiquadFilterCoefficients</code> or <code>nn::snd::Voice::SetBiquadFilterCoefficients()</code> functions to set or get the bipolar filter coefficients. This filter type only allows the coefficients to be specified. </p>
+<p>When setting using coefficients, calculate the coefficients for each filter using a base frequency of 32,728 Hz. </p>
+<h5 id="Anchor_55582707_クリッピングモード">Clipping Mode </h5>
+<p>Any portion of the final sound output that exceeds 16 bits is clipped. Two clipping methods are used: either normal clipping or soft clipping that reduces high-frequency noise. Call the <code>nn::snd::SetClippingMode</code> to set the clipping mode. Specify either <code>CLIPPING_MODE_NORMAL</code> or <code>CLIPPING_MODE_SOFT</code>. Call the <code>nn::snd::GetClippingMode()</code> function to get the current setting. Soft clipping is the default clipping mode. </p>
+<p>The sound output is clipped non-linearly when using soft clipping, which reduces distortion, but this also corrects sample values that are not at the maximum amplitude. This has almost no effect on normal music and most other audio, but harmonics such as single-frequency sine waves may be added for sound input. </p>
+<p>The following figure shows the waveforms for a high-amplitude sine wave after clipping in each mode. The green shows the results of soft clipping. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55582707_figure002"></a>Figure 10-2. Clipping Mode Differences </div><!--@keyword:amplitude Normal Clip Soft Clip tim [sample]--><p><img src="../Attachments/Attach_55582707/55805807.png" width="400" alt="amplitude Normal Clip Soft Clip tim [sample] " /></p>
+<h5 id="Anchor_55582707_自動フェードイン">Automatic Fade-In </h5>
+<p>You can automatically fade in audio from a volume of 0 at the start of playback to the previously set volume over the course of a single sound frame. You can set fade-in processing for each voice object using the <code>nn::snd::Voice::SetStartFrameFadeInFlag()</code> function, passing <code>true</code> as the argument to enable fade-in. The default is <code>false</code> (no fade-in). </p>
+<h5 id="Anchor_55582707_bcwavファイルの利用">Using BCWAV Files </h5>
+<p>Use the <code>SetupBcwav()</code> function of the <code>nn::snd::Voice</code> class to easily use the waveform files converted by the ctr_WaveConverter tool (BCWAV files) for sound playback. </p><!--code007--><div class="code"><a name="AutoAnchor_55582707_code007"></a>Code 10-7. Using BCWAV Files </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::snd::Voice::</span><span class="n">SetupBcwav</span><span class="p">(</span><span class="kt">uptr</span> <span class="n">addrBcwav</span><span class="p">,</span>
+  <span class="nn">nn::snd::</span><span class="n">WaveBuffer</span><span class="o">*</span> <span class="n">pWaveBuffer0</span><span class="p">,</span> <span class="nn">nn::snd::</span><span class="n">WaveBuffer</span><span class="o">*</span> <span class="n">pWaveBuffer1</span><span class="p">,</span>
+  <span class="nn">nn::snd::Bcwav::</span><span class="n">ChannelIndex</span> <span class="n">channelIndex</span> <span class="o">=</span> <span class="nn">nn::snd::Bcwav::</span><span class="n">CHANNEL_INDEX_L</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>addrBcwav</em></code> parameter, specify the starting address of a buffer to load the <code>bcwav</code> file to. The data loaded into the buffer is used (as is) as the sound source data, so the buffer is also subject to the requirements for sound source data. Specifically, the memory must be in device memory with the starting address 32-byte aligned, the buffer size must be a multiple of 32 bytes, and the loaded data must be written to memory using the <code>nn::snd::FlushDataCache()</code> function. </p>
+<p>For the <code><em>pWaveBuffer0</em></code> and <code><em>pWaveBuffer1</em></code> parameters, specify pointers to the <code>nn::snd::WaveBuffer</code> structures used for initial and loop playback. The structures must be created by the application. If you know that the sound source does not have a loop flag set, you can pass <code>NULL</code> to the <code><em>pWaveBuffer1</em></code> parameter. </p>
+<p>For the <code><em>channelIndex</em></code> parameter, when using stereo sound source data, specify which channel&rsquo;s sound source data to allocate to the <code>Voice</code> class. When using monaural sound source data, you must specify <code>CHANNEL_INDEX_L</code> for this parameter. In the current version, stereo sound source data converted by the <code>ctr_WaveConverter</code> tool is not interleaved. Consequently, you must prepare two instances of the <code>Voice</code> class to play stereo BCWAV files. </p>
+<p>The function returns <code>true</code> if successful and the data is prepared for playback. Of the parameters not included in the BCWAV file header, values of <code>1.0</code> are used as the defaults for the volume and pitch. Mix parameters are not set. </p>
+<p>Use the <code>nn::snd::Bcwav</code> class to access BCWAV file header information. </p>
+<h5 id="Anchor_55582707_エフェクト（ディレイ、リバーブ）">Effects (Delay and Reverb) </h5>
+<p>You can apply effects to sound playback by either implementing effects in your application by using an AUX bus callback function, or by using the effects provided by the library. </p>
+<p>The SND library provides delay (<code>nn::snd::FxDelay</code> class) and reverb (<code>nn::snd::FxReverb</code> class) effects. To use them, generate an instance of the appropriate class, set the effect parameters, allocate working memory, and then call the <code>nn::snd::SetEffect()</code> function, specifying the effect instance and the AUX bus to apply the effect to. You can only apply one type of effect per bus, and if you call <code>SetEffect</code> multiple times, only the effect from the last call is applied. The CPU rather than the DSP handles the actual effect processing. </p>
+<p>To stop using an effect, call the <code>nn::snd::ClearEffect()</code> function, specifying the AUX bus to clear. This function only clears effects, and does not cancel any AUX bus callback function. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For more information about the effect parameters, see the API Reference. </p>
+  </div>
+</div><!-- 10.5.1. サウンド出力モード --><h2 class="general" id="PageId_55582722">10.5.1. Sound Output Mode </h2>
+<div class="text">
+<p>The SND library provides three sound output modes: mono, stereo, and surround. Call <code>nn::snd::SetSoundOutputMode</code> to set the output mode and <code>nn::snd::GetSoundOutputMode</code> to get the current setting. </p><!--code008--><div class="code"><a name="AutoAnchor_55582722_code008"></a>Code 10-8. Sound Output Mode Definitions and Getter/Setter Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="k">typedef</span> <span class="k">enum</span>
+<span class="p">{</span>
+    <span class="n">OUTPUT_MODE_MONO</span>       <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">OUTPUT_MODE_STEREO</span>     <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">OUTPUT_MODE_3DSURROUND</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="p">}</span> <span class="nn">nn::snd::</span><span class="n">OutputMode</span><span class="p">;</span>
+
+<span class="kt">bool</span> <span class="nn">nn::snd::</span><span class="n">SetSoundOutputMode</span><span class="p">(</span><span class="nn">nn::snd::</span><span class="n">OutputMode</span> <span class="n">mode</span><span class="p">);</span>
+<span class="nn">nn::snd::</span><span class="n">OutputMode</span> <span class="nn">nn::snd::</span><span class="n">GetSoundOutputMode</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>If <code>nn::snd::SetSoundOutputMode</code> returns <code>true</code>, the operation succeeded, and the sound output mode is set to the value specified by the <code><em>mode</em></code> parameter. By default, the sound output mode is set to stereo (<code>OUTPUT_MODE_STEREO</code>). </p><!-- 10.5.1.1. モノラル --><h3 class="general" id="PageId_55582723">10.5.1.1. Mono </h3>
+<div class="text">
+<p>The mix that is output through the left and right speakers is as follows. The four input channels (<code>FrontLeft</code>, <code>FrontRight</code>, <code>RearLeft</code>, and <code>RearRight</code>) are the result of mixing the outputs of all voices with the output of the AUX buses. </p>
+<p style="margin-left: 54.0px;">Output = ( FrontLeft + FrontRight + RearLeft + RearRight ) * 0.5 </p>
+</div><!-- 10.5.1.2. ステレオ --><h3 class="general" id="PageId_55582724">10.5.1.2. Stereo </h3>
+<div class="text">
+<p>The mixes that are output through the left and right speakers are as follows. The four input channels (<code>FrontLeft</code>, <code>FrontRight</code>, <code>RearLeft</code>, and <code>RearRight</code>) are the result of mixing the outputs of all voices with the output of the AUX buses. </p>
+<p style="margin-left: 54.0px;">OutputLeft = ( FrontLeft + RearLeft ) </p>
+<p style="margin-left: 54.0px;">OutputRight = ( FrontRight + RearRight ) </p>
+</div><!-- 10.5.1.3. サラウンド --><h3 class="general" id="PageId_55582725">10.5.1.3. Surround </h3>
+<div class="text">
+<p>The four input channels (<code>FrontLeft</code>, <code>FrontRight</code>, <code>RearLeft</code>, and <code>RearRight</code>) undergo 3D surround processing to impart spatial widening to the output. The four input channels are the result of mixing the outputs of all voices with the output of the AUX buses. This 3D surround operation calculates the speaker output based on the &quot;position&quot; and &quot;depth&quot; parameters of the virtual speakers. Although the 3D surround operation is performed on the mixed output (as opposed to individual voices), it is possible to bypass the output of the front channels (<code>FrontLeft</code> and <code>FrontRight</code>) on a per-voice basis so that they are not affected by the 3D surround operation. </p>
+<p>After 3D surround processing, sound volume tends to seem greater when the pan position is set on either left or right edges compared to when set in the center. If this difference in volume is a concern, correct output accordingly to mitigate the effect, such as by limiting the left and right edge mix parameters to a maximum of roughly 0.8. </p>
+<h5 id="Anchor_55582725_仮想スピーカーの位置">Positions of the Virtual Speakers </h5>
+<p>Use <code>nn::snd::SetSurroundSpeakerPosition</code> to specify the virtual speaker position mode. If this function succeeds in setting the mode, it returns <code>true</code>. </p><!--code009--><div class="code"><a name="AutoAnchor_55582725_code009"></a>Code 10-9. Setting the Virtual Speaker Position </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::snd::</span><span class="n">SetSurroundSpeakerPosition</span><span class="p">(</span><span class="nn">nn::snd::</span><span class="n">SurroundSpeakerPosition</span> <span class="n">pos</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify one of the following modes for the <code><em>pos</em></code> parameter. </p><!--table004--><div class="table"><a name="AutoAnchor_55582725_table004"></a>Table 10-4. Modes for the Virtual Speaker Position </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SURROUND_SPEAKER_POSITION_SQUARE</code></p>
+      </td>
+      <td>
+        <p>Square mode. Positions the virtual speakers in a square pattern. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SURROUND_SPEAKER_POSITION_WIDE</code></p>
+      </td>
+      <td>
+        <p>Wide mode. Positions the left and right virtual speakers further apart. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The virtual speaker mode determines the angle of symmetry of the four channels. The following figure shows the angles at which the speakers are positioned for each mode. </p><!--figure003--><div class="figure"><a name="AutoAnchor_55582725_figure003"></a>Figure 10-3. Virtual Speaker Placement for Each Mode </div><!--@keyword:FrontLeft FrontRight RearLeft RearRight Center 45&deg; 135&deg; 60&deg; 110&deg; SURROUND_SPEAKER_POSITION_SQUARE SURROUND_SPEAKER_POSITION_WIDE Listening Position--><p><img src="../Attachments/Attach_55582725/55805808.png" width="500" alt="FrontLeft FrontRight RearLeft RearRight Center 45&deg; 135&deg; 60&deg; 110&deg; SURROUND_SPEAKER_POSITION_SQUARE SURROUND_SPEAKER_POSITION_WIDE Listening Position " /></p>
+<h5 id="Anchor_55582725_かかり具合（サラウンドのデプス値）">Surround Depth </h5>
+<p>You can vary the intensity of the surround effect by specifying a depth value using <code>nn::snd::SetSurroundDepth</code>. If this function succeeds in setting the depth value, it returns <code>true</code>. </p><!--code010--><div class="code"><a name="AutoAnchor_55582725_code010"></a>Code 10-10. Setting the Surround Depth Value </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::snd::</span><span class="n">SetSurroundDepth</span><span class="p">(</span><span class="kt">f32</span> <span class="n">depth</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Set the <code><em>depth</em></code> parameter to a value between <code>0.0</code> and <code>1.0</code>, inclusive. Specifying <code>0.0</code> produces the minimum effect, and specifying <code>1.0</code> produces the maximum effect. The default value is currently <code>1.0</code>. </p>
+<p>The 3D surround operation automatically adapts depending on whether the sound is being output through the speakers or through headphones. This depth value is only valid when sound is output through the speakers. It is disabled when sound is output through the headphones and has no effect on the surround effect. </p>
+<h5 id="Anchor_55582725_フロントバイパス設定">Front Bypass Setting </h5>
+<p>The output for the rear channels is always affected by the 3D surround operation. In contrast, each voice object that is output to the front channels can be configured on an individual basis to bypass the 3D surround effect. You can configure the bypass setting by calling the <code>SetFrontBypassFlag</code> member function of the <code>nn::snd::Voice</code> class. </p><!--code011--><div class="code"><a name="AutoAnchor_55582725_code011"></a>Code 10-11. Front Bypass Setting for Voice Objects </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::snd::Voice::</span><span class="n">SetFrontBypassFlag</span><span class="p">(</span><span class="kt">bool</span> <span class="n">flag</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Set the <code><em>flag</em></code> parameter to <code>true</code> to make the output for the front channels bypass the 3D sound operation. This argument defaults to <code>false</code> (in which case, the data for the front channels does not bypass the 3D surround operation). </p><!--figure004--><div class="figure"><a name="AutoAnchor_55582725_figure004"></a>Figure 10-4. Effect of the Front Bypass Setting on the 3D Surround Operation </div><!--@keyword:Voice Bypass 3D Surround Front Rear true false Output--><p><img src="../Attachments/Attach_55582725/55805810.png" width="450" alt="Voice Bypass 3D Surround Front Rear true false Output " /></p>
+<p>You can also set the front bypass for the front channel of the AUX bus. </p><!--code012--><div class="code"><a name="AutoAnchor_55582725_code012"></a>Code 10-12. Setting the AUX Bus Front Bypass </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::snd::</span><span class="n">SetAuxFrontBypass</span><span class="p">(</span><span class="nn">nn::snd::</span><span class="n">AuxBusId</span> <span class="n">busId</span><span class="p">,</span> <span class="kt">bool</span> <span class="n">flag</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the AUX bus ID in the <code><em>busId</em></code> parameter, and pass <code>true</code> in the <code><em>flag</em></code> parameter to bypass. The default value for all buses is <code>false</code> (no bypass). </p>
+</div>
+</div><!-- 10.5.2. ヘッドホンの接続状態 --><h2 class="general" id="PageId_55582726">10.5.2. Headphone Connection State </h2>
+<div class="text">
+<p>Call the <code>nn::snd::GetHeadphoneStatus</code> or <code>nn::snd::UpdateHeadphoneStatus()</code> function to find out whether headphones are connected to the audio jack. The function returns <code>true</code> when headphones are connected. </p>
+<p>The <code>GetHeadphoneStatus()</code> function returns the headphone state from the states regularly updated by the <code>SendParameterToDsp()</code> function called by the sound thread, and so the results may be up to 32 sound frames (approximately 160 ms) old. Use the <code>UpdateHeadphoneStatus()</code> function if you need real-time results. Note that this function entails a heavier processing load, as it updates the DSP state. </p><!--code013--><div class="code"><a name="AutoAnchor_55582726_code013"></a>Code 10-13. Headphone Connection State </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::snd::</span><span class="n">GetHeadphoneStatus</span><span class="p">();</span>
+<span class="kt">bool</span> <span class="nn">nn::snd::</span><span class="n">UpdateHeadphoneStatus</span><span class="p">();</span> 
+</pre>
+</div>
+</div><!-- 10.5.3. 出力される音声データの取得 --><h2 class="general" id="PageId_55582727">10.5.3. Getting the Output Audio Data </h2>
+<div class="text">
+<p>You can load the mixed audio data that will ultimately be played back through the speakers into a buffer. </p><!--code014--><div class="code"><a name="AutoAnchor_55582727_code014"></a>Code 10-14. Getting the Output Audio Data </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::snd::</span><span class="n">GetMixedBusData</span><span class="p">(</span><span class="kt">s16</span><span class="o">*</span> <span class="n">pData</span><span class="p">,</span> 
+                              <span class="kt">s32</span> <span class="n">nSamplesPerFrame</span> <span class="o">=</span> <span class="n">NN_SND_SAMPLES_PER_FRAME</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>pData</em></code> parameter, specify a buffer for storing the audio data. The buffer&rsquo;s starting address must be <code>nn::snd::MIXED_BUS_DATA_ALIGNMENT</code> (4 bytes) aligned. Calculate the required size of the buffer as <code>sizeof(s16) * <em>nSamplesPerFrame</em> * 2</code>. </p>
+<p>For the <code><em>nSamplesPerFrame</em></code> parameter, specify the number of samples per channel (usually <code>NN_SND_SAMPLES_PER_FRAME</code>). </p>
+<p>The function returns <code>true</code> if it successfully loads the audio data. Audio data is stored in stereo 16-bit PCM format, with the left and right channels interleaved. Header information is not included. The sampling rate is the sound DSP sampling rate (approximately 32,728 Hz). </p>
+</div><!-- 10.5.4. DSP ADPCM フォーマットへのエンコード --><h2 class="general" id="PageId_55582728">10.5.4. Encoding to DSP ADPCM Format </h2>
+<div class="text">
+<p>Call the <code>nn::snd::EncodeAdpcmData()</code> function to encode monaural 16-bit PCM data in the DSP ADPCM format. </p><!--code015--><div class="code"><a name="AutoAnchor_55582728_code015"></a>Code 10-15. Encoding to DSP ADPCM Format </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::snd::</span><span class="n">GetAdpcmOutputBufferSize</span><span class="p">(</span><span class="kt">s32</span> <span class="n">nSamples</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::snd::</span><span class="n">EncodeAdpcmData</span><span class="p">(</span><span class="kt">s16</span><span class="o">*</span> <span class="n">pInput</span><span class="p">,</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pOutput</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">nSamples</span><span class="p">,</span> 
+                              <span class="kt">s32</span> <span class="n">sampleRate</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">loopStart</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">loopEnd</span><span class="p">,</span> 
+                              <span class="nn">nn::snd::</span><span class="n">DspsndAdpcmHeader</span><span class="o">*</span> <span class="n">pInfo</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>pInput</em></code> parameter, specify the starting address of a buffer storing the monaural 16-bit PCM data to encode. The function can only encode monaural audio data. Specify the number of samples and the sampling rate in the <code><em>nSamples</em></code> and <code><em>sampleRate</em></code> parameters. </p>
+<p>For the <code><em>pOutput</em></code> parameter, specify a buffer for storing the encoded DSP ADPCM data. The buffer&rsquo;s starting address must be 4-byte aligned. Get the required size of the buffer by calling the <code>nn::snd::GetAdpcmOutputBufferSize()</code> function, passing the number of audio data samples as an argument. </p>
+<p>For the <code><em>loopStart</em></code> and <code><em>loopEnd</em></code> parameters, specify the starting and ending sample positions for looping. Specify sample position values relative to the start of the 16-bit PCM data, which is considered as <code>0</code>. </p>
+<p>For the <code><em>pInfo</em></code> parameter, specify a pointer to a structure storing the DSP ADPCM data header information. </p>
+</div><!-- 10.5.5. DSP ADPCM フォーマットのデコード --><h2 class="general" id="PageId_55582729">10.5.5. Decoding From DSP ADPCM Format </h2>
+<div class="text">
+<p>Call the <code>nn::snd::DecodeAdpcmData()</code> function to decode audio data in the DSP ADPCM format to monaural 16-bit CPM data. </p><!--code016--><div class="code"><a name="AutoAnchor_55582729_code016"></a>Code 10-16. Decoding From DSP ADPCM Format </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::snd::</span><span class="n">DecodeAdpcmData</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pInput</span><span class="p">,</span> <span class="kt">s16</span><span class="o">*</span> <span class="n">pOutput</span><span class="p">,</span> 
+                              <span class="k">const</span> <span class="nn">nn::snd::</span><span class="n">AdpcmParam</span><span class="o">&amp;</span> <span class="n">param</span><span class="p">,</span> 
+                              <span class="nn">nn::snd::</span><span class="n">AdpcmContext</span><span class="o">&amp;</span> <span class="n">context</span><span class="p">,</span> <span class="kt">s32</span> <span class="n">nSamples</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>pInput</em></code> parameter, specify the starting address of a buffer storing the DSP ADPCM data to decode. For the <code><em>param</em></code> and <code><em>context</em></code> parameters, specify the DSP ADPCM data parameters and context. For the <code><em>nSamples</em></code> parameter, specify the number of audio data samples. </p>
+<p>For the <code><em>pOutput</em></code> parameter, specify a buffer for storing the decoded monaural 16-bit PCM data. The buffer&rsquo;s starting address must be 4-byte aligned. </p>
+<p>After execution completes, <code><em>context</em></code> stores the context as of the end of decoding. </p>
+</div><!-- 10.5.6. サンプル位置とニブル数の相互変換 --><h2 class="general" id="PageId_55582730">10.5.6. Converting Between Sample Positions and Nibbles </h2>
+<div class="text">
+<p>The library provides functions for converting between PCM data sample positions and the number of DSP ADPCM nibbles. </p><!--code017--><div class="code"><a name="AutoAnchor_55582730_code017"></a>Code 10-17. Converting Between Sample Positions and Nibbles </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">u32</span> <span class="nn">nn::snd::</span><span class="n">ConvertAdpcmPos2Nib</span><span class="p">(</span><span class="kt">u32</span> <span class="n">nPos</span><span class="p">);</span>
+<span class="kt">u32</span> <span class="nn">nn::snd::</span><span class="n">ConvertAdpcmNib2Pos</span><span class="p">(</span><span class="kt">u32</span> <span class="n">nNib</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 10.5.7. 蓋閉じによるスリープを拒否した際のサウンド出力 --><h2 class="general" id="PageId_55582731">10.5.7. Sound Output When the System Is Closed and Sleep Is Rejected </h2>
+<div class="text">
+<p>If sleep is rejected when the system is closed, sound is forcibly output to the headphones, but you can control that behavior with the following function. </p><!--code018--><div class="code"><a name="AutoAnchor_55582731_code018"></a>Code 10-18. Controlling Sound Output When the System Is Closed and Sleep Is Rejected </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::snd::</span><span class="n">SetHeadphoneOutOnShellClose</span><span class="p">(</span><span class="kt">bool</span> <span class="n">forceout</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify <code>false</code> for the <code><em>forceout</em></code> argument to have sound output from the speakers even when the system is closed (if the headphones are not connected). Specify <code>true</code> to have sound output from the headphones regardless of whether the headphones are connected. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If you specify <code>false</code> for the <code><em>forceout</em></code> argument, make sure to reject the request to sleep. If the request is not rejected, sound is output from the speakers in the time between when the system is closed and when it transitions to the sleep state. </p>
+    <p>If this function is called from within the callback function that receives the sleep request, however, that particular sleep request does not change the setting, and the setting takes effect starting with the next sleep request. </p>
+  </div>
+</div>
+</div><!-- 10.5.8. ノイズが発生する原因と対策 --><h2 class="general" id="PageId_55582732">10.5.8. Source of Noise and Countermeasures </h2>
+<div class="text">
+<p>The device design may cause noise in the following circumstances. </p><!-- 10.5.8.1. スピーカーから 「ザー」 というノイズが発生する --><h3 class="general" id="PageId_55582733">10.5.8.1. A buzzing noise comes from the speaker </h3>
+<div class="text">
+<p>The speaker and physical structure of CTR has shown a tendency for clipping noise to occur around 500 Hz. This noise is caused by the surround process amplifying the playback when playing a sound containing the 500-Hz range with a pan. </p>
+<p>It occurs under the following conditions. </p>
+<ul>
+  <li>The speaker is playing sound. </li>
+  <li>The playback is a sine wave in the 400-Hz to 600-Hz range, or a sine wave like sound, such as a flute or French horn. </li>
+  <li>The volume is set to a high value. </li>
+  <li>The pan is set to the maximum value. </li>
+  <li>Surround is ON. </li>
+</ul>
+<p>Possible ways of handling this include: </p>
+<ul>
+  <li>Do not pan across extremes. </li>
+  <li>Center the playback, and maintain the volume by playing back in moderate volume from the two speakers. </li>
+  <li>Suppress the 400-Hz to 600-Hz range using the equalizer. </li>
+  <li>Change the tone (waveform) of the playback. </li>
+</ul>
+</div><!-- 10.5.8.2. 「ジジジ」 という機械ノイズが発生する --><h3 class="general" id="PageId_55582734">10.5.8.2. A mechanical buzzing noise comes from the speaker </h3>
+<div class="text">
+<p>This noise, which is caused by the vibration from loud playback, is transmitted to the 3D depth slider. The 3D depth slider and the body rattle against one another other. </p>
+<p>This noise becomes most noticeable with a simple sine wave tone in the 400-Hz to 1-kHz range. This noise is conclusively identified by holding down the 3D depth slider with a finger. The noise is this type if the buzzing is muted by the pressure on the slider. </p>
+<p>This noise is mitigated by reducing the speaker output volume, or playing a sound that is not a simple sine wave tone. </p>
+</div><!-- 10.5.8.3. 「サー」 というノイズが重畳する --><h3 class="general" id="PageId_55582735">10.5.8.3. Light static sound is superimposed on the playback </h3>
+<div class="text">
+<p>This noise is caused by the design of the speaker. </p>
+<p>This noise is somewhat prominent in single tones using sine waves at about 400 Hz to 1 kHz. </p>
+<p>This noise is mitigated by reducing the speaker output volume, or playing a sound that is not a simple sine wave tone. </p>
+</div><!-- 10.5.8.4. 特定の状況でヘッドホンから 「プツッ」 というノイズが聞こえる --><h3 class="general" id="PageId_55582736">10.5.8.4. A snapping or popping noise is heard from the earphone under certain circumstances </h3>
+<div class="text">
+<p>In the following cases, a snapping or popping noise is audible from the earphones. </p>
+<ul>
+  <li>When power is turned on or off </li>
+  <li>When entering or leaving Sleep Mode </li>
+  <li>When entering compatibility mode </li>
+</ul>
+<p>This noise is due to the design of the system. There is no mitigation measure. If the noise is heard when the power is turned on with the volume slider set to zero, the sound always occurs on that unit in these circumstances. </p>
+<p>There are production and development units that cause this noise. But this noise does not occur with PARTNER-CTR. </p>
+</div>
+</div>
+</div><!-- 10.6. 音源データ情報の再利用 --><h1 class="general" id="PageId_55582737">10.6. Reusing Sound Source Data Information </h1>
+<div class="text">
+<p>Information for sound source data that has been played back can be reused by initializing with the <code>nn::snd::InitializeWaveBuffer()</code> function. Use the <code>status</code> member of the sound source data information to check whether sound source data playback has finished. </p><!--table005--><div class="table"><a name="AutoAnchor_55582737_table005"></a>Table 10-5 Sound Source Data Information States </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>State </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>STATUS_FREE</code></p>
+      </td>
+      <td>
+        <p>State immediately after initializing sound source data information. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>STATUS_WAIT</code></p>
+      </td>
+      <td>
+        <p>State immediately after registering sound source data information to a voice object. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>STATUS_PLAY</code></p>
+      </td>
+      <td>
+        <p>State when sound source data is being played. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>STATUS_DONE</code></p>
+      </td>
+      <td>
+        <p>State when sound source data playback is finished. Includes when sound playback has been stopped. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>STATUS_TO_BE_DELETED</code></p>
+      </td>
+      <td>
+        <p>State when registered sound source data is scheduled for deletion using <code>nn::snd::Voice::DeleteWaveBuffer</code>. </p>
+        <p>The state transitions to <code>STATUS_DONE</code> the next time <code>nn::snd::SendParameterToDsp</code> is executed. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following diagram shows these state transitions. </p><!--figure005--><div class="figure"><a name="AutoAnchor_55582737_figure005"></a>Figure 10-5. Sound Source Data Information State Transitions </div><!--@keyword:STATUS_FREE STATUS_WAIT STATUS_PLAY STATUS_DONE nn::snd::InitializeWaveBuffer() nn::snd::Voice::AppendWaveBuffer() nn::snd::Voice::SetState(STATE_PLAY) nn::snd::Voice::SetState(STATE_STOP) or Playing wave data is finished.--><p><img src="../Attachments/Attach_55582737/55805816.png" width="400" alt="STATUS_FREE STATUS_WAIT STATUS_PLAY STATUS_DONE nn::snd::InitializeWaveBuffer() nn::snd::Voice::AppendWaveBuffer() nn::snd::Voice::SetState(STATE_PLAY) nn::snd::Voice::SetState(STATE_STOP) or Playing wave data is finished. " /></p>
+</div><!-- 10.7. ボイスオブジェクトの解放 --><h1 class="general" id="PageId_55582738">10.7. Releasing Voice Objects </h1>
+<div class="text">
+<p>Use the <code>nn::snd::FreeVoice()</code> function to release voice objects that are no longer needed. However, voice objects targeted for dropping by the library at the time of allocation must not be released using this function. </p>
+</div><!-- 10.8. 終了処理 --><h1 class="general" id="PageId_55582739">10.8. Finalizing </h1>
+<div class="text">
+<p>Complete the following steps to finalize the DSP and SND libraries used for sound playback. </p>
+<ol>
+  <li>Call the <code>nn::snd::Finalize()</code> function to close the SND library. </li>
+  <li>Call the <code>nn::dsp::UnloadComponent()</code> function to unload the components loaded into the DSP library and stop the library. </li>
+  <li>Call the <code>nn::dsp::Finalize()</code> function to close the DSP library. </li>
+</ol><!--code019--><div class="code"><a name="AutoAnchor_55582739_code019"></a>Code 10-19. Finalizing Sound Processing </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::snd::</span><span class="n">Finalize</span><span class="p">();</span>
+<span class="nn">nn::dsp::</span><span class="n">UnloadComponent</span><span class="p">();</span>
+<span class="nn">nn::dsp::</span><span class="n">Finalize</span><span class="p">();</span> 
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

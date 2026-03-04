@@ -1,0 +1,464 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>8. Vertex Shaders </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 8. 頂点シェーダ --><div class="pagetitle" id="PageId_55588715">8. Vertex Shaders </div>
+<div class="text">
+<p>A vertex shader converts coordinates, applies shadows, and performs other operations on vertex attributes that are input. The 3DS system has four vertex processors, each of which can handle vector data comprising four, 24-bit floating-point values. The input vertex data is processed, in parallel, by the four vertex processors. Although the processors can run general-purpose calculations, they cannot read data from or write data to VRAM. </p>
+<p>Like OpenGL ES 2.0, the 3DS system does not make a clear distinction between coordinates, normals, and other attributes stored with vertex data. Attributes determine how a vertex shader processes and outputs its input data. In general, the following types of attributes are input as vertex data for 3D graphics processing. </p>
+<ul>
+  <li>Vertex coordinates </li>
+  <li>Normal vectors </li>
+  <li>Tangent vectors </li>
+  <li>Texture coordinates </li>
+  <li>Vertex color </li>
+</ul>
+<p>&nbsp;</p>
+<p>Vertex shaders are written in an assembly language that is unique to the PICA graphics core. We recommend that you refer to the Vertex Shader Reference as you continue to read this chapter. </p><!-- 8.1. 頂点データの入力 --><h1 class="general" id="PageId_55588716">8.1. Input Vertex Data </h1>
+<div class="text">
+<p>Vertex data input by the application is passed to the vertex shader through input registers that are bound to vertex attribute numbers. Using <code>#pragma bind_symbol</code>, the vertex shader specifies the names and registers for input data. </p><!--code001--><div class="code"><a name="AutoAnchor_55588716_code001"></a>Code 8-1. Binding Data Names and Registers (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma bind_symbol(AttribPosition.xyzw, v0, v0) 
+</pre>
+</div>
+<p>In this code sample, the <code>xyzw</code> component for the <code>v0</code> input register is bound to the <code>AttribPosition</code> data name. You cannot bind more than one data name to the same input register. The second and third arguments must also take the same value (or the third argument must be omitted). </p>
+<p>The application uses the <code>glBindAttribLocation()</code> function to bind vertex attribute numbers and data names, the <code>glEnableVertexAttribArray()</code> function to enable bound vertex attribute numbers, and <code>glVertexAttribPointer</code> or another function to input vertex data. </p><!--code002--><div class="code"><a name="AutoAnchor_55588716_code002"></a>Code 8-2. Binding Vertex Attribute Numbers and Inputting Vertex Data </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glBindAttribLocation</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s">&quot;AttribPosition&quot;</span><span class="p">);</span>
+<span class="n">glEnableVertexAttribArray</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="n">glVertexAttribPointer</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">GL_FALSE</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">pointer</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In this code sample, the vertex attribute number 0 is bound to data having the name <code>AttribPosition</code>, and vertex attributes for four components are specified. <strong>The register number and the vertex attribute number do not have to be the same.</strong> </p>
+<p>Input registers that are not bound by <code>#pragma bind_symbol</code> have undefined values. Any input vertex data that is not a <code>GL_FLOAT</code> value is automatically converted into a <code>GL_FLOAT</code> value. However, note that the data is not normalized. </p>
+<p>When a vertex buffer is used, the vertex attribute data type and data size combination affects transfer speed of the vertex data. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588934.html#PageId_55588968','','15',1,1,1);">15.13. Effect of Vertex Attribute Combinations on Vertex Data Transfer Speed</a>. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If vertex data is input through the <code>glVertexAttribPointer()</code> function, the fourth argument (specifying whether to normalize values) is ignored because it is not supported by the hardware. The vertex shader must explicitly normalize values because the specified value has no effect. </p>
+    <p>You cannot specify <code>GL_FIXED</code> or <code>GL_UNSIGNED_SHORT</code> for the <code><em>type</em></code> parameter of the <code>glVertexAttribPointer()</code> function. If <code>GL_FLOAT</code> or <code>GL_SHORT</code> is specified, <code><em>ptr</em></code> must be a pointer that is 4-byte aligned or 2-byte aligned, respectively. </p>
+  </div>
+</div>
+<p>While a vertex shader is processing a single vertex, it must load vertex data from at least one input register (even a single component), or it may not run properly. </p>
+</div><!-- 8.2. 頂点データの出力 --><h1 class="general" id="PageId_55588717">8.2. Vertex Data Output </h1>
+<div class="text">
+<p>The vertex shader's processing results are written to the output registers that are mapped to output vertex attributes, and in this way the results are passed on to the next processing stage. Using <code>#pragma output map</code>, the vertex shader specifies the vertex attribute names and registers for output data. </p><!--code003--><div class="code"><a name="AutoAnchor_55588717_code003"></a>Code 8-3. Mapping Registers to Output Vertex Attributes and Writing to the Registers (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map(position, o0)
+mov     o0,     v0 
+</pre>
+</div>
+<p>In this code sample, vertex coordinates are mapped to the <code>o0</code> output register. Data is output as vertex coordinates by writing data to <code>o0</code>. </p>
+<p>Because only a reserved shader can be used for fragment processing, the vertex shader's output vertex attributes will be fixed in advance. Output vertex attributes have the following names. The components that the vertex shader must set for the output attributes are fixed. </p><!--table001--><div class="table"><a name="AutoAnchor_55588717_table001"></a>Table 8-1. Output Vertex Attributes </div><!--@tablewidths_1_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Attribute Name </p>
+      </th>
+      <th>
+        <p>Output Attribute </p>
+      </th>
+      <th>
+        <p>Required Components </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>position</code></p>
+      </td>
+      <td>
+        <p>Vertex coordinates. </p>
+      </td>
+      <td>
+        <p>4 components: x, y, z, and w. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>color</code></p>
+      </td>
+      <td>
+        <p>Vertex color. </p>
+      </td>
+      <td>
+        <p>4 components: R, G, B, and A. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>texture0</code></p>
+      </td>
+      <td>
+        <p>Texture coordinate 0 </p>
+      </td>
+      <td>
+        <p>2 components: u and v. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>texture0w</code></p>
+      </td>
+      <td>
+        <p>Texture coordinate 0 </p>
+      </td>
+      <td>
+        <p>1 component: w. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>texture1</code></p>
+      </td>
+      <td>
+        <p>Texture coordinate 1 </p>
+      </td>
+      <td>
+        <p>2 components: u and v. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>texture2</code></p>
+      </td>
+      <td>
+        <p>Texture coordinate 2 </p>
+      </td>
+      <td>
+        <p>2 components: u and v. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>quaternion</code></p>
+      </td>
+      <td>
+        <p>Quaternions. </p>
+      </td>
+      <td>
+        <p>4 components: x, y, z, and w. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>view</code></p>
+      </td>
+      <td>
+        <p>View vector. </p>
+      </td>
+      <td>
+        <p>3 components: x, y, and z. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>generic</code></p>
+      </td>
+      <td>
+        <p>General-purpose attribute. </p>
+      </td>
+      <td>
+        <p>Any number of components that are used by the geometry shader. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The vertex shader must write some value to every component (<code>x</code>, <code>y</code>, <code>z</code>, and <code>w</code>) of registers that have been mapped. Dummy values must be written to any unmapped (unused) components in the registers specified by <code>#pragma output_map</code>. </p>
+<p>The vertex shader forces processing to end when values have been written to all mapped registers. It then moves on to process the next vertex (the <code>end</code> instruction must be called). In other words, after the last attribute data has been written to a register, later instructions might not be executed. </p>
+<p>You can only write to (each component of) a single output register once while processing a single vertex. Correct operation is not guaranteed if data is written to the same component (of the same register) more than once. </p>
+<p>Except for the <code>generic</code> attribute, output vertex attributes can be mapped to no more than seven output registers. To map eight or more non-<code>generic</code> output vertex attributes, you must map multiple attributes to a single register. In this case, multiple vertex attributes (up to a total of four components) must be packed into a single register. For example, you could map <code>texture1</code> and <code>texture2</code> to <code>o0.xy</code> and <code>o0.zw</code>, respectively. </p>
+</div><!-- 8.3. ユニフォーム設定 --><h1 class="general" id="PageId_55588718">8.3. Uniform Settings </h1>
+<div class="text">
+<p>When <code>#pragma bind_symbol</code> binds data names to non-input registers (floating-point constant registers, Boolean registers, or integer registers), the application can use the <code>glUniform*()</code> functions to set values in each register. You can transpose matrices within the <code>glUniformMatrix*()</code> functions (convert the matrices from column-major to row-major order), by specifying <code>GL_TRUE</code> for <code><em>transpose</em></code>. </p>
+<p>Sample code follows for both the vertex shader and the application. </p><!--code004--><div class="code"><a name="AutoAnchor_55588718_code004"></a>Code 8-4. Binding Data Names to Non-Input Registers (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma bind_symbol ( ModelViewMatrix , c0 , c3 )
+#pragma bind_symbol ( LoopCounter0 , i1 , i1 )
+#pragma bind_symbol ( bFirst , b2 , b2 )
+#pragma bind_symbol ( Scalar.x , c4, c4 ) 
+</pre>
+</div><!--code005--><div class="code"><a name="AutoAnchor_55588718_code005"></a>Code 8-5. Setting Uniforms </div>
+<div class="code_block">
+  <pre class="code"><span class="n">uniform_location</span> <span class="o">=</span> <span class="n">glGetUniformLocation</span> <span class="p">(</span> <span class="n">program</span> <span class="p">,</span> <span class="s">&quot;ModelViewMatrix&quot;</span> <span class="p">);</span>
+<span class="n">GLfloat</span> <span class="n">matrix</span><span class="p">[</span><span class="mi">4</span><span class="p">][</span><span class="mi">4</span><span class="p">];</span>
+<span class="n">glUniform4fv</span> <span class="p">(</span> <span class="n">uniform_location</span> <span class="p">,</span> <span class="mi">4</span> <span class="p">,</span> <span class="n">matrix</span> <span class="p">);</span>
+
+<span class="n">GLfloat</span> <span class="n">scalar_value</span><span class="p">;</span>
+<span class="n">uniform_location</span> <span class="o">=</span> <span class="n">glGetUniformLocation</span> <span class="p">(</span> <span class="n">program</span> <span class="p">,</span> <span class="s">&quot;Scalar&quot;</span> <span class="p">);</span>
+<span class="n">glUniform1f</span> <span class="p">(</span> <span class="n">uniform_location</span> <span class="p">,</span> <span class="n">scalar_value</span> <span class="p">);</span>
+
+<span class="n">uniform_location</span> <span class="o">=</span> <span class="n">glGetUniformLocation</span> <span class="p">(</span> <span class="n">program</span> <span class="p">,</span> <span class="s">&quot;bFirst&quot;</span> <span class="p">);</span>
+<span class="n">glUniform1i</span> <span class="p">(</span> <span class="n">uniform_location</span> <span class="p">,</span> <span class="n">GL_TRUE</span> <span class="p">);</span>
+
+<span class="n">GLint</span> <span class="n">loop_setting</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span> <span class="mi">4</span> <span class="p">,</span> <span class="mi">0</span> <span class="p">,</span> <span class="mi">1</span> <span class="p">}</span> <span class="p">;</span> <span class="c1">// loop_count &ndash; 1 , init , step
+</span><span class="n">uniform_location</span> <span class="o">=</span> <span class="n">glGetUniformLocation</span> <span class="p">(</span> <span class="n">program</span> <span class="p">,</span> <span class="s">&quot;LoopCounter0&quot;</span> <span class="p">);</span>
+<span class="n">glUniform3iv</span> <span class="p">(</span> <span class="n">uniform_location</span> <span class="p">,</span> <span class="n">loop_setting</span> <span class="p">);</span> 
+</pre>
+</div>
+<p>The sample code specifies component <code>x</code> for the data name <code>Scalar</code>. Components can be specified this way when binding a floating-point constant register. You must specify components consecutively, in <code>xyzw</code> order. In other words, <code>xy</code>, <code>zw</code>, or <code>yzw</code> can be specified but not <code>xz</code>, <code>yw</code>, or <code>xyw</code>. </p>
+<p>Integer registers are used to control the <code>loop</code> instruction in a shader program. In a register that is 24 bits wide, the loop count is assigned to bits 0 through 7, the initial value is assigned to bits 8 through 15, and the increment value is assigned to bits 16 through 23. The <code>loop</code> instruction initializes the loop counter register to a default value, and then repeatedly executes the instructions between <code>loop</code> and <code>endloop</code> once more than the specified loop count. The loop counter register is incremented only by the increment value each time through the loop. </p>
+</div><!-- 8.4. クリップ座標系の注意事項 --><h1 class="general" id="PageId_55588719">8.4. Notes for the Clip Coordinate System </h1>
+<div class="text">
+<p>The vertex shader outputs Z components in a clip coordinate system that differs from the one used in OpenGL ES. </p>
+<p>OpenGL ES clips coordinates between <code>-Wc</code> and <code>Wc</code>, but the 3DS system clips them between <code>0</code> and <code>-Wc</code> (the sign is reversed). To use projective transformation matrices that are compatible with OpenGL ES, applications must convert the range from &ndash;Wc to Wc into the range from 0 to &ndash;Wc. </p>
+<h5 id="Anchor_55588719_アプリケーションで射影変換行列を変換する場合">Converting Projective Transformation Matrices in the Application </h5>
+<p>Make the following conversion and set the resulting projection matrix as a uniform. </p><!--code006--><div class="code"><a name="AutoAnchor_55588719_code006"></a>Code 8-6. Converting to an OpenGL ES-Compatible Projective Transformation Matrix </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLfloat</span> <span class="n">projection</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
+<span class="n">projection</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">projection</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">projection</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.5f</span><span class="p">);</span>
+<span class="n">projection</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">projection</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">+</span> <span class="n">projection</span><span class="p">[</span><span class="mi">7</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.5f</span><span class="p">);</span>
+<span class="n">projection</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">projection</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span> <span class="o">+</span> <span class="n">projection</span><span class="p">[</span><span class="mi">11</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.5f</span><span class="p">);</span>
+<span class="n">projection</span><span class="p">[</span><span class="mi">14</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">projection</span><span class="p">[</span><span class="mi">14</span><span class="p">]</span> <span class="o">+</span> <span class="n">projection</span><span class="p">[</span><span class="mi">15</span><span class="p">])</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.5f</span><span class="p">);</span> 
+</pre>
+</div>
+<h5 id="Anchor_55588719_頂点シェーダ側で行う場合">Converting in a Vertex Shader </h5>
+<p>Apply the projection conversion as follows. </p><!--code007--><div class="code"><a name="AutoAnchor_55588719_code007"></a>Code 8-7. Converting to an OpenGL ES-Compatible Projective Transformation Matrix (in Shader Assembly) </div>
+<div class="code_block">
+  <pre class="code">#pragma output_map(position, o0)
+#pragma bind_symbol(attrib_position, v0)
+#pragma bind_symbol(modelview, c0, c3)
+#pragma bind_symbol(projection, c4, c7)
+def     c8, -0.5, -0.5, -0.5, -0.5
+
+// Model View Transformation
+dp4     r0.x, v0, c0
+dp4     r0.y, v0, c1
+dp4     r0.z, v0, c2
+dp4     r0.w, v0, c3
+// Projective Transformation
+dp4     o0.x, r0, c4
+dp4     o0.y, r0, c5
+mov     r1, c6
+add     r1, r1, c7
+mul     r1, r1, c8
+dp4     o0.z, r0, r1
+dp4     o0.w, r0, c7 
+</pre>
+</div>
+</div><!-- 8.5. 頂点キャッシュ --><h1 class="general" id="PageId_55588720">8.5. Vertex Cache </h1>
+<div class="text">
+<p>Some of the vertex data created or processed by the vertex shader is saved in a cache. The vertex shader does not process input vertex data that is determined to be the same as the original vertex data saved in the cache, based on its vertex indices. Instead, the processed data in the cache is sent to the next process. The same vertex data is often processed more than once when it is input using <code>GL_TRIANGLES</code>, but this can be avoided if there is processed vertex data in the cache already. </p>
+<p>The following conditions must be satisfied to use the vertex cache. </p>
+<ul>
+  <li>Vertex data must be input in a format that accesses vertex indices. In short, <code>glDrawElements</code> must be called to input vertex data. </li>
+  <li>Input vertex data must use a vertex buffer. </li>
+</ul>
+<p>The vertex cache can save 32 vertex data entries. It is implemented with a proprietary algorithm that resembles the functionality of the LRU (least recently used) algorithm. </p>
+<p>When the repeatedly accessed vertex data contains no more than 32 vertices, there is a higher chance of a cache hit. But the efficiency of the vertex cache is affected by conditions other than index order, including the usage state of the memory holding the index array, and the length of the shader executing as the vertex shader. For these reasons, the optimal index depends on the content, and there may not be a definitive answer. </p>
+</div><!-- 8.6. 頂点シェーダへの問い合わせ --><h1 class="general" id="PageId_55588721">8.6. Querying the Vertex Shader </h1>
+<div class="text">
+<p>You can query the vertex shader for information about active vertex attributes and uniforms. </p><!-- 8.6.1. 頂点属性情報の取得 --><h2 class="general" id="PageId_55588722">8.6.1. Getting Vertex Attribute Information </h2>
+<div class="text">
+<p>You can use the <code>glGetActiveAttrib()</code> function to get attribute information for the vertex data input to the vertex shader. </p><!--code008--><div class="code"><a name="AutoAnchor_55588722_code008"></a>Code 8-8. Definition of the glGetActiveAttrib Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glGetActiveAttrib</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">program</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">index</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">bufsize</span><span class="p">,</span> 
+                       <span class="n">GLsizei</span><span class="o">*</span> <span class="n">length</span><span class="p">,</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">size</span><span class="p">,</span> <span class="n">GLenum</span><span class="o">*</span> <span class="n">type</span><span class="p">,</span> <span class="kt">char</span><span class="o">*</span> <span class="n">name</span><span class="p">);</span> 
+</pre>
+</div>
+<p>A <code>GL_INVALID_OPERATION</code> error is generated if <code><em>program</em></code> specifies an unlinked or otherwise invalid program object. </p>
+<p>For <code><em>index</em></code>, specify a value between <code>0</code> and one less than the number of vertex attributes obtained from the <code>glGetProgramiv()</code> function, when it is called on the program object specified by <code><em>program</em></code>, when <code>GL_ACTIVE_ATTRIBUTES</code> is specified for <code><em>pname</em></code>. A <code>GL_INVALID_VALUE</code> error is generated if the specified value is negative or greater than or equal to the number of vertex attributes. </p>
+<p>For <code><em>bufsize</em></code>, specify the size of the array specified in <code><em>name</em></code>. A <code>GL_INVALID_VALUE</code> error is generated if a negative value is specified. </p>
+<p>The vertex attribute's type is returned in <code><em>type</em></code>. The vertex attribute's size is returned in <code><em>size</em></code>. This is the number of values indicated by <code><em>type</em></code> that are required to represent the vertex attribute. </p>
+<p>The vertex attribute's name is returned in <code><em>name</em></code>. If there are more than <code><em>bufsize</em></code> characters in the vertex attribute's name, up to <code><em>bufsize</em></code> - 1 characters are stored with a terminating character (<code>NULL</code>) added at the end. The number of characters in <code><em>name</em></code> is returned in <code><em>length</em></code> (excluding the terminating null character). </p>
+</div><!-- 8.6.2. ユニフォーム情報の取得 --><h2 class="general" id="PageId_55588723">8.6.2. Getting Uniform Information </h2>
+<div class="text">
+<p>You can use the <code>glGetActiveUniform()</code> function to get uniform information registered with a program object. This is not limited to the vertex shader; you can also get information about uniforms used by the geometry shader and reserved fragment shader, which are described later. </p><!--code009--><div class="code"><a name="AutoAnchor_55588723_code009"></a>Code 8-9. Definition of the glGetActiveUniform Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glGetActiveUniform</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">program</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">index</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">bufsize</span><span class="p">,</span> 
+                        <span class="n">GLsizei</span><span class="o">*</span> <span class="n">length</span><span class="p">,</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">size</span><span class="p">,</span> <span class="n">GLenum</span><span class="o">*</span> <span class="n">type</span><span class="p">,</span> <span class="kt">char</span><span class="o">*</span> <span class="n">name</span><span class="p">);</span> 
+</pre>
+</div>
+<p>A <code>GL_INVALID_OPERATION</code> error is generated if <code><em>program</em></code> specifies an unlinked or otherwise invalid program object. </p>
+<p>For <code><em>index</em></code>, specify a value between <code>0</code> and one less than the uniform information count obtained from the <code>glGetProgramiv()</code> function when it is called on the program object specified by <code><em>program</em></code> and when <code><em>pname</em></code> is <code>GL_ACTIVE_UNIFORMS</code>. A <code>GL_INVALID_VALUE</code> error is generated if the specified value is negative or greater than or equal to the uniform information count. </p>
+<p>For <code><em>bufsize</em></code>, specify the size of the array specified in <code><em>name</em></code>. A <code>GL_INVALID_VALUE</code> error is generated if a negative value is specified. </p>
+<p>The type of value for the uniform setting is returned in <code><em>type</em></code>. The value's size is returned in <code><em>size</em></code>. This is the number of elements indicated by <code><em>type</em></code> that are required to represent the uniform setting. For example, <code>GL_FLOAT_VEC4</code> is stored in <code><em>type</em></code> and <code>4</code> is stored in <code><em>size</em></code> for a 4×4 matrix, such as the modelview matrix. </p>
+<p>The uniform's name is returned in <code><em>name</em></code>. If there are more than <code><em>bufsize</em></code> characters in the uniform's name, up to <code><em>bufsize</em> - 1</code> characters are returned with a terminating character (<code>NULL</code>) added at the end. The number of characters in <code><em>name</em></code> is returned in <code><em>length</em></code> (excluding the terminating null character). </p>
+</div><!-- 8.6.3. 設定値の種別について --><h2 class="general" id="PageId_55588724">8.6.3. Setting Categories </h2>
+<div class="text">
+<p>The <code>glGetActiveAttrib()</code> and <code>glGetActiveUniform()</code> functions can get the following types of values. </p><!--table002--><div class="table"><a name="AutoAnchor_55588724_table002"></a>Table 8-2. List of Setting Categories </div><!--@tablewidths_1.5_1_1.2_2.3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Number of Components </p>
+      </th>
+      <th>
+        <p>Major Use </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FLOAT</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+      <td>
+        <p>Bias and scale values. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FLOAT_VEC2</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 </p>
+      </td>
+      <td>
+        <p>Viewport settings. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FLOAT_VEC3</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>3 </p>
+      </td>
+      <td>
+        <p>Colors (RGB) and directional vectors. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FLOAT_VEC4</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>4 </p>
+      </td>
+      <td>
+        <p>Colors (RGBA) and transformation matrices. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INT</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+      <td>
+        <p>Mode settings. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INT_VEC3</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>3 </p>
+      </td>
+      <td>
+        <p>Combiner source input. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_BOOL</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+      <td>
+        <p>Enabling and disabling features. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SAMPLER_1D</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>1 </p>
+      </td>
+      <td>
+        <p>Specifying lookup tables. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">Lists categories that are actually used by uniforms in each shader. </p>
+</div>
+</div><!-- 8.7. 複数のユニフォームに対する設定および取得 --><h1 class="general" id="PageId_55588725">8.7. Getting and Setting the Values of Multiple Uniforms </h1>
+<div class="text">
+<p>Functions are provided for getting and setting multiple uniforms, concurrently, on the 3DS system. </p>
+<p>By calling the <code>glUniformsDMP()</code> function, you can concurrently set values in multiple uniforms for the program object that is currently bound. </p><!--code010--><div class="code"><a name="AutoAnchor_55588725_code010"></a>Code 8-10. Setting a Group of Uniforms </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glUniformsDMP</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">n</span><span class="p">,</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">locations</span><span class="p">,</span> <span class="n">GLsizei</span><span class="o">*</span> <span class="n">counts</span><span class="p">,</span> 
+                   <span class="k">const</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">value</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>n</em></code>, specify the number of uniforms to set. </p>
+<p>For <code><em>locations</em></code>, specify a pointer to an array storing <code><em>n</em></code> uniform locations (which can be obtained by <code>glGetUniformLocation</code>). For <code><em>counts</em></code>, specify a pointer to an array storing the number of elements in the <code><em>n</em></code> uniforms. <code><em>count</em></code> for the <code>glUniform*()</code> functions corresponds to the number of uniform elements. Fill the array specified by <code><em>counts</em></code> with the number of elements to set for each array uniform and 1 for each non-array uniform. </p>
+<p>For <code><em>value</em></code>, specify a pointer to an array storing the values to set in the uniforms. Because each uniform has a different amount of data, the indices for the values to store in <code><em>value</em></code> are not necessarily the same as the indices in <code><em>locations</em></code> and <code><em>counts</em></code> for the corresponding uniforms. You can mix both <code>GLfloat</code> and <code>GLuint</code> data in the uniforms that you set. Store 32-bit <code>GLfloat</code> data for the values to set in <code>GLfloat</code> uniforms. </p>
+<p>This function does not perform any error-checking. Behavior is undefined if you specify an invalid value for any argument. </p>
+<p>By calling the <code>glGetUniformsDMP()</code> function, you can concurrently get values from multiple uniforms for a specified program object. </p><!--code011--><div class="code"><a name="AutoAnchor_55588725_code011"></a>Code 8-11. Getting a Group of Uniforms </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glGetUniformsDMP</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">program</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">n</span><span class="p">,</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">locations</span><span class="p">,</span> 
+                      <span class="n">GLsizei</span><span class="o">*</span> <span class="n">counts</span><span class="p">,</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">params</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>program</em></code>, specify the program object for which to get uniform values. </p>
+<p>For <code><em>n</em></code>, specify the number of uniforms to get. </p>
+<p>For <code><em>locations</em></code>, specify a pointer to an array storing <code><em>n</em></code> uniform locations (which can be obtained by <code>glGetUniformLocation</code>). For <code><em>counts</em></code>, specify a pointer to an array storing the number of elements in the <code><em>n</em></code> uniforms. The number of uniform elements is either 1 (for a non-array uniform) or the number of array elements from which to get values for an array uniform. </p>
+<p>For <code><em>params</em></code>, specify a pointer to an array used to get the uniform values. Because each uniform has a different amount of data, the indices for the values stored in <code><em>params</em></code> are not necessarily the same as the indices in <code><em>locations</em></code> and <code><em>counts</em></code> for the corresponding uniforms. Both <code>GLfloat</code> and <code>GLuint</code> data can be mixed in the uniforms from which values are obtained. The <code>GLfloat</code> values obtained from <code>GLfloat</code> uniforms are stored as 32-bit data in <code><em>params</em></code>. </p>
+<p>This function does not perform any error-checking. Behavior is undefined if you specify an invalid value for any argument. </p>
+</div><!-- 8.8. その他の注意点など --><h1 class="general" id="PageId_55588726">8.8. Other Notes and Cautions </h1>
+<div class="text">
+<p>You can access uniform values with the <code>glUniform*()</code> and <code>glGetUniform*()</code> functions, using uniform locations that can be obtained with the <code>glGetUniformLocation()</code> function. By adding an offset to a location, you can specify and access a specific element in an array uniform. For example, the second element of an array uniform is accessed when 1 is added to the uniform's location. </p>
+<p>A uniform's location is fixed when the <code>glLinkProgram()</code> function is called and the value originally differs for each program object. The <code>glUniform*()</code> functions generate an error if the location is not related to the current program object. The <code>glGetUniform*()</code> functions generate an error if the location is related to a program object other than <code><em>program</em></code>. However, the <code>glUniform*</code> and <code>glGetUniform*()</code> functions do not generate errors if the programs being queried are reserved fragment shaders and the location is specified using a bitwise OR with <code>0xFFF80000</code>. </p>
+<p>Do not include vertex attributes in <code>#pragma output_map</code> definitions when they do not need to be output. If you do not follow this advice, useless instructions will be required because values must be written to all defined vertex attributes (output registers) when the vertex shader is run. Some output attributes also involve clock instructions for parts of the GPU circuit, and their output can needlessly run down the battery. </p>
+<p>The maximum number of vertex attributes when rendering without using a vertex buffer is 16, and the maximum number of vertex attributes that can use a vertex buffer is 12. However, if 12 vertex attributes are rendered using a vertex buffer, you must take care about the limitations in vertex data placement (see <a href="javascript: Guideline.viewPage('../Pages/Page_55588680.html#PageId_55588692','','6',1,1,1);">6.8.1. Restrictions Affecting Only glDrawElements</a>). </p>
+<p>In the vertex shader assembler, you can define up to 16 vertex attributes, but if the maximum number as determined according to the conditions above is exceeded, a <code>GL_INVALID_OPERATION</code> error may be generated when the rendering function is called. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

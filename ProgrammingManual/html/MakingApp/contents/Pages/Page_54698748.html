@@ -1,0 +1,291 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>8. Developing Card Applications That Can Be Sold via Download </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 8. ダウンロード販売可能なカードアプリの開発手順 --><div class="pagetitle" id="PageId_54698748">8. Developing Card Applications That Can Be Sold via Download </div>
+<div class="text">
+<p>Ever since Nintendo started developing the CTR system, one of its goals has been to enable all card applications to also be sold from Nintendo eShop, without modification. Nintendo designed the CTR-SDK to minimize the amount of separate code that must be written for card-based software and downloadable applications, and whenever possible, the requirements in the <i>Guidelines</i> are the same for both versions of the application. </p>
+<p>This chapter describes the steps required to sell the same application both as a card-based software application and a downloadable application (this is called &quot;dual distribution&quot;). It describes the procedures for two different scenarios: when you are developing a new application for dual distribution, and when you have already developed a card application, and want to offer if for sale via download. It also describes the steps to take when you need to revise your application. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If you submit a master submission as a downloadable application (CIA file), you will not be able to request sales as a card-based application later. If you are considering dual distribution, submit the master submission as a card-based application (CCI file). </p>
+  </div>
+</div><!-- 8.1. 新規に開発するカードアプリを併売対応するケース --><h1 class="general" id="PageId_54698749">8.1. Developing a New Application for Dual Distribution </h1>
+<div class="text">
+<p>The procedures for developing a new card application for dual distribution as a downloadable version are essentially the same as for developing an ordinary card-based software application. This section describes aspects of the development process that require special attention. </p><!-- 8.1.1. 企画段階 --><h2 class="general" id="PageId_54698750">8.1.1. The Planning Stage </h2>
+<div class="text">
+<p>Card-based software applications and downloadable applications for the same title are treated as the same product, with different sales channels. <strong>Make sure that the card and downloadable applications work the same.</strong></p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Contact Nintendo support at support@noa.com if you want your card applications and downloadable applications to work differently. </p>
+    <p>If Nintendo approves differences, note the specific differences in Checksheet Editor in the Program Specifications checksheet, under &quot;Nintendo-Approved Specifications.&quot; </p>
+  </div>
+</div>
+</div><!-- 8.1.2. 取得する製品コードとユニーク ID --><h2 class="general" id="PageId_54698751">8.1.2. Getting the Product Code and Unique ID </h2>
+<div class="text">
+<p>A dual-distribution application uses the same product code and unique ID for both the card and downloadable versions. <strong>Do not get separate product codes or unique IDs for the package version and downloadable version.</strong></p>
+<p style="margin-left: 54.0px;">Examples:  For example, if you have obtained the product code <code>CTR-P-AAAJ(JPN)</code> for your card application, you would use <code>CTR-P-AAAJ</code> for the downloadable application&rsquo;s product code. You would <b>not</b> use <code>CTR-N-AAAJ</code>, which would indicate that the product is a downloadable application. </p>
+<p>You actually manage your product using the product code for the downloadable version&mdash;in this example, <code>CTR-N-AAAJ</code>. When you produce the software or submit the master ROM, however, it is fine to consider these to be the same product code and unique ID. </p>
+</div><!-- 8.1.3. 電子取扱説明書 --><h2 class="general" id="PageId_54698752">8.1.3. E-Manual </h2>
+<div class="text">
+<p><strong>You must include the same e-manual with your card and downloadable applications.</strong></p>
+<p><strong>To create your e-manual, use the latest version of the <i><b>CTR Electronic Manual Creation Guide, Part 2 &ndash; Template Units</b></i>.</strong></p>
+</div><!-- 8.1.4. セーブデータ、追加データ --><h2 class="general" id="PageId_54698753">8.1.4. Save Data and Extra Data </h2>
+<div class="text">
+<p>If a system has both the package and downloadable versions of an application, each application will access separate save data (the package version will access the backup memory on the Game Card, and the downloadable version will access the SD card), but both will access the same extra data (extended save data). Consider the following when deciding how your application will deal with this situation. </p>
+<p>This situation will also occur if a user plays multiple Game Cards for the same title on a single system. Regardless of whether you support download sales, a card application should be able to handle this situation without any fatal bugs occurring. And if your application can support multiple Game Cards, it should be able to support download sales through some additional handling. </p>
+<p>Your application need not offer special handling for such cases (such as enabling users to migrate their save data if they own the package version and later purchase the downloadable version), but if you implement a feature to support multiple Game Cards (such as data migration), confirm whether this feature can be repurposed to handle the situation of a package version and downloadable version co-existing. </p>
+</div><!-- 8.1.5. セーブデータの巻き戻しについて --><h2 class="general" id="PageId_54698754">8.1.5. Save-Data Rollbacks </h2>
+<div class="text">
+<p>Although users cannot roll back the save data of a card application to an earlier state, it is easy to do so for a downloadable application using a personal computer. (Users can back up the contents of the entire SD card to their PC at the desired save point, and then roll back the save data by copying the PC backup to the SD card.) </p>
+<p>Applications can detect save-data rollbacks using the following functions from CTR-SDK 4.2.2 and later: <code>SetSaveDataSecureValue()</code> and <code>VerifySaveDataSecureValue()</code> (or <code>VerifySaveDataSecureValueLoosely()</code>). When called from a card application, the <code> SetSaveDataSecureValue()</code> function will have no effect, and the <code>VerifySaveDataSecureValue()</code> and <code>VerifySaveDataSecureValueLoosely()</code> functions will always return <code>true</code>. You can also safely use these functions in a card application that supports download sales, because they have no effect if your application is running as a card application. </p>
+<p>When planning your game, consider using these functions if rollbacks of save data would have a fatal effect on game balance or other factors. If you create game-ending penalties for users (such as making all save data unusable in the event of a rollback), cases such as the following may occur. When deciding on your application's specifications, also fully consider how you will communicate this to your users, and how you will provide support. </p>
+<ul>
+  <li>The user may create a backup of the save data on a PC without knowing about the penalty for rollbacks, and delete the data recorded to the SD card in the last call to the <code>SetSaveDataSecureValue()</code> function.<br />For downloadable games that do not take measures against rollbacks, there is a risk that users will lose their data without knowing that they are doing something that is not allowed. </li>
+</ul>
+<ul>
+  <li>If the system is repaired, support technicians may be able to rescue the save data on the SD card, but not in the system NAND memory.<br />The value stored using the <code>SetSaveDataSecureValue()</code> function will be lost, and become inconsistent with the value in the remaining save data. In this situation, the penalty will be incurred if you are using the <code>VerifySaveDataSecureValue()</code> function, but if you are using the <code>VerifySaveDataSecureValueLoosely()</code> function, the user can use the save data on the SD card before repair, because this function will return <code>TRUE</code> in this instance. However, the save data on the SD card before repair might have been rolled back, so you must decide whether your business model can allow this. </li>
+</ul>
+</div><!-- 8.1.6. ゲーム内の表記、表示 --><h2 class="general" id="PageId_54698755">8.1.6. In-Game Notations and Displays </h2>
+<div class="text">
+<p>The text messages, copyright notations, and other content in the game must not pose problems on either the card or downloadable application version. </p>
+<p>The following are examples of in-game messages where you must take into account the differences between card and downloadable applications when drafting effective messages. </p>
+<ul>
+  <li>Different storage media<br />Card-based software applications store the software and save data to a Game Card. <br />Downloadable applications store the software and save data on an SD card. <br /><br />Sample good and bad in-game messages: <br />&nbsp;&nbsp;&nbsp;&nbsp;Bad: &quot;Saving. Do not remove the Game Card.&quot; <br />&nbsp;&nbsp;&nbsp;&nbsp;Good: &quot;Saving. Do not remove the Game Card or SD card.&quot; <br />&nbsp;&nbsp;&nbsp;&nbsp;Good: &quot;Saving. Do not remove the card.&quot; </li>
+</ul>
+<ul>
+  <li>Inclusion of printed materials<br />Card applications come with printed material, such as a quick start guide, but downloadable applications do not. <br /><br />Following are good and bad examples of in-game messages. <br />&nbsp;&nbsp;&nbsp;&nbsp;Bad: &quot;See the included quick start guide for instructions on game controls.&quot; <br />&nbsp;&nbsp;&nbsp;&nbsp;Good: &quot;See the e-manual for instructions on game controls.&quot; <br />&nbsp;&nbsp;&nbsp;&nbsp;Good: &quot;See the in-game Help for instructions on game controls.&quot; </li>
+</ul>
+<p>Use the following language in user-facing text if you want to communicate information to users differently depending on whether they are using a card or downloadable application. </p>
+<p style="margin-left: 54.0px;">Downloadable application &rarr; Downloadable version </p>
+<p style="margin-left: 54.0px;">Card application &rarr; Package version </p>
+<p>Use user-friendly terminology as in the examples. </p>
+</div><!-- 8.1.7. ダウンロードプレイ --><h2 class="general" id="PageId_54698756">8.1.7. Download Play </h2>
+<div class="text">
+<p>If the parent system is using a card application for Download Play on the 3DS, a system update is performed via local communication (DUP) during the Download-Play sequence. However, the specifications do not allow the use of DUP if the parent system is using a downloadable application. For this reason, the child system must perform a system update beforehand if its firmware version is earlier than the required version. </p>
+<p><strong>Do one of the following</strong> to communicate this effectively to your users. </p>
+<ul>
+  <li>Display the following message on the parent system for Download Play, either while or before accepting child systems: <br />&quot;If the message &quot;System update required&quot; appears on the other system, Download Play will not be available. <br />Have the other player press <b>Cancel</b>, and update the system from System Settings. Selecting &quot;OK&quot; will not update the system.&quot; <br /><br />If This message is too long to display, you must, at a minimum, inform the user that Download Play is not available on old system versions. <br />Only display this message if the argument <code><em>pNotice</em></code> is set to <code>TRUE</code> in the function <code>nn::dlp::Server(WithName)::Initialize</code>. The parameter <code><em>pNotice</em></code> is set to <code>FALSE </code>when either a DUP is available because the parent system is using the card application, or a future system update has made DUP available for downloadable applications as well. </li>
+</ul>
+<ul>
+  <li>Explain in the e-manual that a system update is required for child systems. <br />Sample user-facing text can be found in <i>CTR Electronic Manual Creation Guide, Part 2 &ndash; Template Units.</i> </li>
+</ul>
+</div><!-- 8.1.8. メディアへのアクセス速度 --><h2 class="general" id="PageId_54698757">8.1.8. Media Access Speed </h2>
+<div class="text">
+<p>The <i>File System</i> guidelines document recommends that implementations generally not depend on the access speed of recording media, but note that ROM and save-data access speeds differ depending on whether an application is run as a card application or a downloadable application. </p>
+<p>Although there is no significant difference in the read speeds of ROM data between Game Cards and SD cards, data reads and writes from/to an SD card by a downloadable application are much faster than when using the backup memory of the Game Card. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>For more information about access speeds, see <i>3DS Performance Tips</i>. </p>
+  </div>
+</div>
+<p>When accessing data from the ROM and extra data (on the SD card) simultaneously, a card application will be accessing two different media, but a downloadable application will be accessing the SD card for both. This could cause a difference in processing time for the same action, depending on whether it is a card or downloadable application. </p>
+<p>You can set the priority of file access (see Access Priority Setting in <i>3DS Programming Manual: System</i>). For example, if you do not set a high priority for streaming data from an SD card, this may not cause any problems for a card application, but result in streaming delays in the downloadable application. </p>
+</div><!-- 8.1.9. アプリバイナリの生成（ビルド） --><h2 class="general" id="PageId_54698758">8.1.9. Generating (Building) Application Binaries </h2>
+<div class="text">
+<p>For your master ROM submission, you only submit a CCI file (binary for card applications). Build your application in the same way as you have done with card applications previously. </p>
+<p>To test the application as a downloadable application, convert the CCI file into a CIA file, and import it onto an SD card. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>To convert a CCI file into a CIA file, run <code>makecia</code> with the <code>cci</code> option. </p>
+  </div>
+</div>
+<p>Use the Master Editor tool to make sure that the CIA file was generated correctly from the CCI file. Specifically, look on the CXI and CFA tabs for the CCI and CIA files (all of them if there are more than one), and under &quot;Hash value (CRC32),&quot; make sure that the value for &quot;Content total&quot; is the same for both. </p>
+</div><!-- 8.1.10. デバッグ --><h2 class="general" id="PageId_54698759">8.1.10. Debugging </h2>
+<div class="text">
+<p>Debug both your card application and downloadable application. You do not need to perform twice as much debugging as you have performed previously. Just devote a certain portion of your debugging on the system to the downloadable application. </p>
+<p>If you test running both a card and downloadable application on a single system, perform the same tests as when you test running multiple card applications on a single system. </p>
+<p>Debug using the SD card bundled with the development hardware or a genuine Nintendo SD card. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>See Media Access Speeds in the <i>File System</i> guidelines document. </p>
+  </div>
+</div><!-- 8.1.10.1. セーブデータの流用 --><h3 class="general" id="PageId_54698760">8.1.10.1. Reusing Save Data </h3>
+<div class="text">
+<p>You can use the <code>SaveDataFiler</code> tool (included in CTR-SDK) to write a card application&rsquo;s save data to an SD card, and then load it from the downloadable version. </p>
+</div>
+</div><!-- 8.1.11. マスター提出 --><h2 class="general" id="PageId_54698761">8.1.11. Master ROM Submission </h2>
+<div class="text">
+<p>The procedure for submitting a master ROM for a card application that will now be sold as a downloadable application is the same as for a standard card application. Submit the same master data (CCI file) for the card and downloadable applications. You do not need to submit a separate CIA file for download sales, nor do you need to create separate packages for submitting the package version and downloadable version. </p>
+<p>Use CTR Master Editor to submit your master data. Under &quot;Application purpose,&quot; select &quot;General sales,&quot; and select both the &quot;Card sales&quot; and &quot;Download sales&quot; check boxes <strong>to show explicitly that you support download sales</strong>. <strong>This submits your application as a dual-distribution application, but contact Nintendo support at support@noa.com beforehand if you want to start download sales immediately, before the cards go into production.</strong> </p>
+<p>If you want to treat card applications and downloadable applications differently (with special approval from Nintendo), <strong>describe the specific differences in &quot;Nintendo-Approved Specifications&quot; on the Program Specifications checksheet in Checksheet Editor.</strong> </p>
+</div>
+</div><!-- 8.2. 発売済みのカードアプリをダウンロードアプリとして販売するケース --><h1 class="general" id="PageId_54698762">8.2. Selling a Previously Launched Card Application as a Downloadable Application </h1>
+<div class="text">
+<p>In most cases, making a previously launched card application support download sales only requires adding an e-manual. This section describes aspects of the development process that require special attention. </p><!-- 8.2.1. SDK バージョン --><h2 class="general" id="PageId_54698763">8.2.1. SDK Version </h2>
+<div class="text">
+<p>If you have a master ROM that you submitted as a card application, and you want to use it as a downloadable application, or if the only change is an added or modified e-manual, the rules listed under the CTR-SDK Versions Accepted for Master Submission page on WarioWorld currently do not apply. In other words, it is fine to use the same SDK version that you were using. </p>
+<p>Contact Nintendo support at support@noa.com if you need to rebuild your application due to some change. However, it is fine to keep the current SDK version for the following types of change: </p>
+<ul>
+  <li>Minor revisions, such as changing some of the messages or UI displays. </li>
+  <li>Remaster to include content in a previously released patch. </li>
+</ul>
+<p>If you rebuild a modified version of your application, <strong>you must submit a revision history in the applicable checksheet of Checksheet Editor or a separate document that describes in detail each of the changes from the previous version that passed Lotcheck.</strong> See the <i>CTR Master ROM Submission Guidelines</i> for details. </p>
+</div><!-- 8.2.2. 電子取扱説明書 --><h2 class="general" id="PageId_54698764">8.2.2. E-Manual </h2>
+<div class="text">
+<p>In general, <strong>you must support the items that require immediate support as spelled out in the latest version of the <i>CTR Electronic Manual Creation Guide, Part 2 &ndash; Template Units</i></strong>. Create or revise your e-manual as required, and add it to your previously released binary (replacing any existing e-manual) using CTR-ROM Editor. <strong>If adding the e-manual causes the ROM to exceed the maximum size available to the application, also change the media size.</strong></p><!--table001--><div class="table"><a name="AutoAnchor_54698764_table001"></a>Table 8-1. Need for New or Revised E-Manuals </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>E-Manual </th>
+      <th>Necessary Changes </th>
+    </tr>
+    <tr>
+      <td>None </td>
+      <td>Create a new e-manual and submit it. </td>
+    </tr>
+    <tr>
+      <td>Yes </td>
+      <td>Total replacement is not necessary, regardless of the transition period. You just need to modify any parts that require immediate support subsequent to the version of the Creation Guide that was in effect at the time of the product launch. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Currently, the <i>E-Manual Production</i> manual is bundled with the <i>CTR E-Manual Template</i> collection, and the name has been changed to the <i>E-Manual Production</i> manual. </p>
+  </div>
+</div>
+</div><!-- 8.2.3. セーブデータの互換性について --><h2 class="general" id="PageId_54698765">8.2.3. Save Data Compatibility </h2>
+<div class="text">
+<p>When revising applications that support dual distribution, if there are multiple versions on the market as a result of revisions to the card-applications side of distribution, consider the following. </p>
+<p>When there is no save data compatibility between any version of the card application on sale and the distributed downloadable application, after the save data has been migrated with the Move Save Data tool, a fatal error results and the save data is unusable. If this situation applies, contact support@noa.com. Nintendo will work to ensure that relevant save data is not migrated by the Move Save Data tool. </p>
+</div><!-- 8.2.4. セーブデータの巻き戻しについて --><h2 class="general" id="PageId_54698766">8.2.4. Save-Data Rollbacks </h2>
+<div class="text">
+<p>As described in <a href="javascript: Guideline.viewPage('../Pages/Page_54698748.html#PageId_54698754','','8',1,1,1);">8.1.5 Save-Data Rollbacks</a>, users of downloadable applications can roll back their save data by using a PC to manipulate their SD cards&mdash;something that was not possible with card applications. You must verify during the planning stages whether rolling back save data will disrupt the game balance. </p>
+</div><!-- 8.2.5. ゲーム内の表記、表示 --><h2 class="general" id="PageId_54698767">8.2.5. In-Game Notations and Displays </h2>
+<div class="text">
+<p>Check whether the text messages, copyright notations, and other content in the game pose problems for downloadable application sales. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>If the application has not changed, Nintendo will not re-check the messages, notations, displays, and other content for problems. </p>
+  </div>
+</div>
+</div><!-- 8.2.6. ダウンロードプレイ --><h2 class="general" id="PageId_54698768">8.2.6. Download Play </h2>
+<div class="text">
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_54698748.html#PageId_54698756','','8',1,1,1);">8.1.7 Download Play</a> describes the operations of Download Play. <strong>If your application supports Download Play and does not display the messages set forth in <a href="javascript: Guideline.viewPage('../Pages/Page_54698748.html#PageId_54698756','','8',1,1,1);">8.1.7 Download Play</a>, you must place them in the e-manual.</strong></p>
+</div><!-- 8.2.7. 動作確認 --><h2 class="general" id="PageId_54698769">8.2.7. Testing the Application </h2>
+<div class="text">
+<p>You must also test your application for bugs, even if you run it from an SD card as a downloadable application. </p>
+<p>Also pay attention to the information in <a href="javascript: Guideline.viewPage('../Pages/Page_54698748.html#PageId_54698753','','8',1,1,1);">8.1.4. Save Data and Extra Data</a>, <a href="javascript: Guideline.viewPage('../Pages/Page_54698748.html#PageId_54698757','','8',1,1,1);">8.1.8. Media Access Speed</a>, and <a href="javascript: Guideline.viewPage('../Pages/Page_54698748.html#PageId_54698758','','8',1,1,1);">8.1.9. Generating (Building) Application Binaries</a>. </p>
+</div><!-- 8.2.8. マスター提出 --><h2 class="general" id="PageId_54698770">8.2.8. Master ROM Submission </h2>
+<div class="text">
+<p>Resubmit a CCI file with an attached e-manual, in accordance with the <i>CTR Master ROM Submission Guidelines</i>. </p>
+<p>Use CTR Master Editor to submit your master data. Under &quot;Application purpose,&quot; select &quot;General sales,&quot; and select both the &quot;Card sales&quot; and &quot;Download sales&quot; check boxes <strong>to show explicitly that you support download sales</strong>. </p>
+<p>The following table shows the required deliverables and their versions. </p><!--table002--><div class="table"><a name="AutoAnchor_54698770_table002"></a>Table 8-2. Required Deliverables and Versions for Submitting Master ROMs </div><!--@tablewidths_2_1.5_1_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th rowspan="2">&nbsp;</th>
+      <th colspan="4">Submission Items </th>
+      <th colspan="2">Version </th>
+    </tr>
+    <tr>
+      <th>Master ROM Submission Sheet </th>
+      <th>Master ROM </th>
+      <th>Checksheet </th>
+      <th>Revision History </th>
+      <th>Remastered Version </th>
+      <th>Submission Version </th>
+    </tr>
+    <tr>
+      <td>Master ROM data identical to data submitted previously </td>
+      <td>Required </td>
+      <td>Not Required </td>
+      <td>Not Required* </td>
+      <td>Not Required </td>
+      <td>Same as last time </td>
+      <td>Same as last time </td>
+    </tr>
+    <tr>
+      <td>Only added or replaced e-manual </td>
+      <td>Required </td>
+      <td>Required </td>
+      <td>Not Required* </td>
+      <td>Required </td>
+      <td>Same as last time </td>
+      <td>Previous + 1 </td>
+    </tr>
+    <tr>
+      <td>Application has been changed </td>
+      <td>Required </td>
+      <td>Required </td>
+      <td>Required </td>
+      <td>Required </td>
+      <td>Previous + 1 </td>
+      <td>0 </td>
+    </tr>
+  </tbody>
+</table>
+<p><sup>*</sup> If the card application and downloadable application differ, and you did not note this difference in the previous submission documentation, describe the specific differences under &quot;Nintendo-Approved Specifications&quot; on the Program Specifications checksheet in Checksheet Editor. If any of the following applies to your title, and you did not note this in the previous submission documentation, you must resubmit your checksheet. </p>
+<ul>
+  <li>Titles that use the save-data rollback prevention support function </li>
+  <li>Titles that access the save data of other applications </li>
+</ul>
+<p>&nbsp;</p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>In general, use the latest version of the Master Editor and Checksheet Editor to create your deliverables. </p>
+    <p>However, using the newest version of Master Editor can cause the following errors. Ignore this error if you have not yet rebuilt to include fixes. </p>
+    <ul>
+      <li>Settings with values configured and settings with no values configured can get mixed up for the long title, short title, and publisher name settings. </li>
+    </ul>
+  </div>
+</div>
+</div>
+</div><!-- 8.3. アプリケーションの修正が必要になった場合 --><h1 class="general" id="PageId_54698771">8.3. Revising Your Application </h1>
+<div class="text">
+<p>This section describes the steps required when you revise an application marketed via dual distribution as a package and downloadable version. </p>
+<p>We recommend that you use a patch to make revisions. See the chapter about patches in the <i>3DS Overview</i>. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>When revising a title that uses a fake client, special consideration is required if a fake client that differs from the remaster version will connect to the DLP server. </p>
+    <p>See the chapter about fake client features in the <i>Patch Manual</i>. </p>
+  </div>
+</div><!-- 8.3.1. 配信開始後に修正が必要になった場合 --><h2 class="general" id="PageId_54698772">8.3.1. Revising Your Application After Launch </h2>
+<div class="text">
+<p><strong>As a general rule, create and submit a patch for any revisions.</strong>There is no need to submit revised versions. </p>
+<p>Only submit a revised version if you plan on producing a revised version with a new Game Cards with the revisions applied. In this case, select only the card sales option under the &quot;Application purpose&quot; section of the Master ROM Submission Sheet. This master ROM will only be used to manufacture Game Cards. It will not be distributed through Nintendo eShop. </p>
+<p>Patches work for the majority of cases where a fix is needed. In such cases where a patch cannot be applied, submit the updated version for dual distribution. In this case, in the Master Editor tool, in <b>Application purpose</b>, select both <b>Card sales</b> and <b>Download sales</b>. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>E-manual revisions and fixes for Download Play child programs are also applicable with patches. </p>
+  </div>
+</div>
+</div><!-- 8.3.2. 発売済み、かつパッチをリリース済みのカードアプリを配信する場合 --><h2 class="general" id="PageId_54698773">8.3.2. Distributing a Card Application That Has Already Been Released and Patched </h2>
+<div class="text">
+<p>It is fine to make the unpatched version of the application (the content that was released on the card) ready for dual distribution in accordance with <a href="javascript: Guideline.viewPage('../Pages/Page_54698748.html#PageId_54698762','','8',1,1,1);">8.2. Selling a Previously Launched Card Application as a Downloadable Application</a>, and then resubmit it. However, you must confirm that the downloadable application runs correctly when it is patched. </p>
+<p>You can also submit a revised version. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

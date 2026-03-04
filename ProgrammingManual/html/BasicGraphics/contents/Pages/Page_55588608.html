@@ -1,0 +1,1383 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>3. LCD</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 3. LCD -->
+<div class="pagetitle" id="PageId_55588608">3. LCD</div>
+<div class="text">
+<p>On the 3DS system, the GX (graphics) library is closely involved with the images displayed on the LCD screens. <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588608_figure001','','3',1,1,1);">Figure 3-1</a> shows the workflow starting from rendering and continuing until display on the LCD. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588608_figure001"></a>Figure 3-1. Workflow From Rendering to Display on the LCD. </div><!--@keyword:Renderbuffer(Block format) Displaybuffer(Linear format) LCD Rendering Copy and Format conversion GPU Antialiasing Y-Flip Buffer swap--><p><img src="../Attachments/Attach_55588608/97681881.png" width="500" alt="Renderbuffer(Block format) Displaybuffer(Linear format) LCD Rendering Copy and Format conversion GPU Antialiasing Y-Flip Buffer swap " /></p>
+<p>The process is roughly split into the following steps. </p>
+<ol>
+  <li>Render. </li>
+  <li>Copy data from the render buffer to the display buffer and convert its format. </li>
+  <li>Swap buffers to update the regions displayed on the LCDs. </li>
+</ol>
+<p>The rendering in step 1 is described in the documentation, starting from <a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html','','4',1,1,1);">4. Command Lists</a>. This chapter describes the specifications for the output destination, the LCD, and the initialization needed when using the GX library. It also describes the allocation and transfer of buffers, synchronizing screen updates, and finalization, in that order. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For more information about stereoscopic display, see the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div><!-- 3.1. LCD の解像度、配置方向について --><h1 class="general" id="PageId_55588609">3.1. LCD Resolution, Placement, and Orientation </h1>
+<div class="text">
+<p>The LCDs on the 3DS system differ from the LCDs on the Nintendo DS (NITRO) and Nintendo DSi (TWL) systems, both in terms of resolution and arrangement. <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588609_table001','','3',1,1,1);">Table 3-1</a> shows the differences in resolution and <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588609_figure001','','3',1,1,1);">Figure 3-2</a> shows the differences in placement and orientation. </p><!--table001--><div class="table"><a name="AutoAnchor_55588609_table001"></a>Table 3-1. LCD Resolution </div><!--@tablewidths_1.5_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>LCD</p>
+      </th>
+      <th>
+        <p>NITRO/TWL</p>
+      </th>
+      <th>3DS</th>
+    </tr>
+    <tr>
+      <td>
+        <p>Upper screen (width &times; height)</p>
+      </td>
+      <td style="text-align: center;">
+        <p>256 &times; 192</p>
+      </td>
+      <td style="text-align: center;">
+        <p>240 &times; 400</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Lower screen (width &times; height)</p>
+      </td>
+      <td style="text-align: center;">
+        <p>256 &times; 192</p>
+      </td>
+      <td style="text-align: center;">
+        <p>240 &times; 320</p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--figure001--><div class="figure"><a name="AutoAnchor_55588609_figure001"></a>Figure 3-2. LCD Placement and Orientation </div><!--@keyword:Upper LCD Lower LCD 256 192 NITRO/TWL 320 400 3DS--><p><img src="../Attachments/Attach_55588609/55806190.png" width="500" alt="Upper LCD Lower LCD 256 192 NITRO/TWL 320 400 3DS " /></p>
+<p>The standard LCD arrangement on the NITRO and TWL systems places the long edges of the LCDs (the screen width) horizontally, with the lower screen in front. The standard LCD arrangement on the 3DS system places the short edges of the LCDs horizontally, with the lower screen to the left of the upper screen (as when the front of the controller is rotated 90 degrees to the right). </p>
+</div><!-- 3.2. 必要な初期化処理 --><h1 class="general" id="PageId_55588610">3.2. Required Initialization Process </h1>
+<div class="text">
+<p>A framebuffer architecture has been adopted for 3DS. Because the images displayed on the LCDs are based on the framebuffer content, the GX library must be initialized first. </p><!-- 3.2.1. GX ライブラリの初期化 --><h2 class="general" id="PageId_55588611">3.2.1. Initializing the GX Library </h2>
+<div class="text">
+<p>Call the <code>nngxInitialize()</code> function to initialize the GX library. </p><!--code001--><div class="code"><a name="AutoAnchor_55588611_code001"></a>Code 3-1. Initialization Function for the GX Library </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLboolean</span> <span class="n">nngxInitialize</span><span class="p">(</span>
+        <span class="n">GLvoid</span><span class="o">*</span> <span class="p">(</span><span class="o">*</span><span class="n">allocator</span><span class="p">)(</span><span class="n">GLenum</span><span class="p">,</span> <span class="n">GLenum</span><span class="p">,</span> <span class="n">GLuint</span><span class="p">,</span> <span class="n">GLsizei</span><span class="p">),</span>
+        <span class="kt">void</span> <span class="p">(</span><span class="n">deallocator</span><span class="p">)(</span><span class="n">GLenum</span><span class="p">,</span> <span class="n">GLenum</span><span class="p">,</span> <span class="n">GLuint</span><span class="p">,</span> <span class="n">GLvoid</span><span class="p">));</span>
+<span class="n">GLboolean</span> <span class="n">nngxGetIsInitialized</span><span class="p">();</span> 
+</pre>
+</div>
+<p>An allocator and a deallocator are specified to the <code>nngxInitialize()</code> function, using the <code><em>allocator</em></code> and <code><em>deallocator</em></code> parameters, respectively. The allocator is called when a display buffer or other memory region is allocated, and the deallocator is called when the same memory region is freed. For more information about the allocator and deallocator, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#PageId_55588612','','3',1,1,1);">3.2.1.1. Allocator</a> and <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#PageId_55588613','','3',1,1,1);">3.2.1.2. Deallocator</a>. </p>
+<p>A value of <code>GL_TRUE</code> is returned when initialization succeeds, and <code>GL_FALSE</code> is returned when initialization fails. A value of <code>GL_FALSE</code> is also returned if this function is called after the library has already been initialized but before the <code>nngxFinalize()</code> function has been called to shut down the library. Behavior is not guaranteed if any other <code>gl</code> or <code>nngx()</code> functions are called before using this function to initialize the library. The default render buffer, among others, is not allocated during initialization. These buffers must be allocated by the application after initialization. </p>
+<p>The <code>nngxGetIsInitialized()</code> function returns <code>GL_TRUE</code> if the <code>nngxInitialize()</code> function has initialized the GX library. </p><!-- 3.2.1.1. アロケータ --><h3 class="general" id="PageId_55588612">3.2.1.1. Allocator </h3>
+<div class="text">
+<p>The first allocator argument indicates the memory from which to allocate a region. The following values can be passed. </p>
+<ul>
+  <li><code>NN_GX_MEM_FCRAM</code> <br />Allocate from main (device) memory. </li>
+  <li><code>NN_GX_MEM_VRAMA</code> <br />Allocate from VRAM-A. </li>
+  <li><code>NN_GX_MEM_VRAMB</code> <br />Allocate from VRAM-B. </li>
+</ul>
+<p>Given a value of <code>NN_GX_MEM_FCRAM</code>, the allocator allocates from main memory, but the region to allocate must also be located in device memory. Device memory is a memory region that guarantees address consistency when it is accessed by peripheral devices. Applications are responsible for memory management. You can use the <code>nn::os::GetDeviceMemoryAddress()</code> and <code>nn::os::GetDeviceMemorySize()</code> functions to get the starting address and size of the memory region, allocated as device memory. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>For more information about device memory, see the <i>3DS Programming Manual: System</i>. </p>
+  </div>
+</div>
+<p>If a value of <code>NN_GX_MEM_VRAMA</code> or <code>NN_GX_MEM_VRAMB</code> is specified for the allocator, use the <code>nn::gx::GetVramStartAddr</code>, <code>nn::gx::GetVramEndAddr</code>, and <code>nn::gx::GetVramSize()</code> functions to get the starting address, ending address, and size of VRAM, respectively. As with main memory, the application is responsible for memory management. </p>
+<p>The second allocator argument is passed a value indicating the usage (buffer type) of the memory to allocate. Because addresses are aligned differently for each type, implement your application's allocator to comply with the following rules. </p><!--table002--><div class="table"><a name="AutoAnchor_55588612_table002"></a>Table 3-2. Differences in Alignment Between Buffer Types </div><!--@tablewidths_1.5_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Argument Value</p>
+      </th>
+      <th>
+        <p>Buffer Type</p>
+      </th>
+      <th>
+        <p>Alignment</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_TEXTURE</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>Texture<br />(2D, environment map)</p>
+      </td>
+      <td>
+        <p>128 bytes for all formats. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_VERTEXBUFFER</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>Vertex buffers. </p>
+      </td>
+      <td>
+        <p>Depends on the vertex attribute. </p>
+        <p>4 bytes (<code>GLfloat</code> type)<br />2 bytes (<code>GLshort</code> type, <code>GLushort</code> type)<br />1 byte (<code>GLbyte</code> type, <code>GLubyte</code> type) </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p><code>NN_GX_MEM_RENDERBUFFER</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>Color buffer. </p>
+      </td>
+      <td>
+        <p>64 bytes </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align: center;">
+        <p>Depth buffer<br />(stencil buffer) </p>
+      </td>
+      <td>
+        <p>32 bytes (16-bit depth)<br />96 bytes (24-bit depth)<br />64 bytes (24-bit depth + 8-bit stencil)</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_DISPLAYBUFFER</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>Display buffer </p>
+      </td>
+      <td>
+        <p>16 bytes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_COMMANDBUFFER</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>3D command buffer </p>
+      </td>
+      <td>
+        <p>16 bytes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_SYSTEM</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>System buffer </p>
+      </td>
+      <td>
+        <p>4 bytes (when the memory size to allocate is a multiple of 4).<br />2 bytes (when the memory size to allocate is a multiple of 2, but not a multiple of 4).<br />1 byte (when none of the above). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>In addition to these rules, your implementation must comply with the following hardware specifications. </p>
+<ul>
+  <li>All six faces of a cube map texture must fit within the same 32 MB boundaries. </li>
+  <li>All six faces of a cube map texture must have addresses that share the same value for the most-significant 7 bits. </li>
+  <li>The <code>GL_TEXTURE_CUBE_MAP_POSITIVE_X</code> face of a cube map texture must have a smaller address, or the same address, as every other face. </li>
+  <li>Data must not be placed so that it spans VRAM-A and VRAM-B. </li>
+</ul>
+<p>&nbsp;</p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Do not allocate a display buffer in the last 1.5 MB of VRAM-A or VRAM-B. </p>
+    <p>If texture addresses are not correctly aligned, the GPU may hang, rendered results may be corrupted, or other problems may arise. </p>
+  </div>
+</div>
+<p>If <code>NN_GX_MEM_VERTEXBUFFER</code>, <code>NN_GX_MEM_RENDERBUFFER</code>, <code>NN_GX_MEM_DISPLAYBUFFER</code>, or <code>NN_GX_MEM_COMMANDBUFFER</code> was specified for the second argument, the third allocator argument is passed the name (ID) of that object. </p>
+<p>The fourth allocator argument is passed the size of the region to allocate. </p>
+<p>The application must account for address alignment and allocate the specified memory region based on these arguments, and then return the region's starting address. The application must return a value of <code>0</code> if it fails to allocate the region. </p>
+</div><!-- 3.2.1.2. デアロケータ --><h3 class="general" id="PageId_55588613">3.2.1.2. Deallocator </h3>
+<div class="text">
+<p>The first, second, and third deallocator arguments are passed the same values that were used when the memory region was allocated. The fourth argument is passed the starting address of the memory region. The application must use these arguments to release the memory region allocated by the allocator. </p>
+</div><!-- 3.2.1.3. アロケータの取得 --><h3 class="general" id="PageId_55588614">3.2.1.3. Getting an Allocator </h3>
+<div class="text">
+<p>You can get the allocator that was configured when the GX library was initialized by calling the <code>nngxGetAllocator()</code> function. </p><!--code002--><div class="code"><a name="AutoAnchor_55588614_code002"></a>Code 3-2. Getting an Allocator </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxGetAllocator</span> <span class="p">(</span>
+                <span class="n">GLvoid</span><span class="o">*</span> <span class="p">(</span><span class="o">**</span><span class="n">allocator</span><span class="p">)(</span><span class="n">GLenum</span><span class="p">,</span> <span class="n">GLenum</span><span class="p">,</span> <span class="n">GLuint</span><span class="p">,</span> <span class="n">GLsizei</span><span class="p">),</span>
+                <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">deallocator</span><span class="p">)(</span><span class="n">GLenum</span><span class="p">,</span> <span class="n">GLenum</span><span class="p">,</span> <span class="n">GLuint</span><span class="p">,</span> <span class="n">GLvoid</span><span class="p">));</span>
+</pre>
+</div>
+<p>The <code><em>allocator</em></code> and <code><em>deallocator</em></code> parameters specify pointers that will be assigned pointers to the allocator and deallocator. No allocator or deallocator is obtained when specifying <code>NULL</code> for each of the arguments. </p>
+</div><!-- 3.2.1.4. 初期化用レジスタ設定コマンドの取得 --><h3 class="general" id="PageId_55588615">3.2.1.4. Getting an Initialization Register Setting Command </h3>
+<div class="text">
+<p>You can get an executable Initialization Register Setting Command when calling the <code>nngxGetInitializationCommand()</code> and <code>nngxInitialize()</code> functions. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>This function was added as a measure related to rendering that takes place when returning to an application from the HOME Menu when generating a setting command directly in the register without using the graphics library supported by SDK. Consequently, it is not normally necessary to use it. </p>
+  </div>
+</div><!--code003--><div class="code"><a name="AutoAnchor_55588615_code003"></a>Code 3-3. Getting an Initialization Register Setting Command </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLsizei</span> <span class="n">nngxGetInitializationCommand</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">datasize</span><span class="p">,</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">data</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>data</em></code> parameter, you can specify a pointer to the command that receives the register setting command. For the <code><em>datasize</em></code> parameter, you can specify the buffer byte size indicated by the <code><em>data</em></code> parameter. </p>
+<p>This function returns the size in bytes of the Initialization Register Setting Command. Specifying <code>0</code> (<code>NULL</code>) for <code><em>data</em></code> gets the register setting command, and returns the buffer size to allocate. After you specify <code>0</code> for <code><em>data</em></code>, prepare that size of the buffer and get the command by making a call-out again. </p>
+<p>If you are calling the <code>nngxInitialize()</code> function before initialization, <code>0</code> is returned without getting the command. </p><!--table003--><div class="table"><a name="AutoAnchor_55588615_table003"></a>Table 3-3. Error Generated by the nngxGetInitializationCommand Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code</p>
+      </th>
+      <th>
+        <p>Cause</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_80B4_DMP</code></p>
+      </td>
+      <td>
+        <p>The value specified for <code><em>datasize</em></code> is smaller than the obtained register command. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 3.2.2. コマンドリストオブジェクトの作成 --><h2 class="general" id="PageId_55588616">3.2.2. Command-List Object Creation </h2>
+<div class="text">
+<p>You must create command list objects after initializing the GX library. Command list objects are introduced independently by the Nintendo 3DS, and are handled as execution units for 3D graphics processing. This section only explains how to create them. For more information about command lists and command list objects, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html','','4',1,1,1);">4. Command Lists</a>. </p>
+<p>First use the <code>nngxGenCmdlists()</code> function to create one or more command list objects, individually bind them to the GPU with the <code>nngxBindCmdlist()</code> function, and then allocate individual memory regions with the <code>nngxCmdlistStorage()</code> function. </p>
+<p>Command list objects comprise a 3D command buffer and command requests. Set <code><em>bufsize</em></code> and <code><em>requestcount</em></code> for the <code>nngxCmdlistStorage()</code> function to the size of the 3D command buffer and the number of command requests that can be queued. When you create multiple command list objects, you must call the <code>nngxBindCmdlist()</code> and <code>nngxCmdlistStorage()</code> function on each of them. </p>
+<p>The following code sample creates a single command list object that has a 3D command buffer size of 256 KB and can queue 128 command requests. </p><!--code004--><div class="code"><a name="AutoAnchor_55588616_code004"></a>Code 3-4. Creating a Command List Object </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLuint</span> <span class="n">commandList</span><span class="p">;</span>
+
+<span class="n">nngxGenCmdlists</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">commandList</span><span class="p">);</span>
+<span class="n">nngxBindCmdlist</span><span class="p">(</span><span class="n">commandList</span><span class="p">);</span>
+<span class="n">nngxCmdlistStorage</span><span class="p">(</span><span class="mi">256</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">,</span> <span class="mi">128</span><span class="p">);</span> 
+</pre>
+</div>
+</div>
+</div><!-- 3.3. バッファの確保 --><h1 class="general" id="PageId_55588618">3.3. Allocating Buffers </h1>
+<div class="text">
+<p>Two of the buffers used graphics processing are involved in LCD output: the framebuffer, which is the GPU render target; and the display buffer, which is used to copy rendering results and display them on the LCDs. Processing to the framebuffer and the display buffer occur using the framebuffer object and the display buffer object, respectively. For the configuration, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588618_figure001','','3',1,1,1);">Figure 3-3</a>. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588618_figure001"></a>Figure 3-3. Configuration of the Framebuffer and the Display Buffer </div><!--@keyword:Framebuffer Renderbuffer Displaybuffer--><p><img src="../Attachments/Attach_55588618/97682264.png" width="400" alt="Framebuffer, Render Buffer, Display Buffer " /></p><!-- 3.3.1. レンダーバッファの確保 --><h2 class="general" id="PageId_55588619">3.3.1. Allocating Render Buffers </h2>
+<div class="text">
+<p>First, you must use the <code>glGenFramebuffers()</code> function to create a framebuffer object to specify as the render target. You can then bind the various render buffers (color, depth, or stencil) to the framebuffer object to specify those render buffers as the render target. The 3DS system has two screens (an upper and a lower screen), but if they have the same format and do not need to be rendered in parallel, we recommend that they share an object to conserve memory resources. In this case, specify the dimensions of the upper screen as the width and height of the buffer. </p><!--code005--><div class="code"><a name="AutoAnchor_55588619_code005"></a>Code 3-5. Creating a Framebuffer Object </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLuint</span> <span class="n">frameBufferObject</span><span class="p">;</span>
+<span class="n">glGenFramebuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">frameBufferObject</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Next, use the <code>glGenRenderbuffers()</code> function to create the render buffer objects. If the render target includes a depth buffer, stencil buffer, or both, in addition to a color buffer, you need two render buffer objects for the framebuffer object. </p><!--code006--><div class="code"><a name="AutoAnchor_55588619_code006"></a>Code 3-6. Creating Render Buffer Objects </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLuint</span> <span class="n">renderBuffer</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+<span class="n">glGenRenderbuffers</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">renderBuffer</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Use the <code>glBindRenderbuffer()</code> function to specify the render buffer object to bind to the framebuffer object, and then use the <code>glRenderbufferStorage()</code> function to allocate a render buffer. </p><!--code007--><div class="code"><a name="AutoAnchor_55588619_code007"></a>Code 3-7. Definition of the glRenderbufferStorage Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glRenderbufferStorage</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">internalformat</span><span class="p">,</span> 
+                           <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Set <code><em>width</em></code> and <code><em>height</em></code> to the width and height of the render buffer. Neither the width nor the height can be greater than 1024 pixels. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Block-shaped noise may be rendered on some pixels if the render buffer has 262,128 or more pixels (the product of its width and height). For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588934.html#PageId_55588952','','15',1,1,1);">15.8. Block-Shaped Noise Is Rendered on Certain Pixels</a>. </p>
+  </div>
+</div>
+<p>By setting <code><em>target</em></code> to the bitwise OR of <code>GL_RENDERBUFFER</code> and the following bitmasks, you can specify the memory from which to allocate the buffer. If no bitmask is specified, the buffer is allocated as if <code>NN_GX_MEM_VRAMA</code> was specified. </p><!--table004--><div class="table"><a name="AutoAnchor_55588619_table004"></a>Table 3-4. Specifiable Bitmasks for the target Parameter of glRenderbufferStorage </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Bitmask </p>
+      </th>
+      <th>
+        <p>Buffer Is Allocated In </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_VRAMA</code></p>
+      </td>
+      <td>
+        <p>VRAM-A </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_VRAMB</code></p>
+      </td>
+      <td>
+        <p>VRAM-B </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Specify the buffer type (format) in the <code><em>internalformat</em></code> parameter. You can choose from the following formats on the 3DS system. </p><!--table005--><div class="table"><a name="AutoAnchor_55588619_table005"></a>Table 3-5. Specifiable Formats for the internalformat Parameter of glRenderbufferStorage </div><!--@tablewidths_3_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Format </p>
+      </th>
+      <th>
+        <p>Bits </p>
+      </th>
+      <th>
+        <p>Description of Format </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH_COMPONENT16</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>16-bit depth. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH_COMPONENT24_OES</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>24 </p>
+      </td>
+      <td>
+        <p>24-bit depth. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA4</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>The R, G, B, and alpha components are 4 bits each. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB5_A1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>The R, G, and B components are 5 bits each, and the alpha component is 1 bit. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB565</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>5-bit RB components and 6-bit G component. No alpha component. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA8_OES</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+      <td>
+        <p>The R, G, B, and alpha components are 8 bits each. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH24_STENCIL8_EXT</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+      <td>
+        <p>24-bit depth and 8-bit stencil value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GAS_DMP</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+      <td>
+        <p>Density values used during gas rendering (the rendered results cannot be copied to the display buffer). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>To specify an allocated render buffer as the render target, use the <code>glFramebufferRenderbuffer()</code> function to bind it to the framebuffer object that was specified by the <code>glBindFramebuffer()</code> function. </p><!--code008--><div class="code"><a name="AutoAnchor_55588619_code008"></a>Code 3-8. Definitions of glBindFramebuffer and glFramebufferRenderbuffer Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glBindFramebuffer</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">framebuffer</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glFramebufferRenderbuffer</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">attachment</span><span class="p">,</span> 
+        <span class="n">GLenum</span> <span class="n">renderbuffertarget</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">renderbuffer</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Set <code><em>target</em></code> to <code>GL_FRAMEBUFFER</code> for both functions. </p>
+<p>Set <code><em>framebuffer</em></code> to the framebuffer object and <code><em>renderbuffer</em></code> to the render buffer object. Set <code><em>renderbuffertarget</em></code> to <code>GL_RENDERBUFFER</code>. </p>
+<p>The value to specify for <code><em>attachment</em></code> depends on the render buffer format. </p><!--table006--><div class="table"><a name="AutoAnchor_55588619_table006"></a>Table 3-6. Render Buffer Formats and the attachment Values to Use With Them </div>
+<p><a name="Anchor_55588619_ptablewidths_1_1"></a></p>
+<table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Format </p>
+      </th>
+      <th>
+        <p>Value of attachment </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH_COMPONENT16</code></p>
+      </td>
+      <td rowspan="2">
+        <p><code>GL_DEPTH_ATTACHMENT</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH_COMPONENT24_OES</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA4</code></p>
+      </td>
+      <td rowspan="5">
+        <p><code>GL_COLOR_ATTACHMENT0</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB5_A1</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB565</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA8_OES</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GAS_DMP</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH24_STENCIL8_EXT</code></p>
+      </td>
+      <td>
+        <p><code>GL_DEPTH_STENCIL_ATTACHMENT</code></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>You can call the <code>glCheckFramebufferStatus()</code> function to get the state of the render buffer object that is bound to the framebuffer object. Set the function&rsquo;s target parameter to <code>GL_FRAMEBUFFER</code>. A <code>GL_INVALID_ENUM</code> error is generated if you specify any other value. </p>
+<p>If <code>GL_FRAMEBUFFER_COMPLETE</code> is returned, a proper render buffer object has been bound. </p>
+<p>If <code>GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT</code> is returned, neither the color buffer nor the depth (stencil) buffer has been attached. </p>
+<p>If <code>GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT</code> is returned, either memory has not been allocated for the buffer that is bound, or the same render buffer object has been bound to both the color buffer and the depth buffer. </p>
+<p>If <code>GL_FRAMEBUFFER_INCOMPLETE_DIMENSIONS</code> is returned, buffers with different sizes have been bound. </p>
+<p>The following sample code allocates render buffers. Note that settings differ between the color and depth (stencil) buffers. The render buffer is shared by the upper and lower screens, so its width and height are specified using the dimensions of the upper screen. </p><!--code009--><div class="code"><a name="AutoAnchor_55588619_code009"></a>Code 3-9. Allocating Render Buffers (Color, Depth, Stencil) </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// FrameBuffer
+</span><span class="n">glBindFramebuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">frameBufferObject</span><span class="p">);</span>
+<span class="c1">// Color
+</span><span class="n">glBindRenderbuffer</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">renderBuffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+<span class="n">glRenderbufferStorage</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span> <span class="o">|</span> <span class="n">NN_GX_MEM_VRAMA</span><span class="p">,</span> <span class="n">GL_RGBA8_OES</span><span class="p">,</span> 
+    <span class="nn">nn::gx::</span><span class="n">DISPLAY0_WIDTH</span><span class="p">,</span> <span class="nn">nn::gx::</span><span class="n">DISPLAY0_HEIGHT</span><span class="p">);</span>
+<span class="n">glFramebufferRenderbuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">GL_COLOR_ATTACHMENT0</span><span class="p">,</span> 
+    <span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">renderBuffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+<span class="c1">// Depth / Stencil
+</span><span class="n">glBindRenderbuffer</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">renderBuffer</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+<span class="n">glRenderbufferStorage</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span> <span class="o">|</span> <span class="n">NN_GX_MEM_VRAMB</span><span class="p">,</span> 
+    <span class="n">GL_DEPTH24_STENCIL8_EXT</span><span class="p">,</span> <span class="nn">nn::gx::</span><span class="n">DISPLAY0_WIDTH</span><span class="p">,</span> <span class="nn">nn::gx::</span><span class="n">DISPLAY0_HEIGHT</span><span class="p">);</span>
+<span class="n">glFramebufferRenderbuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">GL_DEPTH_STENCIL_ATTACHMENT</span><span class="p">,</span> 
+    <span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">renderBuffer</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span> 
+</pre>
+</div>
+</div><!-- 3.3.2. ディスプレイバッファの確保 --><h2 class="general" id="PageId_55588620">3.3.2. Allocating Display Buffers </h2>
+<div class="text">
+<p>Before you allocate a display buffer, you must call the <code>nngxActiveDisplay()</code> function to specify whether to use it for the upper or lower screen. </p><!--code010--><div class="code"><a name="AutoAnchor_55588620_code010"></a>Code 3-10. Definition of the nngxActiveDisplay Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">display</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify either the upper or lower screen with the value you pass to <code><em>display</em></code>. A <code>GL_ERROR_801F_DMP</code> error occurs when <code><em>display</em></code> is set to a value other than the ones listed in Table 3-7. </p><!--table007--><div class="table"><a name="AutoAnchor_55588620_table007"></a>Table 3-7. Values to Set for display </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Value of display </p>
+      </th>
+      <th>
+        <p>Specified Screen </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_DISPLAY0</code></p>
+      </td>
+      <td>
+        <p>Upper screen (during stereoscopic display, this is the image for the left eye). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_DISPLAY0_EXT</code></p>
+      </td>
+      <td>
+        <p>Upper screen (specifiable only during stereoscopic display, when this is the image for the right eye). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_DISPLAY1</code></p>
+      </td>
+      <td>
+        <p>Lower screen. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For more information about stereoscopic display, see the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div>
+<p>Next, use the <code>nngxGenDisplaybuffers()</code> function to create the display buffer objects. </p><!--code011--><div class="code"><a name="AutoAnchor_55588620_code011"></a>Code 3-11. Definition of the nngxGenDisplaybuffers Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxGenDisplaybuffers</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">buffers</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Set <code><em>n</em></code> to the number of display buffer objects to be created. Set <code><em>buffers</em></code> to point to an array in which to store the display buffer objects. If you are using more than one display buffer for a single screen through multi-buffering, create only as many objects as you need. </p><!--table008--><div class="table"><a name="AutoAnchor_55588620_table008"></a>Table 3-8. Errors Generated by the nngxGetInitializationCommand Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_801C_DMP</code></p>
+      </td>
+      <td>
+        <p>A negative value was specified for <code><em>n</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_801D_DMP</code></p>
+      </td>
+      <td>
+        <p>The internal buffer failed to be allocated. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Call the <code>nngxBindDisplaybuffer()</code> function on the generated display buffer object to set it as the target display buffer. </p><!--code012--><div class="code"><a name="AutoAnchor_55588620_code012"></a>Code 3-12. Definition of the nngxGenDisplaybuffers Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">buffer</span><span class="p">);</span> 
+</pre>
+</div>
+<p>An object is created as long as an unused object name is specified for <code><em>buffer</em></code>. A <code>GL_ERROR_8020_DMP</code> error occurs when the internal buffer failed to be allocated. </p>
+<p>Use the <code>nngxDisplaybufferStorage()</code> function to allocate a display buffer. </p><!--code013--><div class="code"><a name="AutoAnchor_55588620_code013"></a>Code 3-13. Definition of the nngxDisplaybufferStorage Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">format</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">,</span> 
+                              <span class="n">GLenum</span> <span class="n">area</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>format</em></code> specify one of the following buffer formats. You cannot specify a format that uses more bits per pixel than the format set when the color buffer was allocated. </p><!--table009--><div class="table"><a name="AutoAnchor_55588620_table009"></a>Table 3-9. Specifiable Formats for format of nngxDisplaybufferStorage </div><!--@tablewidths_3_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Format </p>
+      </th>
+      <th>
+        <p>Bits </p>
+      </th>
+      <th>
+        <p>Description of Format </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA4</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>The R, G, B, and alpha components are 4 bits each. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB5_A1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>The R, G, and B components are 5 bits each, and the alpha component is 1 bit. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB565</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>5-bit RB components and 6-bit G component. No alpha component. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB8_OES</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>24 </p>
+      </td>
+      <td>
+        <p>8-bit RGB components. No alpha component. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>For <code><em>width</em></code> and <code><em>height</em></code>, specify the display buffer size. Both dimensions must be positive numbers that are multiples of the block size. The block size is either 8 or 32, depending on the render buffer's current block mode. For information about block mode settings, see the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+<p>For <code><em>area</em></code>, specify the memory in which to allocate the buffer. </p><!--table010--><div class="table"><a name="AutoAnchor_55588620_table010"></a>Table 3-10. Specifiable Flags for area of nngxDisplaybufferStorage Function </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Flag </p>
+      </th>
+      <th>
+        <p>Buffer Is Allocated In </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_FCRAM</code></p>
+      </td>
+      <td>
+        <p>Main (device) memory. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_VRAMA</code></p>
+      </td>
+      <td>
+        <p>VRAM-A </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_VRAMB</code></p>
+      </td>
+      <td>
+        <p>VRAM-B </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>To capture and save a screen image, the display buffer must be allocated in main memory where it can be accessed by the CPU. </p>
+<p>If a display buffer object already has a display buffer allocated and you allocate a new display buffer for it, the old memory region is freed and a new memory region is allocated. </p><!--table011--><div class="table"><a name="AutoAnchor_55588620_table011"></a>Table 3-11. Errors Generated by the nngxGetInitializationCommand Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8021_DMP</code></p>
+      </td>
+      <td>
+        <p>The target is a display buffer whose object name is <code>0</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8022_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value is specified for <code><em>width</em></code> or <code><em>height</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8023_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value is specified for <code><em>format</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8024_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value is specified for <code><em>area</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8025_DMP</code></p>
+      </td>
+      <td>
+        <p>The memory region failed to be allocated. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>You can allocate multiple display buffers. The following sample code uses double-buffering. </p><!--code014--><div class="code"><a name="AutoAnchor_55588620_code014"></a>Code 3-14. Allocating Display Buffers </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLuint</span> <span class="n">display0Buffers</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+<span class="n">GLuint</span> <span class="n">display1Buffers</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+<span class="c1">// Displaybuffer for UpperLCD
+</span><span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">NN_GX_DISPLAY0</span><span class="p">);</span>
+<span class="n">nngxGenDisplaybuffers</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">display0Buffers</span><span class="p">);</span>
+<span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">display0Buffers</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+<span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">GL_RGB8_OES</span><span class="p">,</span> <span class="nn">nn::gx::</span><span class="n">DISPLAY0_WIDTH</span><span class="p">,</span> 
+        <span class="nn">nn::gx::</span><span class="n">DISPLAY0_HEIGHT</span><span class="p">,</span> <span class="n">NN_GX_MEM_FCRAM</span><span class="p">);</span>
+<span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">display0Buffers</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+<span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">GL_RGB8_OES</span><span class="p">,</span> <span class="nn">nn::gx::</span><span class="n">DISPLAY0_WIDTH</span><span class="p">,</span> 
+        <span class="nn">nn::gx::</span><span class="n">DISPLAY0_HEIGHT</span><span class="p">,</span> <span class="n">NN_GX_MEM_FCRAM</span><span class="p">);</span>
+<span class="n">nngxDisplayEnv</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="c1">// Displaybuffer for LowerLCD
+</span><span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">NN_GX_DISPLAY1</span><span class="p">);</span>
+<span class="n">nngxGenDisplaybuffers</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">display1Buffers</span><span class="p">);</span>
+<span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">display1Buffers</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+<span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">GL_RGB8_OES</span><span class="p">,</span> <span class="nn">nn::gx::</span><span class="n">DISPLAY1_WIDTH</span><span class="p">,</span> 
+        <span class="nn">nn::gx::</span><span class="n">DISPLAY1_HEIGHT</span><span class="p">,</span> <span class="n">NN_GX_MEM_FCRAM</span><span class="p">);</span>
+<span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">display1Buffers</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+<span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">GL_RGB8_OES</span><span class="p">,</span> <span class="nn">nn::gx::</span><span class="n">DISPLAY1_WIDTH</span><span class="p">,</span> 
+        <span class="nn">nn::gx::</span><span class="n">DISPLAY1_HEIGHT</span><span class="p">,</span> <span class="n">NN_GX_MEM_FCRAM</span><span class="p">);</span>
+<span class="n">nngxDisplayEnv</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span> 
+</pre>
+</div><!-- 3.3.2.1. パラメータの取得 --><h3 class="general" id="PageId_55588621">3.3.2.1. Getting Parameters </h3>
+<div class="text">
+<p>You can use the <code>nngxGetDisplaybufferParameteri()</code> function to get information about the target display buffer. </p><!--code015--><div class="code"><a name="AutoAnchor_55588621_code015"></a>Code 3-15. Function for Obtaining Display Buffer Parameters </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxGetDisplaybufferParameteri</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">param</span><span class="p">);</span> 
+</pre>
+</div>
+<p>You can set <code><em>pname</em></code> to one of the following values. Specifying any other value results in a <code>GL_ERROR_8033_DMP</code> error. </p><!--table012--><div class="table"><a name="AutoAnchor_55588621_table012"></a>Table 3-12. Display Buffer Parameters </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>pname </p>
+      </th>
+      <th>
+        <p>Parameter Information to Get </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_DISPLAYBUFFER_ADDRESS</code></p>
+      </td>
+      <td>
+        <p>Starting address of the display buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_DISPLAYBUFFER_FORMAT</code></p>
+      </td>
+      <td>
+        <p>The display buffer format. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_DISPLAYBUFFER_WIDTH</code></p>
+      </td>
+      <td>
+        <p>The display buffer width. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_DISPLAYBUFFER_HEIGHT</code></p>
+      </td>
+      <td>
+        <p>The display buffer height. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div><!-- 3.4. カラーバッファからディスプレイバッファへのコピー --><h1 class="general" id="PageId_55588622">3.4. Copying From the Color Buffer to the Display Buffer </h1>
+<div class="text">
+<p>When rendering is done, the content of the color buffer is in block format. This cannot be output to the LCDs, which can only display data in a linear format. When rendering has finished, the content of the color buffer is in block format. This data cannot be output to the LCDs, which can only display data in a linear format. You must call the <code>nngxTransferRenderImage()</code> function to convert the data into a format that can be output to the LCDs. This function also copies the data to the display buffer from the color buffer that is bound to the framebuffer object specified by <code>glBindFramebuffer</code>. </p><!--code016--><div class="code"><a name="AutoAnchor_55588622_code016"></a>Code 3-16. Function for Copying Data From the Color Buffer to the Display Buffer </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxTransferRenderImage</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">mode</span><span class="p">,</span> <span class="n">GLboolean</span> <span class="n">yflip</span><span class="p">,</span> 
+                             <span class="n">GLint</span> <span class="n">colorx</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">colory</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>buffer</em></code> parameter specifies the display buffer object into which to copy the data. If the 3D command buffer has accumulated unsplit commands, the function adds a split command and a transfer command request to the command requests. There is no guarantee that any added transfer commands have completed running after this function has executed. Wait until the command list has finished executing before performing other tasks such as deleting color buffers or changing buffer contents. </p>
+<p>The <code><em>mode</em></code> parameter specifies the degree of anti-aliasing to apply when the rendered results are copied to the display buffer. </p><!--table013--><div class="table"><a name="AutoAnchor_55588622_table013"></a>Table 3-13. Anti-Aliasing Specifications </div><!--@tablewidths_2_1.5_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>mode </p>
+      </th>
+      <th>
+        <p>Anti-Aliasing Specification </p>
+      </th>
+      <th>
+        <p>Width </p>
+      </th>
+      <th>
+        <p>Height </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_ANTIALIASE_NOT_USED</code></p>
+      </td>
+      <td>
+        <p>Off (none). </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Equal </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Equal </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_ANTIALIASE_2x1</code></p>
+      </td>
+      <td>
+        <p>2&amp;times;1 anti-aliasing. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 times </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Equal </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_ANTIALIASE_2x2</code></p>
+      </td>
+      <td>
+        <p>2&amp;times;2 anti-aliasing. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 times </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 times </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The value of <code><em>yflip</em></code> specifies whether to apply a y-flip (a vertical flip) when the rendered results are copied to the display buffer. It is applied if the argument is set to <code>GL_TRUE</code>. Any value other than <code>0</code> is treated as <code>GL_TRUE</code>. </p>
+<p>The values of <code><em>colorx</em></code> and <code><em>colory</em></code> specify the offsets to use when copying the data from the color buffer. (The function assumes that the origin is at the lower-left corner and that the positive axes are pointing up and right.) You must specify offsets that are positive multiples of the block size, which is 8 in block-8 mode and 32 in block-32 mode. (For more information about block mode settings, see the 3DS Programming Manual: Advanced Graphics.) </p>
+<p>Starting from the offset position in the color buffer, this function copies a region with the same width and height as the display buffer to the display buffer. Subtract the offset values from the color buffer's width and height to find the dimensions of the region that can be copied from the color buffer. </p>
+<p>The height and width of the region to copy, as measured in pixels, must be at least as big as the minimum allowed. The minimum height and width when copying from a color buffer is 128. The minimum height and width when copying to a display buffer depends on the anti-alias setting. If anti-aliasing is disabled, the minimum for both height and width is 128. If 2x1 anti-aliasing is enabled, the height minimum is 128 and the width minimum is 64. If 2x2 anti-aliasing is enabled, the minimum for both height and width is 64. </p><!--table014--><div class="table"><a name="AutoAnchor_55588622_table014"></a>Table 3-14. Errors Generated by the nngxTransferRenderImage Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8027_DMP</code></p>
+      </td>
+      <td>
+        <p>Called when the bound command list&rsquo;s object name is <code>0</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8028_DMP</code></p>
+      </td>
+      <td>
+        <p>The command request has already reached the maximum number of accumulated command requests allowable. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8029_DMP</code></p>
+      </td>
+      <td>
+        <p>A valid display buffer has not been bound. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_802A_DMP</code></p>
+      </td>
+      <td>
+        <p>A valid color buffer has not been bound. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_802B_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value was specified for <code><em>mode</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_802C_DMP</code></p>
+      </td>
+      <td>
+        <p>The display buffer is larger than the region that can be copied. (When anti-aliasing, apply the width and height ratios from <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588622_table013','','3',1,1,1);">Table 3-13</a>.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_802D_DMP</code></p>
+      </td>
+      <td>
+        <p>Invalid values were specified for <code><em>colorx</em></code> and <code><em>colory</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_802E_DMP</code></p>
+      </td>
+      <td>
+        <p>The display buffer uses more bits per pixel than the color buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_802F_DMP</code></p>
+      </td>
+      <td>
+        <p>The 3D command buffer is full because of commands added by this function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8059_DMP</code></p>
+      </td>
+      <td>
+        <p>The width and height of the color buffer and display buffer are not multiples of 32 in block-32 mode. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_805A_DMP</code></p>
+      </td>
+      <td>
+        <p>The width of the color buffer and display buffer are not multiples of 16 when the display buffer&rsquo;s pixel size is 24 bits and the block mode is block 8. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1"><code>GL_ERROR_80B5_DMP</code></td>
+      <td colspan="1">The specified height or width for copying from a color buffer was smaller than the minimum. </td>
+    </tr>
+    <tr>
+      <td colspan="1">
+        <p><code>GL_ERROR_80B6_DMP</code>&nbsp;</p>
+      </td>
+      <td colspan="1">The specified height or width for copying to a display buffer was smaller than the minimum. </td>
+    </tr>
+  </tbody>
+</table>
+<p>&nbsp;</p>
+</div><!-- 3.5. バッファスワップによる LCD 上の描画領域の更新 --><h1 class="general" id="PageId_55588623">3.5. Updating the LCD Render Regions by Swapping Buffers </h1>
+<div class="text">
+<p>After data has finished being copied to the display buffer, the buffer-swap function displays the rendered results to one or both LCDs. </p>
+<p>Use the <code>nngxActiveDisplay()</code> function to specify a display and the <code>nngxBindDisplaybuffer()</code> function to bind the display buffer from which to display. You can then call the <code>nngxDisplayEnv()</code> function to specify the offsets to use when data is output from the display buffer to the LCDs. The function assumes that the origin is at the lower-left corner and the positive axes are pointing up and right, and that they are always positive values. Set (0, 0) for the offsets, if the display buffer is the same size as the LCD. Specifying a negative value for the offset results in a <code>GL_ERROR_8026_DMP</code> error. </p><!--code017--><div class="code"><a name="AutoAnchor_55588623_code017"></a>Code 3-17. Functions for Specifying the Display and the Display Buffer </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">display</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">buffer</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxDisplayEnv</span><span class="p">(</span><span class="n">GLint</span> <span class="n">displayx</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">displayy</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Next, use the buffer-swap function to switch the buffer that is output to the LCD. </p><!--code018--><div class="code"><a name="AutoAnchor_55588623_code018"></a>Code 3-18. Buffer-Swap Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSwapBuffers</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">display</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>nngxSwapBuffers()</code> function swaps the buffers during the next VSync. This function can be called at any time, but if it is called more than once before a VSync, only the last call is valid. </p>
+<p>Use <code><em>display</em></code> to specify which display is affected when the buffers are swapped. Specify <code>NN_GX_DISPLAY0</code> to target only the upper screen, <code>NN_GX_DISPLAY1</code> to target only the lower screen, or<code>NN_GX_DISPLAY_BOTH</code> to target both screens. </p>
+<p>This function configures the GPU with the address of the display buffer to display, switching the image that is displayed on the LCDs. The display buffer address that is ultimately set in the GPU is calculated from the starting address of the buffer allocated by the <code>nngxDisplaybufferStorage()</code> function. The calculation takes into account several variables, including the display buffer resolution, the pixel size or number of bits per pixel (bpp), the LCD resolution, and the offsets configured by the <code>nngxDisplayEnv()</code> function. </p>
+<p>The following equation calculates the address to configure. </p>
+<p style="margin-left: 54.0px;">BufferAddress + PixelSize &times; (DisplayBufferWidth &times; (DisplayBufferHeight - LcdHeight - DisplayY) + DisplayX) </p><!--table015--><div class="table"><a name="AutoAnchor_55588623_table015"></a>Table 3-15. Errors Generated by the nngxTransferRenderImage Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8030_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value was specified for <code><em>display</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8031_DMP</code></p>
+      </td>
+      <td>
+        <p>A valid display buffer has not been bound. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8032_DMP</code></p>
+      </td>
+      <td>
+        <p>The display region that considered the offset will fall outside of the display buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8053_DMP</code></p>
+      </td>
+      <td>
+        <p>The display buffer address set in the GPU is not 16-byte aligned. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_9000_DMP</code></p>
+      </td>
+      <td>
+        <p>The display buffer bound to the upper screen for the right eye during stereoscopic display (<code>NN_GX_DISPLAY0_EXT</code>) is <code>0</code>, or that region has not been allocated. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_9001_DMP</code></p>
+      </td>
+      <td>
+        <p>The <code>nngxDisplayEnv()</code> function specifies a display region that is outside the display buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_9002_DMP</code></p>
+      </td>
+      <td>
+        <p>The display buffers bound to the two upper screens (<code>NN_GX_DISPLAY0</code> and <code>NN_GX_DISPLAY0_EXT</code>) have different resolutions, formats, or memory regions. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>In the system&rsquo;s initial state, a black screen is forced to be displayed on the LCDs. If a valid display buffer for LCD output has been prepared in the buffer-swap function, call the <code>nngxStartLcdDisplay()</code> function at the same time as a VSync to start LCD output. You only need to call this function the first time. </p><!--code019--><div class="code"><a name="AutoAnchor_55588623_code019"></a>Code 3-19. Function for Starting LCD Output </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxStartLcdDisplay</span><span class="p">(</span> <span class="kt">void</span> <span class="p">);</span> 
+</pre>
+</div><!-- 3.5.1. アドレス指定によるバッファスワップ --><h2 class="general" id="PageId_55588624">3.5.1. Swapping Buffers for a Specified Address </h2>
+<div class="text">
+<p>By calling the <code>nngxSwapBuffersByAddress()</code> function, you can specify the address of a buffer to display (on the LCDs) without using a display buffer object. </p><!--code020--><div class="code"><a name="AutoAnchor_55588624_code020"></a>Code 3-20. Swapping Buffers for a Specified Address </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSwapBuffersByAddress</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">display</span><span class="p">,</span>
+                              <span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">addr</span><span class="p">,</span> <span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">addrB</span><span class="p">,</span>
+                              <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">format</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Buffers are swapped during the first VSync after this function (like the <code>nngxSwapBuffers()</code> function) is called. If this function is called more than once on the same display before a VSync occurs, only the last function call is valid. </p>
+<p>Use <code><em>display</em></code> to specify which display is affected when the buffers are swapped. Specify <code>NN_GX_DISPLAY0</code> for the upper screen or <code>NN_GX_DISPLAY1</code> for the lower screen. </p>
+<p>Use <code><em>addr</em></code> to specify the address of the buffer to display. If stereoscopic display is enabled and you have specified the upper screen with display, this argument provides the address of images to display for the left eye. You must specify an address that is 16-byte aligned. </p>
+<p>Use <code><em>addrB</em></code> to specify the address of images to display for the right eye when stereoscopic display is enabled. This argument is only valid when you have specified the upper screen with display. It is ignored if stereoscopic display is disabled or if you have specified <code>NN_GX_DISPLAY1</code> in <code><em>display</em></code>. You must specify an address that is 16-byte aligned. </p>
+<p>The display position specified by the <code>nngxDisplayEnv()</code> function is ignored when the buffer specified by this function is displayed. Consequently, consider offsets and other factors in the addresses that you specify in <code><em>addr</em></code> and <code><em>addrB</em></code>. For more information about how addresses are calculated, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#PageId_55588623','','3',1,1,1);">3.5. Updating the LCD Render Regions by Swapping Buffers</a>. </p>
+<p>Use <code><em>width</em></code> to specify the width (in pixels) of the buffer to display. Note that <code><em>width</em></code> specifies the width of the buffer rather than the width of the LCD. Both the upper and lower screens have a width of 240 pixels, but if you want to partially display a buffer that is wider than that, specify the width of the entire buffer (in pixels), including the parts that will not be displayed. <code><em>width</em></code> must be a multiple of 8 and cannot be less than 240. </p>
+<p class="confluence-link">Use <code><em>format</em></code> to specify the buffer format. You can specify the same formats that can be specified when allocating a display buffer (see <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588620_table009','','3',1,1,1);">Table 3-9</a>). </p><!--table016--><div class="table"><a name="AutoAnchor_55588624_table016"></a>Table 3-16. Errors Generated by the nngxSwapBuffersbyAddress Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8087_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value was specified for <code><em>display</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8088_DMP</code></p>
+      </td>
+      <td>
+        <p>The address specified in <code><em>addr</em></code> is not 16-byte aligned. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8089_DMP</code></p>
+      </td>
+      <td>
+        <p>The address specified in <code><em>addrB</em></code> is not 16-byte aligned. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_808A_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value was specified for <code><em>width</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_808B_DMP</code></p>
+      </td>
+      <td>
+        <p>A value other than a specifiable format was specified for <code><em>format</em></code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 3.5.2. バッファスワップの詳細 --><h2 class="general" id="PageId_55588625">3.5.2. Details of Swapping Buffers </h2>
+<div class="text">
+<p>The <code>nngxSwapBuffers()</code> and <code>nngxSwapBuffersByAddress()</code> functions do not show the content of the display buffer after they swap buffers. These functions simply schedule the display buffer address (used when the screen is rendered after a VSync) to be changed during a VBlank. </p>
+<p>The GPU displays the content of the display buffer to the LCD. Because the GPU reads a single line of data from the display buffer for each scan line, memory is accessed frequently outside of a VBlank. This causes tearing to occur if the content of the display buffer is overwritten outside of a VBlank. </p>
+<p>The GPU accesses memory at the highest priority when it transfers (displays) the content of the display buffer to the LCD. By placing the display buffer in VRAM that can only be accessed by the GPU, you can avoid problems caused by memory access conflicts. If, however, you place the display buffer in main memory (device memory), there may be memory access conflicts with the CPU and other devices. </p>
+<p>You can use the <code>nngxSetMemAccessPrioMode()</code> function to adjust the priority at which the GPU, CPU, and other devices access main memory. </p><!--code021--><div class="code"><a name="AutoAnchor_55588625_code021"></a>Code 3-21. Function for Adjusting the Priority of Main Memory Access </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSetMemAccessPrioMode</span><span class="p">(</span><span class="n">nngxMemAccessPrioMode</span> <span class="n">mode</span><span class="p">);</span> 
+</pre>
+</div><!--table017--><div class="table"><a name="AutoAnchor_55588625_table017"></a>Table 3-17. Differences in Main Memory Access Priorities </div><!--@tablewidths_2_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>mode </p>
+      </th>
+      <th>
+        <p>GPU </p>
+      </th>
+      <th>
+        <p>CPU </p>
+      </th>
+      <th>
+        <p>Other Devices </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_ACCESS_PRIO_MODE_0</code></p>
+      </td>
+      <td colspan="3" style="text-align: center;">
+        <p>Uniform priority. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_ACCESS_PRIO_MODE_1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>High priority. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_ACCESS_PRIO_MODE_2</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>Extremely high priority. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_ACCESS_PRIO_MODE_3</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>High priority. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>High priority. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_MEM_ACCESS_PRIO_MODE_4</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>High priority. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+      <td style="text-align: center;">
+        <p>&nbsp;</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p><code>NN_GX_MEM_ACCESS_PRIO_MODE_1</code> is the default setting. </p>
+<p>By raising the priority of memory accesses from the CPU, you can reduce the effect of the GPU and other devices on the time taken by processes that involve accessing main memory from the CPU. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If you place the display buffer in main memory and specify <code>NN_GX_MEM_ACCESS_PRIO_MODE_2</code>, a large number of memory accesses from the CPU may cause noise resembling vertical lines to appear on the screen because of insufficient bandwidth for transferring images to be displayed on the LCD. To avoid this, either place the display buffer in VRAM or specify another mode. </p>
+  </div>
+</div>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>If there is insufficient bandwidth for displaying images on the LCD, the <code>nngxGetCmdlistParameteri()</code> function returns a bit array with a value of <code>1</code> stored in both bit 17 and bit 18 when <code>NN_GX_CMDLIST_HW_STATE</code> is specified for <code><i>param</i></code>. For information about the <code>nngxGetCmdlistParameteri()</code> function, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html#PageId_55588643','','4',1,1,1);">4.1.10. Getting Command List Parameters</a>. </p>
+  </div>
+</div>
+</div>
+</div><!-- 3.6. 画面更新の同期について --><h1 class="general" id="PageId_55588626">3.6. Screen Update Synchronization </h1>
+<div class="text">
+<p>You can use the following functions for processing that needs to line up with vertical LCD synchronization (VSync). </p><!--code022--><div class="code"><a name="AutoAnchor_55588626_code022"></a>Code 3-22. VSync Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLint</span> <span class="n">nngxCheckVSync</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">display</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxWaitVSync</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">display</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxSetVSyncCallback</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">display</span><span class="p">,</span> <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">func</span><span class="p">)(</span><span class="n">GLenum</span><span class="p">));</span> 
+</pre>
+</div>
+<p>The <code>nngxCheckVSync()</code> function returns the value of the VSync counter updated within the library. By checking for changes in this value you can asynchronously check for VSync updates. Because the return value is an update counter used internally by the library, it wraps around to <code>0</code> after it exceeds the implementation's maximum value. (This may change in future implementations.) </p>
+<p>The <code>nngxWaitVSync()</code> function waits for a VSync update on the specified LCD. Control does not return until the VSync update. </p>
+<p>The <code>nngxSetVSyncCallback()</code> function registers the callback function that is invoked when VSync is updated. If this function is called with <code><em>func</em></code> set to <code>0</code> (<code>NULL</code>), it unregisters the callback function. The registered callback function is called from a different thread than the main thread, so mutual exclusion is required when referencing any data shared with the main thread. However, mutual exclusion is not required for data shared with any interrupt handlers registered using the <code>nngxSetCmdlistCallback()</code> function even if they are for the same graphics processing. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>You can call the <code>nngx()</code> functions from within a VSync callback, but note that command request completion interrupts are forced to wait until the callback function completes. Consequently, minimize any calls within callback functions to functions that issue command requests. </p>
+  </div>
+</div>
+<p>Setting <code><em>display</em></code> to <code>NN_GX_DISPLAY0</code>, <code>NN_GX_DISPLAY1</code>, or <code>NN_GX_DISPLAY_BOTH</code> in any of these functions causes it to operate on the upper screen, lower screen, or both, respectively. Passing any other value causes a <code>GL_ERROR_8019_DMP</code> error in calls to <code>nngxCheckVSync</code>, a <code>GL_ERROR_801A_DMP</code> error in calls to <code>nngxWaitVSync</code>, and a <code>GL_ERROR_801B_DMP</code> error in calls to <code>nngxSetVSyncCallback</code>. </p>
+<p>The system tries to prevent extreme time delay between screens, but there are approximately 100 microseconds between VSync updates for the upper and lower screens. Avoid creating code that strongly depends on this delay because heavy processing in the VSync callback for the upper screen or the start of an extremely high-priority thread may force the VSync callback for the lower screen to wait. </p>
+<p>The LCD screen VSync interval is 59.831 Hz for both the upper and lower screens. This does not change when stereoscopic display (the parallax barrier) is enabled or disabled. </p>
+</div><!-- 3.7. 終了処理 --><h1 class="general" id="PageId_55588627">3.7. Finalizing </h1>
+<div class="text">
+<p>Call the <code>nngxFinalize()</code> function when you stop using the GX library (such as, when the application shuts down). This releases all remaining unreleased objects. </p><!--code023--><div class="code"><a name="AutoAnchor_55588627_code023"></a>Code 3-23. Definition of the nngxFinalize Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxFinalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>To destroy the framebuffer objects, render buffers, and display buffers allocated for displaying graphics on the LCDs, call <code>glDeleteFramebuffers</code>, <code>glDeleteRenderbuffers</code>, and <code>nngxDeleteDisplaybuffers</code>, respectively. </p><!--code024--><div class="code"><a name="AutoAnchor_55588627_code024"></a>Code 3-24. Functions for Destroying Framebuffer Objects, Render Buffers, and Display Buffers </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glDeleteFramebuffers</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="k">const</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">framebuffers</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glDeleteRenderbuffers</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="k">const</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">renderbuffers</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxDeleteDisplaybuffers</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">buffers</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In each function, <code><em>n</em></code> specifies the number of object arrays passed to the second parameter.  A <code>GL_ERROR_801E_DMP</code> error occurs when <code>n</code> is set to a negative value in the <em>nngxDeleteDisplaybuffers()</em>function. </p>
+<p>If any of the specified framebuffer objects or render buffers is in use, it is unaffected. All other objects are deleted. Display buffers are swapped for display buffers with an object name of 0 and the objects in use are destroyed. </p>
+</div><!-- 3.8. 表示部分の指定について --><h1 class="general" id="PageId_97617231">3.8. Specifying Display Portions </h1>
+<div class="text">
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_97617231_figure001','','3',1,1,1);">Figure 3-4</a> indicates which display portions are set to be specified for the transfer from the color buffer to the display buffer, and then to display on the LCD from the display buffer. The transfer from the color buffer to the display buffer assumes that anti-aliasing is disabled. </p><!--figure001--><div class="figure"><a name="AutoAnchor_97617231_figure001"></a>Figure 3-4. Specifying Display Portions </div>
+<p><img src="../Attachments/Attach_97617231/97681626.png" width="500" /></p><!--table001--><div class="table"><a name="AutoAnchor_97617231_table001"></a>Table 3-18. Specifying Display Portions </div><!--@tablewidths_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Variable Name </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>cw</code>, <code>ch</code> </td>
+      <td>Width and height of the color buffer<br />Values specified by <em><code>width</code></em> and <em><code>height</code></em> in the <code>glRenderbufferStorage()</code> function. (See <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588619_code007','','3',1,1,1);">Code 3-7</a>.) </td>
+    </tr>
+    <tr>
+      <td colspan="1">cx, cy </td>
+      <td colspan="1">
+        <p>Offset for when copying from the color buffer to the display buffer.<br />Values specified by <em><code>colorx</code></em> and <em><code>colory</code></em> in the <code>nngxTransferRenderImage()</code> function. (See <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588622_code016','','3',1,1,1);">Code 3-16</a>.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>dw, dh </td>
+      <td>Width and height of the display buffer<br />Values specified by <em><code>width</code></em> and <em><code>height</code></em> in the <code>nngxDisplaybufferStorage()</code> function. (See <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588620_code013','','3',1,1,1);">Code 3-13</a>.) </td>
+    </tr>
+    <tr>
+      <td colspan="1">dx, dy </td>
+      <td colspan="1">
+        <p>Offset for when producing output from the display buffer to the LCD.<br />Values specified by <em><code>displayx</code></em> and <em><code>sy</code></em> in the <code>nngxDisplayEnv()</code> function. (See <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#AutoAnchor_55588623_code017','','3',1,1,1);">Code 3-17</a>.) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>lw, lh </td>
+      <td>
+        <p>The height and width of the output destination LCD. The height and width differ for the upper screen and lower screen. <br />See <a href="javascript: Guideline.viewPage('../Pages/Page_55588608.html#PageId_55588609','','3',1,1,1);">3.1. LCD Resolution, Placement, and Orientation</a>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

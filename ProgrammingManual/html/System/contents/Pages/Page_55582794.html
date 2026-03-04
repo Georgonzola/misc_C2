@@ -1,0 +1,472 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>14. Infrared Communication Between Systems </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 14. 本体間赤外線通信 --><div class="pagetitle" id="PageId_55582794">14. Infrared Communication Between Systems </div>
+<div class="text">
+<p>This chapter describes communication between systems using the IR library, which allows applications to use the CTR infrared communications module. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>CTR-SDK includes a development tool (IrCommunicationChecker) for checking the information communicated between systems by infrared communication. </p>
+  </div>
+</div>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If you are developing an extended SNAKE application that uses infrared for communication between systems, make sure that you test communication between CTR and SNAKE to verify that the processing speed differences do not cause any communication problems. </p>
+  </div>
+</div>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If you want to use infrared communication from an application while another feature is using infrared communication, you must end the other feature first. </p>
+    <p>Infrared communication is used by the following features. </p>
+    <ul>
+      <li>Circle Pad Pro </li>
+      <li>NFP (Only CTR) </li>
+    </ul>
+  </div>
+</div><!-- 14.1. nn::ir::Communicator クラス --><h1 class="general" id="PageId_55582795">14.1. nn::ir::Communicator Class </h1>
+<div class="text">
+<p>Functions for communication between systems using the infrared communications module are all defined as static functions of the <code>nn::ir::Communicator</code> class. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The <code>nn::ir::Communicator</code> class only supports 1:1 communication between systems. It cannot be used for communicating with devices other than 3DS systems, or for communicating among multiple CTR systems. </p>
+  </div>
+</div><!-- 14.1.1. セキュリティ --><h2 class="general" id="PageId_55582796">14.1.1. Security </h2>
+<div class="text">
+<p>The library handles encryption and guarantees completeness of transmitted data. Each sent packet also includes a sequence number that is incremented with each send to prevent resend attacks. </p>
+</div><!-- 14.1.2. パケット --><h2 class="general" id="PageId_55582797">14.1.2. Packets </h2>
+<div class="text">
+<p>Packets transmitted by the IR library include an IR library header, which is used for communication control, and a system communication header, which includes security and other information. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55582797_figure001"></a>Figure 14-1. IR Library Packet </div><!--@keyword:IRライブラリヘッダ 本体間通信ヘッダ ユーザーデータ GetPacketSize(dataSize) CalculateBufferSizeToCommunicate(dataSize) dataSize--><p><img src="../Attachments/Attach_55582797/55808920.png" width="500" alt="IR Library Header System Communication Header User Data GetPacketSize(dataSize) CalculateBufferSizeToCommunicate(dataSize) dataSize " /></p>
+<p>Get the size of the user data in a packet after appending header information using the following functions. </p><!--code001--><div class="code"><a name="AutoAnchor_55582797_code001"></a>Code 14-1. Functions to Get User Data Size From Data With Header Information Appended </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">size_t</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetPacketSize</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">dataSize</span><span class="p">);</span>
+<span class="kt">size_t</span> <span class="nn">nn::ir::Communicator::</span><span class="n">CalculateBufferSizeToCommunicate</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">dataSize</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The user data size is specified in <code><em>dataSize</em></code>. </p>
+<p>The <code>GetPacketSize()</code> function calculates the size required to save the packet, and the <code>CalculateBufferSizeToCommunicate()</code> function calculates the space required for send and receive buffers. </p>
+</div><!-- 14.1.3. スリープへの対応 --><h2 class="general" id="PageId_55582798">14.1.3. Support for Sleep Mode </h2>
+<div class="text">
+<p>When transitioning to Sleep Mode, connections are interrupted and any processing is forcibly stopped. Unsent packets and unreceived data are all discarded. </p>
+<p>When a connection is interrupted due to Sleep Mode, no request to disconnect is sent to the partner. When sending a disconnect notification to the partner, perform this processing before transitioning to Sleep Mode, and only transition to Sleep Mode when the disconnection is confirmed. </p>
+</div><!-- 14.1.4. 通信可能範囲 --><h2 class="general" id="PageId_55582799">14.1.4. Communication Range </h2>
+<div class="text">
+<p>The following table shows the infrared communication range for two 3DS systems placed with the infrared receivers (on the back of the units) directly facing each other. </p><!--table001--><div class="table"><a name="AutoAnchor_55582799_table001"></a>Table 14-1. Communication Range for Infrared Communication </div><!--@tablewidths_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Item </p>
+      </th>
+      <th>
+        <p>Range </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Distance </p>
+      </td>
+      <td>
+        <p>0 to 20 cm from the infrared receiver when the lower screen (Touch Screen) is horizontal </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 14.2. 初期化 --><h1 class="general" id="PageId_55582800">14.2. Initialization </h1>
+<div class="text">
+<p>The IR library is initialized by calling the <code>Initialize()</code> function of the <code>nn::ir::Communicator</code> class. </p><!--code002--><div class="code"><a name="AutoAnchor_55582800_code002"></a>Code 14-2. IR Library Initialization Function </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">Initialize</span><span class="p">(</span>
+        <span class="kt">void</span><span class="o">*</span> <span class="n">pBuf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufSize</span><span class="p">,</span>
+        <span class="kt">size_t</span> <span class="n">receiveBufferDataSize</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">receiveBufferManagementSize</span><span class="p">,</span>
+        <span class="kt">size_t</span> <span class="n">sendBufferDataSize</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">sendBufferManagementSize</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the buffer used by the library to manage transmitted packets, the buffer size in <code><em>pBuf</em></code>, and <code><em>bufSize</em></code>. The buffer passed to the library must be allocated by the application beforehand. The starting address must be <code>nn::ir::Communicator::BUFFER_ALIGNMENT</code> (4096-byte) aligned, and its size must be a multiple of <code>nn::ir::Communicator::BUFFER_UNITSIZE</code> (4096-byte). <strong>Buffers allocated from device memory cannot be used.</strong> </p>
+<p>Buffers allocated from device memory cannot be used. The buffer passed to the library is divided into several areas, and the sizes of each area are specified in <code><em>receiveBufferDataSize</em></code>, <code><em>receiveBufferManagementSize</em></code>, <code><em>sendBufferDataSize</em></code>, and <code><em>sendBufferManagementSize</em></code>. For more information about specifying sizes, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582794.html#PageId_55582801','','14',1,1,1);">14.2.1. Buffer Passed to the Library</a>. </p>
+<p>The communication speed is fixed at 115200 bits per second. In 3DS infrared communication, a start bit and an end bit are added to each byte sent. Consequently, the transmission rate for raw data is the baud rate value multiplied by 0.8, which is 92160 bits per second (11520 bytes/s). </p><!-- 14.2.1. ライブラリに与えるバッファ --><h2 class="general" id="PageId_55582801">14.2.1. Buffer Passed to the Library </h2>
+<div class="text">
+<p>IR library transmission processes are implemented with asynchronous functions. The buffer passed to the library during initialization is used mainly for temporary storage of sent packets. </p>
+<p>The buffer passed to the library is divided into the regions shown in the following figure. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55582801_figure002"></a>Figure 14-2. Buffer Used by the IR Library </div><!--@keyword:送信パケット管理領域 送信パケット保存領域 受信パケット管理領域 受信パケット保存領域 使用されない領域 pBuf bufSize sendBufferDataSize receiveBufferDataSize receiveBufferManagementSize sendBufferManagementSize 予約領域 GetReservedSize()--><p><img src="../Attachments/Attach_55582801/55805854.png" width="500" alt="Send Packet Management Region Send Packet Save Region Receive Packet Management Region Receive Packet Save Region Unused Region pBuf bufSize sendBufferDataSize receiveBufferDataSize receiveBufferManagementSize sendBufferManagementSize Reserved Region GetReservedSize() " /></p>
+<p>The size of each region is calculated as follows. </p><!-- 14.2.1.1. 予約領域 --><h3 class="general" id="PageId_55582802">14.2.1.1. Reserved Region </h3>
+<div class="text">
+<p>This region is fixed size, and is required for operation of the library. </p>
+<p>You can get its size with the following function. </p><!--code003--><div class="code"><a name="AutoAnchor_55582802_code003"></a>Code 14-3 Function for Getting the Size of the Reserved Region </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">size_t</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetReservedSize</span><span class="p">();</span> 
+</pre>
+</div>
+</div><!-- 14.2.1.2. 送信/受信パケット管理領域 --><h3 class="general" id="PageId_55582803">14.2.1.2. Send and Receive Packet Management Region </h3>
+<div class="text">
+<p>This region is used for storing management information for transmitted packets. </p>
+<p>Its size is calculated based on the maximum number of packets that can be maintained at any time. <strong>For connection processing, specify a size returned by <code>GetManagementSize(1)</code> for both send and receive.</strong></p>
+<p>Get the management information size using the following function. </p><!--code004--><div class="code"><a name="AutoAnchor_55582803_code004"></a>Code 14-4. Function to Get the Packet Management Information Size </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">size_t</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetManagementSize</span><span class="p">(</span><span class="kt">s32</span> <span class="n">dataNum</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the maximum number of packets maintained at any time in <code><em>dataNum</em></code>. </p>
+</div><!-- 14.2.1.3. 送信/受信パケット保存領域 --><h3 class="general" id="PageId_55582804">14.2.1.3. Send and Receive Packet Save Region </h3>
+<div class="text">
+<p>This region is used to store sent and received packets. <strong>For connection processing, the size must be at least 32 bytes for both send and receive.</strong></p>
+<p>If the data sizes are variable, specify a size equal to or greater than that calculated using the maximum packet size. </p>
+<p>If the data sizes are fixed, specify the size of a single data packet multiplied by the maximum number of packets. </p>
+<p>Calculate the packet size from the data size using the following function. </p><!--code005--><div class="code"><a name="AutoAnchor_55582804_code005"></a>Code 14-5. Function to Get the Size of a Packet </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">size_t</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetPacketSize</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">dataSize</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the size of the data in <code><em>dataSize</em></code>. </p>
+<h5 id="Anchor_55582804_受信パケット保存領域の注意点">Notes About the Receive Packet Save Region </h5>
+<p>Due to noise, packets stored in the received packet storage area could be invalid. Because of this, <strong>we recommend allocating a larger area than the actual number of packets that will be received</strong> to ensure that normal packets received after such an invalid packet will be saved reliably. For example, one approach would be to allocate the unused region to the receive packet save region after deciding the sizes for the other regions. </p>
+<p>The following code example sends and receives fixed-size data and maximizes the allocation of the receive packet save region. </p><!--code006--><div class="code"><a name="AutoAnchor_55582804_code006"></a>Code 14-6. Code Sample for Calculating Region Sizes </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Buffer, send/receive data sizes, and number of packets to save.
+</span><span class="k">static</span> <span class="kt">u8</span> <span class="n">buffer</span><span class="p">[</span><span class="mi">4096</span><span class="p">]</span> <span class="n">NN_ATRRIBUTE_ALIGN</span><span class="p">(</span><span class="mi">4096</span><span class="p">);</span>
+<span class="kt">size_t</span> <span class="n">sendDataSize</span> <span class="o">=</span> <span class="mi">100</span><span class="p">;</span>
+<span class="kt">size_t</span> <span class="n">sendPacketNum</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>
+<span class="kt">size_t</span> <span class="n">recvDataSize</span> <span class="o">=</span> <span class="mi">50</span><span class="p">;</span>
+<span class="kt">size_t</span> <span class="n">recvPacketNum</span> <span class="o">=</span> <span class="mi">20</span><span class="p">;</span>
+
+<span class="c1">// Calculate required sizes.
+</span><span class="kt">size_t</span> <span class="n">sendBufferSize</span> <span class="o">=</span>
+        <span class="nn">nn::ir::Communicator::</span><span class="n">GetPacketSize</span><span class="p">(</span><span class="n">sendDataSize</span><span class="p">)</span> <span class="o">*</span> <span class="n">sendPacketNum</span><span class="p">;</span>
+<span class="kt">size_t</span> <span class="n">sendManagementSize</span> <span class="o">=</span>
+        <span class="nn">nn::ir::Communicator::</span><span class="n">GetManagementSize</span><span class="p">(</span><span class="n">sendPacketNum</span><span class="p">);</span>
+<span class="kt">size_t</span> <span class="n">receiveBufferSize</span> <span class="o">=</span>
+        <span class="nn">nn::ir::Communicator::</span><span class="n">GetPacketSize</span><span class="p">(</span><span class="n">recvDataSize</span><span class="p">)</span> <span class="o">*</span> <span class="n">recvPacketNum</span><span class="p">;</span>
+<span class="kt">size_t</span> <span class="n">receiveManagementSize</span> <span class="o">=</span>
+        <span class="nn">nn::ir::Communicator::</span><span class="n">GetManagementSize</span><span class="p">(</span><span class="n">recvPacketNum</span><span class="p">);</span>
+<span class="kt">size_t</span> <span class="n">reservedSize</span> <span class="o">=</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetReservedSize</span><span class="p">();</span>
+
+<span class="c1">// Check whether the total region size is less than the buffer size.
+</span><span class="n">NN_ASSERT</span><span class="p">((</span><span class="n">sendBufferSize</span> <span class="o">+</span> <span class="n">sendManagementSize</span> <span class="o">+</span> <span class="n">receiveBufferSize</span> <span class="o">+</span>
+           <span class="n">receiveManagementSize</span> <span class="o">+</span> <span class="n">reservedSize</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">buffer</span><span class="p">));</span>
+
+<span class="c1">// Add an unused region size to the size of the receive packet save region.
+</span><span class="n">receiveBufferSize</span> <span class="o">=</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span> <span class="o">-</span>
+        <span class="p">(</span><span class="n">sendManagementSize</span> <span class="o">+</span> <span class="n">sendBufferSize</span> <span class="o">+</span>
+         <span class="n">receiveManagementSize</span> <span class="o">+</span> <span class="n">reservedSize</span><span class="p">);</span> 
+</pre>
+</div>
+</div>
+</div>
+</div><!-- 14.3. 接続 --><h1 class="general" id="PageId_55582805">14.3. Connections </h1>
+<div class="text">
+<p>To start infrared communications between 3DS systems, the systems must authenticate each other as communication devices. The called functions are divided into those for the system waiting for a connection request, and those for the system sending a connection request. The waiting system must call the <code>WaitConnection()</code> function, and the sending system must call the <code>RequireConnection()</code> function. Both of these functions are asynchronous calls, so control returns before connection processing has completed. </p><!--code007--><div class="code"><a name="AutoAnchor_55582805_code007"></a>Code 14-7. Connection Processing Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">WaitConnection</span><span class="p">();</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">WaitConnection</span><span class="p">(</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">sendReplyDelay</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">RequireConnection</span><span class="p">();</span>
+<span class="k">static</span> <span class="nn">nn::ir::</span><span class="n">ConnectionStatus</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetConnectionStatus</span><span class="p">();</span>
+<span class="k">static</span> <span class="nn">nn::ir::</span><span class="n">TryingToConnectStatus</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetTryingToConnectStatus</span><span class="p">();</span> 
+</pre>
+</div>
+<p>Processing is asynchronous, so the <code>GetConnectionStatus()</code> function is provided to confirm the overall state of the library and whether connection processing has completed. It returns <code>CONNECTION_STATUS_CONNECTED</code> if connection processing has completed. The <code>GetTryingToConnectStatus()</code> function provides processing state details. For other possible return values, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582794.html#PageId_55582811','','14',1,1,1);">14.7. Getting the Connection</a>. </p>
+<p>The following table shows a list of return values for the <code>GetTryingToConnectStatus()</code> function. </p><!--table002--><div class="table"><a name="AutoAnchor_55582805_table002"></a>Table 14-2. GetTryingToConnectStatus Function Return Values </div><!--@tablewidths_1_0.8--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TRYING_TO_CONNECT_STATUS_NONE</code></p>
+      </td>
+      <td>
+        <p>Not processing a connection. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TRYING_TO_CONNECT_STATUS_SENDING_REQUEST</code></p>
+      </td>
+      <td>
+        <p>Sending a connection request. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TRYING_TO_CONNECT_STATUS_WAITING_REPLY</code></p>
+      </td>
+      <td>
+        <p>Waiting for a reply to a connection request. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TRYING_TO_CONNECT_STATUS_WAITING_REQUEST</code></p>
+      </td>
+      <td>
+        <p>Waiting for a connection request. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>TRYING_TO_CONNECT_STATUS_SENDING_REPLY</code></p>
+      </td>
+      <td>
+        <p>Sending a reply to a connection request. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 14.3.1. 自動接続 --><h2 class="general" id="PageId_55582806">14.3.1. Connecting Automatically </h2>
+<div class="text">
+<p>When it is not clear which of two 3DS systems to use to receive a connection request, such as when IR communications is requested from the menu on both systems at the same time, use automatic connection. </p>
+<p>With automatic connection, both systems switch automatically between waiting for a connection and requesting a connection with different timing, in order to connect. As a result, the connection relationship changes based on the combination when it occurs. </p><!--code008--><div class="code"><a name="AutoAnchor_55582806_code008"></a>Code 14-8. Automatic Connection Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">AutoConnection</span><span class="p">();</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">AutoConnection</span><span class="p">(</span>
+        <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">sendReplyDelay</span><span class="p">,</span>
+        <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">waitRequestMin</span><span class="p">,</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">waitRequestMax</span><span class="p">,</span>
+        <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">waitReplyMin</span><span class="p">,</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">waitReplyMax</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The following figure shows an example of the operation of automatic connection. </p><!--figure003--><div class="figure"><a name="AutoAnchor_55582806_figure003"></a>Figure 14-3. Operation of Automatic Connection </div><!--@keyword:waitRequestMin waitRequestMax waitReplyMin waitReplyMax AutoConnection() sendReplyDelay AutoConnection() 接続応答パケットを送信 CTR A CTR B 接続要求パケットを受信--><p><img src="../Attachments/Attach_55582806/55805859.png" width="500" alt="waitRequestMin waitRequestMax waitReplyMin waitReplyMax AutoConnection() sendReplyDelay AutoConnection() Send connection reply packet CTR A CTR B Receive connection request packet " /></p>
+<p>If called without parameters, values to be used are calculated by the library based on the baud rate set at initialization. Automatic connection may not succeed in some cases, when it is called without specifying parameters, due to other processing by the application. In such cases, specify the parameters while considering the following points. </p>
+<p><code><em>sendReplyDelay</em></code> is the interval between receiving a connection request packet and sending a connection reply packet. The default value is 3 ms. The value must be at least 3 ms, to allow the partner to switch between sending and receiving. </p>
+<p><code><em>waitRequestMin</em></code> and <code><em>waitRequestMax</em></code> are the minimum and maximum times for sending a connection request packet and waiting to receive a connection reply packet. <code><em>waitRequestMin</em></code> must be larger than the total of the connection request packet send time, the connection reply packet receive time, and the time for switching between sending and receiving (3 ms). </p>
+<p><code><em>waitReplyMin</em></code> and <code><em>waitReplyMax</em></code> are the minimum and maximum times to wait for a connection request packet and to send a connection reply packet. <code><em>waitReplyMin</em></code> must be greater than the total of the time to receive a connection request packet, the time to send a connection reply packet, and the interval for switching between sending and receiving (3 ms). </p>
+<p>The size of a connection request packet is defined by <code>CONNECTION_REQUEST_PACKET_SIZE</code> (8 bytes), and the size of a connection reply packet is defined by <code>CONNECTION_REPLY_PACKET_SIZE</code> (5 bytes). The time required to send or receive can be calculated from the actual data transmission speed. Packet sizes are defined in bytes. Use care when calculating from transmission speeds, which are in bits. </p>
+</div><!-- 14.3.2. 接続関係 --><h2 class="general" id="PageId_55582807">14.3.2. Connection Roles </h2>
+<div class="text">
+<p>You can obtain connection roles using the <code>GetConnectionRole()</code> function. Operation of the IR library does not differ based on connection role. Use them as the policy that determines the role within infrared communication. </p><!--code009--><div class="code"><a name="AutoAnchor_55582807_code009"></a>Code 14-9. Function for Getting a Connection Role </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::ir::</span><span class="n">ConnectionRole</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetConnectionRole</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The following table shows the return values for the <code>GetConnectionRole()</code> function. </p><!--table003--><div class="table"><a name="AutoAnchor_55582807_table003"></a>Table 14-3. GetConnectionRole Function Return Values </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CONNECTION_ROLE_NONE</code></p>
+      </td>
+      <td>
+        <p>The connection role is not set because connection processing has not started or is in progress. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CONNECTION_ROLE_TO_REQUIRE</code></p>
+      </td>
+      <td>
+        <p>Connected after requesting a connection. </p>
+        <p>The system has received a connection reply packet after a <code>RequireConnection</code> or <code>AutoConnection()</code> function call. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CONNECTION_ROLE_TO_WAIT</code></p>
+      </td>
+      <td>
+        <p>Connected after receiving a connection request. </p>
+        <p>The system has sent a connection reply packet after a <code>WaitConnection</code> or <code>AutoConnection </code>function call. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 14.4. 通信 ID の確認 --><h1 class="general" id="PageId_55582808">14.4. Confirming the Communication ID </h1>
+<div class="text">
+<p>To prevent communication with any other application, each system must confirm the communication ID of the other system after connection processing has completed. Any send or receive-related functions that are called before confirming communication IDs results in an error. </p>
+<p>Use the <code>CreateCommunicationId()</code> function to get a communication ID to use for confirmation. </p><!--code010--><div class="code"><a name="AutoAnchor_55582808_code010"></a>Code 14-10. Function for Getting a Communication ID </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="kt">bit32</span> <span class="nn">nn::ir::Communicator::</span><span class="n">CreateCommunicationId</span><span class="p">(</span>
+        <span class="kt">bit32</span> <span class="n">uniqueId</span><span class="p">,</span> <span class="kt">bool</span> <span class="n">isDemo</span> <span class="o">=</span> <span class="kc">false</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the unique ID allocated by Nintendo for each title for <code><em>uniqueId</em></code>. When communicating between different titles, specify the unique ID for either one of them. </p>
+<p>To prevent infrared communication between the retail version and the downloaded demo version of a title, specify <code>true</code> for <code><em>isDemo</em></code> in the demo version. Always set this parameter to <code>false</code> in the retail version, regardless of whether you want to communicate with demo versions. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For test programs and titles that use infrared communication and have not been allocated a unique ID by Nintendo, specify a prototype software code in the range from <code>0xFF000</code> to <code>0xFF3FF</code> for <code><em>uniqueId</em></code>. In retail software, you must always specify the unique ID assigned by Nintendo. </p>
+  </div>
+</div>
+<p>To confirm communication IDs, one 3DS calls the <code>RequireToConfirmId()</code> function and the other calls the <code>WaitToConfirmId()</code> function. Both of these functions complete successfully if the communication IDs, communication mode IDs, and passphrases specified by each system match. Send and receive functions can only be used after this point. </p><!--code011--><div class="code"><a name="AutoAnchor_55582808_code011"></a>Code 14-11. Functions for Confirming Communication IDs </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">RequireToConfirmId</span><span class="p">(</span>
+        <span class="kt">u8</span> <span class="n">subId</span><span class="p">,</span> <span class="kt">bit32</span> <span class="n">communicationId</span><span class="p">,</span> 
+        <span class="k">const</span> <span class="kt">char</span> <span class="n">passphrase</span><span class="p">[],</span> <span class="kt">size_t</span> <span class="n">passphraseLength</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">WaitToConfirmId</span><span class="p">(</span>
+        <span class="kt">u8</span> <span class="n">subId</span><span class="p">,</span> <span class="kt">bit32</span> <span class="n">communicationId</span><span class="p">,</span> 
+        <span class="k">const</span> <span class="kt">char</span> <span class="n">passphrase</span><span class="p">[],</span> <span class="kt">size_t</span> <span class="n">passphraseLength</span><span class="p">,</span> 
+        <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">timeout</span><span class="p">);</span>
+<span class="k">static</span> <span class="kt">bool</span> <span class="nn">nn::ir::Communicator::</span><span class="n">IsConfirmedId</span><span class="p">();</span> 
+</pre>
+</div>
+<p>Use the communication ID generated by <code>CreateCommunicationId</code> for <code><em>communicationId</em></code>. </p>
+<p>When an application using infrared communication has multiple scenes, communication between different scenes can be prevented by specifying a communication mode identifier in <code><em>subId</em></code>. Specify a different value for each scene. </p>
+<p>The passphrase specified in <code><em>passphrase</em></code> is used as the key for encrypting infrared communications packets. Avoid using strings that are easy to guess. The length of a passphrase must be in the range between <code>IR_PASSPHRASE_LENGTH_MIN</code> and <code>IR_PASSPHRASE_LENGTH_MAX</code>. </p>
+<p>Specify the length of the passphrase in <code><em>passphraseLength</em></code>. </p>
+<p>Note that both the <code>RequireToConfirmId()</code> and <code>WaitToConfirmID()</code> functions implicitly consume one of the <code>nn::os::Event</code> class instances assigned to the application. </p>
+<p>Communication IDs must be reconfirmed after a disconnect and reconnection, even if they have been confirmed earlier. </p>
+<p>The <code>IsConfirmedId()</code> function can be used to check whether ID confirmation has already been completed. </p>
+</div><!-- 14.5. 送信 --><h1 class="general" id="PageId_55582809">14.5. Transmission </h1>
+<div class="text">
+<p>Data can be sent by infrared communications using the <code>Send()</code> function after completing confirmation of communication IDs. </p><!--code012--><div class="code"><a name="AutoAnchor_55582809_code012"></a>Code 14-12. Functions for Transmitting Data </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">Send</span><span class="p">(</span>
+        <span class="kt">void</span> <span class="o">*</span><span class="n">pBuffer</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">dataSize</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">bufferSize</span><span class="p">,</span> 
+        <span class="kt">bool</span> <span class="n">restore</span> <span class="o">=</span> <span class="kc">false</span><span class="p">);</span>
+<span class="k">static</span> <span class="kt">void</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetSendEvent</span><span class="p">(</span><span class="nn">nn::os::</span><span class="n">Event</span><span class="o">*</span> <span class="n">pEvent</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetLatestSendErrorResult</span><span class="p">(</span><span class="kt">bool</span> <span class="n">clear</span><span class="p">);</span>
+<span class="k">static</span> <span class="kt">void</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetSendSizeFreeAndUsed</span><span class="p">(</span>
+        <span class="kt">size_t</span> <span class="o">*</span><span class="n">pSizeFree</span><span class="p">,</span> <span class="kt">s32</span> <span class="o">*</span><span class="n">pCountFree</span><span class="p">,</span> 
+        <span class="kt">size_t</span> <span class="o">*</span><span class="n">pSizeUsed</span><span class="p">,</span> <span class="kt">s32</span> <span class="o">*</span><span class="n">pCountUsed</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the send buffer and its size in <code><em>pBuffer</em></code> and <code><em>bufferSize</em></code> respectively. The send buffer must be at least the size obtained by passing the size of the raw data to be sent to the <code>CalculateBufferSizeToCommunicate()</code> function. In addition, this buffer must have a starting address that is <code>nn::ir::Communicator::SEND_BUFFER_ALIGNMENT</code> (4 bytes) aligned. </p>
+<p>Specify the data size in <code><em>dataSize</em></code>. Data in the range from 0 to 16316 bytes can be sent. </p>
+<p>The data starting at the beginning of <code><em>pBuffer</em></code> and of length <code><em>dataSize</em></code> is sent. After data is sent, the buffer contains the encrypted data with headers appended. If the original data is needed after it is sent, specify <code>true</code> for the <code><em>restore</em></code> parameter. Note that this consumes more processing time than only sending. </p>
+<p>The actual transmission is done asynchronously and the <code>Send()</code> function returns control to the caller after the packet has been saved in the buffer being used by the library. An event notifies when the data is actually sent, and can be obtained using the <code>GetSendEvent()</code> function. The event passed to <code><em>pEvent</em></code> is initialized as an automatically resetting event. The <code>Result</code> class instance returned by the <code>GetLatestSendErrorResult()</code> function indicates whether a send error occurred. If called with the <code><em>clear</em></code> parameter set to <code>true</code>, the error in the library&rsquo;s internal <code>Result</code> class instance is cleared. </p>
+<p>The library monitors the state of the buffer, and transmits send packets as quickly as possible through the IR communications module. If the send function is called repeatedly in a short period of time, the library could temporarily store multiple packets in the buffer at the same time. These packets are sent in the order they were saved in the buffer. </p>
+<p>If the total size of packets saved exceeds the size of the buffer when sending large packets or sending packets repeatedly, the library discards any further packets without saving them. For this reason, we recommend using <code>GetSendSizeFreeAndUsed</code> to check the available space in the send packet management region and the save region before sending a packet. In particular, note that available space in the save region of at least the packet size obtained from the <code>GetPacketSize()</code> function is required in order to save the packet. </p>
+</div><!-- 14.6. 受信 --><h1 class="general" id="PageId_55582810">14.6. Receipt </h1>
+<div class="text">
+<p>Data can be received by calling the <code>Receive()</code> function after completing confirmation of the communications IDs. After the connection process, the library can continue to receive data unless it is maintaining a packet to be sent. So strictly speaking, the <code>Receive()</code> function is not a function that performs receipt. It retrieves data that has already been received from the buffer. It is not possible to determine whether received data is valid until it has been retrieved using the <code>Receive()</code> function. </p><!--code013--><div class="code"><a name="AutoAnchor_55582810_code013"></a>Code 14-13. Functions Using Receive Processes </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">Receive</span><span class="p">(</span>
+        <span class="kt">void</span><span class="o">*</span> <span class="n">pDst</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">size</span><span class="p">,</span> <span class="kt">size_t</span> <span class="o">*</span><span class="n">pReceiveSize</span><span class="p">,</span> 
+        <span class="kt">s32</span> <span class="o">*</span><span class="n">pRemainCount</span><span class="p">);</span>
+<span class="k">static</span> <span class="kt">void</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetReceiveEvent</span><span class="p">(</span><span class="nn">nn::os::</span><span class="n">Event</span><span class="o">*</span> <span class="n">pEvent</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetLatestReceiveErrorResult</span><span class="p">(</span>
+        <span class="kt">bool</span> <span class="n">clear</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetNextReceiveDataSize</span><span class="p">(</span><span class="kt">size_t</span> <span class="o">*</span><span class="n">pSize</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">DropNextReceiveData</span><span class="p">(</span><span class="kt">s32</span> <span class="o">*</span><span class="n">pRemainCount</span><span class="p">);</span>
+<span class="k">static</span> <span class="kt">void</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetReceiveSizeFreeAndUsed</span><span class="p">(</span>
+        <span class="kt">size_t</span> <span class="o">*</span><span class="n">pSizeFree</span><span class="p">,</span> <span class="kt">s32</span> <span class="o">*</span><span class="n">pCountFree</span><span class="p">,</span> 
+        <span class="kt">size_t</span> <span class="o">*</span><span class="n">pSizeUsed</span><span class="p">,</span> <span class="kt">s32</span> <span class="o">*</span><span class="n">pCountUsed</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the receive buffer and buffer size in <code><em>pDst</em></code> and <code><em>size</em></code> respectively. The receive buffer&rsquo;s starting address must be <code>nn::ir::Communicator::RECEIVE_BUFFER_ALIGNMENT</code> (4 bytes) aligned. The data is temporarily saved in encrypted form with appended headers (and so forth) in the buffer, so the buffer must be at least as large as the size calculated by the <code>CalculateBufferSizeToCommunicate()</code> function (the size of the raw data to be received) when passed. The required buffer size can be retrieved beforehand using the <code>GetNextReceiveDataSize()</code> function. </p>
+<p>One packet of data is retrieved for each call to the <code>Receive()</code> function. The size of the retrieved data is stored in <code><em>pReceiveSize</em></code>. When storing the data, the <code>Receive()</code> function stores the amount remaining to be retrieved in <code><em>pRemainCount</em></code>. To read all of the stored data, call the <code>Receive()</code> function repeatedly until 0 (zero) bytes are remaining. </p>
+<p>The <code>GetReceiveEvent()</code> function returns an event containing notification of when received packets were saved in the buffer, so it can be used if data must be retrieved as soon as it has been received. The event passed to <code><em>pEvent</em></code> is initialized as an automatically resetting event. The <code>GetLatestReceiveErrorResult()</code> function returns an instance of the <code>Result</code> class, indicating whether an error has occurred during receive processing. If called with the <code><em>clear</em></code> parameter set to <code>true</code>, the error in the library&rsquo;s internal <code>Result</code> class instance is cleared. </p>
+<p>If the <code>GetNextReceiveDataSize()</code> function returns a data size that is clearly different from the expected data (such that the data in the next packet is not needed), one packet&rsquo;s worth of data can be discarded by using the <code>DropNextReceiveData()</code> function. </p>
+<p>If packets are received more frequently than data is retrieved and the total size of packets to be saved exceeds the size of the buffer, the library discards any further packets without saving them. Use the <code>GetReceiveSizeFreeAndUsed </code>function to determine the available space for the receive packet management region and the save region, and use it to manage receipt. </p>
+<p>If the current connection is interrupted while received data remains, the remaining data can be received in the interval until the next connection begins. </p>
+</div><!-- 14.7. 接続状態の取得 --><h1 class="general" id="PageId_55582811">14.7. Getting the Connection Status </h1>
+<div class="text">
+<p>Use the <code>GetConnectionStatus()</code> function to get the status of the connection. In addition, the <code>GetConnectionStatusEvent()</code> function returns an event that indicates when the connection status changed. The event passed to <code><em>pEvent</em></code> is initialized as an automatically resetting event. </p><!--code014--><div class="code"><a name="AutoAnchor_55582811_code014"></a>Code 14-14. Functions Used to Get the Connection Status </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="kt">void</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetConnectionStatusEvent</span><span class="p">(</span>
+        <span class="nn">nn::os::</span><span class="n">Event</span><span class="o">*</span> <span class="n">pEvent</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::ir::</span><span class="n">ConnectionStatus</span> <span class="nn">nn::ir::Communicator::</span><span class="n">GetConnectionStatus</span><span class="p">();</span> 
+</pre>
+</div>
+<p>The following table shows the return values from the <code>GetConnectionStatus()</code> function. </p><!--table004--><div class="table"><a name="AutoAnchor_55582811_table004"></a>Table 14-4. GetConnectionStatus Return Values </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Return Value </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CONNECTION_STATUS_STOPPED</code></p>
+      </td>
+      <td>
+        <p>The infrared module is stopped. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CONNECTION_STATUS_TRYING_TO_CONNECT</code></p>
+      </td>
+      <td>
+        <p>Indicates that a connection is being established. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CONNECTION_STATUS_CONNECTED</code></p>
+      </td>
+      <td>
+        <p>A connection has been established. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CONNECTION_STATUS_DISCONNECTING</code></p>
+      </td>
+      <td>
+        <p>Indicates that a connection is being disconnected. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>CONNECTION_STATUS_FATAL_ERROR</code></p>
+      </td>
+      <td>
+        <p>A fault or other fatal error has occurred. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 14.7.1. 故障時の対応 --><h2 class="general" id="PageId_55582812">14.7.1. Handling Faults </h2>
+<div class="text">
+<p>When the connection status is <code>CONNECTION_STATUS_FATAL_ERROR</code>, a fault may have occurred in the infrared communication module. In this state, all functions that return a result except for <code>Finalize</code> always <code>return nn::ir::ResultFatalError</code>. Infrared communication cannot be used in any further processing. Immediately finalize the IR library. </p>
+<p>This state could indicate a fault in the infrared module, but power-cycling the system may also recover the module. We recommend displaying a message to the user indicating the possibility of a fault and how to handle it. </p>
+</div>
+</div><!-- 14.8. 切断 --><h1 class="general" id="PageId_55582813">14.8. Disconnecting </h1>
+<div class="text">
+<p>To disconnect infrared communication, call the <code>Disconnect()</code> function. </p><!--code015--><div class="code"><a name="AutoAnchor_55582813_code015"></a>Code 14-15. Functions Using the Disconnect Processes </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">Disconnect</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">ClearSendBuffer</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">ClearReceiveBuffer</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>Disconnect()</code> function sends a disconnect request to the communication partner. If a connection is being established, the process is interrupted. Disconnection is handled asynchronously, so control is returned before disconnection processing has completed. </p>
+<p>If <code>Disconnect</code> is called while some send packets are still unprocessed, the send packets are discarded and the connection is disconnected. If necessary, confirm that all packets have been sent before calling this function. To explicitly discard packets not sent, call the <code>ClearSendBuffer()</code> function. </p>
+<p>Packets received before disconnection can be retrieved using the <code>Receive()</code> function after disconnecting. Note, however, that they will be discarded when processing the next connection and connection authentication begins. To explicitly discard all received packets, call the <code>ClearReceiveBuffer()</code> function. </p>
+</div><!-- 14.9. 終了 --><h1 class="general" id="PageId_55582814">14.9. Finalization </h1>
+<div class="text">
+<p>To finalize use of the IR library, call the <code>Finalize()</code> function. </p><!--code016--><div class="code"><a name="AutoAnchor_55582814_code016"></a>Code 14-16. Functions Using the Finalization Processes </div>
+<div class="code_block">
+  <pre class="code"><span class="k">static</span> <span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ir::Communicator::</span><span class="n">Finalize</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>If this function is called before the library is initialized, the <code>nn::ir::ResultNotInitialized()</code> function returns an error. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

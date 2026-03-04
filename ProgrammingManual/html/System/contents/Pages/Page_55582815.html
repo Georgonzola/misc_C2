@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>15. Differences Between TWL Mode and Actual TWL Systems </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 15. TWL モードと TWL 本体の動作の違い --><div class="pagetitle" id="PageId_55582815">15. Differences Between TWL Mode and Actual TWL Systems </div>
+<div class="text">
+<p>An application works differently on a 3DS system in TWL mode (DSi-compatible mode) than it does on an actual Nintendo DSi system. This chapter describes those differences. Consider these differences when you are developing applications for systems in the Nintendo DS family that will also run on 3DS systems. (In particular, refer to this information when developing a Nintendo DSiWare service or game that is available on Nintendo eShop.) </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>For information about how to import a Nintendo DSiWare service or game, see the API Reference page for <CODE>ctr_makecia</CODE>. </p>
+  </div>
+</div><!-- 15.1. 表示関連 --><h1 class="general" id="PageId_55582816">15.1. Display-Related Differences </h1>
+<div class="text"><!-- 15.1.1. LCD --><h2 class="general" id="PageId_55582817">15.1.1. LCD Screens </h2>
+<div class="text">
+<p>Because the LCD screen layouts differ (see <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#PageId_55582510','','5',1,1,1);">5.5 Initializing the GX Library</a>), the direction of scanning on the 3DS screens is different from that on the TWL screens. Also note that because emulation is used, the images are rendered with a delay of approximately 1.3 frames. </p>
+</div>
+</div><!-- 15.2. 入力関連 --><h1 class="general" id="PageId_55582818">15.2. Input-Related Differences </h1>
+<div class="text"><!-- 15.2.1. タッチパネル --><h2 class="general" id="PageId_55582819">15.2.1. Touch Panel </h2>
+<div class="text">
+<p>Normally, on TWL or NITRO systems, it is difficult for applications to detect touches at the very edge of the screen. But when the application has been started in 1:1 pixel display mode on the 3DS, the SDK (TWL or NITRO) functions might be able to detect touches at the very edges of the application&rsquo;s screen (a display area that is a subset of the physical screen) because the user has touched the screen outside of the application&rsquo;s display area. </p>
+</div><!-- 15.2.2. キー入力 --><h2 class="general" id="PageId_55582820">15.2.2. Key Input </h2>
+<div class="text">
+<p>When the +Control Pad is being emulated by the Circle Pad (see <a href="javascript: Guideline.viewPage('../Pages/Page_55582546.html#PageId_55582549','','6',1,1,1);">6.2.1. Digital Buttons and Circle Pad</a>), although the state of the +Control Pad is updated in real time when the Circle Pad is not being moved (when no input is detected), it updates roughly once per frame when the Circle Pad is being moved. For this reason, input from the +Control Pad may not always be reflected accurately when the user is operating the Circle Pad. </p>
+<p>When the Circle Pad and the +Control Pad are both being used and the user simultaneously presses Up and Down (or Left and Right) on the +Control Pad, the application is notified of a prohibited operation. The input is treated as Up when Up and Down are pressed simultaneously, and Left when Left and Right are pressed simultaneously. If your application uses such prohibited input to trigger entry to debug mode or some other mode, your application will not operate correctly, because it will never receive the prohibited input. </p>
+</div><!-- 15.2.3. 蓋閉じ --><h2 class="general" id="PageId_55582821">15.2.3. Closing the System </h2>
+<div class="text">
+<p>For the application, the system state while displaying the HOME Menu is no different from when the system is closed. The <code>PAD_DetectFold()</code> function returns <code>TRUE</code> just like it normally does when the system is closed, but the application is not notified of key input or touch panel input. </p>
+</div><!-- 15.2.4. サウンドボリューム --><h2 class="general" id="PageId_55582822">15.2.4. Sound Volume </h2>
+<div class="text">
+<p>The system has a slider for sound volume. This allows users to change the volume faster than is physically possible on the Nintendo DSi. </p>
+</div>
+</div><!-- 15.3. OS 関連 --><h1 class="general" id="PageId_55582823">15.3. OS-Related Differences </h1>
+<div class="text"><!-- 15.3.1. リセット、シャットダウン --><h2 class="general" id="PageId_55582824">15.3.1. Reset and Shutdown </h2>
+<div class="text">
+<p>On CTR, processing of the <code>OS_RebootSystem()</code> function takes much longer than it does on a TWL system. </p>
+</div><!-- 15.3.2. アプリジャンプ --><h2 class="general" id="PageId_55582825">15.3.2. Application Jumps </h2>
+<div class="text">
+<p>On CTR, the filename and content of the system menu version are different from TW. If your application incorporates routines that check this information, it might operate incorrectly when running in TWL mode on a CTR system. </p>
+</div>
+</div><!-- 15.4. 本体設定関連 --><h1 class="general" id="PageId_55582826">15.4. System Settings-Related Differences </h1>
+<div class="text"><!-- 15.4.1. リージョンコード --><h2 class="general" id="PageId_55582827">15.4.1. Region Codes </h2>
+<div class="text">
+<p>On 3DS, the Australia region is included in the Europe region. Applications intended for the TWL Australia region can also operate in the 3DS Europe region. </p><!--table001--><div class="table"><a name="AutoAnchor_55582827_table001"></a>Table 15-1. TWL Application Regions and Corresponding Operable 3DS System Regions </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>TWL Application Region </p>
+      </th>
+      <th>
+        <p>Operable 3DS System Regions </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>JP (Japan) </p>
+      </td>
+      <td>
+        <p>JP (Japan) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>US (United States) </p>
+      </td>
+      <td>
+        <p>US (United States) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>EU (Europe) </p>
+      </td>
+      <td>
+        <p>EU (Europe) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>AU (Australia) </p>
+      </td>
+      <td>
+        <p>EU (Europe) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>EU (Europe) and US (United States) </p>
+      </td>
+      <td>
+        <p>EU (Europe) or US (United States) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>EU (Europe) and AU (Australia) </p>
+      </td>
+      <td>
+        <p>EU (Europe) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>EU (Europe), AU (Australia), and US (United States) </p>
+      </td>
+      <td>
+        <p>EU (Europe) or US (United States) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>CN (China) </p>
+      </td>
+      <td>
+        <p>CN (China) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>KR (Korea) </p>
+      </td>
+      <td>
+        <p>KR (Korea) </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 15.4.2. 国設定 --><h2 class="general" id="PageId_55582828">15.4.2. Country Setting </h2>
+<div class="text">
+<p>If the country setting of the 3DS system is set to a value that would not be available in the region of the TWL application, the value of the <code>country</code> member of the <code>OSOwnerInfoEx</code> structure is set to <code>254 (OTHER)</code>. </p>
+</div><!-- 15.4.3. 言語設定 --><h2 class="general" id="PageId_55582829">15.4.3. Language Setting </h2>
+<div class="text">
+<p>If the language setting of the 3DS system is set to a value that would not be available in the region of the TWL application, the <code>language</code> member of the <code>OSOwnerInfoEx</code> structure is set to either <code>OS_LANGUAGE_JAPANESE</code> for the Japan region or to <code>OS_LANGUAGE_ENGLISH</code> for all other regions. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

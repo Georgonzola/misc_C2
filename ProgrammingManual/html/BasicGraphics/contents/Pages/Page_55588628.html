@@ -1,0 +1,1846 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>4. Command Lists </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 4. コマンドリスト --><div class="pagetitle" id="PageId_55588628">4. Command Lists </div>
+<div class="text">
+<p>Command lists are new to the Nintendo 3DS system. The <code>gl</code> and <code>nngx</code> functions called using 3D graphics processing can be recorded as commands and then executed all at the same time. Command list processing occurs using command list objects. The Nintendo 3DS handles command lists by the 3D graphics rendering execution unit. </p>
+<p>Command lists include commands that write to registers using direct GPU execution (3D commands), and command requests for communicating instructions from the CPU to the GPU. 3D commands accumulate in the 3D command buffer as <code>gl()</code> and <code>nngx()</code> functions carry out rendering work and other tasks. Command requests are queued by the specific <code>gl()</code> and <code>nngx()</code> functions that called them. For information about the types of command requests, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html#PageId_55588656','','4',1,1,1);">4.2. Command Request Types.</a> </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588628_figure001"></a>4-1. Command Lists </div><!--@keyword:コマンドリスト 3Dコマンド 3Dコマンドバッファ コマンドリクエスト--><p><img src="../Attachments/Attach_55588628/97683173.png" width="400" alt="Command List	3D Command	3D Command Buffer	Command Request " /></p>
+<p>When a 3D execution command queued in the command request is processed, the GPU loads the 3D command from the command buffer and executes it. Multiple 3D commands are handled and run together as a single command set. Each command set ends with a split command, so the GPU can track where to end the loading of the 3D buffer. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55588628_figure002"></a>Figure 4-2. Command Sets </div><!--@keyword:3Dコマンドバッファ コマンドリクエスト 3D実行コマンド コマンドセット--><p><img src="../Attachments/Attach_55588628/97683175.png" width="400" alt="3D Command Buffer	Command Request	3D Execution Command	Command Set " /></p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The function issuing command requests can only be called in the application core (Core 0). </p>
+  </div>
+</div><!-- 4.1. 使用方法 --><h1 class="general" id="PageId_55588629">4.1. How to Use </h1>
+<div class="text">
+<p>The Nintendo 3DS GPU renders 3D graphics by running commands in units of command lists. Applications create command list objects into which <code>gl()</code> functions and other functions accumulate 3D commands, which are then executed as one batch when the GPU runs the command list. </p><!-- 4.1.1. オブジェクトの生成 --><h2 class="general" id="PageId_55588630">4.1.1. Creating Objects </h2>
+<div class="text">
+<p>First, use the <code>nngxGenCmdlists()</code> function to create the command list objects. </p><!--code001--><div class="code"><a name="AutoAnchor_55588630_code001"></a>Code 4-1. Function for Creating Command Lists </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxGenCmdlists</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">cmdlists</span><span class="p">);</span> 
+</pre>
+</div>
+<p>This code creates <code><em>n</em></code> command list objects and stores their object names in <code><em>cmdlists</em></code>. </p>
+<p>Command lists have their own namespace. The command list with an object name of <code>0</code> is reserved by the system. </p><!--table001--><div class="table"><a name="AutoAnchor_55588630_table001"></a>Table 4-1. Errors Generated by the nngxGenCmdlists Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8000_DMP</code></p>
+      </td>
+      <td>
+        <p>A negative value was specified for <code><em>n</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8001_DMP</code></p>
+      </td>
+      <td>
+        <p>The internal buffer failed to be allocated. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.2. バインド --><h2 class="general" id="PageId_55588631">4.1.2. Binding Command Lists </h2>
+<div class="text">
+<p>Next, use the <code>nngxBindCmdlist()</code> function to bind a generated command list object to the GPU. 3D commands are accumulated in the bound command list's 3D command buffer. </p><!--code002--><div class="code"><a name="AutoAnchor_55588631_code002"></a>Code 4-2. Function for Binding Command Lists </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxBindCmdlist</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">cmdlist</span><span class="p">);</span> 
+</pre>
+</div>
+<p>If <code><em>cmdlist</em></code> is set to an unused object name, that object is created. </p><!--table002--><div class="table"><a name="AutoAnchor_55588631_table002"></a>Table 4-2. Errors Generated by the nngxBindCmdlist() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8004_DMP</code></p>
+      </td>
+      <td>
+        <p>The internal buffer failed to be allocated. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8005_DMP</code></p>
+      </td>
+      <td>
+        <p>Called while command caches and command lists were in a state of being saved. (For more information, see the CTR Programming Manual: Advanced Graphics.) </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.3. メモリ領域の確保 --><h2 class="general" id="PageId_55588632">4.1.3. Allocating Memory Regions </h2>
+<div class="text">
+<p>Use the <code>nngxCmdlistStorage()</code> function to allocate a memory region for the bound command list. </p><!--code003--><div class="code"><a name="AutoAnchor_55588632_code003"></a>Code 4-3. Allocating a Memory Region for a Command List </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxCmdlistStorage</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">bufsize</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">requestcount</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Set <code><em>bufsize</em></code> to the size of the 3D command buffer and <code><em>requestcount</em></code> to the number of command requests that can be queued. </p>
+<p>You must call the <code>nngxBindCmdlist()</code> and <code>nngxCmdlistStorage()</code> functions on each command list object that you create. Calls to these functions are ignored when a command list with an object name of <code>0</code> is bound. If you call this function again on an object that already has an allocated region, that region is freed and reallocated. </p>
+<p>A <code>GL_ERROR_COMMANDBUFFER_FULL_DMP</code> error is generated by the relevant function if 3D commands have accumulated past this allocated 3D command buffer size or if the 3D command buffer has not been set. A <code>GL_ERROR_COMMANDREQUEST_FULL_DMP</code> error is generated by the relevant function if command requests have been queued past this maximum queue size or if the buffer has not been set. </p><!--table003--><div class="table"><a name="AutoAnchor_55588632_table003"></a>Table 4-3. Common Errors When Allocating a Memory Region for a Command List </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8006_DMP</code></p>
+      </td>
+      <td>
+        <p>Failed to allocate a memory region. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8007_DMP</code></p>
+      </td>
+      <td>
+        <p>Called on a command list that is being executed. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8008_DMP</code></p>
+      </td>
+      <td>
+        <p>A negative value was specified as an argument. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.4. 実行 --><h2 class="general" id="PageId_55588633">4.1.4. Running Command List Objects </h2>
+<div class="text">
+<p>Call the <code>nngxRunCmdlist()</code> function to start executing command requests that have been queued in the bound command list. </p><!--code004--><div class="code"><a name="AutoAnchor_55588633_code004"></a>Code 4-4. Function for Executing Command Lists </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxRunCmdlist</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxRunCmdlistByID</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">cmdlist</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Execution is ignored if the bound command list has an object name of 0. Likewise, attempts to bind a different command list and run this function are ignored while command requests are executing. </p>
+<p>After command requests have started executing, you can accumulate more commands in that same list or you can bind another command list and accumulate commands there. However, commands must be executed in the same order in which they were accumulated. </p>
+<p>Accumulation of commands in an executing command list must occur in the application core. Undefined actions can result when accumulation occurs outside the application core. </p>
+<p>The <code>nngxRunCmdlistByID()</code> function runs the command list specified by <code><em>cmdlist</em></code> rather than the currently bound command list. Besides running the specified command list, it works the same as the <code>nngxRunCmdlist()</code> function. </p><!--table004--><div class="table"><a name="AutoAnchor_55588633_table004"></a>Table 4-4. Common Errors When Running Command Lists </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8009_DMP</code></p>
+      </td>
+      <td>
+        <p>Called on a command list for which a memory region has not
+been allocated (<code>nngxRunCmdlist()</code>). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_80B1_DMP</code></p>
+      </td>
+      <td>
+        <p>Called on a command list for which a memory region has not
+been allocated (<code>nngxRuncmdlistByID()</code>). </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 4.1.4.1. 実行状態の取得 --><h3 class="general" id="PageId_55588634">4.1.4.1. Getting the State of an Executing Command List </h3>
+<div class="text">
+<p>Determine whether a command list is running using the <code>nngxGetIsRunning()</code> function. </p><!--code005--><div class="code"><a name="AutoAnchor_55588634_code005"></a>Code 4-5. Function for Determining Command List Execution State </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLboolean</span> <span class="n">nngxGetIsRunning</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>This function returns <code>GL_TRUE</code> if a command list is currently running, regardless of whether the command list is currently bound. </p>
+<p>Similarly, you can determine whether a command list is currently running by passing the <code>NN_GX_CMDLIST_IS_RUNNING</code> value for <code><em>pname</em></code> for the <code>nngxGetCmdlistParameteri()</code> function. This method can be used to determine whether the currently bound command list is running. For information about the <code>nngxGetCmdlistParameteri()</code> function, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html#PageId_55588643','','4',1,1,1);">4.1.10. Getting Command List Parameters</a>. </p>
+</div>
+</div><!-- 4.1.5. 破棄 --><h2 class="general" id="PageId_55588635">4.1.5. Destroying Command List Objects </h2>
+<div class="text">
+<p>You can call the <code>nngxDeleteCmdlists()</code> function to free command list objects that are no longer necessary. </p><!--code006--><div class="code"><a name="AutoAnchor_55588635_code006"></a>Code 4-6. Function for Destroying Command Lists </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxDeleteCmdlists</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="k">const</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">cmdlists</span><span class="p">);</span> 
+</pre>
+</div>
+<p>This destroys the command list objects specified by the <em>n</em> object names in <code><em>cmdlists</em></code>. A <code>GL_ERROR_8003_DMP</code> error occurs if any of the specified command list objects are currently being executed while all other specified command list objects are being freed. </p><!--table005--><div class="table"><a name="AutoAnchor_55588635_table005"></a>Table 4-5. Errors Generated by the nngxDeleteCmdlist() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8002_DMP</code></p>
+      </td>
+      <td>
+        <p>A negative value was specified for <code><em>n</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8003_DMP</code></p>
+      </td>
+      <td>
+        <p>A command list included in <code><em>cmdlists</em></code> is still being executed. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.6. 停止 --><h2 class="general" id="PageId_55588636">4.1.6. Stopping a Command List </h2>
+<div class="text">
+<p>Call either of the following functions to stop a command list that is being executed. </p><!--code007--><div class="code"><a name="AutoAnchor_55588636_code007"></a>Code 4-7. Functions for Stopping Command Lists </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxStopCmdlist</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxReserveStopCmdlist</span><span class="p">(</span><span class="n">GLint</span> <span class="n">id</span><span class="p">);</span> 
+</pre>
+</div>
+<p>When the <code>nngxStopCmdlist()</code> function is called, it waits for any executing command request to complete and then stops the command list. You cannot stop a command request after it has started executing (or is waiting to commence execution). </p>
+<p>The <code>nngxReserveStopCmdlist()</code> function stops the command list immediately after the <code><em>id</em></code><sup>th</sup> accumulated command request finishes executing. </p>
+<p>Call the <code>nngxRunCmdlist()</code> function to resume a stopped command list. Note, however, that this function will be ignored if it is called after the instruction to stop the command list but before the executing command requests finish executing. </p><!--table006--><div class="table"><a name="AutoAnchor_55588636_table006"></a>Table 4-6. Errors Generated by the nngxReserveStopCmdlist() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_800A_DMP</code></p>
+      </td>
+      <td>
+        <p>Called on a command list that is being executed. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_800B_DMP</code></p>
+      </td>
+      <td>
+        <p>Zero, a negative number, or a value that exceeds the maximum number of command requests was specified for <code><em>id</em></code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.7. 3D コマンドバッファの区切り --><h2 class="general" id="PageId_55588637">4.1.7. Splitting the 3D Command Buffer </h2>
+<div class="text">
+<p>Use the <code>nngxSplitDrawCmdlist()</code> function to add a buffer loading complete command to the 3D command buffer and start queuing render command requests. If a command list accumulates 3D commands while it is executing, its 3D commands are run up to the point at which they are split by this function. </p><!--code008--><div class="code"><a name="AutoAnchor_55588637_code008"></a>Code 4-8. Function for Splitting the 3D Command Buffer </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSplitDrawCmdlist</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Render command requests are not queued until the buffer loading complete command is added. In addition to this function, other functions also queue render command requests. Because functions such as <code>glClear()</code> and <code>glTexImage2D()</code> must stop 3D command execution, they each add a buffer loading complete command, and then queue the render command requests. </p><!--table007--><div class="table"><a name="AutoAnchor_55588637_table007"></a>Table 4-7. Common Errors Generated by the nngxSplitDrawCmdlist() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_800C_DMP</code></p>
+      </td>
+      <td>
+        <p>Called when the bound command list&rsquo;s object name is <code>0</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_800D_DMP</code></p>
+      </td>
+      <td>
+        <p>The command request has already reached the maximum number of accumulated command requests allowable. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_800E_DMP</code></p>
+      </td>
+      <td>
+        <p>The 3D command buffer is full because of commands added by this function. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>These errors may also be generated by other functions that call this one internally. </p><!-- 4.1.7.1. 蓄積済み 3D コマンドバッファのフラッシュ --><h3 class="general" id="PageId_55588638">4.1.7.1. Flushing the Accumulated 3D Command Buffer </h3>
+<div class="text">
+<p>When the <code>nngxSplitDrawCmdlist()</code> function is called, the buffer loading complete command is added and queuing of render command requests is carried out, even if there are no 3D commands accumulated in the 3D command buffer. In other words, this function can potentially add unneeded commands. We recommend calling the <code>nngxFlush3DCommand()</code> function (which adds a command to split the 3D command buffer) and the <code>nngxFlush3DCommandNoCacheFlush()</code> function only when 3D commands have accumulated. If a cache flush occurs multiple times, call a later function that reflects the cache content all at the same time by using the <code>nngxUpdateBufferLight()</code> function. This can reduce CPU overhead. </p><!--code009--><div class="code"><a name="AutoAnchor_55588638_code009"></a>Code 4-9. 3D Function for Flushing the Command Buffer </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxFlush3DCommand</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxFlush3DCommandNoCacheFlush</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>These functions will not add a buffer loading complete command and render command request if there are no 3D commands accumulated in the 3D command buffer of the bound command list after the buffer has been split for the last time. This function only adds a buffer loading complete command and render command request when 3D commands have been accumulated in the buffer. If 3D commands are accumulating as they are executing, the 3D commands execute up to where the buffer was split by this function. </p><!--table008--><div class="table"><a name="AutoAnchor_55588638_table008"></a>Table 4-8. Errors Generated by the nngxFlush3DCommand() and nngxFlush3DCommandNoCacheFlush() Functions </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8084_DMP <br />GL_ERROR_80AE_DMP</code></p>
+      </td>
+      <td>
+        <p>Called when the bound command list&rsquo;s object name is 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8085_DMP <br />GL_ERROR_80AF_DMP</code></p>
+      </td>
+      <td>
+        <p>The command request has already reached the maximum number of accumulated command requests allowable. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8086_DMP<br />GL_ERROR_80B0_DMP</code></p>
+      </td>
+      <td>
+        <p>The 3D command buffer is full because of commands added by this function. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.7.2. 蓄積済み 3D コマンドバッファの部分フラッシュ --><h3 class="general" id="PageId_55588639">4.1.7.2. Partially Flushing the Accumulated 3D Command Buffer </h3>
+<div class="text">
+<p>The <code>nngxFlush3DCommandPartially()</code> function is provided for executing a 3D command of a specified size. This function is an extension of the features provided with the <code>nngxFlush3DCommand()</code> function and can be called to correctly execute 3D commands, including the command buffer execution register kick command added to functions such as <code>nngxAdd3DCommand()</code>. For more information, see <i>3DS Programming Manual: Advanced Graphics</i>, in 8.8.23. Command Buffer Execution Registers (0x0238 &ndash; 0x023D). </p><!--code010--><div class="code"><a name="AutoAnchor_55588639_code010"></a>Code 4-10. Function for Partially Flushing the Command Buffer </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxFlush3DCommandPartially</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">buffersize</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the size, in bytes, of the command buffer to be executed in <code><em>buffersize</em></code>. The number must be a multiple of 16. </p>
+<p>The size must be correctly specified in <code><em>buffersize</em></code> from the address following the previous command flush to the first kick command (and including the kick command). If the wrong value is specified, the command is executed in an unintended order and the operation may not be able to complete properly. </p>
+<p>Using the application, accurately perform cache flush on 3D commands accumulated from the previous command flush up to the point this function is called. Overall flushing of the cache must be performed after calling the function because commands that generate an interrupt are generated within this function. In addition, as a means of avoiding cache execution before the cache is flushed, this function cannot be called for command lists whose execution is in progress. Functions such as <code>glClear</code>, <code>nngxTransferRenderImage()</code>, and <code>glCopyTexImage2D()</code> execute flushes according to the same method as the <code>nngxFlush3DCommand()</code> function. Always perform a flush using this function before calling those functions. </p>
+<p>When a kick command is added using the <code>nngxAddJumpCommand()</code> or <code>nngxAddSubroutineCommand()</code> function, the driver adjusts the size so that the command kicks the execution size up to the first kick command. It is unnecessary to call the <code>nngxFlush3DCommandPartially()</code> function when using those functions. </p>
+<p>Note that when a partial flush is performed for a command buffer with a kick command added with the <code>nngxAddSubroutineCommand()</code> function, the execution size used is specified in <code><em>buffersize</em></code> instead of an execution size calculated by the driver. </p><!--table009--><div class="table"><a name="AutoAnchor_55588639_table009"></a>Table 4-9. Errors Generated by the nngxFlush3DCommandPartially() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_80A9_DMP</code></p>
+      </td>
+      <td>
+        <p>Called when the bound command list&rsquo;s object name is 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_80AA_DMP</code></p>
+      </td>
+      <td>
+        <p>The command request has already reached the maximum number of accumulated command requests allowable. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_80AB_DMP</code></p>
+      </td>
+      <td>
+        <p>The 3D command buffer is full because of commands added by this function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_80AC_DMP</code></p>
+      </td>
+      <td>
+        <p>A value less than <code>0</code> or that is not a multiple of 16 was specified in <code><em>buffersize</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_80AD_DMP</code></p>
+      </td>
+      <td>
+        <p>Called on a command list that is being executed. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 4.1.8. クリア --><h2 class="general" id="PageId_55588640">4.1.8. Clearing the Command List </h2>
+<div class="text">
+<p>The following function clears the command list and sets both the 3D command buffer and command request queue to the unused state (the state immediately after their memory regions are allocated). </p><!--code011--><div class="code"><a name="AutoAnchor_55588640_code011"></a>Code 4-11. Function for Clearing the Command List </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxClearCmdlist</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div><!--table010--><div class="table"><a name="AutoAnchor_55588640_table010"></a>Table 4-10. Errors Generated by the nngxClearCmdlist Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_800F_DMP</code></p>
+      </td>
+      <td>
+        <p>Called on a command list that is being executed. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!-- 4.1.8.1. クリアと 3D コマンドバッファのフィル --><h3 class="general" id="PageId_55588641">4.1.8.1. Clearing the Command List and Filling Its 3D Command Buffer </h3>
+<div class="text">
+<p>The following function clears the command list and initializes the 3D command buffer with the specified data. Both the 3D command buffer and command request queue enter the unused state. </p><!--code012--><div class="code"><a name="AutoAnchor_55588641_code012"></a>Code 4-12. Function for Clearing the Command List and Filling Its 3D Command Buffer </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxClearFillCmdlist</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">data</span><span class="p">);</span> 
+</pre>
+</div><!--table011--><div class="table"><a name="AutoAnchor_55588641_table011"></a>Table 4-11 Errors Generated by the nngxClearFillCmdlist() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8065_DMP</code></p>
+      </td>
+      <td>
+        <p>Called on a command list that is being executed. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 4.1.9. パラメータ設定 --><h2 class="general" id="PageId_55588642">4.1.9. Setting Command List Parameters </h2>
+<div class="text">
+<p>You can call the <code>nngxSetCmdlistParameteri()</code> function to set command list parameters </p><!--code013--><div class="code"><a name="AutoAnchor_55588642_code013"></a>Code 4-13. Function for Setting Command List Parameters </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSetCmdlistParameteri</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">param</span><span class="p">);</span> 
+</pre>
+</div><!--table012--><div class="table"><a name="AutoAnchor_55588642_table012"></a>Table 4-12. Command List Parameters That Can Be Set </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>pname </p>
+      </th>
+      <th>
+        <p>Setting </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_GAS_UPDATE</code></p>
+      </td>
+      <td>
+        <p>This parameter is set for individual command list objects and can have one of the following values. </p>
+        <ul>
+          <li><code>GL_TRUE</code>: Update the additive blend results for rendering gas density information. </li>
+          <li><code>GL_FALSE</code>: Normal behavior (default) </li>
+        </ul>
+        <p>If this parameter is <code>GL_TRUE</code>, when the <code>nngxSplitDrawCmdlist()</code> or <code>nngxFlush3DCommand()</code> function is called, additive blend results are updated for rendered gas density information after the accumulated render command requests have finished running. </p>
+        <p>If this parameter is <code>GL_FALSE</code>, normal behavior is restored; that is, commands that update gas density information are only accumulated when necessary. </p>
+        <p>This setting takes effect depending on whether it is <code>GL_TRUE</code> when <code>nngxSplitDrawCmdlist()</code> or <code>nngxFlush3DCommand()</code> is called. A setting of <code>GL_TRUE</code> does not have any effect when render command requests are executed. This setting also does not affect render command requests accumulated by any function call other than <code>nngxSplitDrawCmdlist()</code> or <code>nngxFlush3DCommand()</code>. </p>
+        <p>For more information about how additive blend results are updated for rendered gas density information, see the Gas Control Setting Registers section in the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--table013--><div class="table"><a name="AutoAnchor_55588642_table013"></a>Table 4-13. Errors Generated by the nngxSetCmdlistParameteri() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8015_DMP</code></p>
+      </td>
+      <td>
+        <p>Called on a command list that is being executed. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8016_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value was specified for <code><em>pname</em></code> or <code><em>param</em></code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.10. パラメータ取得 --><h2 class="general" id="PageId_55588643">4.1.10. Getting Command List Parameters </h2>
+<div class="text">
+<p>You can call the <code>nngxGetCmdlistParameteri()</code> function to get command list parameters. </p><!--code014--><div class="code"><a name="AutoAnchor_55588643_code014"></a>Code 4-14. Function for Getting Command List Parameters </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxGetCmdlistParameteri</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">pname</span><span class="p">,</span> <span class="n">GLint</span><span class="o">*</span> <span class="n">param</span><span class="p">);</span> 
+</pre>
+</div><!--table014--><div class="table"><a name="AutoAnchor_55588643_table014"></a>Table 4-14. Getting Command List Parameters </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>pname </p>
+      </th>
+      <th>
+        <p>Parameter Obtained </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_IS_RUNNING</code></p>
+      </td>
+      <td>
+        <p>The command list execution state. </p>
+        <p><code>GL_TRUE</code>: The command list is currently being executed. <br /><code>GL_FALSE</code>: The command list is not currently being executed. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_USED_BUFSIZE</code></p>
+      </td>
+      <td>
+        <p>The number of bytes accumulated in the 3D command buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_USED_REQCOUNT</code></p>
+      </td>
+      <td>
+        <p>The number of accumulated command requests. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_MAX_BUFSIZE</code></p>
+      </td>
+      <td>
+        <p>The maximum 3D command buffer size. </p>
+        <p>This value is specified as <code><em>bufsize</em></code> to the <code>nngxCmdlistStorage()</code> function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_MAX_REQCOUNT</code></p>
+      </td>
+      <td>
+        <p>The maximum number of command requests. </p>
+        <p>This value was specified in the <code><em>requestcount</em></code> parameter to the <code>nngxCmdlistStorage()</code> function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_TOP_BUFADDR</code></p>
+      </td>
+      <td>
+        <p>The starting address of the 3D command buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_BINDING</code></p>
+      </td>
+      <td>
+        <p>The object name of the command list that is currently bound. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_RUN_BUFSIZE</code></p>
+      </td>
+      <td>
+        <p>The number of executed bytes in the 3D command buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_RUN_REQCOUNT</code></p>
+      </td>
+      <td>
+        <p>The number of executed command requests. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_TOP_REQADDR</code></p>
+      </td>
+      <td>
+        <p>The starting address of the data region used for the command request queue. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_NEXT_REQTYPE</code></p>
+      </td>
+      <td>
+        <p>The type of command request that is currently executing or will be executed next. </p>
+        <p>The value returned in <code><em>param</em></code> depends on the state of the command list that is currently bound. If the command list is currently stopped, the return value is the type of command request that will be executed next. If the command list is executing, the return value is the type of command request that is currently executing. <code>NULL</code> is returned when all command requests have finished executing. </p>
+        <p>Command request types are defined by the following macros. </p>
+        <p><code>NN_GX_CMDLIST_REQTYPE_DMA</code>: DMA transfer command request. <br /><code>NN_GX_CMDLIST_REQTYPE_RUN3D</code>: Render command request. <br /><code>NN_GX_CMDLIST_REQTYPE_FILLMEM</code>: Memory fill command request. <br /><code>NN_GX_CMDLIST_REQTYPE_POSTTRANS</code>: Post transfer command request. <br /><code>NN_GX_CMDLIST_REQTYPE_COPYTEX</code>: Copy texture command request. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_NEXT_REQINFO</code></p>
+      </td>
+      <td>
+        <p>The command buffer's address and byte size. </p>
+        <p>The command buffer's address is stored in the first element of <code><em>param</em></code> and its size (in bytes) is stored in the second element. You must pass <code><em>param</em></code> a pointer to an array of at least two <code>GLint</code> values. </p>
+        <p>If the bound command list is currently stopped, parameter information is returned for the command request that will be executed next. If the bound command list is executing, parameter information is returned for the command request that is currently executing. Nothing is returned if all command requests have finished executing. </p>
+        <p>The function only returns information when a render command request is the command request that is currently executing or that will be executed next. Nothing is returned for any other type of command. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_HW_STATE</code></p>
+      </td>
+      <td>
+        <p>32 bits of data indicating the hardware state. </p>
+        <p>Each of the following bits is set to <code>1</code> to indicate that the command list is in the specified state. </p>
+        <p>bit 20: A post transfer command request is executing.<br />
+bit 19: A memory fill is in progress.<br />
+bit 18: An underrun error has occurred in the FIFO for the lower screen.<br />
+bit 17: An underrun error has occurred in the FIFO for the upper screen.<br />
+bit 16: The post vertex cache is busy.<br />
+bit 15: Bits [<CODE>1:0</CODE>] of register <CODE>0x0252</CODE> are 1.<br />
+bit 14: Vertex processor 3 is busy.<br />
+bit 13: Vertex processor 2 is busy.<br />
+bit 12: Vertex processor 1 is busy.<br />
+bit 11: Vertex processor 0 (which can also be used as the geometry shader processor) is busy.<br />
+bit 10: Bits [<CODE>1:0</CODE>] of register <CODE>0x0229</CODE> are nonzero.<br />
+bit 9: Input to the module that loads command buffers and vertex arrays is busy.<br />
+bit 8: Output from the module that loads command buffers and vertex arrays is busy.<br />
+bit 7: The early depth test module is busy.<br />
+bit 6: The per-fragment operation module is busy processing data from the module in the previous stage.<br />
+bit 5: The per-fragment operation module is busy accessing the framebuffer.<br />
+bit 4: The texture combiners are busy.<br />
+bit 3: Fragment lighting is busy.<br />
+bit 2: The texture units are busy.<br />
+bit 1: The rasterization module is busy.<br />
+bit 0: Triangle setup is busy. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_CMDLIST_CURRENT_BUFADDR</code></p>
+      </td>
+      <td>
+        <p>Buffer address of the next 3D command stored in the currently bound command list. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--table015--><div class="table"><a name="AutoAnchor_55588643_table015"></a>Table 4-15. Common Errors When Setting Command List Parameters </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8017_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value was specified for <code><em>pname</em></code> or <code><em>param</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8018_DMP</code></p>
+      </td>
+      <td>
+        <p><code>NN_GX_CMDLIST_BINDING</code> is not specified for <code><em>pname</em></code> when the bound command list&rsquo;s object name is <code>0</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.11. コマンド終了割り込み --><h2 class="general" id="PageId_55588644">4.1.11. Command Completion Interrupts </h2>
+<div class="text">
+<p>You can cause interrupts to occur and call interrupt handlers, when the command requests in a command list finish. You can register an interrupt handler with the <code>nngxSetCmdlistCallback()</code> function. </p><!--code015--><div class="code"><a name="AutoAnchor_55588644_code015"></a>Code 4-15. Function for Registering an Interrupt Handler </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSetCmdlistCallback</span><span class="p">(</span><span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">func</span><span class="p">)(</span><span class="n">GLint</span><span class="p">));</span> 
+</pre>
+</div>
+<p>An interrupt handler is valid only for the bound command list. If this function is called with <code><em>func</em></code> set to <code>0</code> (<code>NULL</code>), the handler is unregistered. </p>
+<p>The interrupt handler is called from a different thread than the main thread, so mutual exclusion is needed when referencing any data shared with the main thread. However, mutual exclusion is not needed for data shared with any callback functions for the same graphics processing registered using the <code>nngxSetVSyncCallback()</code> function. </p><!--table015--><div class="table"><a name="AutoAnchor_55588644_table015"></a>Table 4-16. Common Errors When Setting Command List Callbacks </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code><code>GL_ERROR_8010_DMP</code></code></p>
+      </td>
+      <td>
+        <p>Called on a command list that is being executed. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Use the <code>nngxEnableCmdlistCallback()</code> function to specify a command request that normally triggers an interrupt when it ends. The <code>nngxDisableCmdlistCallback()</code> function can disable interrupts. </p><!--code016--><div class="code"><a name="AutoAnchor_55588644_code016"></a>Code 4-16. Interrupt Control Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxEnableCmdlistCallback</span><span class="p">(</span><span class="n">GLint</span> <span class="n">id</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxDisableCmdlistCallback</span><span class="p">(</span><span class="n">GLint</span> <span class="n">id</span><span class="p">);</span> 
+</pre>
+</div>
+<p>An interrupt occurs upon completion of the <code><em>id</em></code><sup>th</sup> accumulated command request. You can call this function on a single command list several times with separate <code><em>id</em></code> values to cause multiple interrupts to occur. Note that <code><em>id</em></code> indicates a command request in the order that it was accumulated, not in the order that it was executed. You can call <code>nngxGetCmdlistParameteri()</code> with <code><em>pname</em></code> set to <code>NN_GX_CMDLIST_USED_REQCOUNT</code> to get a value to specify for <code><em>id</em></code>. If <code><em>id</em></code> is <code>-1</code>, an interrupt occurs when all command requests accumulated in the command list have finished. </p>
+<p>The command list is still executing when an interrupt handler is called. This occurs for every interrupt except for the last to the command request accumulated in the command list. Consequently, the interrupt handler cannot, itself, call any functions that cannot be called while a command list is executing. </p>
+<p>Even without registering an interrupt handler, you can determine when a command request has finished executing by calling <code>nngxGetCmdlistParameteri()</code> passing <code><em>pname</em></code> as <code>NN_GX_CMDLIST_IS_RUNNING</code>, and then waiting until you get a value of <code>GL_FALSE</code>. </p><!--table016--><div class="table"><a name="AutoAnchor_55588644_table016"></a>Table 4-17. Common Errors When Enabling and Disabling Command List Callbacks </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code><code><code>GL_ERROR_8012_DMP<br />GL_ERROR_8014_DMP</code></code></code></p>
+      </td>
+      <td>
+        <p>Zero, a negative number other than <code>-1</code>, or a value equal to the maximum number of command requests was specified for <code><em>id</em></code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.12. コマンド実行の完了待ち --><h2 class="general" id="PageId_55588645">4.1.12. Waiting for Command Execution to Complete </h2>
+<div class="text">
+<p>You can call <code>nngxWaitCmdlistDone</code> to wait for all of the command requests accumulated in the command list to complete. </p><!--code017--><div class="code"><a name="AutoAnchor_55588645_code017"></a>Code 4-17. Function That Waits for Commands to Complete </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxWaitCmdlistDone</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Render command requests are executed until the point at which they are split. To execute all of the accumulated render command requests, call <code>nngxSplitDrawCmdlist()</code> before this function. </p>
+<p>This function does not return until command execution is complete. However, you can use the <code>nngxSetTimeout()</code> function to set a timeout period. </p><!--code018--><div class="code"><a name="AutoAnchor_55588645_code018"></a>Code 4-18. Function for Setting a Timeout When Waiting for Command Execution to Complete </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxSetTimeout</span><span class="p">(</span><span class="n">GLint64EXT</span> <span class="n">time</span><span class="p">,</span> <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="n">callback</span><span class="p">)(</span><span class="kt">void</span><span class="p">));</span> 
+</pre>
+</div>
+<p>Set <code><em>time</em></code> to the number of ticks to wait before the <code>nngxWaitCmdlistDone()</code> function times out. Timeouts do not occur when a value of <code>0</code> is specified. </p>
+<p>Set <code><em>callback</em></code> to the callback function to invoke when a timeout occurs. If this is <code>NULL</code>, a callback function is not invoked when the timeout occurs. </p>
+<p>No timeouts occur by default because the initial values for <code><em>time</em></code> and <code><em>callback</em></code> are <code>0</code> and <code>NULL</code> respectively. </p>
+</div><!-- 4.1.13. DMA 転送コマンドの追加 --><h2 class="general" id="PageId_55588646">4.1.13. Adding a DMA Transfer Command Request </h2>
+<div class="text">
+<p>When the <code>nngxAddVramDmaCommand()</code> or <code>nngxAddVramDmaCommandNoCacheFlush()</code> function is called, a command request that runs a DMA transfer to VRAM is accumulated in the command list. The former flushes the source cache, but the latter does not. This function can only use DMA transfers from main memory to VRAM. </p><!--code019--><div class="code"><a name="AutoAnchor_55588646_code019"></a>Code 4-19. Function for Adding a DMA Transfer Command Request </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxAddVramDmaCommand</span><span class="p">(</span>
+                        <span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">srcaddr</span><span class="p">,</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">dstaddr</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">size</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">nngxAddVramDmaCommandNoCacheFlush</span><span class="p">(</span>
+                        <span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">srcaddr</span><span class="p">,</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">dstaddr</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">size</span><span class="p">);</span> 
+</pre>
+</div>
+<p>An amount of data specified by <code><em>size</em></code> is transferred from the address specified by <code><em>srcaddr</em></code> to the address specified by <code><em>dstaddr</em></code>. </p>
+<p>When calling the <code>nngxAddVramDmaCommand()</code> function, a <code>GL_ERROR_8062_DMP</code> error indicates that this function was called when no valid command list was bound, while a <code>GL_ERROR_8064_DMP</code> error indicates that <code><em>size</em></code> is negative. </p>
+<p>When calling the <code>nngxAddVramDmaCommandNoCacheFlush()</code> function, a <code>GL_ERROR_8090_DMP</code> error indicates that this function was called when no valid command list was bound, and a <code>GL_ERROR_8091_DMP</code> error indicates that <code><em>size</em></code> is negative. </p>
+</div><!-- 4.1.14. アンチエイリアスフィルタ転送コマンドの追加 --><h2 class="general" id="PageId_55588647">4.1.14. Adding an Anti-Aliasing Filter Transfer Command Request </h2>
+<div class="text">
+<p>When the <code>nngxFilterBlockImage()</code> function is called, a command request that transfers an image with an anti-aliasing filter applied is accumulated in the command list. (This is one kind of post-filter command request.) The image is transferred in block format, unconverted. The only supported antialiasing specification is 2×2. </p><!--code020--><div class="code"><a name="AutoAnchor_55588647_code020"></a>Code 4-20. Function for Adding an Anti-Aliasing Filter Transfer Command Request </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxFilterBlockImage</span><span class="p">(</span><span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">srcaddr</span><span class="p">,</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">dstaddr</span><span class="p">,</span> 
+                          <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">format</span><span class="p">);</span> 
+</pre>
+</div>
+<p>An image with a width, height, and format specified by <code><em>width</em></code>, <code><em>height</em></code>, and <code><em>format</em></code> respectively is transferred from the address specified by <code><em>srcaddr</em></code> to the address specified by <code><em>dstaddr</em></code>. </p>
+<p>The <code><em>width</em></code> and <code><em>height</em></code> arguments are restricted as follows by the value specified for <code><em>format</em></code>. </p><!--table016--><div class="table"><a name="AutoAnchor_55588647_table016"></a>Table 4-18. Format Restrictions on the Width and Height of Images to Be Transferred </div><!--@tablewidths_1_1.5_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>format </p>
+      </th>
+      <th>
+        <p>width </p>
+      </th>
+      <th>
+        <p>height </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>GL_RGBA8_OES<br />
+GL_RGB8_OES </p>
+      </td>
+      <td>
+        <p>A multiple of 64, greater than or equal to 64. </p>
+      </td>
+      <td>
+        <p>A multiple of 16, greater than or equal to 64. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>GL_RGBA4<br />
+GL_RGB5_A1<br />
+GL_RGB565 </p>
+      </td>
+      <td>
+        <p>A multiple of 128, greater than or equal to 128. </p>
+      </td>
+      <td>
+        <p>A multiple of 16, greater than or equal to 128. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>If the transfer source and destination memory regions overlap, the function works properly when the <code><em>scraddr</em></code> and <code><em>dstaddr</em></code> values are the same, or when the <code><em>scraddr</em></code> value is bigger than the <code><em>dstaddr</em></code> value. The transfer results could be corrupted if the <code><em>scraddr</em></code> value is smaller than the <code><em>dstaddr</em></code> value. </p>
+<p>When the value for <code><em>srcaddr</em></code> specifies an address in device memory, the transfer results could be incorrect if the destination memory cache has not been flushed. </p><!--table017--><div class="table"><a name="AutoAnchor_55588647_table017"></a>Table 4-19. Errors Generated by the nngxFilterBlockImage() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8068_DMP</code></p>
+      </td>
+      <td>
+        <p>Called when a command list with an object name of <code>0</code> is bound or when there is no space in the command request queue. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8069_DMP</code></p>
+      </td>
+      <td>
+        <p>The address specified for <code><em>srcaddr</em></code> or <code><em>dstaddr</em></code> is not 8-byte aligned. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_806A_DMP</code></p>
+      </td>
+      <td>
+        <p>A <code><em>width</em></code> or <code><em>height</em></code> value is specified that violates the restrictions. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_806B_DMP</code></p>
+      </td>
+      <td>
+        <p>A <code><em>format</em></code> value is specified that is not listed in the restrictions. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.15. 画像イメージ転送コマンドの追加 --><h2 class="general" id="PageId_55588648">4.1.15. Adding an Image Transfer Command Request </h2>
+<div class="text">
+<p>When the <code>nngxTransferLinearImage()</code> function is called, a command request that transfers an image to a render buffer or texture is accumulated in the command list. (This is one kind of copy-texture command request.) If the current 3D command buffer has accumulated unsplit commands, a split command is added, and then the transfer command request is added. </p>
+<p>Although images are converted from linear format to block format while they are transferred, this conversion only affects addressing. If this function is called on a render buffer, the block mode setting automatically determines whether a conversion to 8 block addressing or 32 block addressing is applied during the transfer. If this function is called on a texture, a conversion to 8 block addressing is applied. In either case, you must flip an image in the V direction and convert its byte order before you transfer it. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For information about block mode, see Block Mode Settings in the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div><!--code021--><div class="code"><a name="AutoAnchor_55588648_code021"></a>Code 4-21. Function for Adding an Image Transfer Command Request </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxTransferLinearImage</span><span class="p">(</span><span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">srcaddr</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">dstid</span><span class="p">,</span> 
+                             <span class="n">GLenum</span> <span class="n">target</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>srcaddr</em></code>, specify the starting address of the image to transfer. The image must have the same format, width, and height as the render buffer or texture to which it is transferred. However, the source pixel format must be 32-bit when the target pixel format is 24-bit because the hardware does not support transfers between 24-bit pixel formats. In this case, for each 4 bytes that are transferred, the first byte (the internal format's alpha component) is truncated. </p>
+<p>The image is transferred to the render buffer or texture that has the object ID specified by <code><em>dstid</em></code> and the object type specified by <code><em>target</em></code>. </p><!--table018--><div class="table"><a name="AutoAnchor_55588648_table018"></a>Table 4-20. Values to Specify for target and dstid </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>When target is: </p>
+      </th>
+      <th>
+        <p>Set dstid to: </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RENDERBUFFER</code></p>
+      </td>
+      <td>
+        <p>The object ID of a render buffer. </p>
+        <p>If a value of <code>0</code> is specified, data is transferred to the color buffer that is attached to the current framebuffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_TEXTURE_2D</code></p>
+      </td>
+      <td>
+        <p>The object ID of a 2D texture. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>GL_TEXTURE_CUBE_MAP_POSITIVE_X{,Y,Z}<br />
+GL_TEXTURE_CUBE_MAP_NEGATIVE_X{,Y,Z} </p>
+      </td>
+      <td>
+        <p>The object ID of a cube map texture. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The width and height of the target render buffer must be multiples of 8, in block 8 mode or multiples of 32, in block 32 mode. Both the width and height must be at least 128. </p><!--table019--><div class="table"><a name="AutoAnchor_55588648_table019"></a>Table 4-21. Errors Generated by the nngxTransferRenderImage() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_805B_DMP</code></p>
+      </td>
+      <td>
+        <p>Called when the bound command list&rsquo;s object name is 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_805C_DMP</code></p>
+      </td>
+      <td>
+        <p>The maximum number of command requests has already accumulated. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_805D_DMP</code></p>
+      </td>
+      <td>
+        <p>The 3D command buffer is full because of commands added by this function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_805E_DMP</code></p>
+      </td>
+      <td>
+        <p>The render buffer or texture specified for <code><em>dstid</em></code> does not exist, or it does not have an allocated memory region. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_805F_DMP</code></p>
+      </td>
+      <td>
+        <p>There is a violation of the width and height restrictions for the target render buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8060_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value was specified for <code><em>target</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8067_DMP</code></p>
+      </td>
+      <td>
+        <p>The target render buffer or texture does not use 32-bit, 24-bit, or 16-bit pixel sizes. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.16. ブロックイメージからリニアイメージへの変換転送コマンドの追加 --><h2 class="general" id="PageId_55588649">4.1.16. Adding a Block-to-Linear Image Conversion and Transfer Command Request </h2>
+<div class="text">
+<p>A command request for converting a block image to a linear image and transferring the result can be added to the command list by calling the <code>nngxAddB2LTransferCommand()</code> function. (This is one kind of post-filter command request.) Although the <code>nngxTransferRenderImage()</code> function provides the same functionality, the <code>nngxAddB2LTransferCommand()</code> function is more versatile. They also differ in that the latter function adds only a transfer request command and does not add a split command. </p><!--code022--><div class="code"><a name="AutoAnchor_55588649_code022"></a>Code 4-22. Function for Adding a Command Request for Converting From a Block Image to a Linear Image and Transferring </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxAddB2LTransferCommand</span><span class="p">(</span>
+    <span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">srcaddr</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">srcwidth</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">srcheight</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">srcformat</span><span class="p">,</span>
+    <span class="n">GLvoid</span><span class="o">*</span> <span class="n">dstaddr</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">dstwidth</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">dstheight</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">dstformat</span><span class="p">,</span>
+    <span class="n">GLenum</span> <span class="n">aamode</span><span class="p">,</span> <span class="n">GLboolean</span> <span class="n">yflip</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">blocksize</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>srcaddr</em></code> parameter specifies the transfer source (block image) address. The <code><em>dstaddr</em></code> parameter specifies the transfer destination (linear image) address. Both <code><em>srcaddr</em></code> and <code><em>dstaddr</em></code> must be 16-byte aligned. </p>
+<p>The <code><em>srcwidth</em></code>, <code><em>srcheight</em></code>, <code><em>dstwidth</em></code>, and <code><em>dstheight</em></code> parameters specify the transfer source image width and height and transfer destination width and height, in pixels. The height and width of the source image and destination image must be a multiple of the block size (8 or 32). Finally, if the pixel size of the destination image is 24 bits and the block size is 8, the width of the source image and width of the destination image must be a multiple of 16. If <code>0</code> is specified for <code><em>srcwidth</em></code>, <code><em>srcheight</em></code>, <code><em>dstwidth</em></code>, or <code><em>dstheight</em></code>, the command is not issued. The height and width of the destination image in pixels must be equal to, or less than, that of the source image. </p>
+<p>The height and width of the source and destination images, as measured in pixels, must be at least as big as the minimum allowed. The minimum height and width for source images is 128. The minimum height and width for destination images depends on the anti-alias setting. If anti-aliasing is disabled, the minimum for both height and width is 128. If 2x1 anti-aliasing is enabled, the height minimum is 128 and the width minimum is 64. If 2x2 anti-aliasing is enabled, the minimum for both height and width is 64. </p>
+<p>The <code><em>srcformat</em></code> and <code><em>dstformat</em></code> parameters specify the pixel format of the source and destination image. The five types of pixel formats that can be specified are listed in the following table. </p><!--table020--><div class="table"><a name="AutoAnchor_55588649_table020"></a>Table 4-22. Pixel Format Specifications </div><!--@tablewidths_1.5_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Bits </p>
+      </th>
+      <th>
+        <p>Description of Format </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA4</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>The R, G, B, and alpha components are 4 bits each. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB5_A1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>The R, G, and B components are 5 bits each, and the alpha component is 1 bit. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB565</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td>
+        <p>5-bit RB components and 6-bit G component. No alpha component. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB8_OES</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>24 </p>
+      </td>
+      <td>
+        <p>8-bit RGB components. No alpha component. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA8_OES</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+      <td>
+        <p>The R, G, B, and alpha components are 8 bits each. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Conversion to a pixel format with a higher pixel depth is not supported. For example, you cannot convert from a 24-bit
+format to a 32-bit format, or from a 16-bit format to the 24-bit or 32-bit format. </p>
+<p><code><em>aamode</em></code> specifies the anti-alias filter mode. The three modes that can be specified are listed in the following table. The widths and heights indicate the minimum dimensions of the source image relative to the destination image. </p><!--table021--><div class="table"><a name="AutoAnchor_55588649_table021"></a>Table 4-23. Anti-Aliasing Specifications </div><!--@tablewidths_3_3_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Anti-Aliasing </p>
+      </th>
+      <th>
+        <p>Width </p>
+      </th>
+      <th>
+        <p>Height </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_ANTIALIASE_NOT_USED</code></p>
+      </td>
+      <td>
+        <p>No anti-aliasing. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Equal </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Equal </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_ANTIALIASE_2x1</code></p>
+      </td>
+      <td>
+        <p>Transferred using 2x1 anti-aliasing. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 times </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Equal </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_GX_ANTIALIASE_2x2</code></p>
+      </td>
+      <td>
+        <p>Transferred using 2x2 anti-aliasing. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 times </p>
+      </td>
+      <td style="text-align: center;">
+        <p>2 times </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p><code><em>yflip</em></code> specifies whether vertical flipping is enabled during image transfer. Flipping is performed if <code>GL_TRUE</code> (or a value other than <code>0</code>) is specified. Flipping is not performed if <code>GL_FALSE</code> (or <code>0</code>) is specified. </p>
+<p>For <code><em>blocksize</em></code>, specify the block size used for the transfer source image (8 or 32). </p><!--table022--><div class="table"><a name="AutoAnchor_55588649_table022"></a>Table 4-24. Errors Generated by the nngxTransferRenderImage() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_807C_DMP</code></p>
+      </td>
+      <td>
+        <p>A command list with object name 0 was bound, or there is no space in the command request queue. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_807D_DMP</code></p>
+      </td>
+      <td>
+        <p>Either <code><em>srcaddr</em></code> or <code><em>dstaddr</em></code> is not 16-byte aligned. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_807E_DMP</code></p>
+      </td>
+      <td>
+        <p>A value other than 8 or 32 is specified in <code><em>blocksize</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_807F_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value is specified in <code><em>aamode</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8080_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value is specified in either <code><em>srcformat</em></code> or <code><em>dstformat</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8081_DMP</code></p>
+      </td>
+      <td>
+        <p>The pixel size of <code><em>srcformat</em></code> is greater than that of <code><em>dstformat</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8082_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value is specified for <code><em>srcwidth</em></code>, <code><em>srcheight</em></code>, <code><em>dstwidth</em></code>, or <code><em>dstheight</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td><code>GL_ERROR_8083_DMP</code></td>
+      <td>
+        <p>The specified width or height of the destination image is greater than the width or height in pixels of the source image. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1">
+        <p><code>GL_ERROR_80B7_DMP</code></p>
+      </td>
+      <td colspan="1">
+        <p>The specified height or width of the source image was smaller than the minimum. </p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="1">
+        <p><code>GL_ERROR_80B8_DMP</code></p>
+      </td>
+      <td colspan="1">The specified height or width of the destination image was smaller than the minimum. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.17. リニアイメージからブロックイメージへの変換転送コマンドの追加 --><h2 class="general" id="PageId_55588650">4.1.17. Adding a Linear-to-Block Image Conversion and Transfer Command Request </h2>
+<div class="text">
+<p>A command for converting from a linear image to a block image and then transferring the result can be added to the command list by calling the <code>nngxAddL2BTransferCommand()</code> function. (This is one kind of post-filter command request.) The <code>nngxTransferLinearImage()</code> function also provides the same functionality, but the <code>nngxAddL2BTransferCommand()</code> function is more versatile. They also differ in that the latter function adds only a transfer request command and does not add a split command. </p><!--code023--><div class="code"><a name="AutoAnchor_55588650_code023"></a>Code 4-23. Function for Adding a Command Request for Converting From a Linear Image to a Block Image and Transferring </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxAddL2BTransferCommand</span><span class="p">(</span>
+        <span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">srcaddr</span><span class="p">,</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">dstaddr</span><span class="p">,</span>
+        <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">format</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">blocksize</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>srcaddr</em></code> specifies the transfer source (linear image) address. <code><em>dstaddr</em></code> specifies the transfer destination (block image) address. Both <code><em>srcaddr</em></code> and <code><em>dstaddr</em></code> must be 16-byte aligned. </p>
+<p><code><em>width</em></code> and <code><em>height</em></code> specify the height and width, in pixels, of the transfer source and transfer destination images. The transfer source and transfer destination images must have the same width and height, and each dimension must be 128 or greater and a multiple of the block size (8 or 32). Finally, if the bit depth of the source image is 24 bits, the image width must be a multiple of 32, even if the block size is 8. The command is not added if <code>0</code> is specified for either <code><em>width</em></code> or <code><em>height</em></code>. </p>
+<p><code><em>format</em></code> specifies the pixel format of the image being transferred. The specifiable pixel format is the same as that for the <code>nngxAddB2LTransferCommand()</code> function (<a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html#AutoAnchor_55588649_table020','','4',1,1,1);">Table 4-22</a>). The source and destination images must have the same pixel format. Note, however, that if the format is 24-bit, the source image must be in 32-bit format because hardware does not support 24-bit to 24-bit transfer. In this case, the last byte of every 4 bytes of source data is thrown away. </p>
+<p>The <code><em>blocksize</em></code> parameter specifies the block size of the source image as either 8 or 32. </p><!--table023--><div class="table"><a name="AutoAnchor_55588650_table023"></a>Table 4-25. Errors Generated by the nngxAddL2BTransferCommand() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_806F_DMP</code></p>
+      </td>
+      <td>
+        <p>A command list with object name 0 was bound or there is no space in the command request queue. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8070_DMP</code></p>
+      </td>
+      <td>
+        <p>Either <code><em>srcaddr</em></code> or <code><em>dstaddr</em></code> is not 16-byte aligned. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8071_DMP</code></p>
+      </td>
+      <td>
+        <p>A value other than 8 or 32 is specified in <code><em>blocksize</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8072_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value is specified in either <code><em>width</em></code> or <code><em>height</em></code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8073_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value is specified in <code><em>format</em></code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.18. ブロックイメージ転送コマンドの追加 --><h2 class="general" id="PageId_55588651">4.1.18. Adding a Block Image Transfer Command Request </h2>
+<div class="text">
+<p>A command request for transferring a block image is added to the command list by calling the <code>nngxAddBlockImageCopyCommand()</code> function. The added command request allows you to copy graphics between textures and render buffers that contain rendered images. Because transfer is performed by specifying a combination of transfer size and skip size, you can clip part of the source image region or paste to part of the destination image region. The main purpose of this function is to transfer block format images. It can be used for transfer of various types of data because it does not perform format conversion. </p><!--code024--><div class="code"><a name="AutoAnchor_55588651_code024"></a>Code 4-24. Function for Adding a Block Image Transfer Command Request </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxAddBlockImageCopyCommand</span><span class="p">(</span>
+        <span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">srcaddr</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">srcunit</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">srcinterval</span><span class="p">,</span>
+        <span class="n">GLvoid</span><span class="o">*</span> <span class="n">dstaddr</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">dstunit</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">dstinterval</span><span class="p">,</span>
+        <span class="n">GLsizei</span> <span class="n">totalsize</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Use the <code><em>srcaddr</em></code> parameter to specify the transfer source start address. <code><em>dstaddr</em></code> specifies the transfer destination start address. Both <code><em>srcaddr</em></code> and <code><em>dstaddr</em></code> must be 16-byte aligned. </p>
+<p><code><em>totalsize</em></code> specifies the total amount of data to be transferred, in bytes. <code><em>totalsize</em></code> must be 16-byte aligned. </p>
+<p><code><em>srcunit</em></code> and <code><em>srcinterval</em></code> specify the unit size used for reading each transfer and the skip size, respectively. <code><em>srcunit</em></code> bytes of data are transferred, and then <code><em>srcinterval</em></code> bytes in the address being read are skipped, repeating alternately. Transfer ends when the amount of data transferred reaches <code><em>totalsize</em></code>. If <code><em>srcinterval</em></code> is <code>0</code>, memory is read continuously from the start address until <code><em>totalsize</em></code> is reached. If <code><em>srcinterval</em></code> is any value other than <code>0</code>, <code><i>srcunit</i></code> bytes of data are read and then <code><i>srcinterval</i></code> bytes are skipped, repeatedly. This operation allows part of the source image to be clipped. </p>
+<p><code><em>dstunit</em></code> specifies the write unit size of the transfer destination, and <code><em>dstinterval</em></code> specifies the skip size, in bytes. <code><em>dstunit</em></code> bytes of data are written and <code><em>dstinterval</em></code> bytes in the address being written are skipped, repeating alternately. Transfer ends when the amount of data transferred reaches <code><em>totalsize</em></code>. If <code><em>dstinterval</em></code> is <code>0</code>, memory is written continuously from the start address until <code><em>totalsize</em></code> is reached. If <code><em>dstinterval</em></code> is any value other than <code>0</code>, writing and skipping are repeated, allowing the image to be inserted into a portion of the memory region for the transfer destination image. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588651_figure001"></a>Figure 4-3. Sample Block Image Transfer </div><!--@keyword:srcaddr dstaddr dstunit dstinterval srcunit srcinterval--><p><img src="../Attachments/Attach_55588651/55806247.png" width="400" alt="srcaddr dstaddr dstunit dstinterval srcunit srcinterval " /></p>
+<p>The <code><em>srcunit</em></code>, <code><em>srcinterval</em></code>, <code><em>dstunit</em></code>, and <code><em>dstinterval</em></code> parameters must be multiples of 16. Negative values and values greater than or equal to <code>0x100000</code> cannot be specified. </p>
+<p>When transferring rendering results, such as block images, note that the start address of the transfer image (at both the source and destination) is normally the upper-left corner of the image (or the lower-left corner in OpenGL ES), and that data is arranged in block units of 8&times;8 pixels when using a format with a block size of 8. For more information about the block format, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588693.html#PageId_55588709','','7',1,1,1);">7.10. Native PICA Format</a>. </p><!--table024--><div class="table"><a name="AutoAnchor_55588651_table024"></a>Table 4-26. Errors Generated by the nngxAddBlockImageCopyCommand Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8074_DMP</code></p>
+      </td>
+      <td>
+        <p>A command list with object name 0 was bound or there is no space in the command request queue. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8075_DMP</code></p>
+      </td>
+      <td>
+        <p>Either <code><em>srcaddr</em></code> or <code><em>dstaddr</em></code> is not 16-byte aligned. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8076_DMP</code></p>
+      </td>
+      <td>
+        <p><code><em>totalsize</em></code> is not a multiple of 16. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8077_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value was specified in <code><em>srcunit</em></code>, <code><em>srcinterval</em></code>, <code><em>dstunit</em></code>, or <code><em>dstinterval</em></code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.19. メモリフィルコマンドの追加 --><h2 class="general" id="PageId_55588652">4.1.19. Adding a Memory Fill Command Request </h2>
+<div class="text">
+<p>A command request for filling the specified region of memory with the specified data can be added to the command list by calling the <code>nngxAddMemoryFillCommand()</code> function. The command request added by this function can be used for purposes such as clearing the color buffer or depth buffer (stencil buffer). The <code>glClear()</code> function provides the same functionality, but this function is more versatile. Two memory regions of different sizes can be cleared simultaneously by making settings for two channels with independently specifiable parameters. </p><!--code025--><div class="code"><a name="AutoAnchor_55588652_code025"></a>Code 4-25. Function for Adding a Memory Fill Command Request </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxAddMemoryFillCommand</span><span class="p">(</span>
+        <span class="n">GLvoid</span><span class="o">*</span> <span class="n">startaddr0</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">size0</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">data0</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width0</span><span class="p">,</span>
+        <span class="n">GLvoid</span><span class="o">*</span> <span class="n">startaddr1</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">size1</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">data1</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width1</span><span class="p">);</span> 
+</pre>
+</div>
+<p><code><em>startaddr0</em></code>, <code><em>size0</em></code>, <code><em>data0</em></code>, and <code><em>width0</em></code> represent settings for Channel 0. <code><em>startaddr1</em></code>, <code><em>size1</em></code>, <code><em>data1</em></code>, and <code><em>width1</em></code> represent settings for Channel 1. Memory is filled simultaneously for both channel 0 and channel 1. If the memory regions specified for Channel 0 and Channel 1 overlap, the fill data that is ultimately applied to the overlapping part is undefined. </p>
+<p><code><em>startaddr0</em></code> and <code><em>startaddr1</em></code> specify the start addresses of the memory regions. Addresses must be 16-byte aligned. If 0 is specified for an address, that channel is not used. If <code>0</code> is specified for <code><em>startaddr0</em></code>, no error checking is performed for <code><em>size0</em></code>, <code><em>data0</em></code>, or <code><em>width0</em></code>. If <code>0</code> is specified for <code><em>startaddr1</em></code>, no error checking is performed for <code><em>size1</em></code>, <code><em>data1</em></code>, or <code><em>width1</em></code>. </p>
+<p><code><em>size0</em></code> and <code><em>size1</em></code> specify the sizes of the memory regions, in bytes. Sizes must be multiples of 16. </p>
+<p><code><em>data0</em></code> and <code><em>data1</em></code> specify the fill pattern data. The specified fill pattern is repeatedly inserted into the memory region until it is full. </p>
+<p><code><em>width0</em></code> and <code><em>width1</em></code> specify the bit width of the fill pattern. The values 16, 24, or 32 can be specified for the bit width. If 16 is specified, the memory region is filled in 16-bit units using bits [15:0] of the data. If 24 is specified, the memory region is filled in 24-bit units using bits [23:0] of the data. If 32 is specified, the memory region is filled in 32-bit units using bits [31:0] of the data. </p>
+<p>The following table provides fill pattern specifications (bit width and various parameter values) according to the render buffer format being used. </p><!--table025--><div class="table"><a name="AutoAnchor_55588652_table025"></a>Table 4-27. Fill Pattern by Render Buffer Format </div><!--@tablewidths_3_1_1.2_1.2_1.2_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Render Buffer Format </p>
+      </th>
+      <th>
+        <p>Bit Width </p>
+      </th>
+      <th>
+        <p>R / D </p>
+      </th>
+      <th>
+        <p>G / S </p>
+      </th>
+      <th>
+        <p>B </p>
+      </th>
+      <th>
+        <p>A </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA8_OES</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[31:24]<br />0 through 255 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[23:16]<br />0 through 255 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[15:8]<br />0 through 255 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[7:0]<br />0 through 255 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB8_OES</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>24 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[23:16]<br />0 through 255 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[15:8]<br />0 through 255 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[7:0]<br />0 through 255 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGBA4</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[15:12]<br />0 through 15 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[11:8]<br />0 through 15 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[7:4]<br />0 through 15 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[3:0]<br />0 through 15 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB5_A1</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[15:11]<br />0 through 31 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[10:6]<br />0 through 31 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[5:1]<br />0 through 31 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[0:0] <br />0 through 1</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_RGB565</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[15:11]<br />0 through 31 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[10:5]<br />0 through 63 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[4:0]<br />0 through 31 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH24_STENCIL8_EXT</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>32 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[23:0] </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[31:24] </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH_COMPONENT24_OES</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>24 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[23:0] </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DEPTH_COMPONENT16</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p>16 </p>
+      </td>
+      <td style="text-align: center;">
+        <p>[15:0] </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+      <td style="text-align: center;">
+        <p>- </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--table026--><div class="table"><a name="AutoAnchor_55588652_table026"></a>Table 4-28. Errors Generated by the nngxAddBlockImageCopyCommand() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8078_DMP</code></p>
+      </td>
+      <td>
+        <p>A command list with object name <CODE>0</CODE> was bound, or there is no space in the command request queue. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8079_DMP</code></p>
+      </td>
+      <td>
+        <p><code><em>startaddr0</em></code> or <code><em>startaddr1</em></code> is not 16-byte aligned. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_807A_DMP</code></p>
+      </td>
+      <td>
+        <p><code><em>size0</em></code> or <code><em>size1</em></code> is not a multiple of 16. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_807B_DMP</code></p>
+      </td>
+      <td>
+        <p>An invalid value is specified in <code><em>width0</em></code> or <code><em>width1</em></code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.20. 3D コマンドバッファのポインタ移動 --><h2 class="general" id="PageId_55588653">4.1.20. Moving the 3D Command Buffer Pointer </h2>
+<div class="text">
+<p>Call the <code>nngxMoveCommandbufferPointer()</code> function to move the 3D command buffer pointer (the position in the 3D commands from which to start running the 3D commands) of the currently bound command list.</p><!--code026--><div class="code"><a name="AutoAnchor_55588653_code026"></a>Code 4-26. Function for Moving the 3D Command Buffer Pointer </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxMoveCommandbufferPointer</span><span class="p">(</span><span class="n">GLint</span> <span class="n">offset</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the amount by which to move the pointer <strong>(in bytes)</strong> as the <code><em>offset</em></code> parameter. </p>
+<p>A <code>GL_ERROR_8061_DMP</code> error occurs when no command list is bound, or this operation would move the pointer outside of the 3D command buffer region. </p>
+</div><!-- 4.1.21. ジャンプコマンドの追加 --><h2 class="general" id="PageId_55588654">4.1.21. Adding Jump Commands </h2>
+<div class="text">
+<p>Call the <code>nngxAddJumpCommand()</code> function to add to the currently bound command list a jump command that executes a 3D command in the specified memory region. Use a jump command to move execution to a different command list without causing any interrupts. </p>
+<p>This function uses the command buffer execution PICA register. This only uses channel 0, so the content of two registers (<code>0x0238</code> and <code>0x023A</code>) are both written when this function is run. For more information, see 8.8.23. Command Buffer Execution Registers (0x0238 &ndash; 0x023D) and 8.8.23.1. Consecutive Execution of Command Buffers in <i>3DS Programming Manual: Advanced Graphics</i>. </p><!--code027--><div class="code"><a name="AutoAnchor_55588654_code027"></a>Code 4-27. Function for Adding Jump Commands </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxAddJumpCommand</span><span class="p">(</span><span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">bufferaddr</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">buffersize</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In <code><em>bufferaddr</em></code> and <code><em>buffersize</em></code>, specify the address and size of the command buffer to move execution to. Both <code><em>bufferaddr</em></code> and <code><em>buffersize</em></code> must be multiples of 16. </p>
+<p>The content of the destination command buffer (the command list specified by <code><em>bufferaddr</em></code> and <code><em>buffersize</em></code>) is not copied to the command buffer of the currently bound command list. A jump command changes the execution address of a command buffer and directly executes the destination command buffer. Consequently, the application must ensure that the jump destination memory cache has been flushed. </p>
+<p>The last command executed at the jump destination must be a split command (a command to write to the split command setting register, added by the <code>nngxSplitDrawCmdlist()</code> function). Alternatively, this command could be another jump command. When using multiple jump commands, the last command in the last command buffer in the chain must be a split command. </p>
+<p>This function adds a command request for a 3D execution command. A <code>GL_ERROR_809A_DMP</code> error occurs when this function is called immediately after the command buffer has been flushed (for example, by a call to the <code>nngxFlush3DCommand()</code> function) because doing so is meaningless. To add a 3D command to the command buffer immediately after a flush, call the <code>nngxAdd3DCommand()</code> function. </p><!--table027--><div class="table"><a name="AutoAnchor_55588654_table027"></a>Table 4-29. Errors Generated by the nngxAddJumpCommand() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8096_DMP</code></p>
+      </td>
+      <td>
+        <p>The bound command list&rsquo;s object name is 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8097_DMP</code></p>
+      </td>
+      <td>
+        <p><code><em>buffersize</em></code> is <code>0</code> or less. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8098_DMP</code></p>
+      </td>
+      <td>
+        <p><code><em>buffersize</em></code> is not a multiple of 16. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_8099_DMP</code></p>
+      </td>
+      <td>
+        <p><code><em>bufferaddr</em></code> is not a multiple of 16. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_809A_DMP</code></p>
+      </td>
+      <td>
+        <p>This function was called immediately after the command buffer was flushed. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_809B_DMP</code></p>
+      </td>
+      <td>
+        <p>The command request added by this function makes the queue overflow. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_809C_DMP</code></p>
+      </td>
+      <td>
+        <p>The command added by this function makes the command buffer overflow. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.1.22. サブルーチンコマンドの追加 --><h2 class="general" id="PageId_55588655">4.1.22. Adding Subroutine Commands </h2>
+<div class="text">
+<p>Call the <code>nngxAddSubroutineCommand()</code> function to add both a jump command to execute a 3D command in the specified memory region and a command to set the address for returning to the command buffer jumped from, to the currently bound command list. Use a subroutine command to execute another command list without causing any interrupts, as if it were a subroutine. </p>
+<p>This function uses the command buffer execution PICA register. This uses all channels, so the content of four registers (<code>0x0238</code> through <code>0x023B</code>) are written when this function is run. For more information, see 8.8.23. Command Buffer Execution Registers (0x0238 &ndash; 0x023D) and 8.8.23.1. Consecutive Execution of Command Buffers in <i>3DS Programming Manual: Advanced Graphics</i>. </p><!--code028--><div class="code"><a name="AutoAnchor_55588655_code028"></a>Code 4-28. Function for Adding Subroutine Commands </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">nngxAddSubroutineCommand</span><span class="p">(</span><span class="k">const</span> <span class="n">GLvoid</span><span class="o">*</span> <span class="n">bufferaddr</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">buffersize</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In <code><em>bufferaddr</em></code> and <code><em>buffersize</em></code>, specify the address and size of the command buffer to move execution to. Both <code><em>bufferaddr</em></code> and <code><em>buffersize</em></code> must be multiples of 16. </p>
+<p>The content of the destination command buffer (the command list specified by <code><em>bufferaddr</em></code> and <code><em>buffersize</em></code>) is not copied to the command buffer of the currently bound command list. A jump command changes the execution address of a command buffer and directly executes the destination command buffer. Consequently, the application must ensure that the jump destination memory cache has been flushed. </p>
+<p>The jump command is executed on channel 0, and the command to return to the command buffer jumped from is executed on channel 1. Consequently, the last command executed at the jump destination must be a kick command for channel 1 (a command to write to the command buffer execution register <code>0x023D</code>). Alternatively, this command could be a jump command to another command buffer, but the channel used by the jump must not be channel 0, and the last command in the last command buffer in the chain must be a kick command for channel 1. In addition, you must not write to the channel 1 address setting registers (<code>0x0239</code> and <code>0x023B</code>). This function adds a jump command (channel 0) and an address setting (channel 1). The application must place the channel 1 kick command and the jump commands within the subroutine. </p>
+<p>This function does not add a command request for a 3D execution command. After calling this function, continue accumulating commands, and then execute them after flushing the command buffer, such as by using the <code>nngxFlush3DCommand()</code> function. Values written to the channel 1 size setting register (<code>0x023B</code>) added by this function are undefined until the command buffer is flushed. Operation is similarly undefined if you reuse the copied content of this register until the command buffer is flushed. </p><!--table028--><div class="table"><a name="AutoAnchor_55588655_table028"></a>Table 4-30. Errors Generated by the nngxAddJumpCommand() Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Error Code </p>
+      </th>
+      <th>
+        <p>Cause </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_809D_DMP</code></p>
+      </td>
+      <td>
+        <p>The bound command list&rsquo;s object name is 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_809E_DMP</code></p>
+      </td>
+      <td>
+        <p><code><em>buffersize</em></code> is <code>0</code> or less. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_809F_DMP</code></p>
+      </td>
+      <td>
+        <p><code><em>buffersize</em></code> is not a multiple of 16. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_80A0_DMP</code></p>
+      </td>
+      <td>
+        <p><code><em>bufferaddr</em></code> is not a multiple of 16. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ERROR_80A1_DMP</code></p>
+      </td>
+      <td>
+        <p>The command added by this function makes the command buffer overflow. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 4.2. コマンドリクエストの種類 --><h1 class="general" id="PageId_55588656">4.2. Command Request Types </h1>
+<div class="text">
+<p>The following command requests are queued in a command list. </p>
+<h5 id="Anchor_55588656_DMA転送コマンド">DMA Transfer Command Requests </h5>
+<p>These command requests use DMA transfers to send texture images and vertex buffers from main memory into VRAM. </p>
+<p>These command requests are queued by <code>glTexImage2D()</code> and other functions that allocate texture regions, and by <code>glBufferData()</code> and other functions that allocate vertex buffer regions. </p>
+<h5 id="Anchor_55588656_3D実行コマンド">Render Command Requests </h5>
+<p>These command requests execute a single command set of 3D commands accumulated in the 3D command buffer. </p>
+<p>When <code>glClear()</code>, <code>glTexImage2D()</code>, and other functions are called, they write a <i>buffer loading complete</i> 3D command and then queue the accumulated 3D command buffer as a single render command request. </p>
+<p>The <code>nngxSplitDrawCmdlist()</code> function allows you to queue render command requests at any time. </p>
+<h5 id="Anchor_55588656_メモリフィルコマンド">Memory-Fill Command Requests </h5>
+<p>These command requests use the GPU memory-fill feature to clear a region allocated in VRAM using a specified data pattern. </p>
+<p>These command requests specify a render buffer and are queued when the <code>glClear()</code> function is called. The <code>glClear()</code> function also requires a 3D command other than a memory-fill command request to be executed. In other words, when the <code>glClear()</code> function is called, it first writes 3D commands for the <code>glClear()</code> function and a buffer loading complete 3D command, and then it queues a render command request and a memory-fill command request. </p>
+<h5 id="Anchor_55588656_ポスト転送コマンド">Post-Transfer Command Requests </h5>
+<p>These command requests use the GPU post-filter feature to convert images rendered in PICA block format into a linear format that can be read by the LCDs. </p>
+<p>These command requests are queued when the <code>nngxTransferRenderImage()</code> function is called. If the <code>nngxSplitDrawCmdlist()</code> function has not been called in advance to stop reading from the 3D command buffer, these command requests are queued after a buffer loading complete command is written and a render command request is queued. </p>
+<h5 id="Anchor_55588656_レンダーテクスチャ転送コマンド">Copy Texture Command Requests </h5>
+<p>These command requests copy GPU rendering results into memory as texture images. </p>
+<p>These command requests are queued when <code>glCopyTexImage2D()</code> or <code>glCopyTexSubImage2D()</code> is called. </p>
+<p>If the <code>nngxSplitDrawCmdlist()</code> function has not been called in advance to stop reading from the 3D command buffer, these command requests are queued after a buffer loading complete command is written and a render command request is queued. </p>
+</div><!-- 4.3. 3D コマンドバッファのパフォーマンスを最適化する手法 --><h1 class="general" id="PageId_55588662">4.3. Methods for Optimizing 3D Command Buffer Performance </h1>
+<div class="text">
+<p>The following information describes methods for optimizing performance during 3D command buffer execution. </p><!-- 4.3.1. アドレスとサイズによるロード速度の変化 --><h2 class="general" id="PageId_55588663">4.3.1. Changes in Load Speed due to Address and Size </h2>
+<div class="text">
+<p>The address and size of a 3D command buffer can have an effect on load speed at run time. </p>
+<p>There are two types of command buffer execution: executing 3D execution commands queued in a command request, and executing the command buffer execution register. </p>
+<p>When executing 3D execution commands, execution is affected by the size from the address immediately after a split command added by <code>nngxFlush3DCommand()</code> or <code>nngxSplitDrawCmdlist()</code>, up to the next split command added. You can get the address of 3D commands being accumulated in the 3D command buffer by calling the <code>nngxGetCmdlistParameteri()</code> function and passing <code>NN_GX_CMDLIST_CURRENT_BUFADDR</code> for <code><em>pname</em></code>. </p>
+<p>When executing using the command buffer execution register, execution is affected by the address and size of the following command buffers: added by <code>nngxAddJumpCommand()</code>, added as subroutines by <code>nngxAddSubroutineCommand()</code>, or executed to return from a subroutine to the calling location. </p>
+<p>If the 3D command buffer address is 128-byte aligned, and the size is a multiple of 256 bytes (256, 512, 768, and so on), transfer speed may be faster. </p>
+<p>If the 3D command buffer address is not 128-byte aligned and the size starting from the previous 128-byte aligned address to the end of the 3D command buffer is a multiple of 256, speed may be increased. For example, if the 3D command buffer address and size are <code>0x20000010</code> and <code>0x1F0</code> respectively, the preceding 128-byte aligned address is only <code>0x10</code> earlier, at <code>0x20000000</code>. The distance from there to the end is <code>0x1F0 + 0x10</code>, which is <code>0x200</code> (and a multiple of 256). </p>
+<p>Although the address and size of the 3D command buffer can influence loading speed as just described because of the way the GPU is implemented, you may not see large benefits due to factors such as the location of the buffer, the content of 3D commands, and memory access conflicts with other modules. </p>
+</div><!-- 4.3.2. サブルーチン実行の利用 --><h2 class="general" id="PageId_55588664">4.3.2. Using Subroutine Execution </h2>
+<div class="text">
+<p>It may be possible to improve performance by using 3D command buffer subroutine execution. </p><!-- 4.3.2.1. 概要 --><h3 class="general" id="PageId_55588665">4.3.2.1. Overview </h3>
+<div class="text">
+<p>3D command buffer subroutine execution uses the command buffer execution register for execution. In contrast to the ordinary method of storing 3D commands in a sequence of 3D command buffers and executing it, a command buffer stored in a different location is executed successively using a command buffer address jump feature. This method is called command buffer subroutine execution because of performing the following controls: first performing an address jump specifying the address of a 3D command buffer, executing the 3D command buffer at that location, and then returning to the calling location. </p>
+<p>For more information about using command buffer subroutine execution, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html#PageId_55588655','','4',1,1,1);">4.1.22. Adding Subroutine Commands and Command Buffer Execution Registers</a> in the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+</div><!-- 4.3.2.2. 動作への影響 --><h3 class="general" id="PageId_55588666">4.3.2.2. Effect on Behavior </h3>
+<div class="text">
+<p>Command buffer subroutine execution has the following advantages. </p>
+<ul>
+  <li>Only a jump command to the subroutine command buffer needs to be stored, eliminating the CPU processing needed to copy the 3D commands. The technique is effective for tasks that are quite large and configured frequently, such as loading reference table data or shader programs. </li>
+  <li>The subroutine command buffer is not copied to the current 3D command buffer, but is referenced directly by the GPU, allowing the total size of the command buffer to be reduced. </li>
+  <li>If the subroutine command buffer is stored in VRAM, GPU access to the command buffer is faster than if it is in main memory (device memory). If memory access to the command buffer is a performance bottleneck, this technique could improve overall system processing speed. </li>
+</ul>
+<p>On the other hand, it has the following disadvantage. </p>
+<ul>
+  <li>Switching the address due to a jump command incurs memory access overhead. If the granularity of subroutines in the implementation is small and they are called frequently, a decrease in GPU processing speed could result. </li>
+</ul>
+<p>The effect of converting to subroutines on processing performance is heavily influenced by issues such as memory access conflicts, so it is strongly dependent on the actual implementation of the application. </p>
+</div><!-- 4.3.2.3. 格納場所 --><h3 class="general" id="PageId_55588667">4.3.2.3. Storage Location </h3>
+<div class="text">
+<p>Command buffer access speed is faster in VRAM than in main memory (device memory), so we recommend storing subroutine command buffers in VRAM. </p>
+<p>There is some memory access overhead when executing a subroutine command buffer using a jump command, but if the executed command buffer is stored in VRAM, this overhead is decreased. </p>
+<p>To store a command buffer in VRAM, it must first be generated in device memory and then transferred to VRAM by DMA using <code>nngxAddVramDmaCommand()</code>. For information about DMA transfers to VRAM, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588628.html#PageId_55588646','','4',1,1,1);">4.1.13. Adding a DMA Transfer Command Request</a>. </p>
+</div><!-- 4.3.2.4. 実行処理とアクセス処理のバランス --><h3 class="general" id="PageId_55588668">4.3.2.4. Balance Between Execution and Access Processes </h3>
+<div class="text">
+<p>Depending on the content of subroutine command buffers, the processing bottleneck could move between accessing and executing 3D commands. </p>
+<p>If the 3D command is the register write command of the rasterization module or a later module (including the rasterization module), each 3D command requires 2 cycles to process, so it is relatively processor-intensive. When 3D commands are composed of burst commands, execution is even more processor-intensive relative to access processing. In this case, the bottleneck is in command execution, and the processing cost of memory access due to conversion to subroutines is hidden. </p>
+<p>If the 3D command is the register write command of a module before the rasterization module (not including the rasterization module), each 3D command requires only one cycle to process, so processing emphasis is light relative to commands discussed in the previous paragraph. In this case, the bottleneck is more likely to be access processing, and the memory access processing cost incurred by conversion to subroutines is more likely to affect the overall performance. </p>
+<p>For information about the relative positioning of each module, see <a href="javascript: Guideline.viewPage('../Pages/Page_55588598.html#PageId_55588607','','2',1,1,1);">2.2. Rendering Pipeline</a>. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

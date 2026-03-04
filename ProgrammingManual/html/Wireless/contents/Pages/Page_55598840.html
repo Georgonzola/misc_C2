@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>7. Appendix: Performance of Local Communications </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 7. 付録：ローカル通信の通信性能 --><div class="pagetitle" id="PageId_55598840">7. Appendix: Performance of Local Communications </div>
+<div class="text">
+<p>This chapter presents the results of measuring the throughput for local communications. Use this information as a guide when evaluating the throughput for the titles you are developing. Throughput declines when the processing load is high and the signal environment is poor. </p><!-- 7.1. 測定環境および測定結果 --><h1 class="general" id="PageId_55598841">7.1. Measurement Environment and Measurement Results </h1>
+<div class="text">
+<p>Three test units were placed in a shielded box and connected together, with one configured as the master and the other two acting as clients. One client was configured to send but not receive data, and the other was configured only to receive data </p>
+<p>To measure throughput, the sample program <CODE>SampleDemos/uds/simple</CODE> was modified for measurement purposes and compiled using CTR-SDK 4.2.1. </p>
+<p>The client configured to only send data called the <code>SendTo()</code> function using the combinations of elements shown in the table below. </p><!--table001--><div class="table"><a name="AutoAnchor_55598841_table001"></a>Table 7-1. Elements Used for Measuring Performance of Local Communications </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Element </p>
+      </th>
+      <th>
+        <p>Conditions </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Data sizes </p>
+      </td>
+      <td>
+        <p>100 / 200 / 500 / 800 / 1000 / 1200 / 1478 bytes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Call intervals </p>
+      </td>
+      <td>
+        <p>1000 / 2000 / 3000 / 4000 / 5000 / 6000 / 7000 / 8000 / 9000 / 10000 µs </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Send options </p>
+      </td>
+      <td>
+        <p>0x00 / NO_WAIT / FORCE_DIRECT_BC / NO_WAIT | FORCE_DIRECT_BC </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The measurement results are presented in the graphs below, which give the throughput and the error rate for the different send options, as measured on the client that was configured only to receive data. </p>
+<h5 id="Anchor_55598841_送信オプション=0x00">Figure 7-1. Send Option = 0x00 </h5>
+<p>&nbsp;</p>
+<p><img src="../Attachments/Attach_55598841/55807744.png" width="600" /></p>
+<p><img src="../Attachments/Attach_55598841/55807743.png" width="600" /></p>
+<h5 id="Anchor_55598841_送信オプション=NO_WAIT">Figure 7-2. Send Option = NO_WAIT </h5>
+<p>&nbsp;</p>
+<p><img src="../Attachments/Attach_55598841/55807745.png" width="600" /></p>
+<p><img src="../Attachments/Attach_55598841/55807746.png" width="600" /></p>
+<h5 id="Anchor_55598841_送信オプション=FORCE_DIRECT_BC">Figure 7-3. Send Option = FORCE_DIRECT_BC </h5>
+<p>&nbsp;</p>
+<p><img src="../Attachments/Attach_55598841/55807747.png" width="600" /></p>
+<p><img src="../Attachments/Attach_55598841/55807748.png" width="600" /></p>
+<h5 id="Anchor_55598841_送信オプション=NO_WAIT|FORCE_DIRECT_BC">Figure 7-4. Send Option = NO_WAIT | FORCE_DIRECT_BC </h5>
+<p>&nbsp;</p>
+<p><img src="../Attachments/Attach_55598841/55807749.png" width="600" /></p>
+<p><img src="../Attachments/Attach_55598841/55807750.png" width="600" /></p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

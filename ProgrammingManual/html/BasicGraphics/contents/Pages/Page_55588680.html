@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>6. Vertex Buffers </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 6. 頂点バッファ --><div class="pagetitle" id="PageId_55588680">6. Vertex Buffers </div>
+<div class="text">
+<p>Vertex buffers store vertex coordinates, colors, and indices, in addition to texture coordinates and other information. Use vertex buffers to process certain kinds of models, such as those with a large number of vertices, in the vertex shader. If you do not use vertex buffers, heavy CPU processing (such as vertex array sorting) could cause a considerable drop in performance. </p><!-- 6.1. オブジェクトの生成 --><h1 class="general" id="PageId_55588681">6.1. Creating Objects </h1>
+<div class="text">
+<p>Use the <code>glGenBuffers()</code> function to create the buffer objects. </p><!--code001--><div class="code"><a name="AutoAnchor_55588681_code001"></a>Code 6-1. Definition of the glGenBuffers Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glGenBuffers</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">buffers</span><span class="p">);</span>
+</pre>
+</div>
+<p>This code creates <em><code>n</code></em> buffer objects and stores their object names in <em><code>buffers</code></em>. </p>
+</div><!-- 6.2. オブジェクトの指定 --><h1 class="general" id="PageId_55588682">6.2. Specifying Objects </h1>
+<div class="text">
+<p>Specify buffer objects to bind as vertex buffers with the <code>glBindBuffer()</code> function. After this function is called, processing for each type of vertex buffer is run on the specified buffer objects. </p><!--code002--><div class="code"><a name="AutoAnchor_55588682_code002"></a>Code 6-2. Definition of the glBindBuffer Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">buffer</span><span class="p">);</span>
+</pre>
+</div>
+<p>Set <code><em>target</em></code> to the vertex buffer type. <em><code>buffer</code></em> specifies the buffer object created by the <code>glGenBuffers()</code> function. A buffer object is created for an object name as long as that uncreated object name is specified for <em><code>buffer</code></em>. </p><!--table001--><div class="table"><a name="AutoAnchor_55588682_table001"></a>Table 6-1. Vertex Buffer Types </div><!--@tablewidths_1_1.3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>target Value </p>
+      </th>
+      <th>
+        <p>Vertex Buffer Types </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ARRAY_BUFFER</code></p>
+      </td>
+      <td>
+        <p>Buffer for vertex coordinates, vertex colors, normals, and so on. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ELEMENT_ARRAY_BUFFER</code></p>
+      </td>
+      <td>
+        <p>Index buffer used by the <code>glDrawElements()</code> function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_VERTEX_STATE_COLLECTION_DMP</code></p>
+      </td>
+      <td>
+        <p>Vertex state collection (see <a href="javascript: Guideline.viewPage('../Pages/Page_55588680.html#PageId_55588686','','6',1,1,1);">6.6. Vertex State Collections</a>). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 6.3. バッファの確保 --><h1 class="general" id="PageId_55588683">6.3. Allocating Buffers </h1>
+<div class="text">
+<p>Use the <code>glBufferData()</code> function to allocate a buffer region, and then load vertex data. </p><!--code003--><div class="code"><a name="AutoAnchor_55588683_code003"></a>Code 6-3. Definition of the glBufferData Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glBufferData</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLsizeiptr</span> <span class="n">size</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">data</span><span class="p">,</span> 
+                  <span class="n">GLenum</span> <span class="n">usage</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>target</em></code> specify the same value specified in the <code>glBindBuffer()</code> function (<a href="javascript: Guideline.viewPage('../Pages/Page_55588680.html#AutoAnchor_55588682_table001','','6',1,1,1);">Table 6-1</a>). </p>
+<p>For <em><code>data</code></em> and <em><code>size</code></em>, specify the vertex data to store and its size, respectively. When <em><code>data</code></em> is <code>0</code> (<code>NULL</code>) the region is simply allocated and no data is stored. </p>
+<p>The value of <code><em>usage</em></code> must be <code>GL_STATIC_DRAW</code>. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>To configure the GPU access targets and processing to use when allocating the buffer region, pass a bitwise OR of some specific flag values for <code>target</code> for the <code>glBufferData()</code> function. For more information, see 3. Using Data Located in Main Memory in <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div>
+</div><!-- 6.4. バッファの書き換え --><h1 class="general" id="PageId_55588684">6.4. Rewriting Buffers </h1>
+<div class="text">
+<p>Use the <code>glBufferSubData()</code> function to rewrite part of the buffer that was allocated by <code>glBufferData</code>. </p><!--code004--><div class="code"><a name="AutoAnchor_55588684_code004"></a>Code 6-4. Definition of the glBufferSubData Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glBufferSubData</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">target</span><span class="p">,</span> <span class="n">GLintptr</span> <span class="n">offset</span><span class="p">,</span> <span class="n">GLsizeiptr</span> <span class="n">size</span><span class="p">,</span> 
+                     <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">data</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <em><code>target</code></em> specify the same value specified in the <code>glBindBuffer()</code> function (<a href="javascript: Guideline.viewPage('../Pages/Page_55588680.html#AutoAnchor_55588682_table001','','6',1,1,1);">Table 6-1</a>). </p>
+<p>For <em><code>offset</code></em>, specify the offset to the section to rewrite. </p>
+<p>For <em><code>data</code></em> and <em><code>size</code></em>, specify the data to write and its size, respectively. </p>
+</div><!-- 6.5. バッファの破棄 --><h1 class="general" id="PageId_55588685">6.5. Freeing Buffers </h1>
+<div class="text">
+<p>Use the <code>glDeleteBuffers()</code> function to destroy buffer objects that are no longer necessary. </p><!--code005--><div class="code"><a name="AutoAnchor_55588685_code005"></a>Code 6-5. Definition of the glDeleteBuffers Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glDeleteBuffers</span><span class="p">(</span><span class="n">GLsizei</span> <span class="n">n</span><span class="p">,</span> <span class="k">const</span> <span class="n">GLuint</span><span class="o">*</span> <span class="n">buffers</span><span class="p">);</span> 
+</pre>
+</div>
+<p>This destroys the buffer objects specified by the <code>n</code> object names in <em><code>buffers</code></em>. </p>
+</div><!-- 6.6. 頂点ステートコレクション --><h1 class="general" id="PageId_55588686">6.6. Vertex State Collections </h1>
+<div class="text">
+<p>Vertex state collections are new to the Nintendo 3DS. You can bind buffer objects to vertex buffers and record them. By using vertex state collections, you can bind buffer objects to vertex buffers and set vertex attributes for a group of vertices. </p>
+<p>Vertex state collections share a namespace with buffer objects and can be created, specified, and destroyed using <code>glGenBuffers</code>, <code>glBindBuffer</code>, and <code>glDeleteBuffers</code>, respectively. </p><!-- 6.6.1. 頂点ステートコレクションの生成 --><h2 class="general" id="PageId_55588687">6.6.1. Creating Vertex State Collections </h2>
+<div class="text">
+<p>A vertex state collection operates as a special buffer object. Use the <code>glGenBuffers()</code> function to generate objects that can be used as vertex state collections, just as you would for buffer objects. </p>
+</div><!-- 6.6.2. 頂点ステートコレクションの指定 --><h2 class="general" id="PageId_55588688">6.6.2. Specifying Vertex State Collections </h2>
+<div class="text">
+<p>Use the <code>glBindBuffer()</code> function to specify a buffer object to use as a vertex state collection. For <code><em>target</em></code>, specify <code>GL_VERTEX_STATE_COLLECTION_DMP</code>. By default, the object with a name of <code>0</code> (with a value of <code>0</code> passed into <code><em>buffer</em></code>) is a vertex state collection. </p>
+<p>After this function is called, the vertex state collection records which buffer objects are bound by <code>glBindBuffer</code> as vertex buffers (using <code>GL_ARRAY_BUFFER</code> or <code>GL_ELEMENT_ARRAY_BUFFER</code>), and also records which vertex attribute values are set by <code>glEnableVertexAttribArray</code>, <code>glDisableVertexAttribArray</code>, <code>glVertexAttrib{1234}{fv}</code>, or <code>glVertexAttribPointer</code>. When a buffer object is bound as a vertex buffer, it overwrites any other existing bindings to the same vertex buffer target. Settings continue to be recorded in a vertex state collection until it is switched. </p>
+<p>When the vertex state collection is switched, all buffer objects recorded in the new vertex state collection are bound as the new vertex buffers. </p>
+</div><!-- 6.6.3. 頂点ステートコレクションの破棄 --><h2 class="general" id="PageId_55588689">6.6.3. Destroying Vertex State Collections </h2>
+<div class="text">
+<p>As with a buffer object, you can use the <code>glDeleteBuffers()</code> function to destroy vertex state collections. Even if a vertex state collection is destroyed, it does not affect the binding between the vertex buffer target and the buffer objects recorded in that vertex state collection. </p>
+<p>The <code>glDeleteBuffers()</code> function does not immediately destroy a vertex state collection that is in use. A vertex state collection remains in use until it is switched with another one. You cannot destroy the default vertex state collection. Calls to <code>glDeleteBuffers</code> on the default vertex state collection are ignored. </p>
+</div>
+</div><!-- 6.7. 頂点バッファの使用例 --><h1 class="general" id="PageId_55588690">6.7. Sample Vertex Buffer Usage </h1>
+<div class="text">
+<p>The following code samples show how to render a single triangle using a vertex buffer and the <code>glDrawElements()</code> function. There are three steps: defining the arrays, allocating the buffers, and rendering the triangle. </p><!--code006--><div class="code"><a name="AutoAnchor_55588690_code006"></a>Code 6-6. Defining the Arrays </div>
+<div class="code_block">
+  <pre class="code"><span class="n">GLuint</span> <span class="n">triIndexID</span><span class="p">,</span> <span class="n">triArrayID</span><span class="p">;</span>
+<span class="n">GLushort</span> <span class="n">triIndex</span><span class="p">[</span><span class="mi">1</span> <span class="o">*</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span> <span class="p">};</span>
+<span class="n">GLfloat</span> <span class="n">triVertex</span><span class="p">[</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span>
+<span class="p">{</span>
+     <span class="mf">0.5f</span><span class="p">,</span>  <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span>
+    <span class="o">-</span><span class="mf">0.5f</span><span class="p">,</span>  <span class="mf">0.5f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span>
+    <span class="o">-</span><span class="mf">0.5f</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span>
+<span class="p">};</span>
+<span class="n">GLfloat</span> <span class="n">triVertexColor</span><span class="p">[</span><span class="mi">3</span> <span class="o">*</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span>
+<span class="p">{</span>
+    <span class="mf">1.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span>
+    <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span>
+    <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">0.0f</span><span class="p">,</span> <span class="mf">1.0f</span>
+<span class="p">};</span>  
+</pre>
+</div><!--code007--><div class="code"><a name="AutoAnchor_55588690_code007"></a>Code 6-7. Allocating the Buffers </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glGenBuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">triArrayID</span><span class="p">);</span>
+<span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">triArrayID</span><span class="p">);</span>
+<span class="n">glBufferData</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">triVertex</span><span class="p">)</span> <span class="o">+</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">triVertexColor</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> 
+        <span class="n">GL_STATIC_DRAW</span><span class="p">);</span>
+<span class="n">glBufferSubData</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">triVertex</span><span class="p">),</span> <span class="n">triVertex</span><span class="p">);</span>
+<span class="n">glBufferSubData</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">triVertex</span><span class="p">),</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">triVertexColor</span><span class="p">),</span> 
+        <span class="n">triVertexColor</span><span class="p">);</span>
+<span class="n">glGenBuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">triIndexID</span><span class="p">);</span>
+<span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ELEMENT_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">triIndexID</span><span class="p">);</span>
+<span class="n">glBufferData</span><span class="p">(</span><span class="n">GL_ELEMENT_ARRAY_BUFFER</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">GLushort</span><span class="p">),</span> <span class="n">triIndex</span><span class="p">,</span> 
+<span class="n">GL_STATIC_DRAW</span><span class="p">);</span> 
+</pre>
+</div><!--code008--><div class="code"><a name="AutoAnchor_55588690_code008"></a>Code 6-8. Rendering With glDrawElements </div>
+<div class="code_block">
+  <pre class="code"><span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">triArrayID</span><span class="p">);</span>
+<span class="n">glVertexAttribPointer</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">GL_FALSE</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="n">glVertexAttribPointer</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">GL_FLOAT</span><span class="p">,</span> <span class="n">GL_FALSE</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">GLvoid</span><span class="o">*</span><span class="p">)</span><span class="k">sizeof</span><span class="p">(</span><span class="n">triVertex</span><span class="p">));</span>
+
+<span class="n">glBindBuffer</span><span class="p">(</span><span class="n">GL_ELEMENT_ARRAY_BUFFER</span><span class="p">,</span> <span class="n">triIndexID</span><span class="p">);</span>
+<span class="n">glDrawElements</span><span class="p">(</span><span class="n">GL_TRIANGLES</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">GL_UNSIGNED_SHORT</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 6.8. 頂点データの配置に関する制約 --><h1 class="general" id="PageId_55588691">6.8. Restrictions on Vertex Data Placement </h1>
+<div class="text">
+<p>The following hardware restrictions apply to the vertex data placement configured by the <code>glVertexAttribPointer()</code> function when rendering using vertex data stored in a vertex buffer. A <code>GL_INVALID_OPERATION</code> error is generated when the <code>glDrawArrays()</code> or <code>glDrawElements()</code> function is called in violation of these restrictions. </p>
+<ul>
+  <li>All vertex data must be aligned to its own data type's size. </li>
+  <li>The stride for all vertex data in a single structure must be a multiple of the size of that structure's largest vertex data type. </li>
+  <li>If any padding (beyond the minimum amount required to meet the two aforementioned restrictions) is inserted after the vertex data, it must start at the end of the vertex data and continue until the second-closest 4-byte boundary. </li>
+</ul>
+<p>The compiler automatically inserts padding, so there will be no conflicts with the first two restrictions even if you do not pay attention to them when coding. </p>
+<p>The following sample code would conflict with the last restriction, if it did not insert <code>extraPadding2</code>. </p><!--code009--><div class="code"><a name="AutoAnchor_55588691_code009"></a>Code 6-9. Sample Code for Working Around Restrictions on Vertex Data Placement </div>
+<div class="code_block">
+  <pre class="code"><span class="k">struct</span> <span class="n">tagVertex</span>
+<span class="p">{</span>
+    <span class="n">GLshort</span> <span class="n">position</span><span class="p">[</span><span class="mi">3</span><span class="p">];</span>
+    <span class="n">GLshort</span> <span class="n">extraPadding1</span><span class="p">;</span>
+    <span class="n">GLshort</span> <span class="n">extraPadding2</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+    <span class="n">GLshort</span> <span class="n">color</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
+<span class="p">};</span> 
+</pre>
+</div>
+<p>You cannot mix vertex attributes and indices that use vertex buffers with attributes and indices that do not use them in a single call to the <code>glDrawArrays</code> or <code>glDrawElements()</code> function. A <code>GL_INVALID_OPERATION</code> error is generated if they are mixed together. </p><!-- 6.8.1. glDrawElements() のみの制約 --><h2 class="general" id="PageId_55588692">6.8.1. Restrictions Affecting Only glDrawElements </h2>
+<div class="text">
+<p>A <code>GL_INVALID_OPERATION</code> error is generated when all of the following conditions are met, due to restrictions associated with the method of vertex array storage. </p>
+<ul>
+  <li>The vertex buffer is being used. </li>
+  <li>There are 12 vertex attributes being used. </li>
+  <li>All vertex attributes are being used as vertex arrays. <br />(<code>qlEnableVertexAttribArray</code> has been called for all vertex attributes.) </li>
+</ul>
+<ul>
+  <li>Rendering is performed using <code>qlDrawElements</code>. </li>
+</ul>
+<p>When all these conditions are present, at least two vertex attributes must be placed as interleaved arrays. In other words, 12 independent arrays cannot be simultaneously used as vertex attributes. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>An interleaved array is a group made up of multiple vertex attributes defined as a structure. An individual array made up of one vertex attribute is called an independent array. </p>
+  </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

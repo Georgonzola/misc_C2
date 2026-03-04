@@ -1,0 +1,285 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>2. Terminology</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 2. 用語 -->
+<div class="pagetitle" id="PageId_53970597">2. Terminology</div>
+<div class="text">
+<p>This section defines terminology used with the Font library. The definitions used here are specific to this library and may differ from the ordinary meaning of the terms.</p>
+
+<!-- 2.1. 文字に関連する用語 -->
+<h1 class="general" id="PageId_53970598">2.1. Terms Related to Characters and Text</h1>
+<div class="text">
+<p>The following table presents a summary of character-related and text-related terms.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970598_table001"></a>Table 2-1. Character-Related and Text-Related Terms</div>
+<!--@tablewidths_2_5-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Term</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>Letters</td>
+      <td>The graphical shape to render. It includes both the visually recognizable graphic image and the white space surrounding it.</td>
+    </tr>
+    <tr>
+      <td>Encoding</td>
+      <td>A numerical value assigned to each character to facilitate handling by computer systems.</td>
+    </tr>
+    <tr>
+      <td>Character Sets</td>
+      <td>A set of characters and their associated character codes.</td>
+    </tr>
+    <tr>
+      <td>Text Encoding</td>
+      <td>A method of converting or arranging character codes so that a string is represented as a byte array.</td>
+    </tr>
+    <tr>
+      <td>ISO 8859-1</td>
+      <td>
+        <p>A character set formed by adding some extended Latin characters and symbols to the ASCII character set; also called Latin-1.</p>
+        <p>The range of character codes used is from <CODE>0x00</CODE> to <CODE>0xFF</CODE>, but <CODE>0x00</CODE> to <CODE>0x1F</CODE> and <CODE>0x80</CODE> to <CODE>0x9F</CODE> are allocated to control characters that cannot be displayed.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>CP1252 (Code Page 1252)</td>
+      <td>An extended Latin character set defined by Microsoft for Windows. In this set, the characters in the range <CODE>0x80</CODE> to <CODE>0x9F</CODE>, which are allocated to control characters in ISO 8859-1, are replaced with displayable characters, so all of the displayable characters in ISO 8859-1 can also be displayed by CP1252.</td>
+    </tr>
+    <tr>
+      <td>JIS X 0201</td>
+      <td>A Japanese character set defined in the JIS standards. It includes Japanese hiragana, katakana, and kanji as full-width characters.</td>
+    </tr>
+    <tr>
+      <td>JIS X 0208</td>
+      <td>A Japanese character set defined in the JIS standards. It includes ASCII and half-width katakana as half-width characters.</td>
+    </tr>
+    <tr>
+      <td>Shift JIS</td>
+      <td>The standard character encoding in Japanese environments. The characters included in JIS X 0201 and JIS X 0208 can be used in this encoding.</td>
+    </tr>
+    <tr>
+      <td>Unicode</td>
+      <td>A character system intended to represent all characters used in the world in a single character set. It includes definitions for both character sets and character encodings.</td>
+    </tr>
+    <tr>
+      <td>UTF-16</td>
+      <td>
+        <p>A character encoding defined under Unicode. In this encoding all characters are represented with two bytes, so it includes almost all other character encodings, but is not compatible with ASCII.</p>
+        <p>Depending on the endianness, it may use the notation UTF16-BE or UTF16-LE.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>UTF-8</td>
+      <td>A character encoding defined under Unicode. In this encoding the number of bytes corresponding to one character depends on the character. ASCII characters are represented with one byte, so this encoding is compatible with ASCII, in contrast to UTF-16.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- 2.2. グリフに関連する用語 -->
+<h1 class="general" id="PageId_53970599">2.2. Terms Related to Glyphs</h1>
+<div class="text">
+<p>A <I>glyph</I> is defined to be a visually recognizable shape of a character. This section describes terms related to glyphs.</p>
+<p>Figure 2-1. below illustrates parameters involved in the display of glyphs. The yellow regions are the glyphs, while the characters include both the glyphs and the surrounding green regions. Parameters of the glyphs that are supplied by the Font library are indicated in black, parameters of the fonts that are supplied by the Font library are indicated in blue, and parameters that are set by the application when displaying the glyphs as strings are indicated in red.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970599_figure001"></a>Figure 2-1. Glyphs</div>
+<!--@keyword:文字幅 文字間 左スペース幅 グリフ幅 右スペース幅 アセンダライン ベースライン位置 セルの高さ アセント ディセント フォントの高さ 改行幅 ベースライン ディセンダライン-->
+<p>
+  <img src="../Attachments/Attach_53970599/54231234.png" width="600" alt="Character width, character spacing, left space width, right space width, ascender line, baseline position, cell height, ascent, descent, font height, line feed width, baseline, descender line" />
+</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970599_table001"></a>Table 2-2. Glyph-Related Terms</div>
+<!--@tablewidths_2_5-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Term</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>Glyph Images</td>
+      <td>A term referring to a glyph that emphasizes its aspect of being a graphic image. It may also be called a <I>cell</I>.</td>
+    </tr>
+    <tr>
+      <td>Cell height</td>
+      <td>The height of a glyph image. This is common to the entire font.</td>
+    </tr>
+    <tr>
+      <td>Glyph width</td>
+      <td>The width of a rectangle circumscribing the glyph. In the figure, the width of the yellow region.</td>
+    </tr>
+    <tr>
+      <td>Left space width</td>
+      <td>The width of the space between the glyph and the immediately previous character.</td>
+    </tr>
+    <tr>
+      <td>Right space width</td>
+      <td>The width of the space between the glyph and the immediately subsequent character.</td>
+    </tr>
+    <tr>
+      <td>Character width</td>
+      <td>The width of the character. The sum of the glyph width and the left and right space widths.</td>
+    </tr>
+    <tr>
+      <td>Character width information</td>
+      <td>Information indicating the width of a character. Consists of the following four pieces of information: the left space width, the right space width, the glyph width and the character width.</td>
+    </tr>
+    <tr>
+      <td>Baseline</td>
+      <td>The position serving as the base in the vertical direction for all glyphs when lining up characters horizontally (that is, when rendering characters).</td>
+    </tr>
+    <tr>
+      <td>Ascender line</td>
+      <td>A line along the upper edge of the region to be occupied by the string.</td>
+    </tr>
+    <tr>
+      <td>Descender line</td>
+      <td>A line along the lower edge of the region to be occupied by the string.</td>
+    </tr>
+    <tr>
+      <td>Ascent</td>
+      <td>The distance from the baseline to the ascender line.</td>
+    </tr>
+    <tr>
+      <td>Descent</td>
+      <td>The distance from the baseline to the descender line.</td>
+    </tr>
+    <tr>
+      <td>Font height</td>
+      <td>The distance from the ascender line to the descender line.</td>
+    </tr>
+    <tr>
+      <td>Font width</td>
+      <td>The character width shared by all characters in a font. This width serves as the basis for the tab width.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- 2.3. フォントのリソースに関する用語 -->
+<h1 class="general" id="PageId_53970600">2.3. Terms Related to Font Resources</h1>
+<div class="text">
+<p>The following table presents terms related to font data and other font resources.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970600_table001"></a>Table 2-3. Terms Related to Font Resources</div>
+<!--@tablewidths_2_8-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Term</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>BCFNT (<U>B</U>inary <U>C</U>tr <U>F</U>o<U>NT</U>)</td>
+      <td>Ordinary font data used in the Font library. Also, the extension for files that contain this font data.</td>
+    </tr>
+    <tr>
+      <td>BCFNA (<U>B</U>inary <U>C</U>tr <U>F</U>o<U>N</U>t <U>A</U>rchived)</td>
+      <td>
+        <p>Compressed font data used in the Font library. Also, the extension for files that contain this font data.</p>
+        <p>You can extract and decompress individual glyph sets as needed from these archives. . These archives are used when the fonts to be displayed are grouped by language, or when you want to switch only some fonts to a different typeface.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>Font resource</td>
+      <td>Ordinary font data used in the Font library. Synonymous with BCFNT.</td>
+    </tr>
+    <tr>
+      <td>Archived font</td>
+      <td>Compressed font data used in the Font library. Synonymous with BCFNTA.</td>
+    </tr>
+    <tr>
+      <td><CODE>ctr_FontConverter</CODE></td>
+      <td>A Windows tool used to create BCFNT and BCFNA data. Both a GUI version and command-line version are provided.</td>
+    </tr>
+    <tr>
+      <td>Alternate character</td>
+      <td>A substitute character used when information for the requested character is not contained within a font.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- 2.3.1. グリフグループ -->
+<h2 class="general" id="PageId_53970601">2.3.1. Glyph Groups</h2>
+<div class="text">
+<p>A <I>glyph group</I> is defined as a glyph set that is subdivided into groups. In addition, a set of glyph groups is called a <I>group set</I>.</p>
+<p>The Font library provides a feature for constructing a font by freely selecting and combining any of the groups within a group set. For example, from a group set comprising the four groups &quot;ascii,&quot; &quot;latin,&quot; &quot;greek,&quot; and &quot;cyrillic,&quot; it is possible to construct a font containing only the glyphs required to display text for languages that use the Latin alphabet by combining &quot;ascii&quot; and &quot;latin,&quot; or a font for languages that use the Cyrillic alphabet by combining &quot;ascii&quot; and &quot;cyrillic.&quot;</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970601_figure001"></a>Figure 2-2. Examples of Glyph Group</div>
+<!--@keyword:ascii latin greek cyrillic-->
+<p>
+  <img src="../Attachments/Attach_53970601/54231298.png" width="600" alt="ascii latin greek cyrillic" />
+</p>
+<p>&nbsp;</p>
+</div>
+
+<!-- 2.3.2. シート -->
+<h2 class="general" id="PageId_53970602">2.3.2. Sheets</h2>
+<div class="text">
+<p>A <I>sheet</I> is defined as a texture object upon which glyph images are drawn. One texture object corresponds to one sheet. Multiple glyph images can be arranged on a single sheet.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_53970602_figure001"></a>Figure 2-3. Examples of Sheets</div>
+<p>
+  <img src="../Attachments/Attach_53970602/54231300.png" width="600" />
+</p>
+<p>&nbsp;</p>
+</div>
+</div>
+
+<!-- 2.4. その他の用語 -->
+<h1 class="general" id="PageId_53970603">2.4. Other Terms</h1>
+<div class="text">
+<p>The following table presents other terms related to the Font library.</p>
+<!--table001-->
+<div class="table">
+  <a name="AutoAnchor_53970603_table001"></a>Table 2-4. Other Terms</div>
+<!--@tablewidths_2_8-->
+<table class="table">
+  <tbody>
+    <tr>
+      <th>Term</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td>Tagged strings</td>
+      <td>
+        <p>Strings that contain instructions related to rendering text.</p>
+        <p>The Font library provides a framework for processing tagged strings. The actual processing of tags embedded in strings must be handled by the application.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

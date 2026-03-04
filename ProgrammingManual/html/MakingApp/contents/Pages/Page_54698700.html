@@ -1,0 +1,482 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>4. Preparing to Build </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 4. ビルド前の準備 --><div class="pagetitle" id="PageId_54698700">4. Preparing to Build </div>
+<div class="text">
+<p>This chapter explains how to create the files that you need to prepare before you build your application (separate from programming-related concerns). </p>
+<p>The following files must be prepared before the application is built. </p>
+<ul>
+  <li>RSF file </li>
+  <li>BSF file </li>
+  <li>E-manual </li>
+</ul><!-- 4.1. RSF ファイル --><h1 class="general" id="PageId_54698701">4.1. RSF Files </h1>
+<div class="text">
+<p>An RSF file is a settings file required to create CCI files and CXI files with <code>ctr_makerom</code>. </p>
+<p>For more information, see the reference for the <code>ctr_makerom</code> tool in the CTR-SDK documentation. </p><!-- 4.1.1. 必須の設定 --><h2 class="general" id="PageId_54698702">4.1.1. Required Settings </h2>
+<div class="text">
+<p>The following settings are required in order to create an application. </p><!--table001--><div class="table"><a name="AutoAnchor_54698702_table001"></a>Table 4-1. Required Settings to Create an Application </div><!--@tablewidths_1_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Setting </th>
+    </tr>
+    <tr>
+      <td rowspan="5">TitleInfo </td>
+      <td>Category </td>
+      <td>
+        <p>Specify the value that corresponds to your application&apos;s type below. </p>
+        <ul>
+          <li>For card-based software: <code>Application</code> </li>
+          <li>For downloadable applications: <code>Application</code> (For downloadable demos: <code>Demo</code>) </li>
+          <li>For client programs: <code>DlpChild</code> </li>
+          <li>For add-on content: <code>AddOnContents</code><br />If you omit this setting, it is determined by the application type that is set by the DESC file when you build the application. </li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td>UniqueId </td>
+      <td>
+        <p>Specify the unique ID that was issued to you by Nintendo. </p>
+        <p>Although you can specify a testing code (<code>0xFF000</code>&ndash;<code>0xFF3FF</code>) when you are testing and experimenting with your software, do not use the same ID for multiple applications. </p>
+        <p>You must specify the same unique ID for hosts and clients to support Download Play. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>ChildIndex </td>
+      <td>When you create a client program to be distributed through Download Play, specify its index here. </td>
+    </tr>
+    <tr>
+      <td>DemoIndex </td>
+      <td>When you create a downloadable application demo version, specify its index (in the range from 1 to 255). For more information, see <i>Nintendo 3DS Demo Version Creation Instructions &ndash; Download Format</i>. </td>
+    </tr>
+    <tr>
+      <td>Variation </td>
+      <td>When you create add-on content, specify its index (in the range from 0 to 255). </td>
+    </tr>
+    <tr>
+      <td rowspan="3">Rom </td>
+      <td>HostRoot </td>
+      <td>
+        <p>Specify the directory that stores the files to include in your ROM. </p>
+        <p>The specified directory is stored in the ROM archive as its root directory, along with all of the files and directories under it. </p>
+        <p>Specify <code>$(ROMFS_ROOT)</code> to access the <code>ROMFS_ROOT</code> of the OMakefile. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>Reject </td>
+      <td>
+        <p>Specify the files and directories to exclude from your ROM. </p>
+        <p>You can specify files with wildcard characters or regular expressions. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>SaveDataSize </td>
+      <td>
+        <p>Specify the size of the save data area in <code>nKB</code>/<code>nMB</code>/<code>nGB</code> format. </p>
+        <p>Specify <code>0KB</code> to omit a save data area. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>CardInfo </td>
+      <td>MediaType </td>
+      <td>
+        <p>When you create a card application, specify the game card type (<code>Card1</code>/<code>Card2</code>). </p>
+        <p>Specify <code>Card2</code> for downloadable applications whose save data size exceeds 512 KB. </p>
+        <p>When omitted, the default is <code>Card1</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--code001--><div class="code"><a name="AutoAnchor_54698702_code001"></a>Code 4-1. Sample RSF File (Required Settings) </div>
+<div class="code_block">
+  <pre class="code">TitleInfo: 
+  Category:  Application
+  UniqueId:  0xFF3FF
+Rom: 
+  HostRoot:  $(ROMFS_ROOT) 
+</pre>
+</div>
+</div><!-- 4.1.2. セーブデータを使用する場合 --><h2 class="general" id="PageId_54698703">4.1.2. Using Save Data </h2>
+<div class="text">
+<p>When your application uses save data, different items must be specified depending on the application type. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Applications cannot actually use the full size specified for the save data region, because a part of it is used as an internal buffer for the file system. For more information about how much of each save data region can actually be used, see the Worksheet for Calculating the Save Data File System Capacity in the <i>CTR-SDK API Reference</i>. </p>
+    <p>You can also call the <code>nn::fs::GetArchiveFreeBytes()</code> function to get the amount of free archive space while your application is running. </p>
+  </div>
+</div><!-- 4.1.2.1. ゲームカード種別が Card1 のカードアプリ --><h3 class="general" id="PageId_54698704">4.1.2.1. Card Applications Using Card1 as the Game Card Type </h3>
+<div class="text">
+<p>Use the following settings when using this game card type. </p><!--table002--><div class="table"><a name="AutoAnchor_54698704_table002"></a>Table 4-2. Settings for Applications That Use Save Data (Card Applications Using Card1) </div><!--@tablewidths_1_2_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Setting </th>
+    </tr>
+    <tr>
+      <td>Rom </td>
+      <td>SaveDataSize </td>
+      <td>Specify <code>0KB</code>, <code>128KB</code>, or <code>512KB</code>. </td>
+    </tr>
+  </tbody>
+</table><!--code002--><div class="code"><a name="AutoAnchor_54698704_code002"></a>Code 4-2. Sample RSF File (Using Save Data With a Card1 Card Application) </div>
+<div class="code_block">
+  <pre class="code">Rom: 
+  SaveDataSize:  512KB 
+</pre>
+</div>
+</div><!-- 4.1.2.2. ダウンロードアプリ --><h3 class="general" id="PageId_54698705">4.1.2.2. Downloadable Application </h3>
+<div class="text">
+<p>Use the following settings when using this game card type. </p><!--table003--><div class="table"><a name="AutoAnchor_54698705_table003"></a>Table 4-3. Settings for Applications That Use Save Data (Downloadable Application) </div><!--@tablewidths_1_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Setting </th>
+    </tr>
+    <tr>
+      <td>Rom </td>
+      <td>SaveDataSize </td>
+      <td>
+        <p>It differs depending on the <code>MediaType</code> specified. </p>
+        <p>Card1: Specify <code>0KB</code>, <code>128KB</code>, or <code>512KB</code>. </p>
+        <p>Card2: Specify in the format of <code>nMB</code> or <code>nGB</code>. <br />Contact support@noa.com in advance if exceeding 50 MB. <br />In addition, we recommend a setting of up to 512 KB for dedicated sales of downloadable applications and up to 20 MB for dual distribution with card applications. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--code003--><div class="code"><a name="AutoAnchor_54698705_code003"></a>Code 4-3. Sample RSF File (Using Save Data With a Downloadable Application) </div>
+<div class="code_block">
+  <pre class="code">Rom: 
+  SaveDataSize:  512KB 
+</pre>
+</div>
+</div><!-- 4.1.2.3. ゲームカード種別が Card2 のカードアプリ --><h3 class="general" id="PageId_54698706">4.1.2.3. Card Applications Using Card2 as the Game Card Type </h3>
+<div class="text">
+<p>Use the following settings when using this game card type. </p><!--table004--><div class="table"><a name="AutoAnchor_54698706_table004"></a>Table 4-4. Settings for Applications That Use Save Data (Card Applications Using Card2) </div><!--@tablewidths_1_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Setting </th>
+    </tr>
+    <tr>
+      <td>Rom </td>
+      <td>SaveDataSize </td>
+      <td>
+        <p>Specify in the <code>nMB</code> or <code>nGB</code> format. </p>
+        <p>This value must be entered only in units of 1 MB. In addition, the physical limit is half the value specified by <code>BasicInfo</code> / <code>MediaSize</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--code004--><div class="code"><a name="AutoAnchor_54698706_code004"></a>Code 4-4. Sample RSF File (Using Save Data With a Card2 Card Application) </div>
+<div class="code_block">
+  <pre class="code">Rom: 
+  SaveDataSize:  32MB 
+</pre>
+</div>
+</div><!-- 4.1.2.4. 体験版のセーブデータにアクセスする場合 --><h3 class="general" id="PageId_54698707">4.1.2.4. Accessing the Save Data of Demo Versions </h3>
+<div class="text">
+<p>Use the following settings for applications that need to access save data created with a demo version. </p><!--table005--><div class="table"><a name="AutoAnchor_54698707_table005"></a>Table 4-5. Settings When Accessing the Save Data of Demo Versions </div><!--@tablewidths_1_1.3_2.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Setting </th>
+    </tr>
+    <tr>
+      <td>AccessControlInfo </td>
+      <td>UseOtherVariationSaveData </td>
+      <td>
+        <p>Specify <code>true</code> or <code>false</code>. </p>
+        <p>Specify <code>true</code> to mount the demo version save data with <code>nn::fs::MountDemoSaveData</code>. </p>
+        <p>If omitted, the default is <code>false</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>When specifying the <code>AccessibleSaveDataIds</code> value of <code>AccessControlInfo</code>, specifying <code>true</code> for <code>UseOtherVariationSaveData</code> is interpreted more broadly to allow access to application save data and extended save data, even if the application&apos;s unique ID is not included. </p>
+  </div>
+</div>
+</div><!-- 4.1.2.5. ほかのアプリケーションのセーブデータにアクセスする場合 --><h3 class="general" id="PageId_54698708">4.1.2.5. Accessing the Save Data of Other Applications </h3>
+<div class="text">
+<p>Use the following settings for applications that need to access the save data of other applications. </p><!--table006--><div class="table"><a name="AutoAnchor_54698708_table006"></a>Table 4-6. Settings When Accessing the Save Data of Other Applications </div><!--@tablewidths_1_1.3_2.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Setting </th>
+    </tr>
+    <tr>
+      <td rowspan="2">AccessControlInfo </td>
+      <td>AccessibleSaveDataIds </td>
+      <td>
+        <p>Specify the save data unique ID and the extended save data ID that you want to access in the list of unique IDs. You can specify a maximum of six. </p>
+        <p>You can access save data (including demo versions) with a unique ID that matches the specified ID and extended save data with an extended save data ID that matches the specified ID. </p>
+        <p>Using these settings results in a broader interpretation of <code>UseOtherVariationSaveData</code>. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_54698700.html#PageId_54698707','','4',1,1,1);">4.1.2.4. Accessing the Save Data of Demo Versions</a>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>OtherUserSaveDataId1 </p>
+        <p>OtherUserSaveDataId2 </p>
+        <p>OtherUserSaveDataId3 </p>
+      </td>
+      <td>
+        <p>You can specify up to three unique IDs for save data to access. For save data with the same unique ID as the application, specify <code>true</code> for <code>UseOtherVariationSaveData</code> to use this without having to include the save data unique ID in these settings. </p>
+        <p>These settings cannot be used when specifying <code>AccessibleSaveDataIds</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 4.1.3. 拡張セーブデータを使用する場合 --><h2 class="general" id="PageId_54698709">4.1.3. Using Extended Save Data </h2>
+<div class="text">
+<p>Configure the following settings when your application uses extended save data. </p><!--table007--><div class="table"><a name="AutoAnchor_54698709_table007"></a>Table 4-7. Settings for Applications That Use Extended Save Data </div><!--@tablewidths_1_1.2_2.3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Setting </th>
+    </tr>
+    <tr>
+      <td>AccessControlInfo </td>
+      <td>AccessibleSaveDataIds </td>
+      <td>
+        <p>Specify the save data unique ID and the extended save data ID that you want to access in the list of unique IDs. You can specify a maximum of six. </p>
+        <p>You can access save data (including demo versions) with a unique ID that matches the specified ID and extended save data with an extended save data ID that matches the specified ID. </p>
+        <p>If the application unique ID is included in these settings, you can access the extended save data regardless of the value specified for <code>UseOtherVariationSaveData</code>. </p>
+        <p>Using these settings results in a broader interpretation of <code>UseOtherVariationSaveData</code>. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_54698700.html#PageId_54698707','','4',1,1,1);">4.1.2.4. Accessing the Save Data of Demo Versions</a>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td rowspan="2">AccessControlInfo </td>
+      <td>UseExtSaveData </td>
+      <td>
+        <p>Specify <code>true</code>. </p>
+        <p>These settings cannot be used when specifying <code>AccessibleSaveDataIds</code>. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>ExtSaveDataNumber </td>
+      <td>
+        <p>You normally specify your application&apos;s unique ID. </p>
+        <p>If your application shares extended save data, specify the shared ID (the unique ID of the title with which data is shared). </p>
+        <p>For example, if your title is a sequel to another title with which it shares extended save data, specify the original title&apos;s unique ID. </p>
+        <p>These settings cannot be used when specifying <code>AccessibleSaveDataIds</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--code005--><div class="code"><a name="AutoAnchor_54698709_code005"></a>Code 4-5. Sample RSF File (Extended Save Data) </div>
+<div class="code_block">
+  <pre class="code">AccessControlInfo: 
+  AccessibleSaveDataIds: 
+    - 0xFF3FF 
+</pre>
+</div>
+<p>In the following cases, a new extended save data number is required that does not duplicate the unique ID of any application. </p>
+<ul>
+  <li>Multiple applications have their own extended save data, and you want to use separate extended save data for sharing. </li>
+  <li>A patch has been applied, and you want to add a new file to the extended save data, but the maximum number of files and directories that can be saved in the existing extended save data has been reached. </li>
+  <li>You want to use multiple extended save data items with a single application independent of other applications for some other reason. </li>
+</ul>
+<p>Contact Nintendo support at support@noa.com if you want to acquire a new extended save data number for one of these cases. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>If you specify <code>AccessibleSaveDataIds</code> of <code>AccessControlInfo</code>, the <code>UseExtSaveData</code> and <code>ExtSaveDataNumber</code> specifications cannot be used. In this case, they can be used by including the extended save data ID of the extended save data to be accessed in <code>AccessibleSaveDataIds</code>, or by specifying <code>true</code> in <code>UseOtherVariationSaveData</code> if that extended save data ID and the application unique ID match. </p>
+  </div>
+</div>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The SD card can be accessed directly when the file system access attribute (<code>FileSystemAccess</code> in <code>AccessControlInfo</code>) is set to <code>Debug</code>. As a side effect, you can access data that cannot be accessed by a retail version, including save data and extended save data of other applications not specified in <code>AccessibleSaveDataIds</code>, save data from other applications not specified in <code>OtherUserSaveDataID</code>*, and extended save data not specified in <code>ExtSaveDataNumber</code>. Consequently, do not specify <code>Debug</code> while testing operations. </p>
+  </div>
+</div>
+</div><!-- 4.1.4. マスター提出用 ROM 作成時の設定 --><h2 class="general" id="PageId_54698710">4.1.4. Settings for Creating a Master ROM to Submit </h2>
+<div class="text">
+<p>When creating a master ROM for submission, you must add the following settings or change the values that were specified when developing the application. </p><!--table008--><div class="table"><a name="AutoAnchor_54698710_table008"></a>Table 4-8. Settings for Creating a Master ROM to Submit </div><!--@tablewidths_1_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Setting </th>
+    </tr>
+    <tr>
+      <td rowspan="4">BasicInfo </td>
+      <td>Title </td>
+      <td>
+        <p>Specify the title of your application. </p>
+        <p>Specify <code>$(TITLE)</code> to access the <code>TITLE</code> of OMakefile. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>ProductCode </td>
+      <td>Specify the product code and downloadable content code issued to you by Nintendo. </td>
+    </tr>
+    <tr>
+      <td>MediaSize </td>
+      <td>
+        <p>Specify the media size. </p>
+        <p>If <code>MediaType</code> is <code>Card1</code>, specify a value of <code>128MB</code>, <code>256MB</code>, <code>512MB</code>, <code>1GB</code>, <code>2GB</code>, or <code>4GB</code>. </p>
+        <p>If <code>MediaType</code> is <code>Card2</code>, specify a value of <code>512MB</code>, <code>1GB</code>, or <code>2GB</code>. </p>
+        <p>For downloadable applications, specify the value that would be required if it were a card-based application. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>Logo </td>
+      <td>
+        <p>Specify the logo data type. </p>
+        <ul>
+          <li>Nintendo titles: <code>Nintendo</code> </li>
+          <li>Titles for which Nintendo has acquired a publishing license: <code>Distributed</code> </li>
+          <li>Licensee titles: <code>Licensed</code> </li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td>TitleInfo </td>
+      <td>UniqueId </td>
+      <td>
+        <p>Specify the unique ID that was issued to you by Nintendo. </p>
+        <p>If you were using a prototype code, check the value specified for <code>ExtSaveDataNumber</code> under <code>AccessControlInfo</code>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--code006--><div class="code"><a name="AutoAnchor_54698710_code006"></a>Code 4-6. Sample RSF File (for Master ROM Submission) </div>
+<div class="code_block">
+  <pre class="code">BasicInfo: 
+  Title:        $(TITLE)
+  ProductCode:  &quot;CTR-A-00001&quot;
+  MediaSize:    512MB
+  Logo:         Licensed
+TitleInfo: 
+  UniqueId:     0x41001 
+</pre>
+</div>
+</div><!-- 4.1.5. リマスターバージョンの設定 --><h2 class="general" id="PageId_54698711">4.1.5. Remaster Version Settings </h2>
+<div class="text">
+<p>You must update the remaster version when you modify an application that has already been released. </p>
+<p>You cannot update the remaster version in card-based software that has already been released, but you can update the version in downloadable applications that are being played by users. </p><!--table009--><div class="table"><a name="AutoAnchor_54698711_table009"></a>Table 4-9. Remaster Version Settings </div><!--@tablewidths_1_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Content </th>
+    </tr>
+    <tr>
+      <td>SystemControlInfo </td>
+      <td>RemasterVersion </td>
+      <td>Specify the remaster version of the CXI file. </td>
+    </tr>
+  </tbody>
+</table><!--code007--><div class="code"><a name="AutoAnchor_54698711_code007"></a>Code 4-7. Sample RSF File (Remaster Version) </div>
+<div class="code_block">
+  <pre class="code">SystemControlInfo: 
+  RemasterVersion:  1 
+</pre>
+</div>
+<p>This CXI remaster version is used unchanged as a downloadable application&apos;s version. A downloadable application&apos;s version is 1 if its CXI remaster version is 1. A downloadable application&apos;s version is incremented by one every time its CXI version is updated after the application has been released. </p>
+<p>Save data is preserved when the version is updated. You must implement new versions of your downloadable application to appropriately handle save data from all previously released versions of the application. Handle this either by never changing the save data format, or by embedding the version number in the save data and automatically making any necessary data format changes when you upgrade. </p>
+<p>Do not change the following RSF settings before and after you update your downloadable application&apos;s version. </p><!--table010--><div class="table"><a name="AutoAnchor_54698711_table010"></a>Table 4-10. Settings That You Must Not Change When You Update a Downloadable Application&apos;s Version </div><!--@tablewidths_1_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>Section </th>
+      <th>Subsection </th>
+      <th>Content </th>
+    </tr>
+    <tr>
+      <td rowspan="2">BasicInfo </td>
+      <td>Title </td>
+      <td>Application title </td>
+    </tr>
+    <tr>
+      <td>ProductCode </td>
+      <td>Product code </td>
+    </tr>
+    <tr>
+      <td>TitleInfo </td>
+      <td>UniqueId </td>
+      <td>Unique ID </td>
+    </tr>
+    <tr>
+      <td>Rom </td>
+      <td>SaveDataSize </td>
+      <td>Size of the save data region </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 4.2. BSF ファイル --><h1 class="general" id="PageId_54698712">4.2. BSF Files </h1>
+<div class="text">
+<p>A BSF file is the settings file required to create ICN (icon data) and BNR (banner data) files with <code>ctr_makebanner</code>. </p>
+<p>Use the BSF file to specify the icon file, model file, and sound file used to create both icon and banner data. You must create these files in advance. </p>
+<p>Use CTPK files created by <code>ctr_TexturePackager</code> as the icon files to specify for <code>LittleIconFile</code> and <code>BigIconFile</code>. </p>
+<p>Use a CBMD file created by <code>ctr_BannerModelConverter</code> as the model file to specify for <code>ModelFile</code>. </p>
+<p>Use a BCWAV file created by <code>ctr_WaveConverter</code> as the sound file to specify for <code>SoundFile</code>. </p>
+<p>A BSF file also has other application settings, such as the card region and title, which is displayed on the HOME Menu and elsewhere. </p>
+<p>For more information, see the reference for the <code>ctr_makebanner</code> tool in the CTR-SDK documentation. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>You do not need to prepare a model file and sound file for a client program, which does not require a BNR file. </p>
+  </div>
+</div><!--code008--><div class="code"><a name="AutoAnchor_54698712_code008"></a>Code 4-8. Sample BSF File </div>
+<div class="code_block">
+  <pre class="code">LittleIconFile:   resources/little.ctpk
+BigIconFile:      resources/big.ctpk
+ModelFile:        resources/model.cbmd
+SoundFile:        resources/sound.bcwav
+
+Region:           Japan
+Ulcd:             True
+AutoSave:         False
+SaveData:         True
+ThumbnailFrame:   0
+
+RatingRequired:   True
+CERO:             12
+
+JPLongName:       Test application
+JPShortName:      Test application
+JPPublisher:      Test
+
+ENLongName:       TestApplication
+ENShortName:      TestApplication
+ENPublisher:      Test 
+</pre>
+</div>
+</div><!-- 4.3. 電子取扱説明書 --><h1 class="general" id="PageId_54698713">4.3. E-Manuals </h1>
+<div class="text">
+<p>Use CTR-ManualTools to create e-manual files. Note that an e-manual included in an application must have the filename <code>Manual.bcma</code>. </p>
+<p>The size of the e-manual&rsquo;s binary file (BCMA file) is a maximum of 6656 KB per language. </p>
+<p>For more information, see the CTR-ManualTools documentation. </p>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

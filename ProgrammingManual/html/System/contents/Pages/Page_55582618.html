@@ -1,0 +1,828 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>7. File System </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 7. ファイルシステム --><div class="pagetitle" id="PageId_55582618">7. File System </div>
+<div class="text">
+<p>This chapter describes the FS library used to access media and cautions for each media type. </p><!-- 7.1. FS ライブラリ --><h1 class="general" id="PageId_55582619">7.1. FS Library </h1>
+<div class="text">
+<p>You must use the FS library to access 3DS system memory devices (Nintendo 3DS Cards and SD cards). </p><!-- 7.1.1. 初期化 --><h2 class="general" id="PageId_55582620">7.1.1. Initializing </h2>
+<div class="text">
+<p>Call the <code>nn::fs::Initialize()</code> function to initialize the FS library. It is not a problem to call this function again even after the library is already initialized. </p>
+<p>Function calls against files or directories cause an error unless they are made after the FS library is initialized. </p>
+</div><!-- 7.1.2. 終了 --><h2 class="general" id="PageId_55582621">7.1.2. Finalizing </h2>
+<div class="text">
+<p>To finish using the FS library, close all open files and directories, and unmount all archives. </p>
+<p>You must also either finalize or cancel use of the FS library when shutting down the application and when transitioning to Sleep Mode. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#PageId_55582491','','5',1,1,1);">5.3.1.1. Cautions When Shutting Down</a> and <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#PageId_55582501','','5',1,1,1);">5.3.3.4. Prohibited Processes While in Sleep Mode</a>. </p>
+</div><!-- 7.1.3. パスの指定について --><h2 class="general" id="PageId_55582622">7.1.3. Specifying Paths </h2>
+<div class="text">
+<p>All paths (to files or directories) must be specified as <strong>absolute paths</strong>. The &quot;<code>/</code>&quot; symbol (slash) is used as the path delimiter. </p>
+<p>You can use wide or multiple-byte characters (ASCII characters only) in path specification strings used with FS library functions. However, keep track of the stack size when using multiple-byte strings because the library must convert multiple-byte strings to wide-character strings, which requires the allocation of a large buffer from the stack. Consequently, use wide-character strings unless you have a good reason not to. </p>
+</div><!-- 7.1.4. ファイルへのアクセス --><h2 class="general" id="PageId_55582623">7.1.4. Accessing Files </h2>
+<div class="text">
+<p>Choose the best class for your purposes from the following three types for accessing files on media. </p><!--table001--><div class="table"><a name="AutoAnchor_55582623_table001"></a>Table 7-1. Classes Used for File Access </div><!--@tablewidths_1_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Class </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>nn::fs::FileInputStream</code></p>
+      </td>
+      <td>
+        <p>Opens a file for reading. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>nn::fs::FileOutputStream</code></p>
+      </td>
+      <td>
+        <p>Opens a file for writing. If the specified file does not exist, one may be created depending on the settings specified in the class initialization. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>nn::fs::FileStream</code></p>
+      </td>
+      <td>
+        <p>Opens a file for reading and writing, depending on the access mode specified. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Much as with <code>Initialize()</code> and <code>TryInitialize()</code>, the functions used for file access have versions prepended with and without <code>Try</code>. Both versions operate the same way, but make sure to use the <code>Try</code> versions within your application. </p>
+    <p>FS library functions generally do not return until they complete their execution. The library also processes file-access requests in the order they arrive, so a file access by a high-priority thread will not be processed until the file accesses requested before it have completed. </p>
+  </div>
+</div><!-- 7.1.4.1. nn::fs::FileInputStream クラス --><h3 class="general" id="PageId_55582624">7.1.4.1. nn::fs::FileInputStream Class </h3>
+<div class="text">
+<p>Use this class to open a file for reading. Specify the file for reading in the arguments to the constructor or to the <code>Initialize</code> or <code>TryInitialize()</code> functions. The application halts if the file specified in the arguments to the constructor or to the <code>Initialize()</code> function does not exist. Use the return value from the <code>TryInitialize()</code> function instead for error checking. The application halts if file access is attempted from an instance that did not successfully open the file or if the file is opened again from an instance that already has it open. </p>
+<p>Use the <code>GetSize</code> or <code>TryGetSize()</code> functions to get the size of the file. This can be used to determine the size to use for the read buffer. </p>
+<p>Use the <code>Read</code> or <code>TryRead()</code> functions to read a file. The arguments specify the buffer into which to copy file contents, and the size of the buffer. The return value is the number of bytes actually copied to the buffer, or <code>0</code> if the end of the file has been reached. If at all possible, allocate the buffer with a 4-byte alignment. Though dependent on device and memory region, read speeds are substantially slower for buffers that are not 4-byte aligned and whose current position does not change in 4-byte units. </p>
+<p>Use the <code>GetPosition</code> or <code>TryGetPosition()</code> functions to get, or the <code>SetPosition</code> or <code>TrySetPosition()</code> functions to set, the file read start position (current position). The current position is the number of bytes from the start of the file. You can also use the <code>Seek</code> or <code>TrySeek()</code> functions to set the base position and the offset from there. Note that although read speeds are dependent on device and memory region, read speeds are substantially slower if the current position is not set to a multiple of 4 bytes from the start of the file. If the current position is set before the start of the file or after the end of the file, the application halts on the next attempt at accessing the file. </p><!--table002--><div class="table"><a name="AutoAnchor_55582624_table002"></a>Table 7-2. Specifying the Base Position </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POSITION_BASE_BEGIN</code></p>
+      </td>
+      <td>
+        <p>Sets the current position based on the start of the file. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POSITION_BASE_CURRENT</code></p>
+      </td>
+      <td>
+        <p>Sets the current position based on the current position in the file. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>POSITION_BASE_END</code></p>
+      </td>
+      <td>
+        <p>Sets the current position based on the end of the file. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Call the <code>Finalize()</code> function to close the file after you have finished using it. </p>
+<p>The following code sample shows opening a file using <code>TryInitialize</code>, checking whether it opened properly, and then reading from it. </p><!--code001--><div class="code"><a name="AutoAnchor_55582624_code001"></a>Code 7-1. File Reading </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::fs::</span><span class="n">FileInputStream</span> <span class="n">fis</span><span class="p">;</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="n">result</span> <span class="o">=</span> <span class="n">fis</span><span class="p">.</span><span class="n">TryInitialize</span><span class="p">(</span><span class="s">L&quot;rom:/test.txt&quot;</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">())</span>
+<span class="p">{</span>
+    <span class="kt">s64</span> <span class="n">fileSize</span><span class="p">;</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">fis</span><span class="p">.</span><span class="n">TryGetSize</span><span class="p">(</span><span class="o">&amp;</span><span class="n">fileSize</span><span class="p">);</span>
+    <span class="n">NN_LOG</span><span class="p">(</span><span class="s">&quot;FileSize=%lld</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span> <span class="n">fileSize</span><span class="p">);</span>
+    <span class="n">buf</span> <span class="o">=</span> <span class="n">heap</span><span class="p">.</span><span class="n">Allocate</span><span class="p">(</span><span class="n">fileSize</span><span class="p">);</span>
+    <span class="kt">s32</span> <span class="n">ret</span><span class="p">;</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">fis</span><span class="p">.</span><span class="n">TryRead</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ret</span><span class="p">,</span> <span class="n">buf</span><span class="p">,</span> <span class="n">fileSize</span><span class="p">);</span>
+    <span class="p">...</span>
+    <span class="n">heap</span><span class="p">.</span><span class="n">Free</span><span class="p">(</span><span class="n">buf</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="n">fis</span><span class="p">.</span><span class="n">Finalize</span><span class="p">();</span> 
+</pre>
+</div>
+</div><!-- 7.1.4.2. nn::fs::FileOutputStream クラス --><h3 class="general" id="PageId_55582625">7.1.4.2. nn::fs::FileOutputStream Class </h3>
+<div class="text">
+<p>Use this class to open a file for writing. Specify the file for writing in the arguments to the constructor or to the <code>Initialize</code> or <code>TryInitialize()</code> functions. Use the return value from the <code>TryInitialize()</code> function instead for error checking. If the specified file does not exist and the <code><em>createIfNotExist</em></code> parameter is set to <code>true</code>, a new file of size zero is created. The application halts if the file specified in the arguments to the constructor or to the <code>Initialize()</code> function does not exist and the <code><em>createIfNotExist</em></code> parameter is set to <code>false</code>. The application halts if file access is attempted from an instance that did not successfully open the file or if the file is opened again from an instance that already has it open. </p>
+<p>Use the <code>SetSize()</code> or <code>TrySetSize()</code> functions before writing to set the size of the file. The file writing position will be adjusted if the file size is reset smaller in the middle of a write operation. The <code>GetSize</code> or <code>TryGetSize()</code> functions return the current file size. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The <code>TryRead()</code> function successfully reads in the file of size zero created by the <code>TryInitialize()</code> function. You must be careful if the <code>TryInitialize()</code> function is called with <code>true</code> passed to the <code><em>createIfNotExist</em></code> parameter, and then later the file size is set using the <code>TrySetSize()</code> function. </p>
+    <p>When the Game Card is removed or the process is otherwise interrupted between calls to <code>TryInitialize()</code> and <code>TrySetSize()</code>, the next time <code>TryRead()</code> is called, the result is that a file of size zero is read. </p>
+    <p>For handling files of fixed size, if the application is not checking the size using the <code>TryGetSize()</code> function before calling <code>TryRead</code>, we recommend creating the file using the <code>TryCreateFile()</code> function, which can set the file size, rather than using the <code><em>createIfNotExist</em></code> parameter to create the file. </p>
+  </div>
+</div>
+<p>Use the <code>Write</code> or <code>TryWrite()</code> functions to write data to the file. The arguments specify the starting address of a buffer that contains data to write to the file and the number of bytes of data to write. The return value is the number of bytes actually written to the file. When writing past the end of the file, the file is expanded if possible. If at all possible, allocate the buffer with a 4-byte alignment. Though dependent on device and memory region, write speeds are substantially slower for buffers that are not 4-byte aligned. You can specify whether to flush the file cache (write the cache contents to media) while the file is written to by passing the appropriate value in the <code><em>flush</em></code> parameter. We recommend specifying <code>false</code> for this value to avoid wearing out the memory media and to prevent data corruption from memory cards possibly being removed during write operations. Instead, call the <code>Flush</code> or <code>TryFlush()</code> functions just before closing the file. However, if you chose not to write and flush concurrently, make sure to flush the cache before you close the file. </p>
+<p>Use the <code>GetPosition</code> or <code>TryGetPosition()</code> functions to get, or the <code>SetPosition</code> or <code>TrySetPosition()</code> functions to set, the file write start position (current position). The current position is the number of bytes from the start of the file. You can also use the <code>Seek</code> or <code>TrySeek()</code> functions to set the base position and the offset from there. Note that although write speeds are dependent on device and memory region, write speeds are substantially slower if the current position is not set to a multiple of 4 bytes from the start of the file. If the current position is set before the start of the file or after the end of the file, the application halts on the next attempt at accessing the file. </p>
+<p>Call the <code>Finalize()</code> function to close the file after you have finished using it. </p>
+<p>The following code sample shows opening a file using <code>TryInitialize</code>, checking if it opened properly, and then writing to it. </p><!--code002--><div class="code"><a name="AutoAnchor_55582625_code002"></a>Code 7-2. File Writing </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::fs::</span><span class="n">FileOutputStream</span> <span class="n">fos</span><span class="p">;</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="n">result</span> <span class="o">=</span> <span class="n">fos</span><span class="p">.</span><span class="n">TryInitialize</span><span class="p">(</span><span class="s">L&quot;sdmc:/test.txt&quot;</span><span class="p">,</span> <span class="kc">true</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">())</span>
+<span class="p">{</span>
+    <span class="kt">s32</span> <span class="n">ret</span><span class="p">;</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">fos</span><span class="p">.</span><span class="n">TryWrite</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ret</span><span class="p">,</span> <span class="n">buf</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">));</span>
+<span class="p">}</span>
+<span class="n">fos</span><span class="p">.</span><span class="n">Finalize</span><span class="p">();</span> 
+</pre>
+</div>
+</div><!-- 7.1.4.3. nn::fs::FileStream クラス --><h3 class="general" id="PageId_55582626">7.1.4.3. nn::fs::FileStream Class </h3>
+<div class="text">
+<p>Use this class to open a file for both reading and writing. The initialization arguments are different, but the member functions operate the same way as for the previous two classes. </p>
+<p>Specify the file to access and the access mode in the arguments to the constructor or to the <code>Initialize</code> or <code>TryInitialize()</code> functions. Specify the access mode as a combination of the following flags. </p><!--table003--><div class="table"><a name="AutoAnchor_55582626_table003"></a>Table 7-3. Access Mode Flags </div><!--@tablewidths_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Flag </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>OPEN_MODE_READ</code></p>
+      </td>
+      <td>
+        <p>Opens a file for reading. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>OPEN_MODE_WRITE</code></p>
+      </td>
+      <td>
+        <p>Opens a file for writing. Reading is also possible. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>OPEN_MODE_CREATE</code></p>
+      </td>
+      <td>
+        <p>When combined with <code>OPEN_MODE_WRITE</code>, if the file specified at initialization does not already exist, it is created. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 7.1.5. ディレクトリへのアクセス --><h2 class="general" id="PageId_55582627">7.1.5. Accessing Directories </h2>
+<div class="text">
+<p>Use the <code>nn::fs::Directory</code> class to get information about directories and directory contents (subdirectories and files). </p><!-- 7.1.5.1. nn::fs::Directory クラス --><h3 class="general" id="PageId_55582628">7.1.5.1. nn::fs::Directory Class </h3>
+<div class="text">
+<p>Use this class to open directories and list their contents. Specify the directory in the arguments to the constructor or to the <code>Initialize</code> or <code>TryInitialize()</code> functions. The application halts if the directory specified in the arguments to the constructor or to the <code>Initialize()</code> function does not exist. Use the return value of the <code>TryInitialize()</code> function instead for error checking. The application halts if directory access is attempted from an instance that did not successfully open the directory, or if the directory is opened again from an instance that already has it open. </p>
+<p>A slash is needed at the end of the path when specifying the root directory for media, such as the &quot;<code>/</code>&quot; at the end of the &quot;<code>sdmc:/</code>&quot; path. The ending slash may also be added for non-root directories, but it is not needed. </p>
+<p>Use the <code>Read()</code> function to get directory entries. The arguments specify an array for directory entry information (an <code>nn::fs::DirectoryEntry</code> structure) and the number of elements in the array. The return value is the number of entries actually stored in the array. After all entries have been obtained, calls to the <code>Read()</code> function return 0. </p>
+<p>Call the <code>Finalize()</code> function to close the directory after you have finished using it. </p>
+<p>The following code sample shows opening a directory using <code>TryInitialize</code>, checking whether it opened properly, and then getting its entries. </p><!--code003--><div class="code"><a name="AutoAnchor_55582628_code003"></a>Code 7-3. Directory Access </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::fs::</span><span class="n">Directory</span> <span class="n">dir</span><span class="p">;</span>
+<span class="nn">nn::fs::</span><span class="n">DirectoryEntry</span> <span class="n">entry</span><span class="p">[</span><span class="n">ENTRY_MAX</span><span class="p">];</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="n">result</span> <span class="o">=</span> <span class="n">dir</span><span class="p">.</span><span class="n">TryInitialize</span><span class="p">(</span><span class="s">L&quot;sdmc:/TestDirectory&quot;</span><span class="p">);</span>
+<span class="k">if</span> <span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">())</span>
+<span class="p">{</span>
+    <span class="kt">s32</span> <span class="n">readCount</span><span class="p">;</span>
+    <span class="k">while</span> <span class="p">(</span><span class="kc">true</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">dir</span><span class="p">.</span><span class="n">TryRead</span><span class="p">(</span><span class="o">&amp;</span><span class="n">readCount</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">ENTRY_MAX</span><span class="p">);</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">readCount</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="k">break</span><span class="p">;</span>
+        <span class="p">...</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="n">dir</span><span class="p">.</span><span class="n">Finalize</span><span class="p">();</span> 
+</pre>
+</div>
+</div>
+</div><!-- 7.1.6. ファイルとディレクトリの操作 --><h2 class="general" id="PageId_55582629">7.1.6. File and Directory Operations </h2>
+<div class="text">
+<p>Use these functions to create, rename, or delete files and directories. </p><!-- 7.1.6.1. ファイルの作成 --><h3 class="general" id="PageId_55582630">7.1.6.1. Creating Files </h3>
+<div class="text">
+<p>Use the <code>nn::fs::CreateFile</code> or <code>nn::fs::TryCreateFile()</code> functions to create a file of the specified size. The application halts if an error occurs on a call to the <code>nn::fs::CreateFile()</code> function. Use the return value from the <code>nn::fs::TryCreateFile()</code> function instead for error checking. </p>
+<p>An error occurs if you attempt to create a file of the same full name as an existing file. If an error occurs for some reason other than during an attempt to create a file with the same name as an existing file, it is possible that an unnecessary file has been created, so delete any such unnecessary files. If no unnecessary files have been created, the delete operation returns <code>nn::fs::ResultNotFound</code>. </p>
+</div><!-- 7.1.6.2. ファイル名の変更 --><h3 class="general" id="PageId_55582631">7.1.6.2. Renaming Files </h3>
+<div class="text">
+<p>Use the <code>nn::fs::RenameFile</code> or <code>nn::fs::TryRenameFile()</code> functions to rename a file. The application halts if an error occurs on a call to the <code>nn::fs::RenameFile()</code> function. Use the return value from the <code>nn::fs::TryRenameFile()</code> function instead for error checking. </p>
+<p>An error occurs if you call these functions on a file that is open or if you attempt to rename a file to a name already used by another file in the same directory (including attempting to rename a file and specifying the name it already has). </p>
+</div><!-- 7.1.6.3. ファイルの削除 --><h3 class="general" id="PageId_55582632">7.1.6.3. Deleting Files </h3>
+<div class="text">
+<p>Use the <code>nn::fs::DeleteFile</code> or <code>nn::fs::TryDeleteFile()</code> functions to delete a file. The application halts if an error occurs on a call to the <code>nn::fs::DeleteFile()</code> function. Use the return value from the <code>nn::fs::TryDeleteFile()</code> function instead for error checking. </p>
+<p>An error occurs if you call these functions on a file that is open. </p>
+</div><!-- 7.1.6.4. ディレクトリの作成 --><h3 class="general" id="PageId_55582633">7.1.6.4. Creating Directories </h3>
+<div class="text">
+<p>Use the <code>nn::fs::CreateDirectory</code> or <code>nn::fs::TryCreateDirectory()</code> functions to create a directory. The application halts if an error occurs on a call to the <code>nn::fs::CreateDirectory()</code> function. Use the return value from the <code>nn::fs::TryCreateDirectory()</code> function instead for error checking. </p>
+<p>An error occurs if you call these functions on a directory located in a nonexistent directory or if you attempt to create a directory with a name already used by another directory in the same parent directory. </p>
+</div><!-- 7.1.6.5. ディレクトリ名の変更 --><h3 class="general" id="PageId_55582634">7.1.6.5. Renaming Directories </h3>
+<div class="text">
+<p>Use the <code>nn::fs::RenameDirectory</code> or <code>nn::fs::TryRenameDirectory()</code> functions to rename a directory. The application halts if an error occurs on a call to the <code>nn::fs::RenameDirectory()</code> function. Use the return value from the <code>nn::fs::TryRenameDirectory()</code> function instead for error checking. </p>
+<p>An error occurs if you call these functions on a directory that is open or if you attempt to rename a directory to a name already used by another directory in the same parent directory (including attempting to rename a directory and specifying the name it already has). </p>
+</div><!-- 7.1.6.6. ディレクトリの削除 --><h3 class="general" id="PageId_55582635">7.1.6.6. Deleting Directories </h3>
+<div class="text">
+<p>Use the <code>nn::fs::DeleteDirectory</code> or <code>nn::fs::TryDeleteDirectory()</code> functions to delete a directory. A directory cannot be deleted unless it is empty. The application halts if an error occurs on a call to the <code>nn::fs::DeleteDirectory()</code> function. Use the return value from the <code>nn::fs::TryDeleteDirectory()</code> function instead for error checking. </p>
+<p>An error occurs if you call these functions on a directory that is open. </p>
+<p>The <code>nn::fs::TryDeleteDirectoryRecursively()</code> function attempts to completely delete the specified directory by recursively deleting all entries. If an error occurs during this process, the function returns that error. </p>
+</div>
+</div><!-- 7.1.7. SD カードの状態チェック --><h2 class="general" id="PageId_55582636">7.1.7. Checking the SD Card State </h2>
+<div class="text">
+<p>The SDK provides functions to check whether an SD card is inserted, to send notification when an SD card is inserted or removed, and to check whether an SD card can be written to. </p><!--code004--><div class="code"><a name="AutoAnchor_55582636_code004"></a>Code 7-4. Checking the SD Card Insertion State, Notifying of Insertion/Removal, and Checking for Writability </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::fs::</span><span class="n">IsSdmcInserted</span><span class="p">();</span>
+<span class="kt">void</span> <span class="n">RegisterSdmcInsertedEvent</span><span class="p">(</span><span class="nn">nn::os::</span><span class="n">LightEvent</span><span class="o">*</span> <span class="n">p</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">UnregisterSdmcInsertedEvent</span><span class="p">();</span>
+<span class="kt">void</span> <span class="n">RegisterSdmcEjectedEvent</span><span class="p">(</span><span class="nn">nn::os::</span><span class="n">LightEvent</span><span class="o">*</span> <span class="n">p</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">UnregisterSdmcEjectedEvent</span><span class="p">();</span>
+<span class="kt">bool</span> <span class="nn">nn::fs::</span><span class="n">IsSdmcWritable</span><span class="p">();</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">GetSdmcSize</span><span class="p">(</span><span class="kt">s64</span><span class="o">*</span> <span class="n">pTotal</span><span class="p">,</span> <span class="kt">s64</span><span class="o">*</span> <span class="n">pFree</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Call the <code>nn::fs::IsSdmcInserted()</code> function to check whether an SD card is inserted. The function returns <code>true</code> if a device is currently inserted in the SD card slot, even if it is a broken SD card or something other than an SD card, such as an empty SD card adapter. The processing to check whether an SD card is inserted entails a heavy processor load; we recommend using the following functions to register an event class that waits for notification when an SD card is inserted or removed. </p>
+<p>Call the <code>nn::fs::RegisterSdmcInsertedEvent()</code> and <code>nn::fs::UnregisterSdmcInsertedEvent()</code> functions to register and unregister an instance of the <code>nn::os::LightEvent</code> class to receive notifications of SD card insertions. </p>
+<p>Call <code>nn::fs::RegisterSdmcEjectedEvent</code> and <code>nn::fs::UnregisterSdmcEjectedEvent</code> to register and unregister an instance of the <code>nn::os::LightEvent</code> class to receive notifications of SD card ejections. </p>
+<p>The <code>nn::fs::IsSdmcWritable()</code> function returns <code>true</code> if an SD card is inserted and can be written to. </p>
+<p>The <code>nn::fs::GetSdmcSize()</code> function returns the total capacity of an SD card (<code><em>pTotal</em></code>) and the available capacity (<code><em>pFree</em></code>). </p>
+</div><!-- 7.1.8. レイテンシエミュレーション --><h2 class="general" id="PageId_55582637">7.1.8. Latency Emulation </h2>
+<div class="text">
+<p>You can use the following function to debug changes in access speeds. It emulates file access latency in an application caused by conflicting file system access with SpotPass or another background process. </p><!--code005--><div class="code"><a name="AutoAnchor_55582637_code005"></a>Code 7-5. Initializing Latency Emulation </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::fs::</span><span class="n">InitializeLatencyEmulation</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Use <b>Debug Mode</b> in the Config tool&rsquo;s <b>Debug Settings </b>to enable and disable latency emulation. While the application is running, file accesses are delayed by the number of milliseconds specified by <b>FS Latency Emulation</b> only when the corresponding item is set to <b>enable</b> in the Config tool and this function has enabled latency emulation. </p>
+</div><!-- 7.1.9. アクセス優先度の設定 --><h2 class="general" id="PageId_55582638">7.1.9. Access Priority Settings </h2>
+<div class="text">
+<p>File system access priority is supported. This allows you to access multiple files from multiple threads, because the execution order is appropriately adjusted, and items with a higher priority setting are processed more quickly. </p>
+<p>Access priority requires real-time capability in the same way as streaming (an established number of cycles is required for an established amount of processing). Appropriate settings are provided for file access. Using these settings keeps delay time resulting from file access to a minimum. </p><!-- 7.1.9.1. アクセス優先度の種類 --><h3 class="general" id="PageId_55582639">7.1.9.1. Types of Access Priority </h3>
+<div class="text">
+<p>The access priorities that can be set are shown in the following table, in priority order. </p><!--table004--><div class="table"><a name="AutoAnchor_55582639_table004"></a>Table 7-4. Access Priority Types </div><!--@tablewidths_1_1.5_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Real-time Priority </p>
+      </td>
+      <td>
+        <p><code>PRIORITY_APP_REALTIME</code></p>
+      </td>
+      <td>
+        <p>Special priority level used for accessing files which, if loading is delayed, could detract from the user&rsquo;s experience. This includes the loading of streaming data. </p>
+        <p>There are, however, some restrictions on its use. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Normal Priority </p>
+      </td>
+      <td>
+        <p><code>PRIORITY_APP_NORMAL</code></p>
+      </td>
+      <td>
+        <p>Priority level used for accessing general purpose files, such as model data, scene data, and all types of save data. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Low Priority </p>
+      </td>
+      <td>
+        <p><code>PRIORITY_APP_LOW</code></p>
+      </td>
+      <td>
+        <p>Priority level used for accessing files which can be executed anytime the system is available for processing, for which the priority is lower than normal. This includes autosave. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The definition used to specify access priority level is defined in the <code>nn::fs::PriorityForApplication</code> enumerator. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For the restrictions on real-time priority see the <i>CTR-SDK API Reference</i>. </p>
+  </div>
+</div>
+</div><!-- 7.1.9.2. アクセス優先度の設定対象 --><h3 class="general" id="PageId_55582640">7.1.9.2. Access Priority Setting Targets </h3>
+<div class="text">
+<p>The following list shows a range of targets for access priority settings. </p><!--table005--><div class="table"><a name="AutoAnchor_55582640_table005"></a>Table 7-5. Access Priority Setting Targets and Functions Used in Settings </div><!--@tablewidths_1_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Target </p>
+      </th>
+      <th>
+        <p>Function Used in Setting </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Overall File System </p>
+      </td>
+      <td>
+        <p><code>nn::fs::SetPriority</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Archive </p>
+      </td>
+      <td>
+        <p><code>nn::fs::SetArchivePriority</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>File Stream and Directory </p>
+      </td>
+      <td>
+        <p><code>TrySetPriority</code> or <code>SetPriority</code> of all classes </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The <i>Overall File System</i> setting target refers to general access from the application and accessing of archives performed without specifying an archive name. This includes save data formats. If an access priority has not been set explicitly, the normal priority is applied. </p>
+<p>The <b>Archive</b> setting target refers to archives whose name must be specified for an archive that is already mounted. Different access priority settings are possible for each archive. If the access setting is not set explicitly, the overall file system setting at the time the archive was mounted is applied. Even if the setting is changed for the overall system after the archive is mounted, the archive setting itself is not affected. Similarly, even if the archive setting is changed, the setting for the overall file system is not affected. </p>
+<p>The <i>File Stream and Directory</i> setting is applied to objects accessed in the file stream (such as <code>nn::fs::FileStream</code>) and directory objects (<code>nn::fs::Directory</code>). Access priority settings can differ for each object even if it resides in the same file or directory. Unless the access priority setting is set explicitly, the archive setting at the point when the object was created is applied. Even if the archive setting is changed after creating an object, the various settings for each object is not affected. Similarly, even if individual settings of various objects are changed, the archive setting is not affected. </p>
+</div><!-- 7.1.9.3. 注意点 --><h3 class="general" id="PageId_55582641">7.1.9.3. Cautions </h3>
+<div class="text">
+<p>Access priority changes the priorities within the file system. If the priority of the threads that call file access functions is not set at a high level, the file access process will not immediately start (even if a particular item has real-time priority). Set the priority of threads that call up file access functions at a high enough priority to meet the demands of their particular processing. </p>
+<p>In addition, the order of completing access of desired files is not guaranteed. There is always a possibility that access of files with a lower priority level may be completed before files with a higher access priority, even though they were requested at a later time. Do not implement an application so that it is dependent on the order of file access completion, when multiple files are accessed in parallel. </p>
+<p>Also, do not perform file access performance design based on measured performance values. For estimated access times, see <i>CTR-SDK API Reference</i>. </p>
+</div>
+</div><!-- 7.1.10. ファイル_ディレクトリの同時オープン数の制限 --><h2 class="general" id="PageId_55582642">7.1.10. Restriction on the Number of Files and Directories Opened Simultaneously </h2>
+<div class="text">
+<p>There are limits to the number of files and directories that can be opened at the same time using the file system. </p>
+<p>For safe operation, limit the number of files and directories that an application opens simultaneously to the following. </p>
+<ul>
+  <li>Up to four files of the archive that directly access the SD card and the extended save data archive combined </li>
+  <li>Up to 10 files for the save data archive (including the save data of other applications) </li>
+  <li>Up to 10 total files </li>
+</ul>
+<p>&nbsp;</p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>A ROM archive is not subject to these limits. Its limits are in accordance with the parameters defined by calling the <code>MountRom()</code> function. </p>
+  </div>
+</div>
+</div>
+</div><!-- 7.2. ROM アーカイブ --><h1 class="general" id="PageId_55582643">7.2. ROM Archives </h1>
+<div class="text">
+<p>ROM archives are read-only archives for accessing ROMFS that are created at build time. ROM archives must be mounted explicitly by applications. The mounting procedure and arguments are the same regardless of whether the application is card-based software or a downloadable application. </p>
+<p>The use of ROM archives requires working memory allocated by the application. The required size of this working memory depends on the number of files and directories that can be opened simultaneously. You can get the required working memory size by calling <code>nn::fs::GetRomRequiredMemorySize</code>. If this function returns a negative value, you cannot mount a ROM archive. After your application has allocated the required amount of memory (or more) with <code>nn::fs::WORKING_MEMORY_ALIGNMENT</code> (4 bytes) alignment, call <code>nn::fs::MountRom()</code> to mount the ROM archive. </p><!--code006--><div class="code"><a name="AutoAnchor_55582643_code006"></a>Code 7-6. Mounting a ROM Archive </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">s32</span> <span class="nn">nn::fs::</span><span class="n">GetRomRequiredMemorySize</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">maxFile</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">maxDirectory</span><span class="p">,</span> 
+                                     <span class="kt">bool</span> <span class="n">useCache</span> <span class="o">=</span> <span class="kc">true</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">MountRom</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">maxFile</span><span class="p">,</span> 
+                            <span class="kt">size_t</span> <span class="n">maxDirectory</span><span class="p">,</span> <span class="kt">void</span><span class="o">*</span> <span class="n">workingMemory</span><span class="p">,</span> 
+                            <span class="kt">size_t</span> <span class="n">workingMemorySize</span><span class="p">,</span> <span class="kt">bool</span> <span class="n">useCache</span> <span class="o">=</span> <span class="kc">true</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the number of files and directories that can be opened simultaneously in <code><em>maxFile</em></code> and <code><em>maxDirectory</em></code>, respectively. The number of files that can be opened simultaneously only depends on the amount of working memory. This number is not affected by factors like the length of filenames. </p>
+<p>Specify a value of <code>true</code> in the <code><em>useCache</em></code> parameter to cache metadata and shorten the time required to open files or scan directories. Note that this increases the amount of working memory required. </p>
+<p>Specify the name of the archive to mount in the <code><em>archiveName</em></code> parameter. The archive is mounted to <code>rom:</code> if you call the overloaded version that omits this parameter. </p>
+<p>Pass the working memory and its size to <code><em>workingMemory</em></code> and <code><em>workingMemorySize</em></code>. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>You do not need to handle errors for these functions. If an error occurs in a function, an error screen displays but an error is not returned to the application. </p>
+  </div>
+</div><!-- 7.2.1. アーカイブ名の指定について --><h2 class="general" id="PageId_55582644">7.2.1. Specifying Archive Names </h2>
+<div class="text">
+<p>Only single-byte alphanumeric characters and some symbols excluding the colon as archive name delimiter may be used to specify archive names. Names are case-sensitive. Names must be specified as at least one character and no more than eight, including the colon delimiter. </p>
+<p>Do not use archive names that start with the dollar symbol ($). For information about characters and words that cannot be used in archive, file, and directory names, see the API Reference. </p>
+</div>
+</div><!-- 7.3. セーブデータ --><h1 class="general" id="PageId_55582645">7.3. Save Data </h1>
+<div class="text">
+<p>For card-based software, the application-specific save data region is located in the backup memory. For downloaded applications, the save data region is located in an archive file on an SD card. The save data region can be accessed by the FS library as an archive. The function and parameters used to access this archive are the same regardless of whether the accessing application is stored on a Nintendo 3DS Card or an SD card. </p><!--code007--><div class="code"><a name="AutoAnchor_55582645_code007"></a>Code 7-7. Mounting, Formatting, and Committing Save Data Regions </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">MountSaveData</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span> <span class="o">=</span> <span class="s">&quot;data:&quot;</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">MountSaveData</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span><span class="p">,</span> <span class="kt">bit32</span> <span class="n">uniqueId</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">MountDemoSaveData</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span><span class="p">,</span> <span class="kt">bit32</span> <span class="n">uniqueId</span><span class="p">,</span>
+                                     <span class="kt">bit8</span> <span class="n">demoIndex</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">FormatSaveData</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">maxFiles</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">maxDirectories</span><span class="p">,</span> 
+                                  <span class="kt">bool</span> <span class="n">isDuplicateAll</span> <span class="o">=</span> <span class="kc">false</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">CommitSaveData</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span> <span class="o">=</span> <span class="s">&quot;data:&quot;</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Call the <code>nn::fs::MountSaveData()</code> function to mount a save data region to the archive path name specified in the <code><em>archiveName</em></code> parameter. The save data from another application can be mounted by calling the overloaded function with the <code><em>uniqueId</em></code> parameter. Call the <code>nn::fs::MountDemoSaveData()</code> function to mount the save data region of the demos. Specify the index of the demo for <code>demoIndex</code>. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The values to be specified in <code><em>uniqueId</em></code> upon mounting the save data region are based on the unique ID specified in each application&rsquo;s RSF file. To specify another application&rsquo;s unique ID, you must first specify that application&rsquo;s unique ID in the RSF file of the application to be mounted. </p>
+  </div>
+</div>
+<p>If an error belonging to the <code>nn::fs::ResultNotFormatted</code>, <code>nn::fs::ResultBadFormat</code>, or <code>nn::fs::ResultVerificationFailed</code> is returned in the save data region mount, format the save data region by calling the <code>nn::fs::FormatSaveData()</code> function and then try mounting it again. When formatting, specify the maximum number of files and directories using the <code><em>maxFiles</em></code> and <code><em>maxDirectories</em></code> parameters. There are no restrictions on the values that can be specified. For more information about specifying archive names, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582618.html#PageId_55582644','','7',1,1,1);">7.2.1. Specifying Archive Names</a>. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The same error class (<code>nn::fs::ResultNotFound</code>) is returned when mounting the save data region from a downloaded application (including demos) if a Nintendo 3DS Card is not inserted, or if the inserted 3DS Card does not have a formatted save data region. </p>
+    <p>You cannot escape from this state if you do not start the card-based software application, or start the card-based software application but do not format the save data region. Be sure to display a message that accommodates the reason the caused the error. For example, your message could say something like &quot;Could not find save data for (media name). If you have never run the game before, run it now, create save data, and try again.&quot; </p>
+  </div>
+</div>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Depending on the media, some errors are not returned. <br />For example, currently, CARD1 may return <code>nn::fs::ResultBadFormat</code> when it is mounted, but CARD2 and downloaded applications will not return the error <code>nn::fs::ResultBadFormat</code>. <br />We recommend that you write media independent processing that can adapt to future changes in error handling even in such situations. </p>
+  </div>
+</div>
+<p>The library supports automatic redundancy for the entire save data region. The library mirrors data over the entire save data region when the <code><em>isDuplicateAll</em></code> parameter during formatting was specified as <code>true</code>. When writing files with automatic redundancy enabled, you must call <code>nn::fs::CommitSaveData</code> before unmounting the save data region or the file updates will not be written to the media. Likewise, if the power is cut before the updates are committed to memory, only the old data will be available the next time the system is booted and the save data is mounted. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If save data consists of multiple interdependent files, you must call <code>nn::fs::CommitSaveData</code> when these dependencies are not contradictory. </p>
+  </div>
+</div>
+<p>When automatic redundancy is enabled, the memory available for save data files is half of the physical capacity of the backup region. A portion of this space is also reserved for file system management. Use the <i>Worksheet for Calculating the Save Data Capacity</i>, found in the API Reference, to calculate the actual available capacity of the backup region. The current implementation uses regions of 512 byte blocks when saving files. </p>
+<p>The mounted save data region can be treated as an archive. You can create files freely within the archive. Filenames and directory names can be up to 16 characters long, and the maximum path length is 253 characters. Only half-width alphanumeric characters and certain symbols can be used for filenames and directory names. Slashes (&quot;<code>/</code>&quot;) are used to delimit folders in paths. Other than the amount of available capacity for save data, there are no restrictions on the maximum size of the file that can be created or the maximum size that can be written at one time. </p>
+<p>Call the <code>nn::fs::GetArchiveFreeBytes()</code> function to get the available capacity of an archive. </p><!--code008--><div class="code"><a name="AutoAnchor_55582645_code008"></a>Code 7-8. Getting an Archive&rsquo;s Available Capacity </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">GetArchiveFreeBytes</span><span class="p">(</span><span class="kt">s64</span><span class="o">*</span> <span class="n">pOut</span><span class="p">,</span> <span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>pOut</em></code> parameter, specify a pointer to a variable of type <code>s64</code> to receive the number of available bytes. For the <code><em>archiveName</em></code> parameter, use the name of the archive specified when it was mounted. </p>
+<p>The files within the archive are protected by a tamper detection feature that uses hash values. If the hash value of the data that is accessed does not match the expected value, the system determines that the data has been tampered with and returns an error. When automatic redundancy is not enabled, mismatching hash errors can also occur when trying to access data that was corrupted if the system was turned off during a save or if the card was removed during a save. </p>
+<p>When you finish accessing the save data region, call the <code>nn::fs::Unmount()</code> function, specifying the archive name as an argument, to unmount the save data. </p><!--code009--><div class="code"><a name="AutoAnchor_55582645_code009"></a>Code 7-9. Unmounting </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">Unmount</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Downloaded applications, much like Nintendo DSiWare titles, create a save data region automatically as soon as they are imported into the target media. When a downloaded application is deleted, its save data is also deleted. </p><!-- 7.3.1. セーブデータの巻き戻し対策 --><h2 class="general" id="PageId_55582646">7.3.1. Measures Against Rollback of Save Data </h2>
+<div class="text">
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>See the File System: Save Data Rollback Prevention Feature section in the <i>CTR-SDK API Reference</i>. </p>
+  </div>
+</div>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>In general, if an application uses the save data rollback prevention feature, do not support backing up save data in the banner specifications file. (Set <code>DisableSaveDataBackup</code> to <code>True</code>.) For more information, see the <i>3DS Overview</i> developer manual, included in the CTR Overview package, and the description of <code>ctr_makebanner</code>, included in the <code>../documents/tools/</code> folder of the CTR-SDK. Switching between using and not using the save data rollback prevention feature when applying a patch is prohibited. </p>
+  </div>
+</div>
+</div><!-- 7.3.2. ファイル、ディレクトリが存在しない場合のエラーハンドリング --><h2 class="general" id="PageId_55582647">7.3.2. Handling Errors When Files or Directories Do Not Exist </h2>
+<div class="text">
+<p>Even if an application takes various measures to create save data correctly, if the following conditions are met, it is still possible to reach a state where mounting is completed successfully, but save data files do not exist. </p>
+<ul>
+  <li>The save data was formatted the first time it is created. </li>
+  <li>After the formatting is completed, while creating files or directories (and before the save data is committed when automatic redundancy is enabled), the application crashes for one of the following reasons. <ul><li>The Power Button was held down. </li><li>The card was removed. </li><li>Power was cut off partway through the process. <br />This occurs particularly in applications that allow the system to go into a sleep state, when the system is closed and then left alone. </li></ul></li>
+</ul>
+<p>In cases like these, <code>nn::fs::ResultNotFound</code> could be returned for file or directory operations. Implement your application so that the user&rsquo;s save data can be restored to its normal state. </p>
+</div>
+</div><!-- 7.4. 拡張セーブデータ --><h1 class="general" id="PageId_55582648">7.4. Extended Save Data </h1>
+<div class="text">
+<p>The term <i>extended save data</i> refers to data that is created on an SD card and managed separately from the save data. The extended save data region can only be used on the system it was created on. We recommend that the extended save data region be used to store any application-specific data that is linked to (relies on) information that only exists on a specific system (for example, friend information). Do not use the extended save data region to store data that is required in order to make progress in the game. The system never automatically creates extended save data. </p><!--code010--><div class="code"><a name="AutoAnchor_55582648_code010"></a>Code 7-10. Mounting, Creating, and Deleting Extended Save Data </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">MountExtSaveData</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span><span class="p">,</span> 
+                                    <span class="nn">nn::fs::</span><span class="n">ExtSaveDataId</span> <span class="n">id</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">CreateExtSaveData</span><span class="p">(</span><span class="nn">nn::fs::</span><span class="n">ExtSaveDataId</span> <span class="n">id</span><span class="p">,</span> 
+                                     <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">iconData</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">iconDataSize</span><span class="p">,</span> 
+                                     <span class="kt">u32</span> <span class="n">entryDirectory</span><span class="p">,</span> <span class="kt">u32</span> <span class="n">entryFile</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">DeleteExtSaveData</span><span class="p">(</span><span class="nn">nn::fs::</span><span class="n">ExtSaveDataId</span> <span class="n">id</span><span class="p">);</span> 
+</pre>
+</div>
+<p>To use extended save data, you must first mount it by specifying the extended save data ID in a call to the <code>nn::fs::MountExtSaveData()</code> function. If the function returns a value of <code>nn::fs::ResultNotFormatted</code>, <code>nn::fs::ResultNotFound</code>, <code>nn::fs::ResultBadFormat</code>, or <code>nn::fs::ResultVerificationFailed</code> and extended save data has already been created, delete extended save data using the<code> nn::fs::DeleteExtSaveData()</code> function and create extended save data by calling the <code>nn::fs::CreateExtSaveData()</code> function and then remount. If an error belonging to <code>nn::fs::ResultOperationDenied</code> has been returned, it may be that the SD card or file cannot be written to, or that there is a contact fault in the SD card. See the File System: Error Handling section in the <i>API Reference</i>. </p>
+<p>The extended save data is mounted to the archive path specified in the <code><em>archiveName</em></code> parameter. For more information about specifying archive names, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582618.html#PageId_55582644','','7',1,1,1);">7.2.1. Specifying Archive Names</a>. </p>
+<p>Specify the extended save data ID in the <code><em>id</em></code> parameter. The extended save data ID is a number that identifies the extended save data. The extended save data ID for extended save data that applications can access must be set as either <code>ExtSaveDataNumber</code> in the makerom RSF file (only one ID can be specified) or <code>AccessibleSaveDataId</code>s in <code>AccessControlInfo</code> (where multiple IDs can be specified). Normally you would specify a unique ID issued by Nintendo for extended save data IDs created by applications. Consequently, when sharing extended save data among multiple applications, you must specify the unique ID for one of those applications. </p>
+<p>When creating extended save data, the <code><em>iconData</em></code> and <code><em>iconDataSize</em></code> parameters are used to specify an icon for display on the data management screen (as an ICN file created using the ctr_makebanner32 tool) and the icon&rsquo;s size. Use the <code><em>entryDirectory</em></code> and <code><em>entryFile</em></code> parameters to specify the number of directories and files to store in the save data </p>
+<p>The mounted extended save data region can be treated as an archive. You can create files freely within the archive. However, the size of files cannot be changed after they are created unless the <code>nn::fs::TryCreateFile()</code> function is used to create them. Filenames and directory names can be up to 16 characters long, and the maximum path length is 248 characters. Only half-width alphanumeric characters and certain symbols can be used for filenames and directory names. Slashes (&quot;<code>/</code>&quot;) are used to delimit folders in paths. Archive sizes are variable. </p>
+<p>The files within the archive are protected by a tamper detection feature that uses hash values. If the hash value of the data that is accessed does not match the expected value, the system determines that the data has been tampered with and returns an error. Mismatching hash errors call also occur when trying to access data that was corrupted if the system was turned off during while writing data or if the card was removed while writing data. Unlike save data, the library does not support extended save data mirroring. </p>
+<p>There are no data protection features, so removing an SD card while a file is writing will very likely result in corrupted extended save data. You must re-create any corrupted extended save data after deleting using the <code>nn::fs::DeleteExtSaveData()</code> function. </p>
+<p>When you finish accessing the extended save data region, call the <code>nn::fs::Unmount()</code> function, specifying the archive name as an argument, to unmount the extended save data. </p>
+<p>Deleting downloaded applications has no effect on extended save data. Extended save data can be deleted from the Data Management screen of System Settings. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The application is free to use up to a total of 32 MB of extended save data. If you want to use more than 32 MB, please contact Nintendo. </p>
+  </div>
+</div><!-- 7.4.1. 拡張セーブデータの用途 --><h2 class="general" id="PageId_55582649">7.4.1. Uses of Extended Save Data </h2>
+<div class="text">
+<p>Extended save data can be used to save information such as the following. </p>
+<ul>
+  <li>Application-specific data </li>
+  <li>Data shared by a series (shared among multiple titles or versions of titles in the same series) </li>
+  <li>Downloaded data (such as additional items or levels) </li>
+  <li>Contextual CTR banner data (created in the application, or downloaded from a server) </li>
+</ul>
+<p>&nbsp;</p><!-- 7.4.1.1. アプリケーション独自のデータ --><h3 class="general" id="PageId_55582650">7.4.1.1. Application-Specific Data </h3>
+<div class="text">
+<p>This can include relatively unimportant data that is unrelated to the game's progress, data that is linked to information that is only saved on the system, or large user-created data. </p>
+</div><!-- 7.4.1.2. シリーズ共通のデータ --><h3 class="general" id="PageId_55582651">7.4.1.2. Data Shared by a Series </h3>
+<div class="text">
+<p>This refers to data that is shared by multiple titles in the same series (including different versions of a title). You can share data between titles in a series by using the common extended save data ID throughout the series. </p>
+</div><!-- 7.4.1.3. ダウンロードしたデータ --><h3 class="general" id="PageId_55582652">7.4.1.3. Downloaded Data </h3>
+<div class="text">
+<p>This refers to additional levels or other such data that are downloaded by the application by registering a download task. Only the application that registered a download task can access the data obtained from that download task, but you can make this data accessible to other applications that share the extended save data by moving it to extended save data. </p>
+</div><!-- 7.4.1.4. CTR 拡張バナーデータ --><h3 class="general" id="PageId_55582653">7.4.1.4. Contextual CTR Banner Data </h3>
+<div class="text">
+<p>This refers to data that can replace portions of the data in CTR title banners. The portions that can be replaced are the scrolling text that is displayed at the bottom of the upper screen and a single texture for the replacement name. The system does not support replacing icon data. </p>
+<p>There are two types of contextual CTR banner data: local contextual banners, which are created by applications, and downloaded contextual banners, which are downloaded from servers. </p>
+<h5 id="Anchor_55582653_ローカル拡張バナー">Local Contextual Banners </h5>
+<p>Local data can be used to display a message based on the game's progress or to change part of the texture that is displayed in the CTR title banner. The text can be up to 255 characters (either single byte or double byte), and the data size can be up to 128 KB. It is possible to include multiple images within a single texture and to apply these images to multiple models. Prepare &quot;COMMON&quot; data used for all languages in addition to any language-specific data that may be enabled for the target region. </p>
+<h5 id="Anchor_55582653_DL拡張バナー">Downloaded Contextual Banners </h5>
+<p>This is provided to a server and can be used to change the display. The text and textures have the same specifications as for local contextual banners. You can specify an expiration date (year, month, and day) for downloaded contextual banners. </p>
+<h5 id="Anchor_55582653_CTR拡張バナーデータの表示について">Displaying Contextual CTR Banner Data </h5>
+<p>The text displayed for the contextual banner data alternates in the following order: (1) text for downloaded contextual banners, (2) text for local contextual banners. If the texture included within a local contextual banner has the same name as a texture included within a downloaded contextual banner, the system prioritizes the downloaded contextual banner&rsquo;s texture. </p>
+</div>
+</div><!-- 7.4.2. 複数のゲームカードからのアクセス --><h2 class="general" id="PageId_55582654">7.4.2. Access From Multiple Game Cards </h2>
+<div class="text">
+<p>More than one person may share a single 3DS system using a single SD card, with both people owning game cards having the same title. This alone does not represent a problem because save data is written to the backup memory of each separate game card. Note, however, that bugs may arise depending on the configuration of the data saved in extended save data. </p>
+<p>Specifically, situations like the following may occur. </p>
+<ul>
+  <li>The program may run out of control if the integrity of save data and extended save data is lost. </li>
+  <li>If you use fixed filenames for save data, files stored in extended save data created on one game card may overwrite that of the other, regardless of the user&rsquo;s intention. </li>
+  <li>Contrary to the developer&rsquo;s intention, the same number of SD cards is required for multiple game cards to be played on the same 3DS system. </li>
+</ul>
+<p>For example, unintentional overwriting of data can be avoided by assigning unique directory and filenames when creating files in extended save data. However, rather than using a name freely chosen by the user, such as a character name, as the basis for naming such files, apply a text string such as one that includes the current time. In addition, when writing information linked with extended save data in save data, note that the extended save data associated with that information may not exist on the SD card. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>As for contextual CTR banner data, there is no way to handle situations like this. The downloaded contextual banner data or local contextual banner data last created is enabled, regardless of which game card is inserted. </p>
+  </div>
+</div>
+</div><!-- 7.4.3. 複数の拡張セーブデータへのアクセス --><h2 class="general" id="PageId_55582655">7.4.3. Accessing Multiple Items of Extended Save Data </h2>
+<div class="text">
+<p>You can specify multiple unique IDs (up to a maximum of six) for the accessible save data attributes (<code>AccessibleSaveDataIds</code> in <code>AccessControlInfo</code>) in the RSF file to enable access to the following data. </p>
+<ul>
+  <li>Save data with the same unique IDs as the unique IDs specified </li>
+  <li>Extended save data with the same extended save data IDs as the unique IDs specified </li>
+</ul>
+<p>&nbsp;</p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Individual items of extended save data can be deleted in System Settings. Avoid saving data that needs to be as consistent as extended save data whenever possible. </p>
+    <p>For titles that use CTR contextual banners, create extended save data that takes the title's unique ID as its extended save data ID in addition to the extended save data for shared access. This is because the files used to display the contextual banner must be in the <code>ExBanner</code> directory for extended save data created with the title&rsquo;s unique ID. </p>
+  </div>
+</div>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For information about how to write the RSF file, see the reference for the ctr_makerom CTR-SDK tool or the 3DS Programming Manual: Creating Applications. </p>
+  </div>
+</div>
+</div>
+</div><!-- 7.5. SD カードを直接参照するアーカイブ --><h1 class="general" id="PageId_55582656">7.5. Archives That Directly Access SD Cards </h1>
+<div class="text">
+<p>Call the <code>nn::fs::MountSdmcWriteOnly()</code> function to mount an archive that directly accesses the inserted SD card. Note that the <code>FileSystemAccess</code> permission attribute under <code>AccessControlInfo</code> in the RSF file must specify <code>- DirectSdmcWrite</code>. </p><!--code011--><div class="code"><a name="AutoAnchor_55582656_code011"></a>Code 7-11. Mounting an Archive That Directly Accesses an SD Card </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::fs::</span><span class="n">MountSdmcWriteOnly</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span><span class="o">*</span> <span class="n">archiveName</span> <span class="o">=</span> <span class="s">&quot;sdmcwo:&quot;</span><span class="p">);</span> 
+</pre>
+</div>
+<p>No files or directories can be read in archives mounted using this function, but written files are not encrypted, so they can be read from a PC. Unlike any extended save data on the same SD card, you can change the size of files after they are created. </p>
+<p>There are fewer errors possible when mounting this kind of archive than when mounting extended save data, and you can handle these errors in the same way as for extended save data. However, because reading is prohibited, you cannot directly check for the existence of any file or directory. You must attempt writing once and then handle any <code>nn::fs::ResultAlreadyExists</code> errors returned by the write function. </p>
+<p>Call the <code>nn::fs::Unmount()</code> function and pass the archive name as an argument to unmount an archive. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>Applications are restricted from writing depending on the path. For more information about restrictions and cautions, see the File System section of the guidelines. </p>
+  </div>
+</div>
+</div><!-- 7.6. メディアごとの注意点 --><h1 class="general" id="PageId_55582657">7.6. Media-Specific Cautions </h1>
+<div class="text"><!-- 7.6.1. 3DS カード --><h2 class="general" id="PageId_55582658">7.6.1. Nintendo 3DS Cards </h2>
+<div class="text">
+<h5 id="Anchor_55582658_アクセス速度の変化に対する検証">Verifying Different Access Speeds </h5>
+<p>The performance of access to ROM archives on Nintendo 3DS Cards by the FS Library can vary greatly depending on the condition of the media. System updates may also improve performance. If you plan to sell your application on Nintendo 3DS Card, verify the following to make sure that changes in access speed do not cause issues. </p>
+<ul>
+  <li>For CARD1 applications: <ol><li>Enable <b>DebugMode</b> using the Config tool's <b>Debug Setting</b> (with latency emulation enabled) and play through all modes. </li><li>Set the development card speed to <b>Fast</b> and play through all modes of the Release build of the application written to a development card </li></ol></li>
+</ul>
+<ul>
+  <li>For CARD2 applications: <ol><li>Enable <b>DebugMode</b> using the Config tool's <b>Debug Setting</b> (with latency emulation enabled) and play through all modes. </li><li>From the <b>PARTNER-CTR Debugger Card Control</b> dialog box, in the <b>Card Emulation Control</b> tab, set the transfer speed in the emulation memory speed settings to <b>Fast</b>, and play through all modes of the application (Release build CCI file) loaded in emulation memory. </li><li>Set the development card speed to <b>Fast</b> and play through all modes of the Release build of the application written to a development card </li></ol></li>
+</ul>
+<p>&nbsp;</p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Make sure to test using the latest version of the PARTNER-CTR Debugger/Writer. </p>
+  </div>
+</div>
+</div><!-- 7.6.2. SD カード --><h2 class="general" id="PageId_55582660">7.6.2. SD Memory Cards </h2>
+<div class="text">
+<p>Note the following points when you implement an application that accesses an SD card, including extended save data or downloadable application stored in the SD card. </p>
+<h5 id="Anchor_55582660_SDメモリカードを直接参照する際の注意点">Cautions for Directly Accessing SD Memory Cards </h5>
+<p>Archives for accessing SD cards mounted using the <code>nn::fs::MountSdmc()</code> function (mounted under <code>sdmc:/</code> if not otherwise specified) are provided for debugging purposes only. Note that these archives are not accessible from production versions. </p>
+<p>Note that this mount point cannot be accessed in retail versions of games. Note also that SD cards may be swapped out while the system is asleep. To remount an SD card that has been removed, first call <code>nn::fs::Unmount</code> to unmount it from the file system, and then call the appropriate mounting function to remount. </p>
+<h5 id="Anchor_55582660_ストリーミング再生時の注意点">Streaming Playback Cautions </h5>
+<p>In some situations, SD card file access may become slower, such as when the SD card is almost full, it is significantly fragmented, or it is near the end of its service life. Most functions that access SD cards are affected by this and slow down; the effect is particularly large with functions for creating files (for example, <code>nn::fs::CreateExtSaveData</code>). </p>
+<p>Note that calling these functions while the system is streaming sound or movies may cause choppy audio or dropped frames, because file access blocks until the functions complete executing. </p>
+<h5 id="Anchor_55582660_リード・ディスターブへの対策">&quot;Read Disturb&quot; Measures </h5>
+<p>SD cards have a limit to their data storage capacity in relation to their read capacity. When trying to read beyond the limit, the data can become degraded in a phenomenon known as <i>read disturb</i>. Depending on the area where the read disturb phenomenon occurs, all data on the SD card might become unreadable. </p>
+<p>Of particular concern is that <strong>this can occur just by opening a file to be loaded from the SD card</strong>. Some SD cards on the market are not sufficiently resistant to the read disturb phenomenon. The best way to lower the risk of this phenomenon occurring is to reduce, as much as possible, the amount of file opening and closing that occurs on the application side. For example, when multiple accesses are required at different offsets to the same file, perform the accesses all within a small number of open and close processes, rather than opening and closing the file for each access. </p>
+<p>In addition, by repeatedly reading the same region on the SD card, data retention becomes unstable. Problems can occur most often in access to ROM archives and downloadable content that has not been rewritten. Even if the application is card-based software, be careful if there is a possibility of selling the card-based software as a downloadable application in the future. </p>
+<p>As a measure to retain the data longer when the particular data is repeatedly read from the SD card (such as when repeatedly streaming playback of short waveform data), you can read the data from the SD card to the buffer in internal memory and use the data on that buffer. Making the buffer size 16 KB or more is effective, because the situation improves with a larger size. </p>
+<p>This measure is not a restriction, and you are not required to implement it when memory is limited. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For the developers using the NW4C Sound Library, see the description in the <code>nw::snd::SoundArchivePlayer</code> class reference. </p>
+  </div>
+</div>
+</div>
+</div><!-- 7.7. セーブデータと拡張セーブデータの使い分け --><h1 class="general" id="PageId_55582664">7.7. Difference Between Save Data and Extended Save Data </h1>
+<div class="text">
+<p>When an application goes on sale, you can now select the 3DS Card (CARD2) as the storage media for that application, thereby increasing the storage capacity available for application-specific save data. This allows you to save data that had to be saved as extended save data (due to storage capacity issues) in the past. With this change in specifications, you must carefully distinguish between save data and extended save data based on the type and purpose of the data being saved. This chapter describes the distinguishing characteristics of save data and extended save data and where to save each type of data. </p><!-- 7.7.1. セーブデータと拡張セーブデータの特性 --><h2 class="general" id="PageId_55582665">7.7.1. Characteristics of Save Data and Extended Save Data </h2>
+<div class="text">
+<p>Save data and extended save data have the following distinguishing characteristics. </p><!--table006--><div class="table"><a name="AutoAnchor_55582665_table006"></a>Table 7-1. Characteristics of Save Data and Extended Save Data </div><!--@tablewidths_1_1.5_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Item </p>
+      </th>
+      <th>
+        <p>Save Data </p>
+      </th>
+      <th>
+        <p>Extended Save Data </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Redundancy </p>
+      </td>
+      <td>
+        <p>Supported </p>
+      </td>
+      <td>
+        <p>Not supported </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Backup </p>
+      </td>
+      <td>
+        <p>Supported. (Downloadable applications only.) </p>
+        <p>Usually enabled. (See below.) </p>
+      </td>
+      <td>
+        <p>Not supported </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Rollback prevention </p>
+      </td>
+      <td>
+        <p>Supported. (Downloadable applications only.) </p>
+        <p>Backup must be disabled if this feature is used. </p>
+      </td>
+      <td>
+        <p>Not supported </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Storage media </p>
+      </td>
+      <td>
+        <p>Card-based applications:  Card backup region </p>
+        <p>Downloadable applications:  SD card </p>
+      </td>
+      <td>
+        <p>SD card </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>When storage is allocated </p>
+      </td>
+      <td>
+        <p>Card-based applications:  From the first use. </p>
+        <p>Downloadable applications:  At time of installation. </p>
+      </td>
+      <td>
+        <p>When allocated by the application. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Removal </p>
+      </td>
+      <td>
+        <p>Only from inside the application. </p>
+      </td>
+      <td>
+        <p>Can be removed from inside an application or on the Data Management screen in System Settings. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Data loss </p>
+      </td>
+      <td>
+        <p>The risk of losing data can be reduced by using the backup and redundancy features. </p>
+      </td>
+      <td>
+        <p>The risk of losing data cannot be reduced. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Lost data recovery </p>
+      </td>
+      <td>
+        <p>With redundancy:  Lost data needs to be recovered only when an entire archive is lost. </p>
+        <p>Without redundancy:  Lost data needs to be recovered when an entire archive is lost or when individual files or directories are lost. </p>
+      </td>
+      <td>
+        <p>Lost data needs to be recovered when an entire archive is lost or when individual files or directories are lost. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Ensuring sufficient storage capacity </p>
+      </td>
+      <td>
+        <p>Unnecessary. (Save data must fit into a fixed amount of allocated storage.) </p>
+      </td>
+      <td>
+        <p>Must be performed each time a file is created. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>In some applications, the backup feature has been disabled for the following reasons. </p>
+<ul>
+  <li>They are using rollback prevention. </li>
+  <li>Inconsistencies may arise between extended save data and save data if only save data is rolled back using the backup feature. </li>
+  <li>Restoring save data from backups may be problematic.<br />For example, users might repeatedly transfer downloadable content or rare or hidden characters or items to other users over and over again, restoring their save data each time. </li>
+</ul>
+</div><!-- 7.7.2. データの保存先を決定する際の方針 --><h2 class="general" id="PageId_55582666">7.7.2. Policy for Selecting the Storage Location for Data </h2>
+<div class="text">
+<p>In general, save important data in save data. Important data may include data that can make further progress in a game impossible if lost. For data that can be lost and the player can still progress in the game, and data where the amount of storage required is variable, save in extended save data. Because extended save data can be deleted on the Data Management screen under System Settings, developers must note that this data may disappear at times that are beyond the control of the application. In addition, developers must also consider that packaged versions of applications available on cards may be played on other consoles, and that an SD card other than the one on which the expanded save data accessed last time is stored may be inserted in a console the next time a particular game is played. </p>
+<p>Save the following information in save data to protect a user&rsquo;s data. </p>
+<ul>
+  <li>Data necessary for progress in a game </li>
+  <li>Data necessary for consistency with game progress data<br />If data necessary for consistency with game progress is saved in extended save data and save data is deleted, initialization may be required or consistency of data may be lost if the backup feature is used. This can massively increase work involved in the debugging process, such as requiring you to roll back save data in each location of the game or having to delete save data and then verify the consistency of data. </li>
+</ul>
+<p>&nbsp;</p>
+<p>We recommend that the following data also be saved in save data. </p>
+<ul>
+  <li>Important data required to enjoy the game<br />Such data includes screenshots taken when a stage is first cleared or congratulatory messages sent from friends. </li>
+  <li>Data that requires consistency to be maintained across multiple files<br />Such data includes command data and textures used to replay scenes. <br />The chance of losing data at the file level is lower with save data. However, with data linked to a single file and saved, the risk of losing the file is the same whether you use extended save data or save data without redundancy. </li>
+</ul>
+<p>&nbsp;</p>
+<p>We recommend that the following data be saved in extended save data if losing it will not adversely affect game progress. </p>
+<ul>
+  <li>Data that can be redownloaded from the network or that can be re-created while playing the game </li>
+  <li>Data shared with other applications<br />We advise developers to save data shared between games, particularly games played in parallel, in extended save data. Developers must note that using shared data in conjunction with the save data backup feature may lead to dishonest activity such as generating an excessive number of items. </li>
+  <li>Data where the number of files or amount of storage required is not fixed<br />Such data includes music or stages created by the user or videos recorded by the user. <br />With extended save data, you specify the number of files and directories that can be saved, but there is no limit on the size of files. In the case of save data, on the other hand, even though the number of directories and files that can be saved is similarly specified when save data is initialized, save data is unsuitable for saving multiple instances of data having an unfixed size because storage capacity is limited. </li>
+  <li>Data imported from the save data of another application<br />Although you can access the save data of other applications, incompatibilities can occur depending on the particular combination of titles. For this reason, use extended save data even when transferring data from an earlier version. Save data may be accessed, however, when transferring save data from a downloadable demo or another download-only application. </li>
+</ul>
+<p>&nbsp;</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,834 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>4. Software Configuration </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 4. ソフトウェア構成 --><div class="pagetitle" id="PageId_55582480">4. Software Configuration </div>
+<div class="text">
+<p>This chapter describes the software configuration of the 3DS system. </p><!-- 4.1. アプリケーション --><h1 class="general" id="PageId_55582481">4.1. Applications </h1>
+<div class="text">
+<p>To switch from one application to another, you must start the second application using the HOME Menu. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55582481_figure001"></a>Figure 4-1. Application Switching </div><!--@keyword:Application A Push HOME button HOME Menu Start Application Application B--><p><img src="../Attachments/Attach_55582481/55805392.png" width="160" alt="Application A Push HOME button HOME Menu Start Application Application B " /></p>
+</div><!-- 4.2. 標準アプリ、拡張アプリ --><h1 class="general" id="PageId_56758514">4.2. Standard and Extended Applications </h1>
+<div class="text">
+<p>The SNAKE hardware offers two operating modes with different CPU performance: <i>standard mode</i> and <i>extended mode</i>. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582438.html#PageId_56756383','','2',1,1,1);">2.5. Operating Modes</a>. CTR is handled as a platform that only supports the standard mode. </p>
+<p>Consequently, two application types are available: <i>standard applications</i> that run in standard mode even on SNAKE, and <i>extended applications</i> that run in extended mode on SNAKE. </p>
+<div class="table"><a name="AutoAnchor_56758514_table001"></a>Table 4-1. Application Types and Operating Modes on Each Platform </div><!--@tablewidths_1_1_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>Application Type </th>
+      <th>SNAKE </th>
+      <th>CTR </th>
+      <th>Comments </th>
+    </tr>
+    <tr>
+      <td>Standard application </td>
+      <td>Standard mode </td>
+      <td>Standard mode </td>
+      <td>Includes applications built with previous SDKs. </td>
+    </tr>
+    <tr>
+      <td>Extended application </td>
+      <td>Extended mode </td>
+      <td>Standard mode </td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table><!-- 4.2.1. 標準アプリの作成方法 --><h2 class="general" id="PageId_56758596">4.2.1. Creating a Standard Application </h2>
+<div class="text">
+<p>If you are using the CTR-SDK build system, comment out the following line in the OMakefile if it exists: <code>&quot;DESCRIPTOR = $(CTRSDK_ROOT)/resources/specfiles/ExtApplication.desc&quot;</code>. </p>
+<p>If you are using VSI-CTR (requires VSI-CTR Platform 3.0.0 or later), in <b>Configuration Properties</b> &gt; <b>General</b>, change <b>Create Extended Application</b> to <b>No</b>. </p>
+</div><!-- 4.2.2. 拡張アプリの作成方法 --><h2 class="general" id="PageId_56758601">4.2.2. Creating an Extended Application </h2>
+<div class="text">
+<p>If you are using the CTR-SDK build system, add the following line to the OMakefile: <code>&quot;DESCRIPTOR = $(CTRSDK_ROOT)/resources/specfiles/ExtApplication.desc&quot;</code>. </p>
+<p>If you are using VSI-CTR (requires VSI-CTR Platform 3.0.0 or later), in <b>Configuration Properties</b> &gt; <b>General</b>, change <b>Create Extended Application</b> to <b>Yes</b>. </p>
+</div><!-- 4.2.3. 拡張モード使用時の注意事項 --><h2 class="general" id="PageId_56759311">4.2.3. Things to Note When Using Extended Mode </h2>
+<div class="text">
+<p>The L2 cache is enabled in extended mode. However, the performance of functions such as <code>nngxUpdaterBuffer</code> might decrease due to the large capacity of the L2 cache. </p>
+<p>To avoid this performance drop, variants of some API functions are provided for specific purposes in extended mode. Be sure to use the right function when handling graphics in your application while running in extended mode. </p>
+</div><!-- 4.2.4. 動作モードが切り替わるタイミング --><h2 class="general" id="PageId_56759330">4.2.4. When the Operating Mode Changes </h2>
+<div class="text">
+<p>On SNAKE, the operating mode changes when <code>nn::applet::Enable</code> is called. Consequently, even standard applications run in extended mode from the time the 3DS logo is displayed until control is passed to the application and <code>nn::applet::Enable</code> is called. </p>
+<p>The system always runs in extended mode while the HOME Menu is displayed, regardless of whether an application is running. When a standard application is suspended by the HOME Menu, the system changes from standard mode to extended mode, and then back to standard mode when control returns to the application. </p>
+<p>System applets such as Game Notes and Internet Browser also suspend the application and switch the operating mode to extended mode in the same manner as the HOME Menu. </p>
+<div class="table"><a name="AutoAnchor_56759330_table001"></a>Table 4-2. Application Types and Timing of Operating Mode Change </div><!--@tablewidths_1.1_1_1_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>Application Type </th>
+      <th>Logo Display </th>
+      <th>nn::applet::Enable </th>
+      <th>Application </th>
+      <th>HOME Menu </th>
+      <th>Library Applet </th>
+      <th>System Applets </th>
+    </tr>
+    <tr>
+      <td>Extended application </td>
+      <td style="text-align: center;">Extended mode </td>
+      <td style="text-align: center;">Extended mode </td>
+      <td style="text-align: center;">Extended mode </td>
+      <td style="text-align: center;">Extended mode </td>
+      <td style="text-align: center;">Extended mode </td>
+      <td style="text-align: center;">Extended mode </td>
+    </tr>
+    <tr>
+      <td>Standard application </td>
+      <td style="text-align: center;">Extended mode </td>
+      <td style="text-align: center;">Standard mode </td>
+      <td style="text-align: center;">Standard mode </td>
+      <td style="text-align: center;">Extended mode </td>
+      <td style="text-align: center;">Standard mode </td>
+      <td style="text-align: center;">Extended mode </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 4.2.5. SNAKE と CTR でアプリケーションの挙動を変化させる --><h2 class="general" id="PageId_56760643">4.2.5. Changing Application Behavior on SNAKE and CTR </h2>
+<div class="text">
+<p>With the addition of SNAKE to the 3DS family, in some cases it may be necessary to modify the behavior of an application depending on the type of hardware it is running on. </p>
+<p>An application can determine whether it is running on SNAKE hardware by calling the <code>nn::os::IsRunOnSnake()</code> function. This allows hardware-specific implementations, such as omitting the Circle Pad Pro connection check on SNAKE hardware, which has the equivalent input devices built into the system. </p>
+<p>An application created as an extended application can determine whether it is running in extended mode on SNAKE by calling the <code>nn::os::IsRunningAsExtApplication()</code> function. Note, however, that this function has a high execution cost and cannot be called inside <code>nninitStartUp</code>. </p>
+<p>The <code>nn::os::IsRunOnSnake()</code> and <code>nn::os::IsRunningAsExtApplication()</code> functions return the following values for the various combinations of hardware and application type. </p>
+<div class="table"><a name="AutoAnchor_56760643_table001"></a>Table 4-3. Return Values for Hardware and Application Combinations </div><!--@tablewidths_1_1_1.5_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Hardware </th>
+      <th>Application </th>
+      <th>IsRunOnSnake()</th>
+      <th>IsRunningAsExtApplication()</th>
+    </tr>
+    <tr>
+      <td rowspan="2">SNAKE </td>
+      <td>Extended application </td>
+      <td style="text-align: center;"><code>true</code></td>
+      <td style="text-align: center;"><code>true</code></td>
+    </tr>
+    <tr>
+      <td>Standard application </td>
+      <td style="text-align: center;"><code>true</code></td>
+      <td style="text-align: center;"><code>false</code></td>
+    </tr>
+    <tr>
+      <td rowspan="2">CTR </td>
+      <td>Extended application </td>
+      <td style="text-align: center;"><code>false</code></td>
+      <td style="text-align: center;"><code>false</code></td>
+    </tr>
+    <tr>
+      <td>Standard application </td>
+      <td style="text-align: center;"><code>false</code></td>
+      <td style="text-align: center;"><code>false</code></td>
+    </tr>
+  </tbody>
+</table>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Always use the <code>nn::os::IsRunningAsExtApplication()</code> function to determine whether the application can use the enhanced features in extended mode (such as additional memory and CPU performance). The cache manipulation functions that are added when the L2 cache is enabled, however, can be used even in standard mode. </p>
+    <p>Use the <code>nn::os::IsRunOnSnake()</code> function to determine whether any other devices with different specifications on SNAKE and CTR can be used. </p>
+  </div>
+</div>
+</div><!-- 4.2.6. SNAKE 専用タイトル --><h2 class="general" id="PageId_68590800">4.2.6. SNAKE-Only Titles </h2>
+<div class="text">
+<p>For applications that only operate on SNAKE, set the <code>SNAKEOnly</code> item in the BSF file to <code>True</code>.  SNAKE-only titles do not run on CTR, so you do not need to consider operations on CTR. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>&nbsp;For more information about BSF files, see the reference manual for the CTR-SDK tool <code>ctr_makebanner</code>. </p>
+  </div>
+</div>
+</div>
+</div><!-- 4.3. SDK で提供されるもの --><h1 class="general" id="PageId_55582482">4.3. What the SDK Provides </h1>
+<div class="text">
+<p>The 3DS SDK includes not only libraries for handling device input such as key presses, but also provides applets and libraries for using features such as the HOME Menu and SpotPass. </p><!-- 4.3.1. アプレット --><h2 class="general" id="PageId_55582483">4.3.1. Applets </h2>
+<div class="text">
+<p>Much like the HOME Menu, applets provide features for specific purposes that applications can use. Using applet features can help reduce the cost of developing applications. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Only applets provided by Nintendo can be used. Developers cannot create their own applets. </p>
+  </div>
+</div>
+</div><!-- 4.3.2. ライブラリ --><h2 class="general" id="PageId_55582484">4.3.2. Libraries </h2>
+<div class="text">
+<p>CTR-SDK includes the libraries needed to use the hardware. Each library has its own namespace derived from the library name and comprises multiple classes and member functions. </p>
+<p>Libraries are written mainly in C++, with wrapper functions written in C. For more information about the C-language wrapper functions, see the <i>CTR-SDK API Reference</i>. The following descriptions all use C++ for function names and other code. </p><!--table001--><div class="table"><a name="AutoAnchor_55582484_table001"></a>Table 4-4. Library List </div><!--@tablewidths_1_1.5_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Library Name </p>
+      </th>
+      <th>
+        <p>Namespace </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>OS </p>
+      </td>
+      <td>
+        <p><code>nn::os</code></p>
+      </td>
+      <td>
+        <p>A collection of classes for memory allocation, mutual exclusion, ticks, alarms, threads, and other operating system-related features. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>RO </p>
+      </td>
+      <td>
+        <p><CODE>nn::ro</CODE></p>
+      </td>
+      <td>
+        <p>Provides DLL features. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>APPLET </p>
+      </td>
+      <td>
+        <p><CODE>nn::applet</CODE></p>
+      </td>
+      <td>
+        <p>Supports starting applets, transitioning the system to sleep when the system is closed, and other functionality. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>FS </p>
+      </td>
+      <td>
+        <p><CODE>nn::fs</CODE></p>
+      </td>
+      <td>
+        <p>Used for accessing files on various media. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>CX </p>
+      </td>
+      <td>
+        <p><CODE>nn::cx</CODE></p>
+      </td>
+      <td>
+        <p>Handles data compression and decompression. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>MATH </p>
+      </td>
+      <td>
+        <p><CODE>nn::math</CODE></p>
+      </td>
+      <td>
+        <p>A collection of mathematical and numeric functions. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>CRYPTO </p>
+      </td>
+      <td>
+        <p><CODE>nn::crypto</CODE></p>
+      </td>
+      <td>
+        <p>Handles encryption. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>FND </p>
+      </td>
+      <td>
+        <p><CODE>nn::fnd</CODE></p>
+      </td>
+      <td>
+        <p>A collection of heap, time, and other fundamental classes. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>FONT </p>
+      </td>
+      <td>
+        <p><CODE>nn::font</CODE></p>
+      </td>
+      <td>
+        <p>Handles character drawing using font data. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>HID </p>
+      </td>
+      <td>
+        <p><CODE>nn::hid</CODE></p>
+      </td>
+      <td>
+        <p>Handles input from the digital buttons, Circle Pad, touch panel, accelerometer, gyro sensor, and debug pad. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>PTM </p>
+      </td>
+      <td>
+        <p><CODE>nn::ptm</CODE></p>
+      </td>
+      <td>
+        <p>Controls system power and alarms. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>GX </p>
+      </td>
+      <td>
+        <p><CODE>nn::gx</CODE></p>
+      </td>
+      <td>
+        <p>Handles GPU and LCD control. Uses the <code>gl()</code> and <code>nngx()</code> functions for 3D graphics rendering. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>GD </p>
+      </td>
+      <td>
+        <p><CODE>nn::gd</CODE></p>
+      </td>
+      <td>
+        <p>A lighter-weight version of the 3D graphics rendering functions in the GX library. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>GR </p>
+      </td>
+      <td>
+        <p><CODE>nn::gr</CODE></p>
+      </td>
+      <td>
+        <p>Supports direct generation of 3D graphics commands. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>MIC </p>
+      </td>
+      <td>
+        <p><CODE>nn::mic</CODE></p>
+      </td>
+      <td>
+        <p>Handles automatic microphone sampling. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>CAMERA </p>
+      </td>
+      <td>
+        <p><CODE>nn::camera</CODE></p>
+      </td>
+      <td>
+        <p>Handles image capture using a camera. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Y2R </p>
+      </td>
+      <td>
+        <p><CODE>nn::y2r</CODE></p>
+      </td>
+      <td>
+        <p>Handles conversion from YUV to RGB format using the YUVtoRGB circuit. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>QTM </p>
+      </td>
+      <td>
+        <p><code>nn::qtm</code></p>
+      </td>
+      <td>
+        <p>Handles face tracking. Available only on SNAKE. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>DSP </p>
+      </td>
+      <td>
+        <p><CODE>nn::dsp</CODE></p>
+      </td>
+      <td>
+        <p>Allows use of DSP for sound playback </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>SND </p>
+      </td>
+      <td>
+        <p><CODE>nn::snd</CODE></p>
+      </td>
+      <td>
+        <p>Handles local sound playback. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>AACDEC </p>
+      </td>
+      <td>
+        <p><CODE>nn::aacdec</CODE></p>
+      </td>
+      <td>
+        <p>Handles AAC data decoding. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>AACENC </p>
+      </td>
+      <td>
+        <p><CODE>nn::aacenc</CODE></p>
+      </td>
+      <td>
+        <p>Handles AAC data encoding. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>NDM </p>
+      </td>
+      <td>
+        <p><CODE>nn::ndm</CODE></p>
+      </td>
+      <td>
+        <p>Controls the daemon carrying out network processes. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>UDS </p>
+      </td>
+      <td>
+        <p><code>nn::uds</code></p>
+      </td>
+      <td>
+        <p>Handles wireless communications using the wireless communications module. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>RDT </p>
+      </td>
+      <td>
+        <p><code>nn::rdt</code></p>
+      </td>
+      <td>
+        <p>Allows secure data communication using the UDS library. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>CEC </p>
+      </td>
+      <td>
+        <p><code>nn::cec</code></p>
+      </td>
+      <td>
+        <p>Handles StreetPass [Chance Encounter Communication (CEC)] settings and other features. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>DLP </p>
+      </td>
+      <td>
+        <p><code>nn::dlp</code></p>
+      </td>
+      <td>
+        <p>Supports Nintendo 3DS Download Play. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>AC </p>
+      </td>
+      <td>
+        <p><code>nn::ac</code></p>
+      </td>
+      <td>
+        <p>Handles automatic connections for infrastructure communication. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>BOSS </p>
+      </td>
+      <td>
+        <p><code>nn::boss</code></p>
+      </td>
+      <td>
+        <p>Handles download task registration. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>FRIENDS </p>
+      </td>
+      <td>
+        <p><code>nn::friends</code></p>
+      </td>
+      <td>
+        <p>Supports access to friend information. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>NEWS </p>
+      </td>
+      <td>
+        <p><code>nn::news</code></p>
+      </td>
+      <td>
+        <p>Posts notifications. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>ACT </p>
+      </td>
+      <td>
+        <p><CODE>nn::act</CODE></p>
+      </td>
+      <td>
+        <p>Gets information registered to the account system and authenticates it. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>EC </p>
+      </td>
+      <td>
+        <p><code>nn::ec</code></p>
+      </td>
+      <td>
+        <p>For using the EC features. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>IR </td>
+      <td><code>nn::ir</code></td>
+      <td>For using infrared communication between systems. </td>
+    </tr>
+    <tr>
+      <td>
+        <p>NFP </p>
+      </td>
+      <td>
+        <p><CODE>nn::nfp</CODE></p>
+      </td>
+      <td>
+        <p>Allows linking between the application and branded character products called amiibo&trade; figures. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>ULCD </p>
+      </td>
+      <td>
+        <p><code>nn::ulcd</code></p>
+      </td>
+      <td>
+        <p>Calculates the left- and right-eye camera matrices used in stereoscopic display. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>JPEG </p>
+      </td>
+      <td>
+        <p><code>nn::jpeg</code></p>
+      </td>
+      <td>
+        <p>Handles encoding to and decoding from JPEG format. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>TPL </p>
+      </td>
+      <td>
+        <p><code>nn::tpl</code></p>
+      </td>
+      <td>
+        <p>Handles texture collection TPL files. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>CFG </p>
+      </td>
+      <td>
+        <p><code>nn::cfg</code></p>
+      </td>
+      <td>
+        <p>Gets information handled by System Settings. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>NGC </p>
+      </td>
+      <td>
+        <p><code>nn::ngc</code></p>
+      </td>
+      <td>
+        <p>Checks for words that are in the profanity list. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>UBL </p>
+      </td>
+      <td>
+        <p><code>nn::ubl</code></p>
+      </td>
+      <td>
+        <p>Manages the blocked-user list.. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>PL </p>
+      </td>
+      <td>
+        <p><code>nn::pl</code></p>
+      </td>
+      <td>
+        <p>Used for features unique to the 3DS (such as the pedometer). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>UTIL </p>
+      </td>
+      <td>
+        <p><code>nn::util</code></p>
+      </td>
+      <td>
+        <p>Utility functions. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>ENC </p>
+      </td>
+      <td>
+        <p><code>nn::enc</code></p>
+      </td>
+      <td>
+        <p>Handles encoding conversions. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>ERR </p>
+      </td>
+      <td>
+        <p><code>nn::err</code></p>
+      </td>
+      <td>
+        <p>Error handling. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>ERREULA </p>
+      </td>
+      <td>
+        <p><code>nn::erreula</code></p>
+      </td>
+      <td>
+        <p>For using the Error/EULA applet. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>SWKBD </p>
+      </td>
+      <td>
+        <p><code>nn::swkbd</code></p>
+      </td>
+      <td>
+        <p>For using the software keyboard applet. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>PHTSEL </p>
+      </td>
+      <td>
+        <p><code>nn::phtsel</code></p>
+      </td>
+      <td>
+        <p>For using the photo selection applet. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>VOICESEL </p>
+      </td>
+      <td>
+        <p><code>nn::voicesel</code></p>
+      </td>
+      <td>
+        <p>For using the sound selection applet. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>EXTRAPAD </p>
+      </td>
+      <td>
+        <p><code>nn::extrapad</code></p>
+      </td>
+      <td>
+        <p>For using the Circle Pad Pro calibration applet. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>WEBBRS </p>
+      </td>
+      <td>
+        <p><code>nn::webbrs</code></p>
+      </td>
+      <td>
+        <p>For using the Internet browser. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>OLV </p>
+      </td>
+      <td>
+        <p><code>nn::olv</code></p>
+      </td>
+      <td>
+        <p>For using the Miiverse application and the Post app. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>SOCKET </p>
+      </td>
+      <td>
+        <p><code>nn::socket</code></p>
+      </td>
+      <td>
+        <p>(Debugging Only) Handles socket communication. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>SSL </p>
+      </td>
+      <td>
+        <p><code>nn::ssl</code></p>
+      </td>
+      <td>
+        <p>(Debugging Only) Handles SSL communication. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>HTTP </p>
+      </td>
+      <td>
+        <p><code>nn::http</code></p>
+      </td>
+      <td>
+        <p>(Debugging Only) Handles HTTP communication. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>DBG </p>
+      </td>
+      <td>
+        <p><code>nn::dbg</code></p>
+      </td>
+      <td>
+        <p>Assists in debugging. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>HIO </p>
+      </td>
+      <td>
+        <p><code>nn::hio</code></p>
+      </td>
+      <td>
+        <p>(Debugging Only) For using Host IO. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>MIDI </p>
+      </td>
+      <td>
+        <p><code>nn::midi</code></p>
+      </td>
+      <td>
+        <p>(Debugging Only) For using MIDI. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Library configurations and names may be changed in the future. </p>
+</div>
+</div><!-- 4.4. エラー処理について --><h1 class="general" id="PageId_55582485">4.4. Error Handling </h1>
+<div class="text">
+<p>When the 3DS system is updated, the libraries are also updated. As a result, functions could return values that were not defined at the time the application was developed. To handle such cases, you must use the <code>nn::Result::IsSuccess()</code> or <code>nn::Result::IsFailure()</code> function to determine whether a process has succeeded. </p>
+<p>Nintendo does not recommend error handling that only uses value matching to determine errors rather than using these functions, because doing so could cause the application to erroneously assume success or failure when an unexpected error occurs. </p>
+<div class="notice">
+  <div class="notice_left"><B>Note:</B> </div>
+  <div class="notice_right">
+    <p>When errors that differ from the symptoms in the reference occur only on a particular device, a hardware problem may be occurring. </p>
+  </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

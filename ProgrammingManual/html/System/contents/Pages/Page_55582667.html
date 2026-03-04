@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>8. Time </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 8. 時間 --><div class="pagetitle" id="PageId_55582667">8. Time </div>
+<div class="text">
+<p>The 3DS system can handle two kinds of time: ticks as a unit of time, calculated from the system clock; and the real-time clock (RTC) that comes with a battery backup. </p>
+<p>The system provides a timer and alarm feature that uses system ticks to allow applications to measure the passage of time. </p>
+<p>In addition to a feature to get the current time from the RTC, there is also a feature to set off an alarm at a specified time and date. </p><!-- 8.1. 時間を表すクラス --><h1 class="general" id="PageId_55582668">8.1. Class for Representing Time </h1>
+<div class="text">
+<p>The SDK is designed to use the <code>nn::fnd::TimeSpan</code> class as an argument to time functions, in part to avoid any confusion about units. Within this class, time is expressed in nanoseconds using 64-bit integers. To prevent ambiguity in the units, no implicit conversion from integers to this data type is provided. However, 0 can be converted implicitly to this data type. </p>
+<p>The <code>nn::fnd::TimeSpan</code> class has static member functions (the <code>From*Seconds()</code> functions) for generating instances of this class from integer values expressing the time in various time units (seconds, milliseconds, microseconds, or nanoseconds). It also has member functions (the <code>Get*Seconds()</code> functions) that can obtain the time value of the instance (measured in seconds, milliseconds, microseconds, or nanoseconds) as an <code>s64</code> type. </p>
+<p>You can also perform comparison (==, !=, &lt;, &gt;, &lt;=, ,&gt;=) and arithmetic (+, -, +=, -=) operations between instances of this class. </p><!--code001--><div class="code"><a name="AutoAnchor_55582668_code001"></a>Code 8-1. Instance Generation and Get Functions for the Various Time Units </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// From*Seconds()
+</span><span class="k">static</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">FromSeconds</span><span class="p">(</span><span class="kt">s64</span> <span class="n">seconds</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">FromMilliSeconds</span><span class="p">(</span><span class="kt">s64</span> <span class="n">milliSeconds</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">FromMicroSeconds</span><span class="p">(</span><span class="kt">s64</span> <span class="n">microSeconds</span><span class="p">);</span>
+<span class="k">static</span> <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">FromNanoSeconds</span><span class="p">(</span><span class="kt">s64</span> <span class="n">nanoSeconds</span><span class="p">);</span>
+<span class="c1">// Get*Seconds()
+</span><span class="kt">s64</span> <span class="n">GetSeconds</span><span class="p">()</span> <span class="k">const</span><span class="p">;</span>
+<span class="kt">s64</span> <span class="n">GetMilliSeconds</span><span class="p">()</span> <span class="k">const</span><span class="p">;</span>
+<span class="kt">s64</span> <span class="n">GetMicroSeconds</span><span class="p">()</span> <span class="k">const</span><span class="p">;</span>
+<span class="kt">s64</span> <span class="n">GetNanoSeconds</span><span class="p">()</span> <span class="k">const</span><span class="p">;</span> 
+</pre>
+</div>
+</div><!-- 8.2. チック --><h1 class="general" id="PageId_55582669">8.2. Ticks </h1>
+<div class="text">
+<p>A tick is the time it takes for the CPU to go through one clock cycle while the CPU is operating at 268 MHz (roughly 3.73 nanoseconds). The number of ticks in one second is defined by the <code>nn::os::Tick::TICKS_PER_SECOND</code> constant. </p>
+<div class="platform_3DS platform_SNAKE">
+  <div class="warning">
+    <div class="warning_left">Warning: </div>
+    <div class="warning_right">
+      <p>When running in extended mode on SNAKE, the tick value remains the same as in standard mode. In other words, one tick is the equivalent to three CPU clock cycles while in extended mode. </p>
+    </div>
+  </div>
+</div>
+<p>Tick values are available using the <code>nn::os::Tick</code> class, and the conversion constructors and conversion operators let you convert from this class to the <code>nn::fnd::TimeSpan</code> class (which represents actual time), and vice versa. </p>
+<p>Two constructors are available: one generates an instance from the tick value represented by an <code>s64</code> type, and the other generates an instance from the tick value converted from the time represented by an object of the <code>nn::fnd::TimeSpan</code> class. </p>
+<p>The conversion operators include one to convert from a tick value to an <code>s64</code>-type value and another to convert to an object of the <code>nn::fnd::TimeSpan</code> class. You can also perform arithmetic (+, -, +=, -=) operations between instances of the <code>nn::os::Tick</code> class. </p>
+<p>In addition, you can call the <code>ToTimeSpan()</code> function to generate an instance of the <code>nn::fnd::TimeSpan</code> class that expresses the time span converted from a tick value. </p>
+<p>Call the <code>GetSystemCurrent()</code> function to get the time elapsed since the system was started up as a tick value (an instance of the <code>nn::os::Tick</code> class). </p>
+</div><!-- 8.3. タイマ --><h1 class="general" id="PageId_55582670">8.3. Timers </h1>
+<div class="text">
+<p>The timer feature sends a notification when the specified amount of time has passed. A timer object may be in the signaled or non-signaled state, and it transitions from the non-signaled to the signaled state when the specified time has passed. Timer instances are limited to eight at any one time. </p>
+<p>Timer objects are defined by the <code>nn::os::Timer</code> class. Generate an instance and then call the <code>Initialize</code> or <code>TryInitialize()</code> function to initialize. When initializing a timer object, you can choose whether to manually or automatically reset its signaled state. After a manual-reset timer enters the signaled state, all threads waiting for that timer to enter the signaled state are released and the timer remains in the signaled state until it is cleared. After an automatic-reset timer enters the signaled state, of those threads that are waiting for it to enter the signaled state, only the highest-priority thread is released, after which the object resets itself to the non-signaled state. </p>
+<p>There are single-use timers that only transition to the signaled state once after the allotted time, and multiple-use periodic timers that transition to the signaled state in cycles of the specified period. Call the <code>StartOneShot()</code> function to start a single-use timer. Call the <code>StartPeriodic()</code> function to start a periodic timer. You can stop both timer types by calling the <code>Stop()</code> function. </p>
+<p>Call the <code>Wait()</code> function to cause a thread to wait until a timer enters the signaled state. Call the <code>Signal()</code> function to put a timer in the signaled state without waiting the specified time. After a manually resetting timer enters the signaled state, it remains that way until you call the <code>ClearSignal()</code> function. </p>
+<p>Call the <code>Finalize()</code> function to explicitly destroy an instance. </p>
+<p>For more information about applications that use timers, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#PageId_55582491','','5',1,1,1);">5.3.1.1. Cautions When Shutting Down</a>. Be sure to carry out all proper processing, such as destroying object instances, at this time. </p>
+</div><!-- 8.4. アラーム --><h1 class="general" id="PageId_55582671">8.4. Alarms </h1>
+<div class="text">
+<p>An alarm is a feature that calls the registered handler after the specified time has passed. Alarms generate threads internally to call the handler. Consequently, you must call the <code>nn::os::InitializeAlarmSystem()</code> function to initialize the alarm system prior to using alarms. </p>
+<p>Alarm objects are defined by the <code>nn::os::Alarm</code> class. Generate an instance and then call the <code>Initialize</code> or <code>TryInitialize()</code> function to initialize. </p>
+<p>There are single-use alarms that only call the handler once after the allotted time, and multiple-use periodic timers that call the handler in cycles of the specified period. Call the <code>SetOneShot()</code> function to set a single-use alarm. Call the <code>SetPeriodic()</code> function to set a periodic alarm. You can cancel both alarm types by calling the <code>Cancel()</code> function. </p>
+<p>Call the <code>CanSet()</code> function to check whether alarms can be set. This returns <code>false</code> if an alarm is set and the handler has yet to be called. Even after canceling an alarm by calling <code>Cancel</code>, this check will not return <code>true</code> until the handler has been called once. </p>
+<p>Handler types are defined below. </p><!--code002--><div class="code"><a name="AutoAnchor_55582671_code002"></a>Code 8-2. Alarm Handler Type Definitions </div>
+<div class="code_block">
+  <pre class="code"><span class="k">typedef</span> <span class="kt">void</span><span class="p">(</span><span class="o">*</span> <span class="nn">nn::os::</span><span class="n">AlarmHandler</span><span class="p">)(</span><span class="kt">void</span> <span class="o">*</span><span class="n">param</span><span class="p">,</span> <span class="kt">bool</span> <span class="n">cancelled</span><span class="p">);</span>
+</pre>
+</div>
+<p>Any arguments needed when setting the alarm are passed in the <code><em>param</em></code> parameter. Generally, <code>false</code> is passed in the <code><em>cancelled</em></code> parameter, but <code>true</code> is passed when the handler has been called after the alarm was canceled with the <code>Cancel()</code> function. </p>
+<p>Call the <code>Finalize()</code> function to explicitly destroy an instance. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>In the current implementation, the alarm system uses two threads internally. As a result, the alarm system becomes unstable if you register many handlers that take a long time to complete. </p>
+  </div>
+</div>
+<p>For more information about applications that use alarms, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#PageId_55582491','','5',1,1,1);">5.3.1.1. Cautions When Shutting Down</a>. Be sure to carry out all proper processing, such as destroying object instances, at this time. </p>
+</div><!-- 8.5. RTC --><h1 class="general" id="PageId_55582672">8.5. RTC </h1>
+<div class="text">
+<p>RTC stands for &quot;real-time clock,&quot; the hardware clock included in the system. The clock has its own battery backup and continues keeping time even if the system loses power. </p>
+<p>You can only set the clock from the system settings. The clock can be set forward as far as 2049/12/31, but the clock itself can keep time until it reaches 2099/12/31. Because the clock will not reach its upper limit until at least 50 years have passed since it was set, there is no need to check whether the clock has reset itself while an application is running. </p>
+<p>This section explains how to use RTC time in an application. </p><!-- 8.5.1. 日時を表すクラス --><h2 class="general" id="PageId_55582673">8.5.1. Class for Representing Dates and Times </h2>
+<div class="text">
+<p>The CTR-SDK system provides the <code>nn::fnd::DateTime</code> class for representing dates and times. You can get the current time of the RTC by calling the <code>nn::fnd::DateTime::GetNow()</code> function, which returns an instance of this class. </p>
+<p>The constructor with arguments allows you to specify milliseconds in addition to the year, month, day, hours, minutes, and seconds. The constructor with no parameters generates an instance representing 2000/01/01 00:00:00.000. </p>
+<p>The dates and times that can be handled by this class are in the range from <code>nn::fnd::DateTime::MIN_DATE_TIME</code> (1900/01/01 00:00:00.000) to <code>nn::fnd::DateTime::MAX_DATE_TIME</code> (2189/12/31 23:59:59.999). All years are calculated in the Gregorian calendar with 2000/01/01 (Sat) as the standard, and the dates and times that are calculated assume that one day is exactly 86,400 seconds in length. </p>
+<p>When subtracting one <code>nn:fnd::DateTime</code> class instance from another, the date and time difference is returned as an instance of the <code>nn::fnd::TimeSpan</code> class. When adding an <code>nn::fnd::TimeSpan</code> instance to an <code>nn::fnd::DateTime</code> instance, the resulting date and time is returned as an instance of the <code>nn::fnd::DateTime</code> class. </p>
+<p>The year, month, day, day of the week, hour (in 24-hour notation), minute, second, and millisecond are available as date and time parameters. All of these parameters can be obtained using <code>Get*()</code> functions, and all of them except for the day of the week can be replaced using <code>Replace*()</code> functions. The <code>Get*()</code> function for the day of the week parameter returns an enumerated type (<code>nn::fnd::Week</code>), whereas the <code>Get*()</code> functions for all other parameters return <code>s32</code> values. The <code>Replace*()</code> functions return new instances that have the replaced parameters. The parameters of the original instance will not be overwritten. </p>
+<p>In the versions of the <code>GetParameters()</code> and <code>FromParameters()</code> functions that take the <code>nn::fnd::DateTimeParameters</code> structure as arguments, you can get or replace all parameters at the same time. In calls to <code>FromParameters</code>, the member of the structure that indicates the day of the week are ignored. The result is indeterminate if the date/time parameters are replaced with invalid values. You can check whether a particular set of date/time parameters is valid by calling the <code>IsValidParameters()</code> function. In functions that take a structure as an argument, the day of the week is also checked for validity, so you must be careful when setting the parameters for the structures. If the day of the week is unknown, check the validity using an overloaded version of the function that does not take the day of the week as an argument. </p>
+<p>The <code>DateToDays()</code> function returns a value indicating how many days have passed between the reference date (2000/01/01) and the specified date. The result is indeterminate if an invalid date was specified. To check whether a given date is valid, call the <code>IsValidDate()</code> function. To check whether a particular year is a leap year, call the <code>IsLeapYear()</code> function, which returns <CODE>1</CODE> if the specified year is a leap year. </p>
+<p>The <code>DaysToDate()</code> function returns the number of days that have elapsed since the reference date. The <code>DaysToWeekday()</code> function returns the  number of days that have elapsed since the reference day of the week. </p>
+</div><!-- 8.5.2. RTC アラーム機能 --><h2 class="general" id="PageId_55582674">8.5.2. RTC Alarm Feature </h2>
+<div class="text">
+<p>The system includes an RTC alarm feature. This feature sends a notification to the running application when the time set for the alarm is reached. Alarm times can be set by the minute. Depending on the clock settings, the alarm notification may be delayed by around one minute. The alarm feature is suitable as an alarm clock or for similar uses, but it is not suitable for precise time-based notification applications, such as an hourglass. For these uses, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582667.html#PageId_55582670','','8',1,1,1);">8.3. Timers</a> or <a href="javascript: Guideline.viewPage('../Pages/Page_55582667.html#PageId_55582671','','8',1,1,1);">8.4. Alarms</a>. </p>
+<p>Use the RTC alarm feature in the PTM library. You must first initialize the library by calling <code>nn::ptm::Initialize</code> before you can use it. After you are done using it, call <code>nn::ptm::Finalize</code>. </p><!--code003--><div class="code"><a name="AutoAnchor_55582674_code003"></a>Code 8-3. Initializing and Finalizing the PTM Library </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ptm::</span><span class="n">Initialize</span><span class="p">();</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ptm::</span><span class="n">Finalize</span><span class="p">();</span> 
+</pre>
+</div>
+<p>The RTC alarm feature notifies the running application that the clock has reached the set time by setting the specified event to the signaled state. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The application cannot receive notification while in Sleep Mode. When displaying the HOME Menu or a library applet, the thread that started the HOME Menu or library applet remains suspended and the event enters the signaled state. Care must be taken not to implement an RTC alarm in a standby thread because it will not have permission to perform graphics or sound operations. </p>
+  </div>
+</div>
+<p>Use the following functions to specify the event to use and to set the alarm time. </p><!--code004--><div class="code"><a name="AutoAnchor_55582674_code004"></a>Code 8-4. RTC Alarm Feature Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ptm::</span><span class="n">RegisterAlarmEvent</span><span class="p">(</span><span class="nn">nn::os::</span><span class="n">Event</span> <span class="o">&amp;</span><span class="n">event</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ptm::</span><span class="n">SetRtcAlarm</span><span class="p">(</span><span class="nn">nn::fnd::</span><span class="n">DateTime</span> <span class="n">datetime</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ptm::</span><span class="n">GetRtcAlarm</span><span class="p">(</span><span class="nn">nn::fnd::</span><span class="n">DateTime</span> <span class="o">*</span><span class="n">pDatetime</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::ptm::</span><span class="n">CancelRtcAlarm</span><span class="p">();</span> 
+</pre>
+</div>
+<p>Call <code>nn::ptm::RegisterAlarmEvent</code> to specify the event to receive the RTC alarm feature notification. The application must generate and initialize the instance of the <code>nn::os::Event</code> class passed in the <code><em>event</em></code> parameter. </p>
+<p>Call <code>nn::ptm::SetRtcAlarm</code> to set the alarm time. For the <code><em>datetime</em></code> parameter, specify an instance of the <code>nn::fnd::DateTime</code> class with the instance&rsquo;s time specified in minutes. This function returns <code>nn::ptm::ResultOverWriteAlarm</code> if the alarm time is already set, but it does indeed overwrite the alarm time with the new value. There is no immediate notification if the time set is in the past. </p>
+<p>Call <code>nn::ptm::GetRtcAlarm</code> to get the alarm&rsquo;s current setting. For the <code><em>pDatetime</em></code> parameter, pass a pointer to an instance of the <code>nn::fnd::DateTime</code> class to receive the alarm time. The function returns <code>nn::ptm::ResultNoAlarm</code> if the alarm is not set. </p>
+<p>Call <code>nn::ptm::CancelRtcAlarm</code> to cancel a previously set RTC alarm. The function returns <code>nn::ptm::ResultNoAlarm</code> if the alarm is not set. </p>
+</div><!-- 8.5.3. 時刻改変のオフセット値の取り扱い --><h2 class="general" id="PageId_55582675">8.5.3. Handling Time Modification Offset Values </h2>
+<div class="text">
+<p>The system records the cumulative offset value in seconds when the user changes the clock time in system settings either forward or back. Call <code>nn::cfg::GetUserTimeOffset</code> to get this offset value. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582740.html#PageId_55582753','','11',1,1,1);">11.2.8. RTC Modification Offset Value</a>. </p>
+<p>When starting an application on the same system, you can compare this offset value with the offset from the last time the application was started to check whether the user has changed the clock in the meantime. You can then use this in your application, but note that, when started on a different system, the application must not impede player progress due to different values. </p>
+</div>
+</div><!-- 8.6. チックと RTC の混在使用の禁止 --><h1 class="general" id="PageId_55582676">8.6. Mixed Use of Ticks and RTCs Prohibited </h1>
+<div class="text">
+<p>Ticks (the <code>nn::os::Tick</code> class) and RTCs (the <code>nn::fnd::DateTime</code> class) handle time similarly, but how time advances and the accuracy is different. If the same time period is measured by tick and RTC, the results are not necessarily the same. For this reason, values obtained with ticks must not be used in combination with values obtained using an RTC. </p>
+<p>Ticks differ on individual systems and vary significantly with temperature. They can have a margin of error up to &plusmn;300 seconds over a period of a month. </p>
+<p>RTCs also differ on individual systems and vary significantly with temperature. They can have a margin of error up to &plusmn;60 seconds over a period of a month. <code>nn::fnd::DateTime::GetNow</code> returns an interpolated current time value so its speed of advance can vary by up to &plusmn;1 s per hour.  </p>
+<p>Most of the time that time is handled within libraries, such as for sound, animation or streaming playback, the speed of advancing time is again different from that for ticks and an RTC. Because of this, when an application must synchronize with a performance or sound playback, you must understand the specifications of individual libraries and use speeds that match those specifications. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

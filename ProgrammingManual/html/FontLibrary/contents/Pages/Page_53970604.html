@@ -1,0 +1,244 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>3. Font Management</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 3. フォントの管理 --><div class="pagetitle" id="PageId_53970604">3. Font Management </div>
+<div class="text">
+<p>This chapter describes the management of fonts. The rendering of characters by applications is described in subsequent chapters. </p>
+<p>The <code>Font</code> library provides the <code>Font</code> class as a base class, the <code>ResFont</code> class for manipulating font resources loaded into memory, the <code>ArchiveFont</code> class and <code>PackedFont</code> class for manipulating archived font resources, and the <code>PairFont</code> class for handling two fonts as a single font. Note that we recommend using UTF16-LE as the encoding for font resources, because this is the encoding used by other CTR-SDK libraries to handle strings. </p>
+<p>The following figure illustrates the hierarchy of the Font library classes (with derived classes on the right). In your application, select from among the classes along the right edge of the figure and create instances of these classes as necessary depending on how you use font resources. </p><!--figure001--><div class="figure"><a name="AutoAnchor_53970604_figure001"></a>Figure 3-1. Hierarchy of Classes (for Font Management) </div><!--@keyword:Font ResFontBase ResFont ArchiveFontBase ArchiveFont PackedFont PairFont--><p><img src="../Attachments/Attach_53970604/54231302.png" width="600" alt="Font ResFontBase ResFont ArchiveFontBase ArchiveFont PackedFont PairFont " /></p>
+<p>&nbsp;</p><!-- 3.1. Font クラス --><h1 class="general" id="PageId_53970605">3.1. Font Class </h1>
+<div class="text">
+<p>This is the base class for handling font resources, but this class itself is never instantiated. When the Font library classes are used to render characters, textures (sheets upon which glyph images are drawn) are loaded by directly referencing main memory, so the application must prepare a buffer in device memory for the font (the images). The restrictions placed on the location of this memory are described in the individual classes that inherit from this class. </p>
+<p>Table 3-1 is a list of the member functions defined in the <code>Font</code> class. Note that as a general rule, when these functions get parameters they return values in pixels. </p><!--table001--><div class="table"><a name="AutoAnchor_53970605_table001"></a>Table 3-1. List of Member Functions of the Font Class </div><!--@tablewidths_2_4_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>Category</th>
+      <th>Function</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <td rowspan="9">Get font information <br /><br /><br /><br /><br /><br /><br /><br /></td>
+      <td><code>GetWidth</code></td>
+      <td>Returns the font width. Used to determine the tab width and perform similar tasks. </td>
+    </tr>
+    <tr>
+      <td><code>GetHeight</code></td>
+      <td>Returns the font height. </td>
+    </tr>
+    <tr>
+      <td><code>GetAscent</code></td>
+      <td>Returns the ascent. Used to align the upper edges of characters. </td>
+    </tr>
+    <tr>
+      <td><code>GetDescent</code></td>
+      <td>Returns the descent. Used to align the lower edges of characters. </td>
+    </tr>
+    <tr>
+      <td><code>GetMaxCharWidth</code></td>
+      <td>Returns the maximum character width of all of the characters contained in the font. </td>
+    </tr>
+    <tr>
+      <td><code>GetType</code></td>
+      <td>Returns the font type. </td>
+    </tr>
+    <tr>
+      <td><code>GetTextureFormat</code></td>
+      <td>Returns the format of the sheet (the texture). </td>
+    </tr>
+    <tr>
+      <td><code>GetLineFeed</code></td>
+      <td>Returns the linefeed width. </td>
+    </tr>
+    <tr>
+      <td><code>GetDefaultCharWidths</code></td>
+      <td>Returns the default character width information. Used as the character width for characters not contained in the font and for other anomalous widths. </td>
+    </tr>
+    <tr>
+      <td rowspan="3">Set font information <br /><br /></td>
+      <td><code>SetLineFeed</code></td>
+      <td>Resets the linefeed width. </td>
+    </tr>
+    <tr>
+      <td><code>SetDefaultCharWidths</code></td>
+      <td>Resets the default character width information. </td>
+    </tr>
+    <tr>
+      <td><code>SetAlternateChar</code></td>
+      <td>Sets alternate characters. </td>
+    </tr>
+    <tr>
+      <td rowspan="4">Get character information <br /><br /><br /></td>
+      <td><code>GetCharWidth</code></td>
+      <td>Returns the character width of a character. </td>
+    </tr>
+    <tr>
+      <td><code>GetCharWidths</code></td>
+      <td>Returns the character width information of a character. </td>
+    </tr>
+    <tr>
+      <td><code>GetGlyph</code></td>
+      <td>Glyph information. Returns the glyph of an alternate character if the glyph of the specified character is not contained in the font. </td>
+    </tr>
+    <tr>
+      <td><code>HasGlyph</code></td>
+      <td>Returns whether the glyph of the specified character is contained in the font. </td>
+    </tr>
+    <tr>
+      <td rowspan="2">
+        <p>String </p>
+        <p>Encoding </p>
+      </td>
+      <td><code>GetCharacterCode</code></td>
+      <td>Returns the character encoding. </td>
+    </tr>
+    <tr>
+      <td><code>GetCharStrmReader</code></td>
+      <td>The <code>CharWriter</code> class is used when drawing characters with the Font library. </td>
+    </tr>
+    <tr>
+      <td rowspan="3">Gets sheet information. <br /><br /></td>
+      <td><code>GetBaselinePos</code></td>
+      <td>Returns the baseline position. </td>
+    </tr>
+    <tr>
+      <td><code>GetCellHeight</code></td>
+      <td>Returns the cell height. </td>
+    </tr>
+    <tr>
+      <td><code>GetCellWidth</code></td>
+      <td>Returns the cell width. </td>
+    </tr>
+    <tr>
+      <td rowspan="4">Texture interpolation <br /><br /><br /></td>
+      <td><code>EnableLinearFilter</code></td>
+      <td>When rendering characters with the Font library, sets whether to use linear interpolation when scaling characters. </td>
+    </tr>
+    <tr>
+      <td><code>IsLinearFilterEnableAtSmall</code></td>
+      <td>When rendering characters with the Font library, returns whether linear interpolation is used when scaling down characters. </td>
+    </tr>
+    <tr>
+      <td><code>IsLinearFilterEnableAtLarge</code></td>
+      <td>When rendering characters with the Font library, returns whether linear interpolation is used when scaling up characters. </td>
+    </tr>
+    <tr>
+      <td><code>GetTextureWrapFilterValue</code></td>
+      <td>When rendering characters with the Font library, returns the wrapping mode and filter settings. </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 3.2. ResFont クラス --><h1 class="general" id="PageId_53970606">3.2. ResFont Class </h1>
+<div class="text">
+<p>This is a class for manipulating font resources. It is not compatible with grouping, so when using this class all sheets are loaded in memory. For this reason, the entire font resource must be loaded in memory. </p>
+<p>Font resources (BCFNT files) loaded in memory are bound to the <code>ResFont</code> class by the <code>SetResource()</code> function. When the Font library classes are used to render characters, the <code>glGenTextures()</code> function is used to create one texture object for each sheet contained in the font resource. These created texture objects are configured so that the GPU directly accesses their texture images. Accordingly, the font resource must be loaded into device memory using 128-byte alignment (defined by <code>nn::font::GlyphDataAlignment</code>). Unbind the resource using the <code>RemoveResource()</code> function. Do not release the buffer into which the font resource was loaded until the resource is unbound. </p>
+<p>When the Font library classes are used to render characters, a render buffer having the size returned by the <code>GetDrawBufferSize()</code> function must be set using the <code>SetDrawBuffer()</code> function, but there is no need to allocate the render buffer in device memory. The render buffer must be aligned using the <code>nn::font::ResFont::BUFFER_ALIGNMENT</code> (4 byte) value. </p><!-- 3.2.1. 内蔵フォント --><h2 class="general" id="PageId_53970607">3.2.1. System Fonts </h2>
+<div class="text">
+<p>With 3DS, font resources called <i>system fonts</i> are stored in system memory. The application can use the PL library to use these system fonts as shared font resources. </p>
+<p>Calling the <code>nn::pl::InitializeSharedFont()</code> function starts the loading of the system fonts corresponding to the 3DS system region, and the loading is complete when the <code>nn::pl::GetSharedFontLoadState()</code> function returns <code>nn::pl::SHARED_FONT_LOAD_STATE_LOADED</code>. Font resources loaded by this procedure are loaded to fixed addresses (physical addresses outside of application jurisdiction), so they do not consume any application memory. </p>
+<p>The <code>nn::pl::GetSharedFontType()</code> function gets the type of the system fonts, which are loaded based on the 3DS system&rsquo;s region. To use a system font of a type not returned by this function, you must use the <code>nn::pl::MountSharedFont()</code> function to mount the system font archive and then have the application load the font resource file. The files are compressed in LZ77 format, so they must be uncompressed using the CX Library. Also note that each type of system font must be mounted separately, and that the uncompressed font resources must be placed in device memory to render characters with the Font library. When the loading of font resources is complete, unmount the archive with the <code>nn::pl::UnmountSharedFont()</code> function. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>For more information about loading system fonts, see the <i>3DS Programming Manual: System</i>. </p>
+  </div>
+</div>
+</div>
+</div><!-- 3.3. ArchiveFont クラス --><h1 class="general" id="PageId_53970608">3.3. ArchiveFont Class </h1>
+<div class="text">
+<p>This is a class for manipulating archived fonts. The glyphs within the font files are organized into groups, so you can uncompress and load into memory sheets containing just the specified groups. (Multiple groups can be specified.) To specify groups, either use <code>LOAD_GLYPH_ALL</code>, which loads all glyphs, or use a string containing the names of the groups to load delimited by commas (&quot;,&quot;).</p>
+<p>There are two ways to construct fonts: (1) you can construct fonts from archived font data that is already loaded in memory, or (2) you can load the data into memory as a stream to reduce the amount of memory required for loading. Use the <code>Construct()</code> function for the former method and the <code>InitStreamingConstruct()</code> and <code>StreamingConstruct()</code> functions for the latter. Font data is compressed, but the font images are decompressed and loaded into memory. Use the <code>GetRequireBufferSize()</code> function to get the size of the buffer required to construct the font. (The data is decompressed into this buffer.) When the Font library classes are used to render characters, the buffer must be allocated in device memory using 128-byte alignment.</p>
+<p>After the font is constructed, the memory used to load archived fonts can be released, but the buffer used to construct the font cannot be released until the font is destroyed. Destroy the font using the <code>Destroy()</code> function. When this function destroys a font, it returns a pointer to the buffer for you to then release.</p>
+</div><!-- 3.4. PackedFont クラス --><h1 class="general" id="PageId_53970609">3.4. PackedFont Class </h1>
+<div class="text">
+<p>Like the <code>ArchiveFont</code> class, the <code>PackedFont</code> class is a class for manipulating archived fonts. However, by using this class, you can maintain font resources in memory in compressed form and decompress and use them as needed. Although decompressing the sheet corresponding to a particular character entails a processing load, this class implements a cache so that the load is reduced somewhat. By managing the proportion of data left in the cache and locking the sheets, you can prevent cache misses. </p>
+<p>The <code>PackedFont</code> class uses the same font construction methods as the <code>ArchiveFont</code> class. When calculating the size of the buffer, specify the number or proportion of the sheets to be left in the cache. The following functions are provided for managing the cache: <code>GetNumCache</code> which gets the number of cacheable sheets, <code>PreloadSheet</code> which preloads the cache with sheets, <code>LockSheet</code> which locks sheets, <code>UnlockSheet</code> which unlocks individual sheets and <code>UnlockSheetAll</code> which unlocks all sheets. </p>
+<p>After the font is constructed, the memory used to load archived fonts can be released, but the buffer used to construct the font cannot be released until the font is destroyed. Destroy the font using the <code>Destroy()</code> function. When this function destroys a font, it returns a pointer to the buffer for you to then release. </p>
+</div><!-- 3.5. PairFont クラス --><h1 class="general" id="PageId_53970610">3.5. PairFont Class </h1>
+<div class="text">
+<p>This class inherits the <code>Font</code> class and enables you to use two fonts that have the same character encoding and same texture format as a single font. Note that problems with the display positions of characters might occur when combining fonts that have different baseline positions. </p>
+<p>When an instance of the <code>PairFont</code> class is constructed, the font specified first is called the <i>primary font</i> and the font specified next is the <i>secondary font</i>. When you get parameters using this class, the class returns parameters for either the primary font or secondary font in accordance with the conditions in the following table. </p><!--table001--><div class="table"><a name="AutoAnchor_53970610_table001"></a>Table 3-2. Parameters of the PairFont Class </div><!--@tablewidths_2_8--><table class="table">
+  <tbody>
+    <tr>
+      <th>Parameter</th>
+      <th>Parameter Returned</th>
+    </tr>
+    <tr>
+      <td>Font width</td>
+      <td rowspan="3">Greatest value among the two fonts.</td>
+    </tr>
+    <tr>
+      <td>Font height</td>
+    </tr>
+    <tr>
+      <td>Maximum character width</td>
+    </tr>
+    <tr>
+      <td>Ascent</td>
+      <td rowspan="5">
+        <p>The value for the font that has the largest font height.</p>
+        <p>If both fonts have the same height, the value for the primary font is returned.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>Descent</td>
+    </tr>
+    <tr>
+      <td>Baseline</td>
+    </tr>
+    <tr>
+      <td>Cell height</td>
+    </tr>
+    <tr>
+      <td>Line feed width</td>
+    </tr>
+    <tr>
+      <td>Cell width</td>
+      <td rowspan="2">
+        <p>The value for the font that has the largest font width.</p>
+        <p>If both fonts have the same width, the value for the primary font is returned.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>Default character width</td>
+    </tr>
+    <tr>
+      <td>Getting glyphs</td>
+      <td>
+        <p>The primary font takes priority.</p>
+        <p>The glyph from the secondary font is returned if the specified character is not present in the primary font. The alternate character from the primary font is returned if the specified character is not in either font. However, if an alternate character is set after the instance was constructed, and that alternate character is not present in the primary font but is present in the secondary font, the alternate character from the secondary font is returned.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>Alternate character</td>
+      <td>
+        <p>The primary font takes priority.</p>
+        <p>However, if an alternate character is set after the instance was constructed, and that alternate character is not present in the primary font but is present in the secondary font, the alternate character from the secondary font is returned.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

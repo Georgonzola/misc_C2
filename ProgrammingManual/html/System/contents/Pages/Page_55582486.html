@@ -1,0 +1,1585 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>5. Initializing Applications and Handling State Transitions </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 5. アプリケーションの初期化と状態遷移のハンドリング --><div class="pagetitle" id="PageId_55582486">5. Initializing Applications and Handling State Transitions </div>
+<div class="text">
+<p>This chapter describes what an application must initialize when it is started, and how to handle state transitions, such as to Sleep Mode. </p><!-- 5.1. エントリ関数までの初期化処理 --><h1 class="general" id="PageId_55582487">5.1. Initialization Prior to Calling the Entry Function </h1>
+<div class="text">
+<p>For more information about the processes performed prior to calling the application's entry function, see the <i>System Programming Guide</i> included in the SDK. </p>
+</div><!-- 5.2. エントリ関数 --><h1 class="general" id="PageId_55582488">5.2. Entry Function </h1>
+<div class="text">
+<p>An application's entry function is defined by the <code>nnMain()</code> function. </p>
+<p>The entry function must first initialize the libraries used by the application. The details of initializing the main libraries are provided later in this document. </p>
+<p>If there is no entry function, the application quits. Within the entry function, construct a main loop, and ensure that execution does not leave the entry function until the application quits. </p>
+</div><!-- 5.3. APPLET ライブラリの初期化 --><h1 class="general" id="PageId_55582489">5.3. Initializing the APPLET Library </h1>
+<div class="text">
+<p>The APPLET library is not just for using library applets. It is also required for handling HOME Button and POWER Button events and transitioning to Sleep Mode when the system is closed. Initialization of the APPLET library is performed before execution moves to the entry function. Initialization processing that must be performed by the application calls the <code>nn::applet::Enable()</code> function to enable each function of the APPLET library. </p><!--code001--><div class="code"><a name="AutoAnchor_55582489_code001"></a>Code 5-1. APPLET Library Initialization </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">Enable</span><span class="p">(</span><span class="kt">bool</span> <span class="n">isSleepEnabled</span> <span class="o">=</span> <span class="kc">true</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Call this function after setting a sleep-related callback. Use <code><em>isSleepEnabled</em></code> when calling this function to specify whether a sleep-related callback is enabled. </p>
+<p>Just before and after calling this function, sleep-related handling must be carefully performed. For information about sleep-related handling, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#PageId_55582497','','5',1,1,1);">5.3.3. Sleep Handling</a>. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The <code>nn::applet::Enable()</code> function must be called before the <code>nngxInitialize</code>, <code>nn::dsp::Initialize</code>, or <code>nn::snd::Initialize()</code> functions. </p>
+    <p>Primarily, this is because there are times when an application must be closed immediately after it starts due to something that occurred before the <code>Enable()</code> function is called, such as the POWER Button being pressed while the application was starting. For this reason, immediately after calling this function, handle with an application close request as described in <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#PageId_55582490','','5',1,1,1);">5.3.1. Handling Application Close Requests</a>. At this time, do not call <code>nngxInitialize</code> until it is verified that the close request did not arrive. </p>
+  </div>
+</div>
+<p>The following sections explain application close requests, the HOME Button, sleep (closing system), and POWER Button handling that the application must implement. These sections also provide examples of handling these state changes. The system uses Applet Manager to notify the application about all state changes the application must respond to. </p>
+<div class="warning">
+  <div class="warning_left"><b>Warning:</b> </div>
+  <div class="warning_right">
+    <p>When there has been no response to an application close request or a POWER Button press, the application is forcibly ended when the POWER Button is held down for longer than a certain period of time. The application must implement responses to these state changes so that they are handled by normal processing. </p>
+  </div>
+</div><!--figure001--><div class="figure"><a name="AutoAnchor_55582489_figure001"></a>Figure 5-1. Notifications Sent From the Applet Manager </div><!--@keyword:アプリケーション アプレットマネージャ IsExpectedToProcessHomeButton()がtrueを返す　IsExpectedToProcessPowerButton()がtrueを返す IsExpectedToCloseApplication()がtrueを返す スリープ問い合わせコールバックが呼び出される スリープキャンセルコールバックが呼び出される スリープ復帰コールバックが呼び出される 承諾/保留/拒否を返す HOMEボタンが押された 電源ボタンが押された 起動中に終了要件を満たしていた（ロゴ表示中に電源ボタンが押されたなど） HOMEメニューで「おわる」を選択 ほかのアプリケーションを起動 バッテリー切れ 蓋を閉じた スリープ前に蓋を開けた（スリープを保留中、問い合わせへの回答前） 問い合わせへの回答でスリープ拒否が返された スリープ中に蓋を開けた--><p><img src="../Attachments/Attach_55582489/55805406.png" width="600" alt="Application Applet Manager IsExpectedToProcessHomeButton() returns true. IsExpectedToProcessPowerButton() returns true. IsExpectedToCloseApplication() returns true. The sleep query callback is called. The sleep cancel callback is called. The sleep recovery callback is called. Returns "accept," "postpone," or "reject." HOME was pressed. The POWER Button was pressed. Conditions for closing were met at startup (for example, the POWER Button was pressed during logo display). Close was selected on HOME Menu. Other application was started. Battery power ran out. The system was closed. System was opened before entering Sleep Mode (while sleep was postponed or before replying to query). Reply to query rejected. sleep System was opened during sleep. " /></p><!-- 5.3.1. アプリケーション終了要求への対処 --><h2 class="general" id="PageId_55582490">5.3.1. Handling Application Close Requests </h2>
+<div class="text">
+<p>The Applet Manager uses the <code>nn::applet::IsExpectedCloseApplication()</code> function to send a notification if an application enters a state where it must close. This could occur, for example, when another application is started or <b>Close</b> is selected on the HOME Menu while an application is suspended. Applications must call this function periodically (such as once per frame). If <code>nn::applet::IsExpectedToCloseApplication</code> returns <code>true</code>, the application must quickly be closed. It is also possible for the application to enter a state where it has no rendering rights. </p>
+<p>In this case, first make the application perform its own shutdown processing (within four seconds), and then call the <code>nn::applet::CloseApplication</code> to close the application. Because graphics-related processes cannot be executed from a state where there are no rendering rights, calls to <code>nngxInitialize</code> or <code>nngxWaitCmdlistDone</code> block processing. Also, command request completion interrupts are not generated in this state. You must implement the shutdown processing without waiting for completion of command requests. </p>
+<p>The <code>nngxFinalize()</code> function can be called even in a state where the application does not have rendering rights, and calling it automatically releases the display buffer allocated by the <code>nngx</code> or <code>gl()</code> functions. </p><!--code002--><div class="code"><a name="AutoAnchor_55582490_code002"></a>Code 5-2. Functions Used to Close Applications </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">IsExpectedToCloseApplication</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::applet::</span><span class="n">CloseApplication</span><span class="p">(</span><span class="k">const</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pParam</span><span class="o">=</span><span class="nb">NULL</span><span class="p">,</span> 
+                <span class="kt">size_t</span> <span class="n">paramSize</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nn">nn::</span><span class="n">Handle</span> <span class="n">handle</span><span class="o">=</span><span class="n">NN_APPLET_HANDLE_NONE</span><span class="p">);</span> 
+</pre>
+</div>
+<p>In addition to periodically calling the <code>IsExpectedToCloseApplication()</code> function, also make sure to call this function immediately after returning from the HOME Menu or a library applet to determine whether a condition requiring the application to close while waiting for the return has occurred. Also check immediately after initializing the APPLET library in case a close request has arrived while loading an application. If this function returns <code>true</code>, also execute the processes that you want to run when the application closes (for example, autosave). </p><!-- 5.3.1.1. 終了処理の注意事項 --><h3 class="general" id="PageId_55582491">5.3.1.1. Cautions When Shutting Down </h3>
+<div class="text">
+<p>Although the CTR-SDK is designed to release the allocated resources, even if an application calls <code>nn::applet::CloseApplication</code> at an arbitrary time, this feature has not been sufficiently tested. To safely close an application, implement closing based on the following measures until <code>CloseApplication</code> is called. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Revisions in future releases are expected to make the following measures unnecessary. </p>
+  </div>
+</div>
+<h5 id="Anchor_55582491_必須">Required </h5>
+<p>When an <code>nn::os::Alarm</code> object has been created, call the <code>Alarm</code> object member functions <code>Cancel()</code> and <code>Finalize()</code> in order. </p>
+<p>When an <code>nn::os::Timer</code> object has been created, call the <code>Timer</code> object member functions <code>Stop()</code> and <code>Finalize()</code> in order. </p>
+<p>Stop FS and UDS library processes, and then finalize the libraries. In particular, for the FS library, call the <code>Finalize()</code> function for each class being used. Even for NW4C and other non-SDK packages, be sure to finalize for classes being used by the FS library. </p>
+<h5 id="Anchor_55582491_推奨">Recommended </h5>
+<p>Finalize all libraries that have been initialized. </p>
+</div>
+</div><!-- 5.3.2. HOME ボタンへの対処 --><h2 class="general" id="PageId_55582492">5.3.2. Handling HOME Button Presses </h2>
+<div class="text">
+<p>If the HOME Button is pressed, the Applet Manager uses the <code>nn::applet::IsExpectedToProcessHomeButton()</code> function to send notification of whether the application has entered a state that requires the HOME Menu to start. Applications must call this function periodically (such as once per frame). If this function returns <code>true</code>, the application must start the HOME Menu. Have the applications stop the operation of all devices and start the HOME Menu immediately. If, however, operations cannot be stopped due to a process that cannot be halted, you can display a HOME Disabled icon and stop the start of the HOME Menu. Note that the <code>IsExpectedToProcessHomeButton()</code> function continues to return <code>true</code> unless you use the <code>nn::applet::ClearHomeButtonState()</code> function to invalidate the fact that the HOME Button was pressed. </p><!--code003--><div class="code"><a name="AutoAnchor_55582492_code003"></a>Code 5-3. Functions Used to Start the HOME Menu </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">IsExpectedToProcessHomeButton</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">ProcessHomeButton</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="nn">nn::applet::</span><span class="n">AppletWakeupState</span> <span class="nn">nn::applet::</span><span class="n">WaitForStarting</span><span class="p">(</span>
+        <span class="nn">nn::applet::</span><span class="n">AppletId</span><span class="o">*</span> <span class="n">pSenderId</span><span class="o">=</span><span class="nb">NULL</span><span class="p">,</span> <span class="kt">u8</span><span class="o">*</span> <span class="n">pParam</span><span class="o">=</span><span class="nb">NULL</span><span class="p">,</span> 
+        <span class="kt">size_t</span> <span class="n">paramSize</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="kt">s32</span><span class="o">*</span> <span class="n">pReadLen</span><span class="o">=</span><span class="nb">NULL</span><span class="p">,</span> <span class="nn">nn::</span><span class="n">Handle</span> <span class="o">*</span><span class="n">pHandle</span><span class="o">=</span><span class="nb">NULL</span><span class="p">,</span> 
+        <span class="nn">nn::fnd::</span><span class="n">TimeSpan</span> <span class="n">timeout</span><span class="o">=</span><span class="n">NN_APPLET_WAIT_INFINITE</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">ClearHomeButtonState</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">ProcessHomeButtonAndWait</span><span class="p">();</span>
+</pre>
+</div>
+<p>Processing required to start the HOME Menu can be carried out merely by calling the <code>nn::applet::ProcessHomeButton()</code> function. If the return value is <code>true</code>, immediately call the <code>nn::applet::WaitForStarting()</code> function and wait for the return from the HOME Menu. Upon return, there are restrictions on the use of devices for purposes such as getting key input and rendering. Also, note that only the thread that called the <code>WaitForStarting()</code> function stops. </p>
+<p><strong>Do not program an application in a way that would encourage operation that causes threads with priority level 16 or higher (a priority number from 1 to 16) to continue to occupy the CPU even after transitioning to the HOME Menu.If game memory is started up when a thread of this type is present, the system will freeze.</strong>When an application thread continues to run while the HOME Menu is being displayed, performance for the HOME Menu and other operations deteriorate. We recommend that you program the system so that all application threads stop when transitioning to the HOME Menu. </p>
+<p>The <code>nn::applet::ProcessHomeButtonAndWait()</code> function is a wrapper function that calls the <code>ProcessHomeButton()</code> function and handles waiting and Sleep Mode. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>At some point before the <code>ProcessHomeButton()</code> function is called, you must call the <code>nngxWaitCmdlistDone()</code> function or perform equivalent processing to ensure that all GPU render commands have finished executing. </p>
+  </div>
+</div>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The <code>ProcessHomeButton()</code> function can only be called during the time that the GX library can be used (from the completion of <code>nngxInitialize</code> until <code>nngxFinalize</code> is called). </p>
+    <p>Before you call the <code>ProcessHomeButton()</code> function, configure the display buffer, swap buffers, and call the <code>nngxStartLcdDisplay()</code> function to start LCD output. If LCD output has not been started, there is a chance that the HOME Menu could start up with black screens. Likewise, if the display buffer has not been configured or the buffers have not been swapped, there is a chance that undefined content could be displayed on the screens. </p>
+  </div>
+</div><!--table001--><div class="table"><a name="AutoAnchor_55582492_table001"></a>Table 5-1. Handling Devices During HOME Menu Display </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Device </p>
+      </th>
+      <th>
+        <p>Application Response During HOME Menu Display </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>GPU/LCDs </p>
+      </td>
+      <td>
+        <p>Stop rendering, and do not update the display buffer. Also, by the time the HOME Menu is displayed, the graphics processing must be completed and the GPU must be in a stopped state. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Digital Buttons/Circle Pad </p>
+      </td>
+      <td>
+        <p>No particular handling is necessary. This input is not applied to the input values obtained by the application. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Touch Panel </p>
+      </td>
+      <td>
+        <p>No particular handling is necessary. This input is not applied to the sampling values obtained by the application; an invalid sampling value (0) is returned. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Accelerometer </p>
+      </td>
+      <td>
+        <p>No particular handling is necessary. Input values can be obtained. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Gyro Sensor </p>
+      </td>
+      <td>
+        <p>Input values can be obtained. If the gyro sensor will not be calibrated after returning from the HOME Menu, even during HOME Menu display, the application must get and correct these input values. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Sound </p>
+      </td>
+      <td>
+        <p>Functions in the SND library are designed to be called from the main thread and the sound thread. When calling functions from these threads, the application does not need to keep track of anything when transitioning with the HOME Button. However, if you are calling functions from other threads, you must provide appropriate handling so that calls are not made while the application is in a suspended state. </p>
+        <p>Because you cannot control the timing at which sound stops, the application must manage playback status or take other such steps to ensure synchronization of sound and graphics when such synchronization is necessary, such as when playing video. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Camera </p>
+      </td>
+      <td>
+        <p>No particular handling is necessary. Unless the cameras are finalized before HOME Menu startup, HOME Menu features that use the cameras will not work. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Microphone </p>
+      </td>
+      <td>
+        <p>No particular handling is necessary. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Wireless Communication </p>
+      </td>
+      <td>
+        <p>For non-local types of communication, no particular handling is necessary. However, if a browser or other application has been started and it uses wireless communication while the HOME Menu is displaying, that application&rsquo;s communication will be disconnected when the system returns from the HOME Menu. </p>
+        <p>Local communication can continue. However, you must consider the possibility that the system will be closed during HOME Menu display, which would result in a transition to Sleep Mode. If local communications are not ended at that point, the local communications status will transition to an error. Also, unless local communication is finalized before HOME Menu startup, any HOME Menu features that use local communication will not work. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>NFC </td>
+      <td>
+        <p>When using the NFP library, call <code><code>nn::nfp::Finalize</code></code> to exit the NFP library before transitioning to the HOME Menu or an applet. </p>
+        <p>For more information, see the <i>3DS Programming Manual: NFP</i>. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>From immediately after returning from the HOME Menu until the application calls the <code>nngxSwapBuffers()</code> function to switch the display buffer, an image captured during transition to the HOME Menu is displayed on the screen. Note at this point is that although the content of main memory and VRAM is protected, GPU register settings must be reset by the application. Be sure to reset all register settings including the framebuffer, shader binary, and lookup tables, and not just the vertex load array settings and texture unit settings. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The <code>nngxUpdateState(NN_GX_STATE_ALL)()</code> function call can be used to restore register settings as long as they are not directly overwritten. </p>
+  </div>
+</div>
+<h5 id="Anchor_55582492_HOMEボタン押下の検知">HOME Button Press Detection </h5>
+<p>Although detection of HOME Button presses can also be checked using notifications to a callback function registered using the <code>nn::applet::SetHomeButtonCallback()</code> function, implement this check by periodically checking the <code>nn::applet::IsExpectedToProcessHomeButton()</code> function. </p><!--code004--><div class="code"><a name="AutoAnchor_55582492_code004"></a>Code 5-4 Setting a HOME Button Callback Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">SetHomeButtonCallback</span><span class="p">(</span>
+        <span class="nn">nn::applet::</span><span class="n">AppletHomeButtonCallback</span> <span class="n">callback</span><span class="p">,</span> <span class="kt">uptr</span> <span class="n">arg</span><span class="o">=</span><span class="mi">0</span><span class="p">);</span>
+<span class="k">typedef</span> <span class="kt">bool</span> <span class="p">(</span><span class="o">*</span><span class="nn">nn::applet::</span><span class="n">AppletHomeButtonCallback</span><span class="p">)(</span>
+        <span class="kt">uptr</span> <span class="n">arg</span><span class="p">,</span> <span class="kt">bool</span> <span class="n">isActive</span><span class="p">,</span> <span class="nn">nn::applet::CTR::</span><span class="n">HomeButtonState</span> <span class="n">state</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Set a callback function by calling the <code>nn::applet::SetHomeButtonCallback()</code> function. Calls to the callback function pass the value of the <code><em>arg</em></code> parameter that was originally specified when <code>SetHomeButtonCallback</code> was called. The <code><em>isActive</em></code> parameter specifies whether an application is currently running, and the <code><em>state</em></code> parameter specifies the state of the HOME Button. </p>
+<p>The status of the HOME Button is defined by the <code>nn::applet::HomeButtonState</code> enumerator type. </p><!--table002--><div class="table"><a name="AutoAnchor_55582492_table002"></a>Table 5-2. HOME Button States </div><!--@tablewidths_1_1.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>HOME_BUTTON_NONE</code></p>
+      </td>
+      <td>
+        <p>HOME Button is not pressed. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>HOME_BUTTON_SINGLE_PRESSED</code></p>
+      </td>
+      <td>
+        <p>HOME Button is pressed (held for at least 200 ms). </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Use the <code>nn::applet::GetHomeButtonState()</code> function to check the state of the HOME Button. After a button press is detected, the HOME Button keeps that state until the next call to the <code>nn::applet::ClearHomeButtonState()</code> function. Calls to <code>ClearHomeButtonState</code> return the state of the HOME Button to <code>HOME_BUTTON_NONE</code>. </p><!--code005--><div class="code"><a name="AutoAnchor_55582492_code005"></a>Code 5-5. Checking the State of the HOME Button </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::applet::</span><span class="n">AppletHomeButtonState</span> <span class="nn">nn::applet::</span><span class="n">GetHomeButtonState</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The application can use the return value from the callback function to determine whether to enable or disable detection of HOME Button presses, and to control whether detection is indicated in the state of the HOME Button that is obtained by calling the <code>nn::applet::GetHomeButtonState()</code> function. Indicate detection of HOME Button presses for callback return values of <code>true</code>; do not for return values of <code>false</code>. Implement the callback function to return the value in the <code><em>isActive</em></code> parameter. Implement the function to only handle lightweight processing such as flag control; do not start the HOME Menu from directly within the callback function. </p><!-- 5.3.2.1. HOME メニューの起動までにできること --><h3 class="general" id="PageId_55582494">5.3.2.1. What an Application Can Do Before Starting the HOME Menu </h3>
+<div class="text">
+<p>After an application detects a HOME Button press, it has a maximum of 0.5 seconds until it must start the HOME Menu. Within this time, the application can carry out such operations as pausing the action or auto-saving. When you do not want to have a static image of the game as the HOME Menu background (such as for timed puzzle games), you could use this time to process a different image to hide the game screen. But in general, we recommend using just a static game screen as the background. <br /> When an application is suspended, the rendering process to create a capture image to display on the upper screen of the HOME Menu is performed after it is confirmed that <code>nn::applet::IsExpectedToProcessHomeButton</code> returns <code>true</code>. However to display the HOME Menu with <code>nn::applet::ProcessHomeButton</code>, the GPU processing must be stopped (graphics processing must be completed). Call <code>nngxWaitCmdlistDone</code> to wait until all graphics commands have completed. After that, call <code>nngxWaitVSync</code> to ensure that the images displayed on the LCDs are updated. </p>
+<p>When starting the HOME Menu, consider the possibility that the user will close the application in the HOME Menu and implement it so that there are no problems even if the application is closed in the HOME Menu. Although you can usually perform shutdown processing after control returns to the application, note that shutdown processing becomes impossible if the battery runs down during Sleep Mode while the HOME Menu is being displayed. </p>
+</div><!-- 5.3.2.2. HOME ボタン禁止アイコンの表示 --><h3 class="general" id="PageId_55582495">5.3.2.2. Displaying the HOME Menu Disabled Icon </h3>
+<div class="text">
+<p>When an application detects a HOME Button press while in the middle of a process that cannot be interrupted (such as saving), and the HOME Menu cannot be displayed right away, the application can display the HOME Menu Disabled icon in the middle of the lower screen and cancel starting the HOME Menu. <br /> Implement the HOME Menu Disabled icon according to the following specifications. </p>
+<ul>
+  <li>Icon: Image file included in the CTR-SDK (<code>HomeNixSign_Targa.tga</code>) </li>
+  <li>Display position: Center of the lower screen </li>
+  <li>Fade-in: 0.083 seconds (5 frames at 60 fps) </li>
+  <li>Display time: 1 second (60 frames at 60 fps) </li>
+  <li>Fade-out: 0.333 seconds (20 frames at 60 fps) </li>
+</ul>
+<p>If the user presses the HOME Button while the icon is displayed, simply continue displaying the icon. For example, if the user presses the HOME Button while the icon is fading out, you do not need to fade in again. Just continue with the fade-out. Even if it does become possible to start the HOME Menu while the HOME Menu Disabled icon is still displaying, you must not start the HOME Menu while the icon is displayed. </p>
+</div><!-- 5.3.2.3. スクリーンショットの投稿を禁止する --><h3 class="general" id="PageId_55582496">5.3.2.3. Prohibiting the Posting of Screenshots </h3>
+<div class="text">
+<p>You can prevent other applications (such as system applets like Miiverse) from posting images created when transitioning to the HOME Menu. </p><!--code006--><div class="code"><a name="AutoAnchor_55582496_code006"></a>Code 5-6. Setting and Getting Screen Capture Post Permissions </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::applet::</span><span class="n">SetScreenCapturePostPermission</span><span class="p">(</span>
+    <span class="k">const</span> <span class="nn">nn::applet::</span><span class="n">ScreenCapturePostPermission</span> <span class="n">permission</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::applet::</span><span class="n">GetScreenCapturePostPermission</span><span class="p">(</span>
+    <span class="nn">nn::applet::</span><span class="n">ScreenCapturePostPermission</span><span class="o">*</span> <span class="n">pPermission</span><span class="p">);</span> 
+</pre>
+</div>
+<p>You can specify whether posting is allowed with the <code>SetScreenCapturePostPermission()</code> function. Two values can be specified for the <code><em>permission</em></code> argument: <code>SCREEN_CAPTURE_POST_ENABLE</code> or <code>SCREEN_CAPTURE_POST_DISABLE</code>. Specifying any other values is prohibited. If the application is restarted with the <code>nn::applet::RestartApplication()</code> function, the initial values (see <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#AutoAnchor_55582496_table003','','5',1,1,1);">Table 5-3</a>) are restored. </p>
+<p>You can get the current settings with the <code>GetScreenCapturePosetPermission()</code> function. </p><!--table003--><div class="table"><a name="AutoAnchor_55582496_table003"></a>Table 5-3. Values Used When Setting and Getting Screen Capture Post Permissions </div><!--@tablewidths_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SCREEN_CAPTURE_POST_NO_SETTING</code></p>
+      </td>
+      <td>
+        <p>(Specifying this value is prohibited.) The default value, where posting is allowed. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SCREEN_CAPTURE_POST_NO_SETTING_OLD_SDK</code></p>
+      </td>
+      <td>
+        <p>(Specifying this value is prohibited.) The default value obtained by applications released under an old version of the SDK, where posting is allowed. </p>
+        <p>Posting screenshots is prohibited when the camera is in use. The camera is in use after <code>nn::camera::Initialize</code> is called to initialize the camera, until <code>nn::camera::Finalize</code> is called to close the camera from the CAMERA library. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SCREEN_CAPTURE_POST_ENABLE</code></p>
+      </td>
+      <td>
+        <p>Posting is allowed. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>SCREEN_CAPTURE_POST_DISABLE</code></p>
+      </td>
+      <td>
+        <p>Posting is prohibited. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Contact Nintendo support when you want to disable screenshot posting to Miiverse from an application using a CTR-SDK version earlier than 7.x. </p>
+  </div>
+</div>
+</div>
+</div><!-- 5.3.3. スリープへの対処 --><h2 class="general" id="PageId_55582497">5.3.3. Sleep Handling </h2>
+<div class="text">
+<p>As with the DS, on 3DS an application can determine whether to transition to Sleep Mode when the system is closed while the application is running. However, with 3DS it is possible to transition to Sleep Mode even if the application is suspended, such as when the HOME Menu is being displayed. </p>
+<p>The following figure indicates sleep state transitions as the relationship between the related user operations, 3DS state, and callback function association. This section describes how to handle sleep transitions focused on these callback functions and then provides information associated with sleep. </p><!--@newpage--> <!--@keyword:スリープ問い合わせ スリープキャンセル スリープ復帰 スリープ状態 蓋を閉じる 蓋を開ける スリープを承諾する回答保留中 スリープを拒否する問い合わせへの回答を保留する スリープを承諾する 保留したあと、スリープ状態に遷移するかどうかが確定する前に蓋を開ける スリープを拒否する ユーザーの操作 3DSの状態 コールバック関数--> <!--figure002--><div class="figure"><a name="AutoAnchor_55582497_figure002"></a>Figure 5-2 Sleep State Transitions </div>
+<p><img src="../Attachments/Attach_55582497/55808389.png" width="500" alt="Sleep Query Sleep Cancel Sleep Recovery System is in Sleep Mode Close system Open system Response is postponed Postpone response to query Accept sleep While response is postponed, user opens the system before the sleep transition has been accepted or rejected Reject sleep User Operation 3DS State Callback Function " /></p><!-- 5.3.3.1. スリープ問い合わせコールバック --><h3 class="general" id="PageId_55582498">5.3.3.1. Sleep Query Callback </h3>
+<div class="text">
+<p>When the system is closed while an application is running, the Applet Manager queries the application about whether to transition to Sleep Mode by system closing. The application sends a notification in reply to this query using the set callback function. </p><!--code007--><div class="code"><a name="AutoAnchor_55582498_code007"></a>Code 5-7. Setting a Sleep Query Callback Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">SetSleepQueryCallback</span><span class="p">(</span>
+                <span class="nn">nn::applet::</span><span class="n">AppletSleepQueryCallback</span> <span class="n">callback</span><span class="p">,</span> <span class="kt">uptr</span> <span class="n">arg</span><span class="o">=</span><span class="mi">0</span><span class="p">);</span>
+<span class="k">typedef</span> <span class="nn">nn::applet::</span><span class="n">AppletQueryReply</span> 
+                <span class="p">(</span><span class="o">*</span><span class="nn">nn::applet::</span><span class="n">AppletSleepQueryCallback</span><span class="p">)(</span><span class="kt">uptr</span> <span class="n">arg</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Set a callback function by calling the <code>nn::applet::SetSleepQueryCallback()</code> function. Calls to the callback function pass the value for the <code><em>arg</em></code> parameter that was originally specified to <code>SetSleepQueryCallback</code>. </p>
+<p>The application notifies the Applet Manager whether to transition immediately to Sleep Mode depending on the query response. </p><!--table004--><div class="table"><a name="AutoAnchor_55582498_table004"></a>Table 5-4. Values Specifiable as the Return Value of the Sleep Query Callback Function </div><!--@tablewidths_1_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>REPLY_REJECT</code></p>
+      </td>
+      <td>
+        <p>Rejects the transition to sleep. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>REPLY_ACCEPT</code></p>
+      </td>
+      <td>
+        <p>Accepts transition to sleep. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>REPLY_LATER</code></p>
+      </td>
+      <td>
+        <p>Postpones the transition to sleep. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Return <code>REPLY_REJECT</code> when the application continues with wireless communication or sound playback after the system is closed. Return <code>REPLY_ACCEPT</code> to transition directly to Sleep Mode, but note that the system does so immediately and the transition may not necessarily occur at a time that is safe for graphics and other processing that is underway. Return <code>REPLY_LATER</code> to postpone transitioning to Sleep Mode until the application can safely pause other processing. However, when doing so, the application must call <code>nn::applet::ReplySleepQuery()</code> and pass <code>REPLY_ACCEPT</code> as an argument as soon as it is safe to transition to sleep, and then use an event class or another mechanism to wait for the system to wake up again. </p>
+<p>When <code>REPLY_LATER</code> is returned, the system is in a state where it is ready to transition to Sleep Mode, such as turning off LCD power. Also, because the Applet Manager is in a semi-stopped state where it cannot perform HOME Button or POWER Button processing, use as little processing time as possible when stopping other processes. However, there is no problem with continuing the postponed state for several tens of seconds as long as the sleep cancel callback (see 5.3.3.3. Sleep Cancel Callback) is used to appropriately handle cases where the system is opened while sleep is postponed. If you do not use a sleep cancel callback to handle such cases, system behavior is not considered a violation of the CTR Guidelines as long as sleep is postponed for no longer than four seconds. If you want to prohibit sleep for longer than four seconds, use a combination of <code>REPLY_REJECT</code> and the <code>nn::applet::EnableSleep()</code> function (described below), and reissue the sleep query callback. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Do not accept transitions to Sleep Mode while initializing local communications (while executing the <code>nn::uds::Initialize()</code> function). Conflicts with wireless communications state transitions could result in the possibility of Sleep Mode transition not occurring correctly. Also, when you transition to Sleep Mode without finalizing local communications, the UDS library forcibly disconnects local communications and transitions to an error state. Once in this error state, UDS library functions, with some exceptions, will return errors until finalization takes place. </p>
+    <p>When calling functions in the SND library from threads other than the main or sound threads, you must apply appropriate controls so that no SND library functions are called between when the transition to sleep is accepted with <code>REPLY_ACCEPT</code> and when the system recovers from the sleep state. </p>
+    <p>In some cases, sound thread processes get jammed up during the transition to the sleep state. In these cases, if the time between calls to the <code>nn::snd::WaitForDspSync()</code> and <code>nn::snd::SendParameterToDsp()</code> functions (which are normally made every five milliseconds) exceeds 100 milliseconds, sometimes the sound thread remains stopped when the system recovers from the sleep state. There have been infrequent reports of threads stopping in this way in Debug builds only. </p>
+    <p>If the battery runs out during sleep, the system never recovers from sleep and finalization is impossible. Also, in some cases the game card will be removed during sleep. You must keep both of these cases in mind and implement your code so that there is no problem even if the application terminates on an error during sleep. </p>
+  </div>
+</div>
+<p>If a sleep query callback function has not been registered by the application, status is the same as when a callback function that returns <code>REPLY_REJECT</code> has been registered. </p>
+<h5 id="Anchor_55582498_アプリケーション中断中のコールバック">Callbacks While an Application Is Suspended </h5>
+<p>The sleep query callback function can be called even if the application is not running, such as when the HOME Menu is being displayed. The <code>nn::applet::IsActive()</code> function can be used to check whether an application is running. Return <code>REPLY_ACCEPT</code> when it is determined in the sleep query callback function that the application is suspended. </p><!--code008--><div class="code"><a name="AutoAnchor_55582498_code008"></a>Code 5-8. Determining Whether an Application Is Running </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">IsActive</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span> 
+</pre>
+</div>
+<p>If the return value is <code>true</code>, the application is running. If the value is <code>false</code>, it is suspended. </p>
+<p>The state in which application operations are suspended is called the Inactive state (as opposed to the Active state when the application is running). As when the HOME Menu or library applet is being displayed, threads other than those used by the applications to call functions to display them or to wait for them to complete can continue to run. Also, during the interval until <code>nn::applet::Enable</code> is called while the application is running, no sleep-related callbacks are issued, but the application is in the Inactive state. </p>
+<p>During the Inactive state, the VSync callback and other callbacks including the sleep query callback can be issued as usual. However, because it is usual to implement so that the main thread stops in the Inactive state, in some cases an unintentional deadlock state occurs because a sleep query callback cannot be handled properly. For example, when sleep handling is performed by the main thread, if <code>REPLY_LATER</code> is returned while in the Inactive state, there is no opportunity to accept the transition to the sleep state because the main thread is stopped and the application state stagnates. </p>
+<p>Excluding the case when <code>REPLY_REJECT</code> is always returned during communications, we recommend stopping access to the FS library before entering the Inactive state, such as when displaying the HOME Menu, and always returning <code>REPLY_ACCEPT</code> to sleep queries while in the Inactive state. When creating threads to run even during the Inactive state, there is no problem in using the same processing as that in the Active state as long as there is appropriate sleep handling. </p>
+<h5 id="Anchor_55582498_スリープ対応の制御">Controlling Sleep Responses </h5>
+<p>You can control whether the application supports transition to Sleep Mode using the <code>nn::applet::EnableSleep</code> and <code>nn::applet::DisableSleep()</code> functions. </p><!--code009--><div class="code"><a name="AutoAnchor_55582498_code009"></a>Code 5-9. Controlling Sleep Mode Support </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">EnableSleep</span><span class="p">(</span>
+                        <span class="kt">bool</span> <span class="n">isSleepCheck</span><span class="o">=</span><span class="nn">nn::applet::</span><span class="n">SLEEP_IF_SHELL_CLOSED</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">DisableSleep</span><span class="p">(</span>
+                        <span class="kt">bool</span> <span class="n">isReplyReject</span><span class="o">=</span><span class="nn">nn::applet::</span><span class="n">REPLY_REJECT_IF_LATER</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>nn::applet::EnableSleep()</code> function validates the return value specified by the sleep query callback function, allowing control to move to the Sleep Mode transition sequence. If <code>SLEEP_IF_SHELL_CLOSED</code> is specified in <code><em>isSleepCheck</em></code>, the system status is checked when the function is called. The sleep query callback function is called if the system is closed. If <code>NO_SHELL_CHECK</code> is specified in <code><em>isSleepCheck</em></code>, there is no difference in operations except that the system status is not checked and no callback function is called. Incidentally, when sleep-related callbacks are enabled with <code>nn::applet::Enable(true)</code>, <code>EnableSleep(NO_SHELL_CHECK)</code> is executed within the callback functions. </p>
+<p>If <code>SLEEP_IF_SHELL_CLOSED</code> is specified in <code><em>isSleepCheck</em></code>, and <code>nn::applet::EnableSleep()</code> is called, it is not necessary to consider the case of the system being opened while transitioning to the sleep state because a sleep query callback is issued while the system is closed. If <code>REPLY_REJECT</code> is returned rather than <code>REPLY_LATER</code> in the sleep query callback functions, necessary processing is performed while sleep is being rejected. In other words, if <code>REPLY_REJECT</code> is returned using the sleep query callback, there are no sleep query callbacks issued while the system is closed, but by calling <code>EnableSleep(SLEEP_IF_SHELL_CLOSED)</code> when the current state is ready to transition to sleep state, the sleep query callback can be issued again while the system is still closed. Even if <code>DisableSleep()</code> is not called, <code>EnableSleep()</code> can be called at any time. However, several milliseconds may pass from when a function is called until it returns depending on the Applet Manager state, so we do not recommend calling in every frame. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>When the system is closed while an application is running, it is the equivalent of returning <code>REPLY_REJECT</code> to the sleep query until <code>nn::applet::Enable</code> is called. For applications that support sleep, call <code>EnableSleep(SLEEP_IF_SHELL_CLOSED)</code> after <code>Enable</code> to be able to reissue sleep query callbacks even if the system is closed during operations. </p>
+  </div>
+</div>
+<p>The <code>nn::applet::DisableSleep()</code> function disables the return value specified by the sleep query callback function, setting the status to <code>REPLY_REJECT</code> regardless of which return value is specified. If <code>REPLY_REJECT_IF_LATER</code> is specified in <code><em>isReplyReject</em></code>, the <code>nn::applet::ReplySleepQuery(REPLY_REJECT)()</code> function is executed and the request is rejected if the system has not already attempted to enter Sleep Mode. If <code>NO_REPLY_REJECT</code> is specified in <code><em>isReplyReject</em></code>, there is no difference in operations except that the <code>ReplySleepQuery(REPLY_REJECT)()</code> function is not executed. </p>
+<p>A sleep query callback can be issued when the system is closed even after <code>DisableSleep</code> has been called, but the callback function return value is ignored and it is considered as if <code>REPLY_REJECT</code> is always returned. However, note that the return values of sleep query callbacks called while the application is suspended (state when <code>nn::applet::IsActive</code> returns <code>false</code>) are valid (can return values other than <code>REPLY_REJECT</code>). Also, <code>DisableSleep</code> does not have an internal counter, so even if it is called multiple times, calling <code>EnableSleep</code> once makes the callback function&rsquo;s return value valid. </p>
+<p>When calling a function that suspends the application, such as displaying the HOME Menu (<code>nn::applet::ProcessHomeButton</code>) or POWER Menu (<code>nn::applet::ProcessPowerButton</code>) or starting a library applet, before you call this function be sure to first reject the sleep query with <code>DisableSleep</code>, and then call <code>EnableSleep</code> after the application recovers. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>If the <code>DisableSleep(REPLY_REJECT_IF_LATER)()</code> function is executed before performing application shutdown processing, execution may stop during Sleep Mode if the system is closed during shutdown processing. </p>
+  </div>
+</div>
+<h5 id="Anchor_55582498_通知状態の確認と保留への回答">Checking the Notification State and Replying to Postponed Queries </h5>
+<p>To determine whether transition to sleep has been postponed in the application, call <code>nn::applet::IsExpectedToReplySleepQuery</code>. If this function returns <code>true</code>, the application must determine whether it is ready to transition to the sleep state and must use the <code>nn::applet::ReplySleepQuery()</code> function to reply to the postponed query. </p>
+<p>In your implementation of handling transitions to sleep state, we recommend that you call the <code>IsExpectedToReplySleepQuery()</code> function periodically (such as once per frame) and then transition to sleep state at some predetermined time. </p><!--code010--><div class="code"><a name="AutoAnchor_55582498_code010"></a>Code 5-10. Checking Sleep Notification State and Replying to Postponed Queries </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">IsExpectedToReplySleepQuery</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">ReplySleepQuery</span><span class="p">(</span><span class="nn">nn::applet::</span><span class="n">AppletQueryReply</span> <span class="n">reply</span><span class="p">);</span> 
+</pre>
+</div>
+</div><!-- 5.3.3.2. スリープ復帰コールバック --><h3 class="general" id="PageId_55582499">5.3.3.2. Sleep Recovery Callback </h3>
+<div class="text">
+<p>The application uses a callback function to receive notification that the system has opened and the system has recovered from sleep. </p><!--code011--><div class="code"><a name="AutoAnchor_55582499_code011"></a>Code 5-11. Setting a Sleep Recovery Callback Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">SetAwakeCallback</span><span class="p">(</span><span class="nn">nn::applet::</span><span class="n">AppletAwakeCallback</span> <span class="n">callback</span><span class="p">,</span> 
+                                  <span class="kt">uptr</span> <span class="n">arg</span><span class="o">=</span><span class="mi">0</span><span class="p">);</span>
+<span class="k">typedef</span> <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="nn">nn::applet::</span><span class="n">AppletAwakeCallback</span><span class="p">)(</span><span class="kt">uptr</span> <span class="n">arg</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Call <code>nn::applet::SetAwakeCallback</code> to set a sleep recovery callback function. Calls to the callback function pass the value for the <code><em>arg</em></code> parameter that was originally specified to <code>SetAwakeCallback</code>. </p>
+<p>Have this callback function only perform simple processing, such as signaling the event class instance that is waiting to resume. This callback function is called immediately if sleep status does not result even though the system is closed for some reason such as <code>REPLY_REJECT</code> being returned by the sleep query callback function. Whether the system has been opened cannot be determined by calling this callback function. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>The LCD displays are turned off when the system transitions to Sleep Mode. Consequently, when the system is ready to display a screen after waking up, the screens do not show anything until the <code>nn::gx::StartLcdDisplay()</code> function is called. Note, however, that the screen display may momentarily distort if the <code>nn::gx::StartLcdDisplay()</code> function is called while recovering from sleep while library applets are executing. If this happens, make the call after preparations for screen display have been completed and a state allowing normal display has been established. </p>
+  </div>
+</div>
+</div><!-- 5.3.3.3. スリープキャンセルコールバック --><h3 class="general" id="PageId_55582500">5.3.3.3. Sleep Cancel Callback </h3>
+<div class="text">
+<p>You can use the <code>nn::applet::SetSleepCanceledCallback()</code> function to register a callback function to be called in case sleep is canceled. Sleep cancellation occurs when the system has been closed and is opened again before the application can transition to Sleep Mode. </p><!--code012--><div class="code"><a name="AutoAnchor_55582500_code012"></a>Code 5-12. Registering a Sleep Cancel Callback Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">SetSleepCanceledCallback</span><span class="p">(</span>
+                <span class="nn">nn::applet::</span><span class="n">AppletSleepCanceledCallback</span> <span class="n">callback</span><span class="p">,</span> <span class="kt">uptr</span> <span class="n">arg</span><span class="o">=</span><span class="mi">0</span><span class="p">);</span>
+<span class="k">typedef</span> <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="nn">nn::applet::</span><span class="n">AppletSleepCanceledCallback</span><span class="p">)(</span><span class="kt">uptr</span> <span class="n">arg</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Use this callback function in cases such as when halting the sleep process by detecting if the system has been opened while performing processing that takes time. This can happen in cases such as saving data before entering Sleep Mode after the system is closed. </p>
+<p>If nothing is done inside this callback function, the transition to Sleep Mode is postponed. In other words, Sleep Mode will not be canceled unless the <code>ReplySleepQuery(REPLY_REJECT)()</code> function is called explicitly. Also, note that the sleep recovery callback function will be called even if this callback function is called. </p>
+<p>This callback function does not need to be registered when transitioning to Sleep Mode immediately or when the time required for other processing to complete is short. In these cases, you may consider not implementing the sleep cancel callback feature. </p>
+<p>Normally, a sleep cancel callback is issued only when <code>REPLY_LATER</code> is returned. However, when the system is quickly opened and closed, a sleep cancel callback may be issued after <code>REPLY_ACCEPT</code> or <code>REPLY_REJECT</code> is returned. Reproducing when the system is opened before a reply is sent to the sleep query callback may be difficult to do during debug because this error can only be reproduced when the cover is opened and closed quickly. </p>
+<p>Sleep-related callbacks are not called simultaneously or in parallel. It is guaranteed that the sleep cancel callback will be issued either zero times or one time between the sleep query callback and the sleep recovery callback. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The reference for the <code>nn::applet::SetSleepCanceledCallback()</code> function shows a sample implementation. </p>
+  </div>
+</div>
+</div><!-- 5.3.3.4. スリープ中に禁止されている処理 --><h3 class="general" id="PageId_55582501">5.3.3.4. Prohibited Processes While in Sleep Mode </h3>
+<div class="text">
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Currently, no processes are prohibited to applications while the system is in Sleep Mode. </p>
+  </div>
+</div>
+</div><!-- 5.3.3.5. 蓋を閉じたときのデバイスの動作状態 --><h3 class="general" id="PageId_55582502">5.3.3.5. Device State When the System Is Closed </h3>
+<div class="text">
+<p>Some devices work differently when the system is closed depending on whether the argument passed when calling <code>nn::applet::ReplySleepQuery</code> is <code>REPLY_ACCEPT</code> or <code>REPLY_REJECT</code>. </p><!--table005--><div class="table"><a name="AutoAnchor_55582502_table005"></a>Table 5-5. Device State When the System Is Closed </div><!--@tablewidths_1_2.5_2.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Device </p>
+      </th>
+      <th>
+        <p>REPLY_ACCEPT </p>
+      </th>
+      <th>
+        <p>REPLY_REJECT </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>LCD </p>
+      </td>
+      <td>
+        <p>Display buffer updates and VSyncs are both stopped, and LCD displays are turned off. </p>
+      </td>
+      <td>
+        <p>Display buffer updates are stopped and LCD backlights are turned off (but screen displays are maintained). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Digital buttons </p>
+      </td>
+      <td>
+        <p>No input accepted. </p>
+      </td>
+      <td>
+        <p>CTR only accepts input from the L and R Buttons. SNAKE accepts input from the L, R, ZL, and ZR Buttons. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Touch Panel </p>
+      </td>
+      <td>
+        <p>Sampling values cannot be obtained. </p>
+      </td>
+      <td>
+        <p>Returns an invalid sampling value (0). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Accelerometer </p>
+      </td>
+      <td>
+        <p>Functions as a pedometer. Input values cannot be obtained. </p>
+      </td>
+      <td>
+        <p>Functions as a pedometer. Input values can be obtained. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Gyro Sensor </p>
+      </td>
+      <td>
+        <p>Suspended. </p>
+      </td>
+      <td>
+        <p>Input values can be obtained. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Sound </p>
+      </td>
+      <td>
+        <p>Suspended. </p>
+      </td>
+      <td>
+        <p>Normally output is suspended from the speakers and forcibly output from the headphones, but you can make settings so that the output also comes from the speakers. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Camera </p>
+      </td>
+      <td>
+        <p>Suspended. </p>
+      </td>
+      <td>
+        <p>Suspended. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Microphone </p>
+      </td>
+      <td>
+        <p>Suspended. </p>
+      </td>
+      <td>
+        <p>Suspended. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Wireless Communication </p>
+      </td>
+      <td>
+        <p>Suspended. Recommend suspending local communication ahead of time. </p>
+      </td>
+      <td>
+        <p>Not suspended. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>Infrared Communication </td>
+      <td>Suspended. We recommend running the disconnect process and waiting for it to complete before entering Sleep Mode. </td>
+      <td>Not suspended. </td>
+    </tr>
+    <tr>
+      <td>NFC </td>
+      <td>Suspended. </td>
+      <td>Suspended. </td>
+    </tr>
+  </tbody>
+</table>
+<p>Threads created by an application, including the main thread, are all suspended when the system transitions to Sleep Mode. If the system has not transitioned to Sleep Mode, the threads continue running, but will no longer receive events or other notifications from suspended devices. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Unlike with the DS/DSi systems, note that sound is not normally output from the speakers when the system is closed. For information about having output come from the speakers, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582700.html#PageId_55582731','','10',1,1,1);">10.5.7. Sound Output When the System Is Closed and Sleep Is Rejected</a>. </p>
+  </div>
+</div>
+</div>
+</div><!-- 5.3.4. 電源ボタンへの対処 --><h2 class="general" id="PageId_55582503">5.3.4. Handling the POWER Button </h2>
+<div class="text">
+<p>When the POWER Button is pressed for 160 ms or longer, the Applet Manager uses the <code>nn::applet::IsExpectedToProcessPowerButton()</code> function to send notification whether the application needs to handle the fact that the POWER Button was pressed. Applications must call this function periodically (such as once per frame). If this function returns <code>true</code>, call the <code>nn::applet::ProcessPowerButton()</code> function as soon as feasible. </p><!--code013--><div class="code"><a name="AutoAnchor_55582503_code013"></a>Code 5-13. Functions Used to Handle POWER Button Presses </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">IsExpectedToProcessPowerButton</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">ProcessPowerButton</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">ProcessPowerButtonAndWait</span><span class="p">();</span> 
+</pre>
+</div>
+<p>After you call the <code>nn::applet::ProcessPowerButton()</code> function, control transfers to the system in order to display the POWER Menu. By displaying the POWER Menu, there is no need for the application to display a special screen when closing. Immediately after calling this function, the application must begin waiting with the <code>nn::applet::WaitForStarting()</code> function for permission to begin finalization. After processing returns from <code>WaitForStarting</code>, because <code>nn::applet::IsCloseApplication</code> returns <code>true</code> in this state, perform the application close process while referring to <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#PageId_55582490','','5',1,1,1);">5.3.1. Handling Application Close Requests</a>. </p>
+<p>The <code>nn::applet::ProcessPowerButtonAndWait()</code> function is a wrapper function that calls the <code>ProcessPowerButton()</code> function and handles waiting and Sleep Mode. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The <code>ProcessPowerButton()</code> function can only be called while the GX library can be used (from when <code>nngxInitialize</code> completes until <code>nngxFinalize</code> is called). </p>
+    <p>Before you call the <code>ProcessPowerButton()</code> function, configure the display buffer, swap buffers, and call the <code>nngxStartLcdDisplay()</code> function to start LCD output. If LCD output has not been started, there is a chance that the Power Menu could start up with black screens. Likewise, if the display buffer has not been configured or the buffers have not been swapped, there is a chance that undefined content could be displayed on the screens. </p>
+  </div>
+</div>
+</div><!-- 5.3.5. アプリケーションのハンドリング例 --><h2 class="general" id="PageId_55582504">5.3.5. Example of Handling by the Application </h2>
+<div class="text">
+<p>Implement sleep or HOME Button handling based on the following points. </p>
+<ul>
+  <li>Perform the following determinations in locations where the main loop is called periodically. <ul><li>Evaluate the <code>nn::applet::IsExpectedToProcessHomeButton()</code> function:<br />When <code>true</code> is returned, call <code>nn::applet::ProcessHomeButton</code>. <br />(When you do not want to or cannot display the HOME Menu, display the HOME Menu Disabled icon according to the guidelines.) </li></ul></li>
+</ul>
+<ul>
+  <li style="list-style-type: none;background-image: none;">
+    <ul>
+      <li>Evaluate the <code>nn::applet::IsExpectedToProcessPowerButton()</code> function:<br />When <code>true</code> is returned, call <code>nn::applet::ProcessPowerButton</code>. </li>
+    </ul>
+  </li>
+</ul>
+<ul>
+  <li style="list-style-type: none;background-image: none;">
+    <ul>
+      <li>Evaluate the <code>applet::IsExpectedToCloseApplication()</code> function:<br />If <code>true</code>, close the application. </li>
+    </ul>
+  </li>
+</ul>
+<ul>
+  <li>Before calling the <code>nn::applet::ProcessHomeButton</code> or <code>nn::applet::ProcessPowerButton()</code> function, you must ensure that all render commands have finished executing. Use the <code>nngxWaitCmdlistDone()</code> function to wait for currently executing render commands to finish. </li>
+  <li>After you call the <code>nn::applet::ProcessHomeButton</code> or <code>nn::applet::ProcessPowerButton()</code> function, you must always call the <code>nn::applet::WaitForStarting()</code> function. </li>
+  <li>When control is returned from <code>nn::applet::Enable</code> or <code>nn::applet::WaitForStarting</code>, be sure to perform <code>nn::applet::IsExpectedToCloseApplication</code> determination. </li>
+</ul>
+<p>The following sample code shows how to handle sleeping and the HOME Button. </p><!--code014--><div class="code"><a name="AutoAnchor_55582504_code014"></a>Code 5-14. Sample Code for Handling Different Situations </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::os::</span><span class="n">LightEvent</span> <span class="n">sAwakeEvent</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<span class="nn">nn::os::</span><span class="n">LightEvent</span> <span class="n">sTransitionEvent</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<span class="nn">nn::os::</span><span class="n">CriticalSection</span> <span class="n">sFileSystemCS</span><span class="p">(</span><span class="n">WithInitialize</span><span class="p">);</span>
+
+<span class="c1">// Sleep Query callback
+</span><span class="nn">nn::applet::</span><span class="n">AppletQueryReply</span> <span class="n">mySleepQueryCallback</span><span class="p">(</span><span class="kt">uptr</span> <span class="n">arg</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">sAwakeEvent</span><span class="p">.</span><span class="n">ClearSignal</span><span class="p">();</span>
+    <span class="k">return</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsActive</span><span class="p">()</span> <span class="o">?</span> <span class="n">REPLY_LATER</span> <span class="o">:</span> <span class="n">REPLY_ACCEPT</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Sleep wake up callback
+</span><span class="kt">void</span> <span class="n">myAwakeCallback</span><span class="p">(</span><span class="kt">uptr</span> <span class="n">arg</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">sAwakeEvent</span><span class="p">.</span><span class="n">Signal</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="c1">// Sleep
+</span><span class="kt">void</span> <span class="n">sleepApplication</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="c1">// Lock to prevent Access from the FS library during sleep
+</span>    <span class="c1">// If lock fails, retry in next frame
+</span>    <span class="k">if</span> <span class="p">(</span><span class="n">sFileSystemCS</span><span class="p">.</span><span class="n">TryEnter</span><span class="p">())</span>
+    <span class="p">{</span>
+        <span class="n">_app_prepareToSleep</span><span class="p">();</span>
+        <span class="nn">nn::applet::</span><span class="n">ReplySleepQuery</span><span class="p">(</span><span class="n">REPLY_ACCEPT</span><span class="p">);</span>
+        <span class="n">sAwakeEvent</span><span class="p">.</span><span class="n">Wait</span><span class="p">();</span>
+        <span class="n">_app_recoverFormSleep</span><span class="p">();</span>
+        <span class="n">sFileSystemCS</span><span class="p">.</span><span class="n">Leave</span><span class="p">();</span>
+        <span class="nn">nn::gx::</span><span class="n">StartLcdDisplay</span><span class="p">();</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Application finalization.
+</span><span class="kt">void</span> <span class="n">exitApplication</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="n">_app_finalize</span><span class="p">();</span>
+    <span class="nn">nn::applet::</span><span class="n">CloseApplication</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="c1">// Main loop.
+</span><span class="kt">void</span> <span class="n">nnMain</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="c1">// Run normally when an event is in the signaled state.
+</span>    <span class="n">sAwakeEvent</span><span class="p">.</span><span class="n">Signal</span><span class="p">();</span>
+    <span class="n">sTransitionEvent</span><span class="p">.</span><span class="n">Signal</span><span class="p">();</span>
+    <span class="c1">// Set callbacks.
+</span>    <span class="nn">nn::applet::</span><span class="n">SetSleepQueryCallback</span><span class="p">(</span><span class="n">mySleepQueryCallback</span><span class="p">);</span>
+    <span class="nn">nn::applet::</span><span class="n">SetAwakeCallback</span><span class="p">(</span><span class="n">myAwakeCallback</span><span class="p">);</span>
+    <span class="nn">nn::applet::</span><span class="n">Enable</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+    <span class="c1">// Handle close requests while the application is loading.
+</span>    <span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToCloseApplication</span><span class="p">())</span>
+    <span class="p">{</span>
+        <span class="n">exitApplication</span><span class="p">();</span>
+    <span class="p">}</span>
+    <span class="c1">// Handle the system being closed while the application is loading.
+</span>    <span class="nn">nn::applet::</span><span class="n">EnableSleep</span><span class="p">(</span><span class="n">SLEEP_IF_SHELL_CLOSED</span><span class="p">);</span>
+
+    <span class="k">while</span> <span class="p">(</span><span class="kc">true</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="n">_app_exec</span><span class="p">();</span>
+
+        <span class="c1">// Reply to Sleep Query.
+</span>        <span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToReplySleepQuery</span><span class="p">())</span>
+        <span class="p">{</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">_app_isRejectSleep</span><span class="p">())</span>
+            <span class="p">{</span>
+                <span class="c1">// Notify of rejection if unable to enter Sleep Mode.
+</span>                <span class="nn">nn::applet::</span><span class="n">ReplySleepQuery</span><span class="p">(</span><span class="n">REPLY_REJECT</span><span class="p">);</span>
+            <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+                <span class="n">sleepApplication</span><span class="p">();</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+        <span class="c1">// Application Close Requests
+</span>        <span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToCloseApplication</span><span class="p">())</span>
+        <span class="p">{</span>
+            <span class="n">exitApplication</span><span class="p">();</span>
+        <span class="p">}</span>
+        <span class="c1">// HOME Menu
+</span>        <span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToProcessHomeButton</span><span class="p">())</span>
+        <span class="p">{</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">_app_isSuppressedHomeButton</span><span class="p">())</span>
+            <span class="p">{</span>
+                <span class="n">_app_drawSuppressedHomeButtonIcon</span><span class="p">();</span>
+                <span class="nn">nn::applet::</span><span class="n">ClearHomeButtonState</span><span class="p">();</span>
+            <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+                <span class="c1">// During state transitions that stop the main thread,
+</span>                <span class="c1">// such as starting the HOME Menu or a library applet,
+</span>                <span class="c1">// set the event to an unsignaled state.
+</span>                <span class="n">sTransitionEvent</span><span class="p">.</span><span class="n">ClearSignal</span><span class="p">();</span>
+                <span class="c1">// When the system enters Sleep Mode while the HOME Menu is displayed,
+</span>                <span class="c1">// lock to prevent access by the FS library.
+</span>                <span class="c1">// If unable to acquire lock, try again next frame.
+</span>                <span class="k">if</span> <span class="p">(</span><span class="n">sFileSystemCS</span><span class="p">.</span><span class="n">TryEnter</span><span class="p">())</span>
+                <span class="p">{</span>
+                    <span class="n">_app_prepareToHomeButton</span><span class="p">();</span>
+                    <span class="nn">nn::applet::</span><span class="n">ProcessHomeButtonAndWait</span><span class="p">();</span>
+                    <span class="n">sFileSystemCS</span><span class="p">.</span><span class="n">Leave</span><span class="p">();</span>
+                    <span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToCloseApplication</span><span class="p">())</span>
+                    <span class="p">{</span>
+                        <span class="n">exitApplication</span><span class="p">();</span>
+                    <span class="p">}</span>
+                    <span class="n">sTransitionEvent</span><span class="p">.</span><span class="n">Signal</span><span class="p">();</span>
+                    <span class="c1">// The GPU register settings must be restored.
+</span>                    <span class="n">_app_recoverGpuState</span><span class="p">();</span>
+                <span class="p">}</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+        <span class="c1">// POWER Button
+</span>        <span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToProcessPowerButton</span><span class="p">())</span>
+        <span class="p">{</span>
+            <span class="c1">// Lock to prevent access by the FS library.
+</span>            <span class="c1">// If unable to acquire lock, try again next frame.
+</span>            <span class="k">if</span> <span class="p">(</span><span class="n">sFileSystemCS</span><span class="p">.</span><span class="n">TryEnter</span><span class="p">())</span>
+            <span class="p">{</span>
+                <span class="nn">nn::applet::</span><span class="n">ProcessPowerButtonAndWait</span><span class="p">();</span>
+                <span class="n">sFileSystemCS</span><span class="p">.</span><span class="n">Leave</span><span class="p">();</span>
+                <span class="k">if</span> <span class="p">(</span><span class="nn">nn::applet::</span><span class="n">IsExpectedToCloseApplication</span><span class="p">())</span>
+                <span class="p">{</span>
+                    <span class="n">exitApplication</span><span class="p">();</span>
+                <span class="p">}</span>
+                <span class="c1">// The GPU register settings must be restored.
+</span>                <span class="n">_app_recoverGpuState</span><span class="p">();</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="c1">// Lock as demonstrated below before accessing via the FS library
+// from outside the main thread.
+</span><span class="p">{</span>
+    <span class="c1">// If in Sleep Mode, stop the thread until the system wakes.
+</span>    <span class="n">sAwakeEvent</span><span class="p">.</span><span class="n">Wait</span><span class="p">();</span>
+    <span class="c1">// Stop the thread until control returns to the main thread.
+</span>    <span class="n">s_TransitionEvent</span><span class="p">.</span><span class="n">Wait</span><span class="p">();</span>
+    <span class="p">{</span>
+        <span class="nn">os::CriticalSection::</span><span class="n">ScopedLock</span> <span class="n">lock</span><span class="p">(</span><span class="n">sFileSystemCS</span><span class="p">);</span>
+        <span class="c1">//
+</span>        <span class="c1">// Write the process to access FS here.
+</span>        <span class="c1">//
+</span>    <span class="p">}</span>
+<span class="p">}</span> 
+</pre>
+</div>
+</div><!-- 5.3.6. アプリケーションの再起動 --><h2 class="general" id="PageId_55582505">5.3.6. Restarting an Application </h2>
+<div class="text">
+<p>You can call the <code>nn::applet::RestartApplication()</code> function to restart an application without returning to the HOME Menu. You can specify the parameters to pass to the application after it is restarted, and you can use the <code>nn::applet::GetStartupArgument()</code> function to get these parameters. </p><!--code015--><div class="code"><a name="AutoAnchor_55582505_code015"></a>Code 5-15. Functions Used to Restart an Application </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::applet::</span><span class="n">RestartApplication</span><span class="p">(</span>
+                <span class="k">const</span> <span class="kt">void</span><span class="o">*</span> <span class="n">pParam</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">,</span> 
+                <span class="kt">size_t</span> <span class="n">paramSize</span> <span class="o">=</span> <span class="n">NN_APPLET_PARAM_BUF_SIZE</span><span class="p">);</span>
+<span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">GetStartupArgument</span><span class="p">(</span>
+                <span class="kt">void</span><span class="o">*</span> <span class="n">pParam</span><span class="p">,</span> 
+                <span class="kt">size_t</span> <span class="n">paramSize</span> <span class="o">=</span> <span class="n">NN_APPLET_PARAM_BUF_SIZE</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify a byte array of parameters in <code><em>pParam</em></code> and the size, in bytes, of the parameters in <code><em>paramSize</em></code>. The array cannot be larger than <code>NN_APPLET_PARAM_BUF_SIZE</code>. </p>
+<p>The <code>nn::applet::RestartApplication()</code> function usually restarts an application without returning. To find out whether this function was used to restart an application, check the return value from the <code>nn::applet::GetStartupArgument()</code> function, which returns <code>true</code> when it can get the parameters that were passed to the restarted application. </p>
+</div><!-- 5.3.7. 本体設定へのジャンプ --><h2 class="general" id="PageId_55582506">5.3.7. Jump to System Settings </h2>
+<div class="text">
+<p>This function allows a jump directly from an application to System Settings screens for Internet Settings, Parental Controls, or Data Management. </p><!--code016--><div class="code"><a name="AutoAnchor_55582506_code016"></a>Code 5-16. Jump to System Settings </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::applet::</span><span class="n">JumpToInternetSetting</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::applet::</span><span class="n">JumpToParentalControls</span><span class="p">(</span>
+                <span class="nn">nn::applet::</span><span class="n">AppletParentalControlsScene</span> <span class="n">scene</span> <span class="o">=</span>
+                <span class="nn">nn::applet::CTR::</span><span class="n">PARENTAL_CONTROLS_TOP</span><span class="p">);</span>
+<span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::applet::</span><span class="n">JumpToDataManagement</span><span class="p">(</span>
+                <span class="nn">nn::applet::</span><span class="n">AppletDataManagementScene</span> <span class="n">scene</span> <span class="o">=</span>
+                <span class="nn">nn::applet::CTR::</span><span class="n">DATA_MANAGEMENT_STREETPASS</span><span class="p">);</span>
+<span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">IsFromMset</span><span class="p">(</span><span class="nn">nn::applet::</span><span class="n">AppletMsetScene</span><span class="o">*</span> <span class="n">pScene</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">);</span> 
+</pre>
+</div>
+<p>An application can jump to the Internet Settings, Parental Control, or Data Management settings screens by calling the <code>nn::applet::JumpToInternetSetting</code>, <code>nn::applet::JumpToParentalControls</code>, or <code>nn::applet::JumpToDataManagement()</code> function, respectively. The application shuts down before jumping to System Settings, so perform shutdown processing in advance. Any failure in calls to these functions results in a fatal error. Also, regardless of whether these functions are successful, control does not return to the application. The Parental Control screen contains multiple configuration items. </p>
+<p>A parameter is provided to allow selection of the jump destination. </p><!--table006--><div class="table"><a name="AutoAnchor_55582506_table006"></a>Table 5-6. Specifying Jump Destination Screen </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Jump Destination Screen </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PARENTAL_CONTROLS_TOP</code></p>
+      </td>
+      <td>
+        <p>Parental control main menu </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>PARENTAL_CONTROLS_COPPACS</code></p>
+      </td>
+      <td>
+        <p>Parental control COPPACS authentication processing screen </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>DATA_MANAGEMENT_STREETPASS</code></p>
+      </td>
+      <td>
+        <p>StreetPass setting screen for data management screen </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>When the system setting application is exited after one of these jump functions, the application is restarted. During a restart after exiting system settings, a call to the <code>nn::applet::IsFromMset()</code> function returns <code>true</code>. To determine which scene was jumped to in the system settings, the <code><em>pScene</em></code> parameter specifies the variable that stores the jump target. Call the <code>nn::applet::IsFromMset()</code> function after the <code>nn::applet::Enable()</code> function is called. </p>
+</div><!-- 5.3.8. 起動時に取得可能な初期パラメータ --><h2 class="general" id="PageId_55582508">5.3.8. Initial Parameters That Can Be Obtained at Startup </h2>
+<div class="text">
+<p>In cases where restarts happen from applications or from System Settings after a jump, the following functions determine how the application was restarted. </p><!--table007--><div class="table"><a name="AutoAnchor_55582508_table007"></a>Table 5-7. Functions That Get the Initial Parameters When Restarting </div><!--@tablewidths_1_1.2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Function </p>
+      </th>
+      <th>
+        <p>Initial Parameters </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>nn::applet::GetStartupArgument</code></p>
+      </td>
+      <td>
+        <p>Parameters specified with the <code>nn::applet::RestartApplication()</code> function. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>nn::applet::IsFromMset</code></p>
+      </td>
+      <td>
+        <p>The System Settings screen jumped to from the application. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>nn::news::IsFromNewsList</code></p>
+      </td>
+      <td>
+        <p>The type of notification and parameters set. The user is notified if <b>Start Software</b> is selected from the notifications list. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>nn::friends::IsFromFriendList</code></p>
+      </td>
+      <td>
+        <p>Friend's friend key. The user is notified if <b>Join Game</b> is selected. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 5.3.9. ニンテンドーeショップへのジャンプ --><h2 class="general" id="PageId_55582507">5.3.9. Jump to Nintendo eShop </h2>
+<div class="text">
+<p>You can also make jumps from applications to pages in Nintendo eShop. </p><!--code017--><div class="code"><a name="AutoAnchor_55582507_code017"></a>Code 5-27. Verifying the Nintendo eShop Installation </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">bool</span> <span class="nn">nn::applet::</span><span class="n">IsEShopAvailable</span><span class="p">();</span> 
+</pre>
+</div>
+<p>Depending on which system updates have been applied, Nintendo eShop might not be installed on the user's 3DS system. Be sure to call the <code>nn::applet::IsEshopAvailable()</code> function before any jump to make sure that Nintendo eShop has been installed. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>If Nintendo eShop is not on the user's system, notify the user that the system needs to be updated on the Internet. </p>
+    <p>For example, display the message, &quot;Nintendo eShop is unavailable. Please update your system on the Internet to use Nintendo eShop.&quot; .&quot; </p>
+  </div>
+</div>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>The install status does not need to be checked for downloadable applications. </p>
+  </div>
+</div><!--code01701--><div class="code"><a name="AutoAnchor_55582507_code01701"></a>Code 5-18. Jump to Nintendo eShop (Details Page) </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::applet::</span><span class="n">JumpToEShopTitlePage</span><span class="p">(</span><span class="kt">bit32</span> <span class="n">uniqueId</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The page shown after the jump is the details page for the title with the unique ID specified by the <code><em>uniqueId</em></code> parameter. If the title specified is not one that can be publicly searched (because its name is not shown in searches), the page is not shown. Also, if the <code><em>uniqueId</em></code> parameter is set to a unique ID for a title that has not been registered in Nintendo eShop or an invalid value, an error is shown in Nintendo eShop. </p><!--code01702--><div class="code"><a name="AutoAnchor_55582507_code01702"></a>Code 5-19. Jump to Nintendo eShop (Patch Page) </div>
+<div class="code_block">
+  <pre class="code"><span class="nn">nn::</span><span class="n">Result</span> <span class="nn">nn::applet::</span><span class="n">JumpToEShopPatchPage</span><span class="p">(</span><span class="kt">bit32</span> <span class="n">uniqueId</span><span class="p">);</span> 
+</pre>
+</div>
+<p>When an error that an application must be updated, such as <code>nn::act::ResultApplicationUpdateRequired</code>, is returned from the authentication server or account server, use this to navigate to the patch page for the Nintendo eShop title. </p>
+<p>The page shown after the jump is the patch page for the title with the unique ID specified by the <code><em>uniqueId</em></code> parameter. </p>
+<p>There is no patch page in Nintendo eShop for a title when application updates are handled by remaster. In this case, a &quot;Title does not exist&quot; error is displayed and the Nintendo eShop startup screen appears. Use <code> nn::applet::JumpToEShopTitlePage()</code> to handle this operation by remaster. </p>
+<p>Because these functions that jump to Nintendo eShop end the application when they are called, run exit processing before calling them. The application is not restarted after Nintendo eShop is shut down. </p>
+<div class="notice">
+  <div class="notice_left">Note: </div>
+  <div class="notice_right">
+    <p>When using this function to jump, submit the jump target title to OMAS. For more information, see the <i>Guidelines</i>: <i>e-Commerce</i>. </p>
+  </div>
+</div>
+</div><!-- 5.3.10. 電子説明書へのジャンプ --><h2 class="general" id="PageId_68586235">5.3.10. Jump to E-manual </h2>
+<div class="text">
+<p>It is possible to jump from an application to the e-manual that users start from the HOME Menu. </p><!--code018--><div class="code"><a name="AutoAnchor_68586235_code018"></a>Code 5-20. Jump to E-manual </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::applet::</span><span class="n">JumpToManual</span><span class="p">();</span> 
+</pre>
+</div>
+<p>After the jump, the screen shows the application's manual. </p>
+<p>The function jumps after suspending the application, so after calling the function, use the <code>nn::applet::WaitForStarting()</code> function to wait for resumption from the HOME Menu. The HOME Menu resumes the application after the e-manual closes. </p>
+</div>
+</div><!-- 5.4. FS ライブラリの初期化 --><h1 class="general" id="PageId_55582509">5.4. Initializing the FS Library </h1>
+<div class="text">
+<p>In many cases, the next library to initialize is the FS library, which allows access to files on media. Call the <code>nn::fs::Initialize()</code> function to initialize the FS library. You must use the classes provided by the FS library to access files on media. </p>
+</div><!-- 5.5. GX ライブラリの初期化 --><h1 class="general" id="PageId_55582510">5.5. Initializing the GX Library </h1>
+<div class="text">
+<p>Use the GX library to draw to the LCD screen or render 3D graphics. Call the <code>nngxInitialize()</code> function to initialize the GX library. During initialization, you must specify functions for handling memory allocation and release requests from the library. </p>
+<p>After calling the <code>nngxInitialize()</code> function, do any other required operations, such as creating command-list objects for executing graphics commands or allocating memory for the display and render buffers for displaying on the LCD. </p>
+<p>Note that the 3DS LCD layouts and resolutions differ from those of the NTR or TWL, as shown in <a href="javascript: Guideline.viewPage('../Pages/Page_55582486.html#AutoAnchor_55582510_figure003','','5',1,1,1);">Figure 5-3</a>. </p><!--figure003--><div class="figure"><a name="AutoAnchor_55582510_figure003"></a>Figure 5-3. LCD Layouts and Display Resolutions </div><!--@keyword:Upper LCD Lower LCD 256 192 NITRO/TWL 240 320　240 400 3DS--><p><img src="../Attachments/Attach_55582510/55808391.png" width="400" alt="Upper LCD Lower LCD 256 192 NITRO/TWL 240 320 240 400 3DS " /></p>
+<p>This figure shows an implementation example in a sample program. For more information about the features and settings used, see the separate <i>3DS Programming Manual: Basic Graphics</i> and the <i>CTR-SDK API Reference</i>. For more information about stereoscopic display, see the <i>3DS Programming Manual: Advanced Graphics</i>. </p><!-- 5.5.1. ライブラリの初期化 --><h2 class="general" id="PageId_55582511">5.5.1. Initializing the Library </h2>
+<div class="text">
+<p>When calling the <code>nngxInitialize()</code> function, you must specify the memory allocator and deallocator functions that will handle memory requests from the library. </p><!--code018--><div class="code"><a name="AutoAnchor_55582511_code018"></a>Code 5-21. Initializing the GX Library </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">SetupNngxLibrary</span><span class="p">(</span><span class="k">const</span> <span class="kt">uptr</span> <span class="n">fcramAddress</span><span class="p">,</span> <span class="k">const</span> <span class="kt">size_t</span> <span class="n">memorySize</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">InitializeMemoryManager</span><span class="p">(</span><span class="n">fcramAddress</span><span class="p">,</span> <span class="n">memorySize</span><span class="p">);</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="n">nngxInitialize</span><span class="p">(</span><span class="n">GetAllocator</span><span class="p">,</span> <span class="n">GetDeallocator</span><span class="p">)</span> <span class="o">==</span> <span class="n">GL_FALSE</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="n">NN_PANIC</span><span class="p">(</span><span class="s">&quot;nngxInitialize() failed.</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span> 
+</pre>
+</div><!-- 5.5.1.1. アロケータ --><h3 class="general" id="PageId_55582512">5.5.1.1. Allocator </h3>
+<div class="text">
+<p>The memory accessed by the GPU for the texture image data and rendering buffer needed for graphics processing is allocated using the allocator function specified in the call to the <code>nngxInitialize()</code> function. </p>
+<p>The allocator takes four arguments. </p>
+<h5 id="Anchor_55582512_第1引数（確保先のメモリ空間）">First Argument (Allocation Memory Space) </h5>
+<p>The first argument specifies the memory space for allocation, passed as a <code>GLenum</code> type. The memory space for allocation depends on the value passed. </p>
+<p>When passing <code>NN_GX_MEM_FCRAM</code>, the memory region is allocated from main memory, and in such cases, this memory must be allocated from the device memory portion of main memory. Device memory is a region in main memory for which the operating system guarantees address integrity when it is accessed by both peripheral devices and the main process. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582468.html#PageId_55582471','','3',1,1,1);">3.1.2. Device Memory</a>. </p>
+<p>When passing <code>NN_GX_MEM_VRAMA</code> or <code>NN_GX_MEM_VRAMB</code>, the memory region is allocated from VRAM-A or VRAM-B, respectively. Call the <code>nngxGetVramStartAddr()</code> function to get the starting address and the <code>nngxGetVramSize()</code> function to get the size, passing <code>NN_GX_MEM_VRAMA</code> or <code>NN_GX_MEM_VRAMB</code> as appropriate. </p>
+<h5 id="Anchor_55582512_第2引数（メモリ領域の用途）">Second Argument (Memory Region Use) </h5>
+<p>The second argument specifies the memory region use, passed as a <code>GLenum</code> type. The memory region byte alignment depends on the value passed. </p>
+<p>When passing <code>NN_GX_MEM_TEXTURE</code>, the memory region is used for texture image data. The region is 128-byte aligned regardless of the data format. </p>
+<p>When passing <code>NN_GX_MEM_VERTEXBUFFER</code>, the memory region is used for vertex buffers. Depending on the data stored, the memory may be 1-, 2-, or 4-byte aligned, but because the data type for storage is not passed to the allocator, we recommend an implementation that allocates at the maximum 4-byte alignment. </p>
+<p>When passing <code>NN_GX_MEM_RENDERBUFFER</code>, the memory region is used for render buffers (color, depth, and stencil). The alignment may be 32-, 64-, or 96-byte aligned depending on the bits per pixel (16, 24, or 32), but again the format is not passed to the allocator. Consequently, either use a fixed format for the render buffer used by the application, or use an implementation that allocates at 192-byte alignment, which is the least common multiple. </p>
+<p>When passing <code>NN_GX_MEM_DISPLAYBUFFER</code>, the memory region is used for display buffers. The region is 16-byte aligned regardless of the data format. <strong>When allocating in VRAM, do not allocate the last 1.5 MB.</strong></p>
+<p>When passing <code>NN_GX_MEM_COMMANDBUFFER</code>, the memory region is used for command lists. The region is 16-byte aligned. </p>
+<p>When passing <code>NN_GX_MEM_SYSTEM</code>, the memory region is used for library system memory. Depending on the allocation size, the memory may be 1-, 2-, or 4-byte aligned, but to simplify matters, we recommend an implementation that allocates at the maximum 4-byte alignment. </p>
+<h5 id="Anchor_55582512_第3引数（オブジェクトの名前）">Third Argument (Object Name) </h5>
+<p>The third argument specifies the name (ID) of the object, passed as a <code>GLuint</code> type. It is passed when the second argument is a value other than <code>NN_GX_MEM_SYSTEM</code> and is used when managing memory. </p>
+<h5 id="Anchor_55582512_第4引数（メモリ領域のサイズ）">Fourth Argument (Memory Region Size) </h5>
+<p>The fourth argument specifies the memory region size, passed as a <code>GLsizei</code> type. Allocate memory of the specified size. </p>
+<p>&nbsp;</p>
+<p>The application allocates memory of the appropriate alignment and size, and passes the starting address to the library as a <code>void*</code> type. Memory management must be handled by the application, such as remembering these four arguments and the starting address of the memory region as a set, and releasing memory using the deallocator function described later. </p>
+</div><!-- 5.5.1.2. デアロケータ --><h3 class="general" id="PageId_55582513">5.5.1.2. Deallocator </h3>
+<div class="text">
+<p>The deallocator function specified in the call to <code>nngxInitialize</code> is called to release the memory allocated by the allocator. Four arguments are passed to the deallocator. The first three have the same values as the first three arguments passed to the allocator function, and the last argument specifies the starting address of the memory region to release. </p>
+<p>The application must take the argument values to identify the memory region allocated by the allocator and release it. </p>
+</div>
+</div><!-- 5.5.2. コマンドリストオブジェクトの作成 --><h2 class="general" id="PageId_55582514">5.5.2. Command-List Object Creation </h2>
+<div class="text">
+<p>After the call to <code>nngxInitialize()</code> completes, the command-list objects required to run the <code>gl()</code> and <code>nngx()</code> library functions called for graphics processing must be created. </p>
+<p>Create a command-list object using the <code>nngxGenCmdlists()</code> function, specify the current command list using the <code>nngxBindCmdlist()</code> function, and then use the <code>nngxCmdListStorage()</code> function to allocate the memory for the 3D command buffer and for accumulating command requests. </p><!--code019--><div class="code"><a name="AutoAnchor_55582514_code019"></a>Code 5-22. Creating Command List Objects </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">CreateCmdList</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="n">nngxGenCmdlists</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">m_CmdList</span><span class="p">);</span>
+    <span class="n">nngxBindCmdlist</span><span class="p">(</span><span class="n">m_CmdList</span><span class="p">);</span>
+    <span class="n">nngxCmdlistStorage</span><span class="p">(</span><span class="mi">256</span><span class="o">*</span><span class="mi">1024</span><span class="p">,</span> <span class="mi">128</span><span class="p">);</span>
+    <span class="n">nngxSetCmdlistParameteri</span><span class="p">(</span><span class="n">NN_GX_CMDLIST_RUN_MODE</span><span class="p">,</span> <span class="n">NN_GX_CMDLIST_SERIAL_RUN</span><span class="p">);</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p>A 3D command buffer of 256 KB and one command list that can accumulate up to a maximum of 128 command requests are allocated in this code example. However, it is possible to allocate multiple command lists and use them by switching between them each frame. When doing so, note that the command lists must be executed in the order that 3D commands were accumulated. </p>
+</div><!-- 5.5.3. ディスプレイバッファ、レンダーバッファの確保 --><h2 class="general" id="PageId_55582515">5.5.3. Allocating Memory for the Display Buffer and Render Buffer </h2>
+<div class="text">
+<p>Allocate memory for the display buffer, which is used for displaying to the LCD, and for the render buffer, which is the render target. </p>
+<p>To allocate a framebuffer, you must bind each of the render buffers (color, depth, stencil) to a framebuffer object. During rendering, color data is written to the color buffer, depth data is written to the depth buffer, and stencil data is written to the stencil buffer. Note that the stencil buffer must share a buffer with the depth buffer. </p>
+<p>If the format is the same for the upper and lower screens and there is no need for rendering in parallel, we recommend sharing the same framebuffer object and render buffer between the upper and lower screens to save memory. When doing so, set the buffer width and height large enough to accommodate both screens. </p><!--code020--><div class="code"><a name="AutoAnchor_55582515_code020"></a>Code 5-23. Allocating Render Buffers </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">CreateRenderbuffers</span><span class="p">(</span>
+        <span class="n">GLenum</span> <span class="n">format</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="n">glGenFramebuffers</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">m_FrameBufferObject</span><span class="p">);</span>
+    <span class="n">glGenRenderbuffers</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">m_RenderBuffer</span><span class="p">);</span>
+
+    <span class="n">glBindRenderbuffer</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">m_RenderBuffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+    <span class="n">glRenderbufferStorage</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span> <span class="o">|</span> <span class="n">NN_GX_MEM_VRAMA</span><span class="p">,</span> <span class="n">format</span><span class="p">,</span> 
+        <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">);</span>
+    <span class="n">glBindFramebuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">m_FrameBufferObject</span><span class="p">);</span>
+    <span class="n">glFramebufferRenderbuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">GL_COLOR_ATTACHMENT0</span><span class="p">,</span> 
+        <span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">m_RenderBuffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+    <span class="n">glBindRenderbuffer</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">m_RenderBuffer</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+    <span class="n">glRenderbufferStorage</span><span class="p">(</span><span class="n">GL_RENDERBUFFER</span> <span class="o">|</span> <span class="n">NN_GX_MEM_VRAMB</span><span class="p">,</span> 
+        <span class="n">GL_DEPTH24_STENCIL8_EXT</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">);</span>
+    <span class="n">glFramebufferRenderbuffer</span><span class="p">(</span><span class="n">GL_FRAMEBUFFER</span><span class="p">,</span> <span class="n">GL_DEPTH_STENCIL_ATTACHMENT</span><span class="p">,</span> 
+        <span class="n">GL_RENDERBUFFER</span><span class="p">,</span> <span class="n">m_RenderBuffer</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p>This code sample allocates the color buffer in VRAM-A and the depth/stencil buffer in VRAM-B. </p>
+<p>Under the usual framebuffer architecture, you can display the contents of the color buffer as is, but the 3DS color buffer data format is a block format and cannot be displayed on the LCD without first converting to a linear format. Consequently, in the 3DS system, the display buffer is between the color buffer and the actual display on the LCD. The contents of the color buffer are copied to the display buffer and then converted. You can also apply hardware-based anti-aliasing and vertical flipping during this process. </p>
+<p>Initialization only allocates memory for the display buffer. </p><!--code021--><div class="code"><a name="AutoAnchor_55582515_code021"></a>Code 5-24. Allocating Display Buffers </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">CreateDisplaybuffers</span><span class="p">(</span>
+        <span class="n">GLenum</span> <span class="n">format0</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width0</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height0</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">area0</span><span class="p">,</span>
+        <span class="n">GLenum</span> <span class="n">format1</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">width1</span><span class="p">,</span> <span class="n">GLsizei</span> <span class="n">height1</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">area1</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="c1">// Upper Screen (DISPLAY0)
+</span>    <span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">NN_GX_DISPLAY0</span><span class="p">);</span>
+    <span class="n">nngxGenDisplaybuffers</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">m_Display0Buffers</span><span class="p">);</span>
+    <span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">m_Display0Buffers</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+    <span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">format0</span><span class="p">,</span> <span class="n">width0</span><span class="p">,</span> <span class="n">height0</span><span class="p">,</span> <span class="n">area0</span><span class="p">);</span>
+    <span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">m_Display0Buffers</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+    <span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">format0</span><span class="p">,</span> <span class="n">width0</span><span class="p">,</span> <span class="n">height0</span><span class="p">,</span> <span class="n">area0</span><span class="p">);</span>
+    <span class="n">nngxDisplayEnv</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+    <span class="c1">// Lower Screen (DISPLAY1)
+</span>    <span class="n">nngxActiveDisplay</span><span class="p">(</span><span class="n">NN_GX_DISPLAY1</span><span class="p">);</span>
+    <span class="n">nngxGenDisplaybuffers</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">m_Display1Buffers</span><span class="p">);</span>
+    <span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">m_Display1Buffers</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
+    <span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">format1</span><span class="p">,</span> <span class="n">width1</span><span class="p">,</span> <span class="n">height1</span><span class="p">,</span> <span class="n">area1</span><span class="p">);</span>
+    <span class="n">nngxBindDisplaybuffer</span><span class="p">(</span><span class="n">m_Display1Buffers</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
+    <span class="n">nngxDisplaybufferStorage</span><span class="p">(</span><span class="n">format1</span><span class="p">,</span> <span class="n">width1</span><span class="p">,</span> <span class="n">height1</span><span class="p">,</span> <span class="n">area1</span><span class="p">);</span>
+    <span class="n">nngxDisplayEnv</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span> 
+</pre>
+</div>
+<p>This code example uses two display buffers per LCD for multi-buffering. Display buffers are the only buffers where multiples must be allocated for multi-buffering. </p>
+<p>The display buffers may be allocated from main memory (device memory). If you use a display buffer format that requires more bits per pixel than the format for the color buffer, copying from the color buffer causes an error. </p>
+<p>This is the extent of initialization required for display to the LCD screens. At this point, run <code>nngxRunCmdlist</code> once to be sure that each buffer has been allocated. </p>
+</div>
+</div><!-- 5.6. メモリ管理 --><h1 class="general" id="PageId_55582516">5.6. Memory Management </h1>
+<div class="text">
+<p>Heap memory, device memory, and VRAM allocated for the application must be managed by the application itself. Classes are provided by CTR-SDK for memory management by applications. </p><!-- 5.6.1. メモリブロック --><h2 class="general" id="PageId_55582517">5.6.1. Memory Blocks </h2>
+<div class="text">
+<p>The memory block feature is equivalent to the concept of an <i>arena</i> used with the NTR/TWL and Revolution systems. After a memory region of a particular size is allocated, memory can be cut from the memory block using the heap classes of the FND library (described later) and used. Instances of the heap classes defined in the FND library can be created by specifying a memory block as an argument. </p>
+<p>Memory blocks are allocated in units of 4096 bytes. Memory blocks are generally used for allocating work memory or stacks from the heap memory available to applications, when allocations from device memory cannot be used. There are also libraries for simplifying the implementation of applications through the use of memory blocks. </p>
+<p>Memory block allocation is handled by creating an instance of the <code>nn::os::MemoryBlock</code> class, or <code>nn::os::StackMemoryBlock</code> or <code>nn::os::StackMemory</code> class for stacks. Before creating an instance of these classes, you must call the <code>nn::os::InitializeMemoryBlock()</code> function to specify the memory region to use as a memory block. </p><!--code022--><div class="code"><a name="AutoAnchor_55582517_code022"></a>Code 5-25. Specifying a Memory Region to Use as a Memory Block </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="nn">nn::os::</span><span class="n">InitializeMemoryBlock</span><span class="p">(</span><span class="kt">uptr</span> <span class="n">begin</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">size</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the start address of the memory region in <code><em>begin</em></code>, and the size of the memory region in <code><em>size</em></code>. Both must be aligned to <code>nn::os::MEMORY_BLOCK_UNITSIZE</code> (4096 bytes) </p>
+<p>Either create an instance of the <code>nn::os::MemoryBlock</code> class (<code>nn::os::StackMemoryBlock</code> class for stacks) using a memory region of the size to be allocated for the memory block, or allocate the memory block using the <code>Initialize()</code> function after creating an empty instance. Size specifications must be made in units of 4096 bytes. </p>
+<p>You can get the start address of the allocated memory block using the <code>GetAddress()</code> function and the size using the <code>GetSize()</code> function. In addition, the <code>GetStackBottom</code> and <code>GetStackSize</code> interface functions are provided for stacks so that you can directly pass stacks to threads. The <code>SetReadOnly</code> and <code>IsReadOnly()</code> functions can be used to get and set read-only attributes. However, there are no versions of these two functions for use with stacks. </p>
+<p>When a memory block is no longer needed, it can be explicitly deallocated by calling the <code>Finalize()</code> member function. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The <code>nn::os::SetupHeapForMemoryBlock()</code> function remains because it is used in some sample demos. However, we recommend <i>not</i> calling it when using memory blocks. </p>
+    <p>We recommend <i>not</i> using the <code>nn::os::MemoryBlock</code> and <code>nn::os::StackMemoryBlock</code> classes in your application, because future updates could potentially change the classes in a way that breaks your code. </p>
+  </div>
+</div>
+</div><!-- 5.6.2. フレームヒープ --><h2 class="general" id="PageId_55582518">5.6.2. Frame Heaps </h2>
+<div class="text">
+<p>A frame heap is a memory management class used to cut a memory region of a specified size out of a larger memory region specified at initialization time. In addition to using byte boundaries for the alignment specification, you can select to allocate memory from the beginning of the heap or the end of the heap depending on the sign used. Only when allocating memory from the beginning of the heap can you change the size of the memory region ultimately allocated. </p>
+<p>The allocated memory regions cannot be deallocated individually. When deallocating memory, all allocated memory regions, or only the part allocated from the beginning, or only the part allocated from the end can be deallocated at the same time. </p>
+<p>Instances of a frame heap can be specified using a class template (<code>nn::fnd::FrameHeapTemplate</code>) that locks operations, or with <code>nn::fnd::FrameHeap</code>, which does not lock operations, or with <code>nn::fnd::ThreadSafeFrameHeap</code>, which is thread-safe (lock operations are <code>nn::os::CriticalSection</code>). </p>
+</div><!-- 5.6.3. ユニットヒープ --><h2 class="general" id="PageId_55582519">5.6.3. Unit Heaps </h2>
+<div class="text">
+<p>A unit heap is a memory management class used to cut a fixed size memory region (called a <i>unit</i>) from a larger memory region specified at time of initialization. Alignment is specified at time of initialization, with 4-byte alignment specified by default. Consecutively allocated memory regions are not necessarily allocated from a continuous memory region. <br /> Allocated memory regions can be deallocated independently. You can free all memory regions you have allocated by calling the <code>Invalidate()</code> function followed by the <code>Finalize()</code> function. This terminates the heap. To continue using the heap, first rebuild it by calling <code>Initialize</code>. </p>
+<p>Instances of a unit heap can be created using a class template (<code>nn::fnd::UnitHeapTemplate</code>) that locks operations, or with <code>nn::fnd::UnitHeap</code>, which does not lock operations, or with <code>nn::fnd::ThreadSafeUnitHeap</code>, which is thread-safe (lock operations are <code>nn::os::CriticalSection</code>). </p>
+</div><!-- 5.6.4. 拡張ヒープ --><h2 class="general" id="PageId_55582520">5.6.4. Expanded Heaps </h2>
+<div class="text">
+<p>An expanded heap is a memory management class used to cut a memory region of a specified size from a larger memory region specified at time of initialization. In addition to using byte boundaries for the alignment specification, you can select to allocate empty memory by searching from the beginning of the heap or searching from the end of the heap depending on the sign used. You can also change the size of the allocated memory region. </p>
+<p>Allocated memory regions can be deallocated independently. If you repeatedly allocate and deallocate memory, there is a possibility that it will become impossible to allocate a memory region even though its size is smaller than the available memory obtained by the <code>GetTotalFreeSize()</code> function. This problem occurs because there is no longer a contiguous memory region of the specified size in the heap. You can get the maximum size that can be allocated as contiguous memory by using the <code>GetAllocatableSize()</code> function. </p>
+<p>Instances of an expanded heap can be created using a class template (<code>nn::fnd::ExpHeapTemplate</code>) that locks operations, or with <code>nn::fnd::ExpHeap</code>, which does not lock operations, or with <code>nn::fnd::ThreadSafeExpHeap</code>, which is thread-safe (lock operations are <code>nn::os::CriticalSection</code>). </p>
+</div>
+</div><!-- 5.7. DLL 機能（RO ライブラリ） --><h1 class="general" id="PageId_55582521">5.7. DLL Features (RO Library) </h1>
+<div class="text">
+<p>A dynamic link library (DLL) allows you to use a module that is loaded into memory dynamically. This reduces the amount of memory that an application uses for code and can make an application start up faster. </p>
+<p>The CTR-SDK provides the RO library so that you can use DLLs. </p><!-- 5.7.1. DLL 機能に関する用語 --><h2 class="general" id="PageId_55582522">5.7.1. DLL Glossary </h2>
+<div class="text">
+<p>This section explains the terminology related to the DLL features provided by the CTR-SDK. These terms may have different meanings and usage than they ordinarily would outside of the context of DLLs. </p>
+<h5 id="Anchor_55582522_モジュール">Module </h5>
+<p>A logical unit of executable code. </p>
+<h5 id="Anchor_55582522_静的モジュール">Static module </h5>
+<p>A module that has an entry function (<code>nnMain</code>) and is loaded at startup. You can make applications start faster by shrinking their static modules. </p>
+<h5 id="Anchor_55582522_動的モジュール">Dynamic module </h5>
+<p>A module that can be loaded and executed dynamically. You can reduce memory usage by splitting features into dynamic modules that are then switched in and out. </p>
+<h5 id="Anchor_55582522_シンボル">Symbol </h5>
+<p>Information that indicates the location of a variable or function in a module. </p>
+<h5 id="Anchor_55582522_参照（インポート）">Import (Reference) </h5>
+<p>The act of using (or a statement that uses) a variable or function indicated by a symbol in another module. </p>
+<h5 id="Anchor_55582522_解決">Resolve </h5>
+<p>The act of making an imported symbol usable. </p>
+<h5 id="Anchor_55582522_公開（エクスポート）">Export (Publish) </h5>
+<p>The act of allowing (or a statement that allows) other modules to use a variable or function indicated by a symbol. </p>
+<h5 id="Anchor_55582522_公開種別">Export type </h5>
+<p>The format in which a symbol is exported. There are three export types: names, indices, and offsets. </p>
+</div><!-- 5.7.2. RO ライブラリの特徴と制限 --><h2 class="general" id="PageId_55582531">5.7.2. Characteristics and Limitations of the RO Library </h2>
+<div class="text">
+<p>The RO library has the following characteristics that set it apart from ordinary DLL implementations. </p>
+<ul>
+  <li>Three different types of symbols can be exported. <br />You can resolve a symbol by a name, index, or offset. Although it is possible to choose an export type for each individual symbol, the CTR-SDK build system only supports one export type per module. <br />For more information about how to specify export types, see the <i>CTR-SDK Build System Manual (for DLLs)</i> and the <i>Guide to Developing a Build System (for DLLs)</i>. </li>
+</ul>
+<ul>
+  <li>References between modules are resolved automatically. <br />The simple act of loading a module resolves inter-module references so that functions and variables can be used. You can manually get a pointer to any symbol that has been exported as a name or an index. </li>
+</ul>
+<ul>
+  <li>Applications load modules into memory. <br />Applications must load and adjust the location of dynamic modules in memory. </li>
+</ul>
+<ul>
+  <li>C++ code is supported. <br />You can use C++ code in a dynamic module. You can also import and resolve C++ symbols between modules. If you export a symbol as a name, however, you must use the symbol&rsquo;s mangled name to manually get a pointer to it. </li>
+</ul>
+<ul>
+  <li>C++ exceptions can be caught between modules. <br />Exceptions can be thrown by one module and then caught by another. </li>
+</ul>
+<p>The RO library has the following restrictions and limitations. </p>
+<ul>
+  <li>A single module cannot export more than 65,535 symbol names. </li>
+  <li>The maximum length of a symbol that can be exported by name is 8,192 characters. </li>
+  <li>You cannot include functions from the C standard library in dynamic modules. </li>
+  <li>Alignment is ignored for any static variables or functions defined in a dynamic module with more than 8-byte alignment. </li>
+  <li>Up to 64 dynamic modules can be loaded simultaneously. </li>
+  <li>When using a nonstandard feature with weak symbols in C/C++, the system does not always operate as intended. </li>
+</ul>
+<p>When using the static library as a dynamic module, first confirm with the creator of the library whether such use is possible. </p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Using the static libraries provided in the SDK as dynamic modules is prohibited. </p>
+    <p>Do not combine multiple dynamic modules in the same static library. This could cause various bugs to occur due to unintended library operation, including the existence of multiple global variables. </p>
+  </div>
+</div>
+</div><!-- 5.7.3. RO ライブラリで使用するファイル --><h2 class="general" id="PageId_55582532">5.7.3. Files Used by the RO Library </h2>
+<div class="text">
+<p>The RO library implements DLL features using data created with the following file formats. </p><!--table008--><div class="table"><a name="AutoAnchor_55582532_table008"></a>Table 5-8. Files Used by the RO Library </div><!--@tablewidths_1_3.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>File Format (Extension) </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>CRS </p>
+      </td>
+      <td>
+        <p>This file has import and export information for a static module. It does not contain executable code. Because an application can only have a single static module, it also only has one CRS file. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>CRR </p>
+      </td>
+      <td>
+        <p>This file has management data for one or more dynamic modules. It must be placed directly under a specific directory (<code>/.crr/</code>) within a ROM archive. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>CRO </p>
+      </td>
+      <td>
+        <p>This file has import and export information and executable code for a dynamic module. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The following figure shows the relationship between these files. </p><!--figure004--><div class="figure"><a name="AutoAnchor_55582532_figure004"></a>Figure 5-4. Relationship Between Files Used by the RO Library </div><!--@keyword:静的モジュール crs crr cro--><p><img src="../Attachments/Attach_55582532/55805505.png" width="500" alt="Static Module crs crr cro " /></p>
+<p>In general, you only need to create and use a single CRR file with information about all of the CRO files used by an application. Use multiple CRR files if you also want to optimize the amount of memory used by each CRR file or if you want to distribute additional programs. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>For more information about how to create these files, see the <i>CTR-SDK Build System Manual (for DLLs)</i> or the <i>Guide to Developing a Build System (for DLLs)</i>. </p>
+  </div>
+</div>
+</div><!-- 5.7.4. 公開と参照 --><h2 class="general" id="PageId_55582533">5.7.4. Importing and Exporting </h2>
+<div class="text">
+<p>If two modules share header files, they can call each other&rsquo;s functions and access each other&rsquo;s variables with ordinary source code. They do not need to keep track of whether the symbols are exported. </p>
+<p>If two modules do <i>not</i> share header files, they must use explicit import and export statements to call each other&rsquo;s functions and access each other&rsquo;s variables. </p>
+<p>To import and export symbols explicitly, add the definitions in the following table to your source code. </p><!--table009--><div class="table"><a name="AutoAnchor_55582533_table009"></a>Table 5-9. Definitions for Explicit Import and Export Statements </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Definition </p>
+      </th>
+      <th>
+        <p>Description </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_DLL_EXPORT</code></p>
+      </td>
+      <td>
+        <p>Add this to function and variable declarations that you want to export to other modules. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>NN_DLL_IMPORT</code></p>
+      </td>
+      <td>
+        <p>Add this to function and variable declarations that have been exported by other modules. </p>
+      </td>
+    </tr>
+  </tbody>
+</table><!--code023--><div class="code"><a name="AutoAnchor_55582533_code023"></a>Code 5-26. Sample Code for Explicit Import and Export Declarations </div>
+<div class="code_block">
+  <pre class="code"><span class="c1">// Explicit export declarations
+</span><span class="n">NN_DLL_EXPORT</span> <span class="kt">int</span> <span class="n">g_Variable</span><span class="p">;</span>
+<span class="n">NN_DLL_EXPORT</span> <span class="kt">void</span> <span class="n">Function</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="c1">// (omitted)
+</span><span class="p">}</span>
+
+<span class="c1">// Explicit import declarations
+</span><span class="k">extern</span> <span class="n">NN_DLL_IMPORT</span> <span class="kt">int</span> <span class="n">g_Variable</span><span class="p">;</span>
+<span class="k">extern</span> <span class="n">NN_DLL_IMPORT</span> <span class="kt">void</span> <span class="n">Function</span><span class="p">();</span> 
+</pre>
+</div>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>If you export a symbol explicitly, it is always exported. It will not be dead-stripped, even if it is not used within a module. </p>
+  </div>
+</div>
+</div><!-- 5.7.5. 公開種別による違い --><h2 class="general" id="PageId_55582534">5.7.5. A Comparison of Export Types </h2>
+<div class="text">
+<p>The following table shows the differences caused by symbol export types. </p><!--table010--><div class="table"><a name="AutoAnchor_55582534_table010"></a>Table 5-10. Differences Caused by Export Types </div><!--@tablewidths_2_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Item </p>
+      </th>
+      <th>
+        <p>Name </p>
+      </th>
+      <th>
+        <p>Index </p>
+      </th>
+      <th>
+        <p>Offset </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>What is the size of the import information? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Large </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Small </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Small </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>What is the size of the export information? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Large </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Small </p>
+      </td>
+      <td style="text-align: center;">
+        <p>0 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>What is a module&rsquo;s required load speed? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Slow </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Average </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Fast </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Can pointers be obtained manually? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Can the imported module be created in advance? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>How many build steps? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Normal </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Normal </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Many </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Symbol names present richer functionality than symbol indices, which in turn present richer functionality than offsets. However, functionality does entail other costs in file size and processing time. </p>
+<p>In general, choose to export symbols as offsets. If you want to get symbol pointers manually or use dynamic modules like libraries, choose to export symbols as names or indices as necessary. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Public types can also be specified for symbols in static modules. </p>
+  </div>
+</div>
+</div><!-- 5.7.6. 動的モジュールの特別な関数 --><h2 class="general" id="PageId_55582535">5.7.6. Special Dynamic Module Functions </h2>
+<div class="text">
+<p>If a dynamic module&rsquo;s source code exports functions with particular names, the RO library calls those functions when the module is initialized and at other specified times. </p><!--code024--><div class="code"><a name="AutoAnchor_55582535_code024"></a>Code 5-27. Special Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="k">extern</span> <span class="s">&quot;C&quot;</span> <span class="n">NN_DLL_EXPORT</span> <span class="kt">void</span> <span class="n">nnroProlog</span><span class="p">();</span>
+<span class="k">extern</span> <span class="s">&quot;C&quot;</span> <span class="n">NN_DLL_EXPORT</span> <span class="kt">void</span> <span class="n">nnroEpilog</span><span class="p">();</span>
+<span class="k">extern</span> <span class="s">&quot;C&quot;</span> <span class="n">NN_DLL_EXPORT</span> <span class="kt">void</span> <span class="n">nnroUnresolved</span><span class="p">();</span> 
+</pre>
+</div>
+<p>The <code>nnroProlog()</code> function is called after the <code>DoInitialize()</code> function has finished initializing a module. This allows you to implement module-specific initialization. </p>
+<p>The <code>nnroEpilog()</code> function is called after the <code>DoFinalize()</code> function has finished finalizing a module. This allows you to implement module-specific finalization. </p>
+<p>The <code>nnroUnresolved()</code> function is called when a module uses an external symbol that has not been resolved. This allows you to detect and handle calls to unresolved symbols. </p>
+<p>Implement these functions in your application as necessary. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The <code>nnroUnresolved()</code> function may also be used in a static module. However, one restriction is that it will not work if a symbol whose reference has been resolved later becomes unresolved. </p>
+  </div>
+</div>
+</div><!-- 5.7.7. 基本の処理フロー --><h2 class="general" id="PageId_55582536">5.7.7. Basic Workflow </h2>
+<div class="text">
+<p>This section explains the basic workflow for using a dynamic module. </p><!-- 5.7.7.1. RO ライブラリの初期化 --><h3 class="general" id="PageId_55582537">5.7.7.1. Initialize the RO Library </h3>
+<div class="text">
+<p>Initialize the RO library with the <code>nn::ro::Initialize()</code> function. Initialization requires a CRS file, which must already be loaded into memory. Note that the content of the CRS file must be stored in a buffer that has been allocated in a memory region outside of device memory, with a starting address that is <code>nn::ro::RS_ALIGNMENT</code> (4,096 bytes) aligned and the size a multiple of <code>nn::ro::RS_UNITSIZE</code> (4,096 bytes). </p>
+<p>The RO library is responsible for managing the buffer with the CRS file. Do not overwrite or release this buffer until you have finalized the RO library. </p>
+</div><!-- 5.7.7.2. 管理情報の登録 --><h3 class="general" id="PageId_55582538">5.7.7.2. Register Management Data </h3>
+<div class="text">
+<p>Before using a dynamic module, you must load the CRR file that manages it and then register management data with the <code>nn::ro::RegisterList()</code> function. Note that the content of the CRR file must be stored in a buffer that has been allocated in a memory region outside of device memory, with a starting address that is <code>nn::ro::RR_ALIGNMENT</code> (4,096 bytes) aligned and the size a multiple of <code>nn::ro::RR_UNITSIZE</code> (4,096 bytes). </p>
+<p>The RO library is responsible for managing the buffer with the CRR file. Do not overwrite or release this buffer until you have unregistered the management data by calling the <code>Unregister()</code> function on the <code>nn::ro::RegistrationList</code> class pointer returned by the <code>nn::ro::RegisterList()</code> function. </p>
+</div><!-- 5.7.7.3. 動的モジュールのロード --><h3 class="general" id="PageId_55582539">5.7.7.3. Load Dynamic Modules </h3>
+<div class="text">
+<p>Load dynamic modules with the <code>nn::ro::LoadModule()</code> function. The application must load a module&rsquo;s CRO file into memory in advance. Note that the content of the CRO file must be stored in a buffer that has been allocated in a memory region outside of device memory, with a starting address that is <code>nn::ro::RO_ALIGNMENT_LOAD_MODULE</code> (4,096 bytes) aligned and the size a multiple of <code>nn::ro::RO_UNITSIZE_LOAD_MODULE</code> (4,096 bytes). </p>
+<p>You must also provide a buffer to be used for the <code>.data</code>/<code>.bss</code> sections. This buffer must have a starting address that is <code>nn::ro::BUFFER_ALIGNMENT</code> (8 bytes) aligned. It must not be smaller than the value of the <code>bufferSize</code> member variable in the <code>nn::ro::SizeInfo</code> structure that is obtained when the content of the CRO file (<code>REQUIRED_SIZE_FOR_GET_SIZE_INFO</code> bytes from the beginning) is passed to the <code>nn::ro::GetSizeInfo()</code> function. The <code>SizeInfo</code> structure also contains information about memory regions that can be used after modules are loaded. If <code>bufferSize</code> is smaller than the memory region that is freed after a module is loaded, the buffer can be allocated from that memory region. </p>
+<p>The following table shows how the value specified for <code><em>fixLevel</em></code> affects dynamic module features and the memory regions that are released after modules are loaded. If nothing is specified for <code><i>fixLevel</i></code>, it is treated as if it were <code>FIX_LEVEL_1</code>. </p><!--table011--><div class="table"><a name="AutoAnchor_55582539_table011"></a>Table 5-11. Effects of fixLevel on Dynamic Module Behavior </div><!--@tablewidths_2_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Item </p>
+      </th>
+      <th>
+        <p><code>FIX_LEVEL_0</code> </p>
+      </th>
+      <th>
+        <p><code>FIX_LEVEL_1</code> </p>
+      </th>
+      <th>
+        <p><code>FIX_LEVEL_2</code> </p>
+      </th>
+      <th>
+        <p><code>FIX_LEVEL_3</code> </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Can this module be reused after it is unloaded? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>When another module is loaded, are its symbols automatically linked with this module? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>When another module is loaded, are this module&rsquo;s symbols automatically linked with that module? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Can you get the address of the symbols in this module? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>No </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Are the symbols in all modules that have been loaded until now automatically linked with this module? </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+      <td style="text-align: center;">
+        <p>Yes </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>What is the address at the end of the memory region managed by the library? </p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>fix0End</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>fix1End</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>fix2End</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>fix3End</code></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>A memory region is released after a module is loaded. The size of the region for <code>FIX_LEVEL_2</code> is less than or equal to that of <code>FIX_LEVEL_3</code>, the region for <code>FIX_LEVEL_1</code> is smaller, and the region for <code>FIX_LEVEL_0</code> is smaller still. More memory is released when symbol names are exported than when any other type of symbol is exported. </p>
+<p>In general, specify <code>true</code> for <code><em>doRegister</em></code> so that any references to unresolved symbols are automatically resolved when another dynamic module is loaded. If you specify <code>false</code>, references are resolved to symbols in dynamic modules that have already been loaded but they are not automatically resolved when another module is loaded. In the latter case, you must manually resolve symbols by calling <code>Link</code> with the <code>nn::ro::Module</code> pointer returned by the <code>nn::ro::LoadModule()</code> function. </p>
+</div><!-- 5.7.7.4. 動的モジュールの使用開始 --><h3 class="general" id="PageId_55582540">5.7.7.4. Start to Use Dynamic Modules </h3>
+<div class="text">
+<p>Before you use the functions and variables in a dynamic module, you must call <code>DoInitialize</code> with the <code>nn::ro::Module</code> pointer returned by the <code>nn::ro::LoadModule()</code> function. This constructs global objects in the dynamic module and runs the initialization process implemented by the <code>nnroProlog()</code> function. </p>
+<p>You can call the <code>DoInitialize()</code> function immediately after a module is loaded as long as its initialization process does not reference global objects in another dynamic module. If the initialization processes for multiple dynamic modules reference <i>each other&rsquo;s</i> global objects, however, load all of those dynamic modules <i>before</i> calling the <code>DoInitialize()</code> function. </p>
+<p>You can use the <code>Module</code> class&rsquo;s <code>GetName()</code> function to get the name of a dynamic module. This function returns the same name that was specified when the module was built. (If you are using the CTR-SDK build system, this is the name specified by <code>TARGET_MODULE</code>). This name is also used by the <code>nn::ro::FindModule()</code> function to search for loaded dynamic modules. </p>
+<p>You can use the <code>Module::IsAllSymbolResolved()</code> function to determine whether all external references from a dynamic module have been resolved. To unresolve all of a module&rsquo;s resolved references, including references to the module itself, call the <code>Module::Unlink()</code> function. To resolve those references again, call the <code>Module::Link()</code> function. </p>
+<p>There are two ways to manually get a pointer to a symbol: the <code>nn::ro::GetPointer()</code> function, which searches through the symbols in every module for a name, and the <code>nn::ro::Module::GetPointer()</code> function, which searches through the symbols in a particular module for a name or index. You can also use the <code>nn::ro::GetAddress()</code> function to get the address of a symbol that you found by name. </p>
+</div><!-- 5.7.7.5. 動的モジュールの使用終了 --><h3 class="general" id="PageId_55582541">5.7.7.5. Finalize Dynamic Modules </h3>
+<div class="text">
+<p>To free the memory region used by a module that is no longer necessary, you must first call the <code>Module</code> class&rsquo;s <code>DoFinalize()</code> function to destroy the global objects in that dynamic module and run the shutdown processing implemented by the <code>nnroEpilog()</code> function. After this is complete, call the <code>Module</code> class&rsquo;s <code>Unload()</code> function to unload the dynamic module. </p>
+<p>When a dynamic module is unloaded, it returns to its preloaded state: any memory managed by the library is released and all references are made unresolved. You can then release the buffer that had the content of the CRO file. </p>
+<p>You generally need to reload a dynamic module if you want to reuse it after it has been unloaded. However, if you loaded the module with <code>FIX_LEVEL_0</code> (<code>FIX_LEVEL_NONE</code>) specified as <code><em>fixLevel</em></code>, you can call the <code>nn::ro::LoadModule()</code> function to reuse the same buffer and other settings without reloading the CRO file. To reuse the buffer, you must have not initialized any static variables or you must have initialized all static variables with the <code><code>nnroProlog()</code>()</code> function There are restrictions on the use of static variables because if they were overwritten while the dynamic module was in use, they are not restored to their preloaded state when the module is unloaded. </p>
+</div><!-- 5.7.7.6. 管理情報の登録解除 --><h3 class="general" id="PageId_55582542">5.7.7.6. Unregister Management Data </h3>
+<div class="text">
+<p>To unregister the management data and release the memory region, you must call the <code>Unregister()</code> function with the <code>nn::ro::RegistrationList</code> class pointer returned by the <code>nn::ro::RegisterList()</code> function. </p>
+<p>After the management data has been unregistered, the buffer with the content of the CRR file is no longer managed by the library. Even though you cannot load a new dynamic module managed by that CRR file after the management data has been unregistered, you can still use dynamic modules that have already been loaded. </p>
+</div><!-- 5.7.7.7. RO ライブラリの終了処理 --><h3 class="general" id="PageId_55582543">5.7.7.7. Finalize the RO Library </h3>
+<div class="text">
+<p>Finalize the RO library with the <code>nn::ro::Finalize()</code> function. </p>
+<p>After you have called the <code>nn::ro::Finalize()</code> function, you can release all the memory that was used by the RO library; this includes the buffers with the content of the CRS, CRR, and CRO files. </p>
+</div>
+</div><!-- 5.7.8. 動的モジュールの列挙、探索 --><h2 class="general" id="PageId_55582544">5.7.8. Enumeration and Searching of Dynamic Modules </h2>
+<div class="text">
+<p>All dynamic modules can be enumerated, regardless of whether they are loaded by automatic link with the <code>nn::ro::Module::Enumerate()</code> function. Pass the class inherited from the <code>nn::ro::Module::EnumerateCallback()</code> function to the argument of the <code>Enumerate()</code> function. For every dynamic module, the <code>operator()</code> function is called back with the pointer to the dynamic module as an argument. </p>
+<p>Dynamic modules can be searched by the <code>nn::ro::Module::Find()</code> function. If <code>nn::ro::Module::Find</code> finds the dynamic module whose specified string and name match, it returns the pointer to the module, and if it cannot find it, it returns <code>NULL</code>. However, make sure that the search target is only a dynamic module that is loaded by automatic link. </p>
+</div><!-- 5.7.9. 動的モジュールが使用しているメモリ領域の情報 --><h2 class="general" id="PageId_55582545">5.7.9. Information About the Memory Region Used by Dynamic Modules </h2>
+<div class="text">
+<p>Information about the memory region used by dynamic modules can be obtained by the <code>nn::ro::Module::GetRegionInfo()</code> function. The information of the memory region is stored in the <code>nn::ro::RegionInfo</code> structure passed to the <code><em>pri</em></code> argument. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

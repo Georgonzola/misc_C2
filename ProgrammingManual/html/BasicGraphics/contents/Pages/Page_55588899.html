@@ -1,0 +1,955 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>13. Per-Fragment Operations </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 13. パーフラグメントオペレーション --><div class="pagetitle" id="PageId_55588899">13. Per-Fragment Operations </div>
+<div class="text">
+<p>Per-fragment operations update the pixel data stored at a fragment's window coordinates in the framebuffer, based on the lighting results and other related data. </p>
+<p>This does not mean that all fragments are taken into account. Unnecessary fragments are rejected by tests, such as the alpha test, and then existing pixel data and colors are combined through blending and logical operations. </p>
+<p>When the fragment operation mode (<code>mp_FragOperation.mode</code>) is in standard mode (<code>GL_FRAGOP_MODE_GL_DMP</code>), per-fragment operations occur as in the process in <a href="javascript: Guideline.viewPage('../Pages/Page_55588899.html#AutoAnchor_55588899_figure001','','13',1,1,1);">Figure 13-1</a>. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55588899_figure001"></a>Figure 13-1. Per-Fragment Operations Process in Standard Mode </div><!--@keyword:アルファテスト ステンシルテスト デプステスト ブレンディング 論理演算 フレームバッファのマスク フレームバッファ--><p><img src="../Attachments/Attach_55588899/97682751.png" width="500" alt="Alpha Test	Stencil Test	Depth Test	Blending	Logical Calculations	Masking the Framebuffer	Framebuffer " /></p>
+<p>The 3DS specifications differ from the OpenGL ES 2.0 specifications in the following ways. </p>
+<ul>
+  <li>The scissor test is run during rasterization on a CTR system. </li>
+  <li>The <code>glSampleCoverage()</code> function has not been implemented because multisampling is not supported. </li>
+  <li>The alpha test provides features equivalent to those in OpenGL ES 1.1, but it is controlled entirely through reserved uniforms. </li>
+  <li>The <code>glStencil*Separate()</code> functions have not been implemented because the stencil test does not distinguish between front-facing polygons and back-facing polygons. </li>
+  <li>Logical operators (<code>GL_LOGIC_OP</code>) cannot be selected for blending. </li>
+  <li><code>GL_SRC_ALPHA_SATURATE</code> can be selected for the destination in the <code>glBlendFunc*</code> blending functions, even though this is not allowed by the OpenGL ES specifications. </li>
+  <li>Dithering is not applied. </li>
+  <li>Logical operations are implemented to correspond with the OpenGL ES 1.1 specifications. </li>
+</ul>
+<p>&nbsp;</p><!-- 13.1. アルファテスト --><h1 class="general" id="PageId_55588900">13.1. Alpha Test </h1>
+<div class="text">
+<p>The alpha test compares a fragment's alpha value with a reference value, to determine whether to pass the fragment to the next process or reject it. </p>
+<p>The 3DS alpha test has features that correspond to the alpha test in OpenGL ES 1.1, but they are all controlled by reserved uniforms. </p><!-- 13.1.1. 予約ユニフォーム --><h2 class="general" id="PageId_55588901">13.1.1. Reserved Uniform </h2>
+<div class="text">
+<p>The following reserved uniforms are used for the alpha test. </p>
+<h5 id="Anchor_55588901_アルファテストの有効・無効">Enabling or Disabling the Alpha Test </h5>
+<p>To enable the alpha test, set the reserved uniform <code>dmp_FragOperation.enableAlphaTest</code> to <code>GL_TRUE</code>, using the <code>glUniform1i()</code> function. Disabled (set to <code>GL_FALSE</code>) by default. </p>
+<h5 id="Anchor_55588901_比較方法">Comparison Function </h5>
+<p>Use the <code>glUniform1i()</code> function to set the comparison function in the reserved uniform <code>dmp_FragOperation.alphaTestFunc</code>. You can specify one of the following eight values. </p><!--table001--><div class="table"><a name="AutoAnchor_55588901_table001"></a>Table 13-1. Comparison Functions for the Alpha Test </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Comparison </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEVER</code></p>
+      </td>
+      <td>
+        <p>Always rejected (never passes). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALWAYS</code> (default) </p>
+      </td>
+      <td>
+        <p>Always passes. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LESS</code></p>
+      </td>
+      <td>
+        <p>Passes if the alpha value is less than the reference value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LEQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the alpha value is less than, or equal to, the reference value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_EQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the alpha value is equal to the reference value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GEQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the alpha value is greater than, or equal to, the reference value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GREATER</code></p>
+      </td>
+      <td>
+        <p>Passes if the alpha value is greater than the reference value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NOTEQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the alpha value is not equal to the reference value. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h5 id="Anchor_55588901_参照値">Reference Value </h5>
+<p>Use the <code>glUniform1f()</code> function to set the reference value for the alpha test in the reserved uniform <code>dmp_FragOperation.alphaRefValue</code>. The reference value is clamped between 0.0 and 1.0 when it is used for comparisons. </p>
+<p>The following table lists the reserved uniforms used for the alpha test. </p><!--table002--><div class="table"><a name="AutoAnchor_55588901_table002"></a>Table 13-2. Reserved Uniforms Used for the Alpha Test </div><!--@tablewidths_5_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Reserved Uniform </p>
+      </th>
+      <th>
+        <p>Type </p>
+      </th>
+      <th>
+        <p>Setting Value </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.enableAlphaTest</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>bool</code></p>
+      </td>
+      <td>
+        <p>Specifies whether to enable or disable the alpha test. </p>
+        <p><code>GL_TRUE</code> <br class="atl-forced-newline" /> <code>GL_FALSE</code> (default) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.alphaRefValue</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>float</code></p>
+      </td>
+      <td>
+        <p>Specifies the reference value to use with the alpha test. </p>
+        <p>0.0&ndash;1.0 </p>
+        <p>0.0 by default. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>dmp_FragOperation.alphaTestFunc</code></p>
+      </td>
+      <td style="text-align: center;">
+        <p><code>int</code></p>
+      </td>
+      <td>
+        <p>Specifies the comparison function for the alpha test. </p>
+        <p><code>GL_NEVER</code> <br class="atl-forced-newline" /> <code>GL_ALWAYS</code> (default)<br class="atl-forced-newline" /><code>GL_LESS</code><br class="atl-forced-newline" /><code>GL_LEQUAL</code><br class="atl-forced-newline" /><code>GL_EQUAL</code><br class="atl-forced-newline" /><code>GL_GEQUAL</code><br class="atl-forced-newline" /><code>GL_GREATER</code><br class="atl-forced-newline" /><code>GL_NOTEQUAL</code> </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 13.2. ステンシルテスト --><h1 class="general" id="PageId_55588905">13.2. Stencil Test </h1>
+<div class="text">
+<p>The stencil test compares a reference value with the value stored at a fragment's window coordinates in the stencil buffer to determine whether to pass the fragment to the next process or reject it. </p>
+<p>The <code>glStencilFuncSeparate()</code> and <code>glStencilOpSeparate()</code> functions have not been implemented because the 3DS system does not distinguish between front-facing polygons and back-facing polygons. </p><!-- 13.2.1. 使用方法 --><h2 class="general" id="PageId_55588906">13.2.1. How to Use </h2>
+<div class="text">
+<p>The stencil test is used in the same way it is used in OpenGL. </p>
+<h5 id="Anchor_55588906_ステンシルテストの有効・無効">Enabling or Disabling the Stencil Test </h5>
+<p>To enable or disable the stencil test, call the <code>glEnable()</code> or <code>glDisable()</code> function, passing <code>GL_STENCIL_TEST</code> for <code><em>cap</em></code>. To get the current setting, call the <code>glIsEnabled()</code> function, specifying <code>GL_STENCIL_TEST</code> for <code><em>cap</em></code>. The stencil test is disabled by default. When it is disabled, the stencil buffer is not changed and fragments are not rejected. If a stencil buffer has not been bound to the framebuffer, the stencil test is treated as if it were disabled. There is no performance difference between when both the stencil test and the depth test are enabled and when only one of the two is enabled. </p>
+<h5 id="Anchor_55588906_比較方法、参照値、マスク">Comparison Function, Reference Value, and Mask </h5>
+<p>The stencil test has three elements: the comparison function, reference value, and mask, which are specified by the <code>glStencilFunc()</code> function. </p><!--code001--><div class="code"><a name="AutoAnchor_55588906_code001"></a>Code 13-1. Definition of the glStencilFunc Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glStencilFunc</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">func</span><span class="p">,</span> <span class="n">GLint</span> <span class="n">ref</span><span class="p">,</span> <span class="n">GLuint</span> <span class="n">mask</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For the <code><em>ref</em></code> parameter, specify an integer to use as the reference value during comparisons. The reference value is handled as an unsigned number when it is compared by the stencil test, and it is clamped between 0 and 255 because the 3DS stencil buffer is always 8-bit. A value of 0 is used by default. </p>
+<p>For the <code><em>mask</em></code> parameter, specify the mask. Bitwise AND operations apply the mask to both the reference value and the value in the stencil buffer to get the values to use during comparisons. A value of <code>0xFFFFFFFF</code> (all 1s) is used by default. </p>
+<p>For the <code><em>func</em></code> parameter, specify the comparison function. You can specify one of the following eight values. </p><!--table003--><div class="table"><a name="AutoAnchor_55588906_table003"></a>Table 13-3. Comparison Functions for the Stencil Test </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Comparison </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEVER</code></p>
+      </td>
+      <td>
+        <p>Always rejected (never passes). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALWAYS</code> (default) </p>
+      </td>
+      <td>
+        <p>Always passes. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LESS</code></p>
+      </td>
+      <td>
+        <p>Passes if the reference value is less than the value in the stencil buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LEQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the reference value is less than, or equal to, the value in the stencil buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_EQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the reference value is equal to the value in the stencil buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GEQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the reference value is greater than, or equal to, the value in the stencil buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GREATER</code></p>
+      </td>
+      <td>
+        <p>Passes if the reference value is greater than the value in the stencil buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NOTEQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the reference value is not equal to the value in the stencil buffer. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h5 id="Anchor_55588906_テスト結果への対処">Handling Test Results </h5>
+<p>Using the <code>glStencilOp()</code> function, you can specify how the contents of the stencil buffer are modified as a result of both the stencil test (which compares the reference value with the stencil buffer) and the depth test, which will be described later. </p><!--code002--><div class="code"><a name="AutoAnchor_55588906_code002"></a>Code 13-2. Definition of the glStencilOp Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glStencilOp</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">fail</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">zfail</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">zpass</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code><em>fail</em></code> parameter specifies how the contents of the stencil buffer are modified when a fragment is rejected by the stencil test. You can specify one of the following eight values. </p><!--table004--><div class="table"><a name="AutoAnchor_55588906_table004"></a>Table 13-4. Modifying Stencil Buffer Contents </div><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Stencil Buffer Content </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_KEEP</code> (default) </p>
+      </td>
+      <td>
+        <p>Keep the current value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ZERO</code></p>
+      </td>
+      <td>
+        <p>Set the value equal to 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_REPLACE</code></p>
+      </td>
+      <td>
+        <p>Replace the value with the reference value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INCR</code></p>
+      </td>
+      <td>
+        <p>Increment the value by 1. This is never greater than 255. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DECR</code></p>
+      </td>
+      <td>
+        <p>Decrement the value by 1. This is never less than 0. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INVERT</code></p>
+      </td>
+      <td>
+        <p>Bitwise invert the value. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INCR_WRAP</code></p>
+      </td>
+      <td>
+        <p>Increment the value by 1. This wraps to 0 after 255. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DECR_WRAP</code></p>
+      </td>
+      <td>
+        <p>Decrement the value by 1. This wraps to 255 after 0. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>The <code><em>zfail</em></code> parameter configures how the contents of the stencil buffer are modified when a fragment is rejected by the depth test, and the <code><em>zpass</em></code> parameter configures how the contents of the stencil buffer are modified when a fragment passes the depth test. For these parameters, specify one of the eight values that is valid for the <code><em>fail</em></code> parameter, earlier. </p>
+</div>
+</div><!-- 13.3. デプステスト --><h1 class="general" id="PageId_55588910">13.3. Early Depth Test </h1>
+<div class="text">
+<p>The depth test compares a fragment's depth value with the value stored at the fragment's window coordinates in the depth buffer to determine whether to pass the fragment to the next process or reject it. As explained for the stencil buffer, the results of the depth test can also change the content of the stencil buffer. </p><!-- 13.3.1. 使用方法 --><h2 class="general" id="PageId_55588911">13.3.1. How to Use </h2>
+<div class="text">
+<p>The depth test is used in the same way it is used in OpenGL. </p>
+<h5 id="Anchor_55588911_デプステストの有効・無効">Enabling or Disabling the Depth Test </h5>
+<p>To enable or disable the depth test, call the <code>glEnable</code> or <code>glDisable()</code> function, specifying <code>GL_DEPTH_TEST</code> for the <code><em>cap</em></code> parameter. To get the current setting, call the <code>glIsEnabled()</code> function, specifying <code>GL_DEPTH_TEST</code> for the <code><em>cap</em></code> parameter. The depth test is disabled by default. When it is disabled, the depth buffer is not modified, and fragments are not rejected. If a depth buffer has not been bound to the framebuffer, the depth test is treated as if it were disabled. There is no performance difference between when both the stencil test and the depth test are enabled and when only one of the two is enabled. </p>
+<h5 id="Anchor_55588911_比較方法">Comparison Function </h5>
+<p>Use the <code>glDepthFunc()</code> function to set the comparison function. </p><!--code003--><div class="code"><a name="AutoAnchor_55588911_code003"></a>Code 13-3. Definition of the glDepthFunc Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glDepthFunc</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">func</span><span class="p">);</span> 
+</pre>
+</div>
+<p>For <code><em>func</em></code>, specify one of the following eight values. </p><!--table005--><div class="table"><a name="AutoAnchor_55588911_table005"></a>Table 13-5. Comparison Functions for the Depth Test </div><!--@tablewidths_1_2.3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Comparison </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NEVER</code></p>
+      </td>
+      <td>
+        <p>Always rejected (never passes). </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ALWAYS</code></p>
+      </td>
+      <td>
+        <p>Always passes. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LESS</code> (default) </p>
+      </td>
+      <td>
+        <p>Passes if the depth value is less than the value in the depth buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_LEQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the depth value is less than, or equal to, the value in the depth buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_EQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the depth value is equal to the value in the depth buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GEQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the depth value is greater than, or equal to, the value in the depth buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_GREATER</code></p>
+      </td>
+      <td>
+        <p>Passes if the depth value is greater than the value in the depth buffer. </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NOTEQUAL</code></p>
+      </td>
+      <td>
+        <p>Passes if the depth value is not equal to the value in the depth buffer. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>If a fragment is rejected as a result of the comparison, the depth buffer is not modified. If a fragment passes, its depth value overwrites the value in the depth buffer. </p>
+</div>
+</div><!-- 13.4. ブレンディング --><h1 class="general" id="PageId_55588914">13.4. Blending </h1>
+<div class="text">
+<p>Blending combines a fragment's color (the source color) with the color stored at the fragment's window coordinates in the framebuffer (the destination color). The blended result is passed to the next process as the fragment's color. </p><!-- 13.4.1. 使用方法 --><h2 class="general" id="PageId_55588915">13.4.1. How to Use </h2>
+<div class="text">
+<p>Blending is used in the same way it is used in OpenGL. </p>
+<h5 id="Anchor_55588915_ブレンディングの有効・無効">Enabling or Disabling Blending </h5>
+<p>To enable or disable blending, call the <code>glEnable</code> or <code>glDisable()</code> function, specifying <code>GL_BLEND</code> for <code><em>cap</em></code>. To get the current setting, call the <code>glIsEnabled()</code> function, specifying <code>GL_BLEND</code> for <code><em>cap</em></code>. Blending is disabled by default. When it is disabled, blending is skipped. </p>
+<p>Blending is considered to be disabled, either when a color buffer has not been bound to the framebuffer or when logical operations (described later) are enabled. </p>
+<h5 id="Anchor_55588915_ブレンディングの計算式（合成方法）">Blend Equations </h5>
+<p>You can use the <code>glBlendEquation</code> or <code>glBlendEquationSeparate()</code> function to specify how a fragment's color (the source color) is combined with a framebuffer color (the destination color). </p><!--code004--><div class="code"><a name="AutoAnchor_55588915_code004"></a>Code 13-4. Definitions of the glBlendEquation* Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glBlendEquation</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">mode</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glBlendEquationSeparate</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">modeRGB</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">modeAlpha</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>glBlendEquation()</code> function allows you to specify equations for both the RGB and alpha components by using the <code><em>mode</em></code> parameter. </p>
+<p>The <code>glBlendEquationSeparate()</code> function allows you to specify equations for the RGB and alpha components, separately, using the <code><em>modeRGB</em></code> and <code><em>modeAlpha</em></code> parameters, respectively. All of these parameters accept the following five values. </p><!--table006--><div class="table"><a name="AutoAnchor_55588915_table006"></a>Table 13-6. Blending Equations </div><!--@tablewidths_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>RGB Components </p>
+      </th>
+      <th>
+        <p>Alpha Component </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FUNC_ADD</code> (default) </p>
+      </td>
+      <td>
+        <p>R = Rs * Sr + Rd * Dr<br />G = Gs * Sg + Gd * Dg<br />B = Bs * Sb + Bd * Db </p>
+      </td>
+      <td>
+        <p>A = As * Sa + Ad * Da </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FUNC_SUBTRACT</code></p>
+      </td>
+      <td>
+        <p>R = Rs * Sr + Rd * Dr<br />G = Gs * Sg + Gd * Dg<br />B = Bs * Sb + Bd * Db </p>
+      </td>
+      <td>
+        <p>A = As * Sa - Ad * Da </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_FUNC_REVERSE_SUBTRACT</code></p>
+      </td>
+      <td>
+        <p>R = Rd * Sr - Rs * Dr<br />G = Gd * Sg - Gs * Dg<br />B = Bd * Sb - Bs * Db </p>
+      </td>
+      <td>
+        <p>A = Ad * Sa - As * Da </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_MIN</code></p>
+      </td>
+      <td>
+        <p>R = min( Rs, Rd )<br />G = min( Gs, Gd )<br />B = min( Bs, Bd ) </p>
+      </td>
+      <td>
+        <p>A = min( As, Ad ) </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_MAX</code></p>
+      </td>
+      <td>
+        <p>R = max( Rs, Rd )<br />G = max( Gs, Gd )<br />B = max( Bs, Bd ) </p>
+      </td>
+      <td>
+        <p>A = max( As, Ad ) </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">Rs, Gs, Bs, and As represent the source color components.<br />Rd, Gd, Bd, and Ad represent the destination color components.<br />Sr, Sg, Sb, and Sa represent the source blend factors.<br />Dr, Dg, Db, and Da represent the destination blend factors. </p>
+<p><code>GL_LOGIC_OP</code>, which can be specified in OpenGL ES 2.0, is not supported. </p>
+<h5 id="Anchor_55588915_ソースとディスティネーションの重み係数">Source and Destination Blend Factors </h5>
+<p>You can use the <code>glBlendFunc</code> or <code>glBlendFuncSeparate()</code> function to specify the blend factors to apply to the source and destination. </p><!--code005--><div class="code"><a name="AutoAnchor_55588915_code005"></a>Code 13-5. Definitions of the glBlendFunc* Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glBlendFunc</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">sfactor</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">dfactor</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glBlendFuncSeparate</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">srcRGB</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">dstRGB</span><span class="p">,</span> <span class="n">GLenum</span> <span class="n">srcAlpha</span><span class="p">,</span>
+                         <span class="n">GLenum</span> <span class="n">dstAlpha</span><span class="p">);</span> 
+</pre>
+</div>
+<p>The <code>glBlendFunc()</code> function allows you to specify both source and destination blend factors using <code><em>sfactor</em></code> and <code><em>dfactor</em></code>. The <code>glBlendFuncSeparate()</code> function allows you to specify the blend factors for the source RGB and alpha components using <code><em>srcRGB</em></code> and <code><em>srcAlpha</em></code>, and the blend factors for the destination RGB and alpha components using <code><em>dstRGB</em></code> and <code><em>dstAlpha</em></code>. All of these parameters accept the following 15 values. </p><!--table007--><div class="table"><a name="AutoAnchor_55588915_table007"></a>Table 13-7. Source and Destination Blend Factors </div><!--@tablewidths_1.5_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Color Blend Factor <br class="atl-forced-newline" />(Sr, Sg, Sb) or (Dr, Dg, Db) </p>
+      </th>
+      <th>
+        <p>Alpha Blend Factor (Sa or Da) </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ZERO</code> (default for <code><em>dstRGB</em></code> and <code><em>dstAlpha</em></code>) </p>
+      </td>
+      <td>
+        <p>(0, 0, 0) </p>
+      </td>
+      <td>
+        <p>0 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE</code> (default for <code><em>srcRGB</em></code> and <code><em>srcAlpha</em></code>) </p>
+      </td>
+      <td>
+        <p>(1, 1, 1) </p>
+      </td>
+      <td>
+        <p>1 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SRC_COLOR</code></p>
+      </td>
+      <td>
+        <p>(Rs, Gs, Bs) </p>
+      </td>
+      <td>
+        <p>As </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_SRC_COLOR</code></p>
+      </td>
+      <td>
+        <p>(1, 1, 1) - (Rs, Gs, Bs) </p>
+      </td>
+      <td>
+        <p>1 - As </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DST_COLOR</code></p>
+      </td>
+      <td>
+        <p>(Rd, Gd, Bd) </p>
+      </td>
+      <td>
+        <p>Ad </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_DST_COLOR</code></p>
+      </td>
+      <td>
+        <p>(1, 1, 1) - (Rd, Gd, Bd) </p>
+      </td>
+      <td>
+        <p>1 - Ad </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SRC_ALPHA</code></p>
+      </td>
+      <td>
+        <p>(As, As, As) </p>
+      </td>
+      <td>
+        <p>As </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_SRC_ALPHA</code></p>
+      </td>
+      <td>
+        <p>(1, 1, 1) - (As, As, As) </p>
+      </td>
+      <td>
+        <p>1 - As </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_DST_ALPHA</code></p>
+      </td>
+      <td>
+        <p>(Ad, Ad, Ad) </p>
+      </td>
+      <td>
+        <p>Ad </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_DST_ALPHA</code></p>
+      </td>
+      <td>
+        <p>(1, 1, 1) - (Ad, Ad, Ad) </p>
+      </td>
+      <td>
+        <p>1 - Ad </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_CONSTANT_COLOR</code></p>
+      </td>
+      <td>
+        <p>(Rc, Gc, Bc) </p>
+      </td>
+      <td>
+        <p>Ac </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_CONSTANT_COLOR</code></p>
+      </td>
+      <td>
+        <p>(1, 1, 1) - (Rc, Gc, Bc) </p>
+      </td>
+      <td>
+        <p>1 - Ac </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_CONSTANT_ALPHA</code></p>
+      </td>
+      <td>
+        <p>(Ac, Ac, Ac) </p>
+      </td>
+      <td>
+        <p>Ac </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_ONE_MINUS_CONSTANT_ALPHA</code></p>
+      </td>
+      <td>
+        <p>(1, 1, 1) - (Ac, Ac, Ac) </p>
+      </td>
+      <td>
+        <p>1 - Ac </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SRC_ALPHA_SATURATE</code></p>
+      </td>
+      <td>
+        <p>(f, f, f) </p>
+      </td>
+      <td>
+        <p>1 </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;">Rs, Gs, Bs, and As represent the source color.<br />Rd, Gd, Bd, and Ad represent the destination color.<br />Rc, Gc, Bc, and Ac represent the constant color.<br />f = min(As, 1 - Ad). </p>
+<p>The 3DS system also allows you to specify <code>GL_SRC_ALPHA_SATURATE</code> for the destination. </p>
+<h5 id="Anchor_55588915_定数カラー">Constant Color </h5>
+<p>You can specify the constant color using the <code>glBlendColor()</code> function. </p><!--code006--><div class="code"><a name="AutoAnchor_55588915_code006"></a>Code 13-6. Definition of glBlendColor Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glBlendColor</span><span class="p">(</span><span class="n">GLclampf</span> <span class="n">red</span><span class="p">,</span> <span class="n">GLclampf</span> <span class="n">green</span><span class="p">,</span> <span class="n">GLclampf</span> <span class="n">blue</span><span class="p">,</span> <span class="n">GLclampf</span> <span class="n">alpha</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify each of the RGB and alpha components using the <code><em>red</em></code>, <code><em>green</em></code>, <code><em>blue</em></code>, and <code><em>alpha</em></code> parameters. Specify a floating-point number between 0.0 and 1.0 for each component. By default, they are all 0.0 (0.0, 0.0, 0.0, 0.0). </p>
+</div>
+</div><!-- 13.5. 論理演算 --><h1 class="general" id="PageId_55588921">13.5. Logical Operations </h1>
+<div class="text">
+<p>The final per-fragment operation is the logical operation, which is applied to fragment colors and framebuffer colors for an image. The result of the logical operation is written at the fragment's window coordinates in the framebuffer. </p><!-- 13.5.1. 使用方法 --><h2 class="general" id="PageId_55588922">13.5.1. How to Use </h2>
+<div class="text">
+<p>Logical operations are used in the same way they are used in OpenGL ES 1.1. </p>
+<h5 id="Anchor_55588922_論理演算の有効・無効">Enabling or Disabling Logical Operations </h5>
+<p>To enable or disable logical operations, call the <code>glEnable</code> or <code>glDisable()</code> function, specifying <code>GL_COLOR_LOGIC_OP</code> for the <code><em>cap</em></code> parameter. To get the current setting, call the <code>glIsEnabled()</code> function, specifying <code>GL_COLOR_LOGIC_OP</code> for the <code><em>cap</em></code> parameter. Logical operations are disabled by default. When disabled, logical operations are skipped, but fragment colors are written to the framebuffer. Blending is disabled when logical operations are enabled. </p>
+<h5 id="Anchor_55588922_演算方法">Operation </h5>
+<p>Use the <code>glLogicOp()</code> function to specify the logical operation to be performed on the fragment color (the source) and the framebuffer color (the destination). To get the current setting, call the <code>glGetIntegerv()</code> function, specifying <code>GL_LOGIC_OP_MODE</code> as the <code><em>pname</em></code> parameter. The default setting is <code>GL_COPY</code>. </p><!--code007--><div class="code"><a name="AutoAnchor_55588922_code007"></a>Code 13-7. Definition of the glLogicOp Function </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glLogicOp</span><span class="p">(</span><span class="n">GLenum</span> <span class="n">opcode</span><span class="p">);</span> 
+</pre>
+</div>
+<p>Specify the logical operation for both the RGB and alpha components, by using the <code><em>opcode</em></code> parameter. </p><!--table008--><div class="table"><a name="AutoAnchor_55588922_table008"></a>Table 13-8. Logical Operations </div><!--@tablewidths_1.2_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>Setting Value </p>
+      </th>
+      <th>
+        <p>Operation </p>
+      </th>
+      <th>
+        <p>C Notation </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_CLEAR</code></p>
+      </td>
+      <td>
+        <p>0 </p>
+      </td>
+      <td>
+        <p>0 </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_AND</code></p>
+      </td>
+      <td>
+        <p>s &and; d </p>
+      </td>
+      <td>
+        <p><code>s &amp; d</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_AND_REVERSE</code></p>
+      </td>
+      <td>
+        <p>s &and; ￢ d </p>
+      </td>
+      <td>
+        <p><code>s &amp; ~d</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_COPY</code> (default)</p>
+      </td>
+      <td>
+        <p>s </p>
+      </td>
+      <td>
+        <p><code>s</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_AND_INVERTED</code></p>
+      </td>
+      <td>
+        <p>￢ s &and; d </p>
+      </td>
+      <td>
+        <p><code>~s &amp; d</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NOOP</code></p>
+      </td>
+      <td>
+        <p>d </p>
+      </td>
+      <td>
+        <p><code>d</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_XOR</code></p>
+      </td>
+      <td>
+        <p>s xor d </p>
+      </td>
+      <td>
+        <p><code>s ^ d</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_OR</code></p>
+      </td>
+      <td>
+        <p>s &or; d </p>
+      </td>
+      <td>
+        <p><code>s | d</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NOR</code></p>
+      </td>
+      <td>
+        <p>￢ (s &or; d) </p>
+      </td>
+      <td>
+        <p><code>~(s | d)</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_EQUIV</code></p>
+      </td>
+      <td>
+        <p>￢ (s xor d) </p>
+      </td>
+      <td>
+        <p><code>~(s ^ d)</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_INVERT</code></p>
+      </td>
+      <td>
+        <p>￢ d </p>
+      </td>
+      <td>
+        <p><code>~d</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_OR_REVERSE</code></p>
+      </td>
+      <td>
+        <p>s &or; ￢ d </p>
+      </td>
+      <td>
+        <p><code>s | ~d</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_COPY_INVERTED</code></p>
+      </td>
+      <td>
+        <p>￢ s </p>
+      </td>
+      <td>
+        <p><code>~s</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_OR_INVERTED</code></p>
+      </td>
+      <td>
+        <p>￢ s &or; d </p>
+      </td>
+      <td>
+        <p><code>~s | d</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_NAND</code></p>
+      </td>
+      <td>
+        <p>￢ (s &and; d) </p>
+      </td>
+      <td>
+        <p><code>~(s &amp; d)</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>GL_SET</code></p>
+      </td>
+      <td>
+        <p>all 1 </p>
+      </td>
+      <td>
+        <p><code>pow(2, <em>n</em>) - 1</code></p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p style="margin-left: 54.0px;"><code><em>n</em></code> is the number of bits in each component. </p>
+</div>
+</div><!-- 13.6. フレームバッファのマスク --><h1 class="general" id="PageId_55588925">13.6. Masking the Framebuffer </h1>
+<div class="text">
+<p>You can apply a masking operation to the color (RGBA), stencil, and depth values that are written to the framebuffer by per-fragment operations. These values can be configured by the <code>glColorMask</code>, <code>glStencilMask</code>, and <code>glDepthMask()</code> functions, respectively. </p><!--code008--><div class="code"><a name="AutoAnchor_55588925_code008"></a>Code 13-8. Framebuffer Masking Functions </div>
+<div class="code_block">
+  <pre class="code"><span class="kt">void</span> <span class="n">glColorMask</span><span class="p">(</span><span class="n">GLboolean</span> <span class="n">red</span><span class="p">,</span> <span class="n">GLboolean</span> <span class="n">green</span><span class="p">,</span> <span class="n">GLboolean</span> <span class="n">blue</span><span class="p">,</span> 
+                 <span class="n">GLboolean</span> <span class="n">alpha</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glStencilMask</span><span class="p">(</span><span class="n">GLuint</span> <span class="n">mask</span><span class="p">);</span>
+<span class="kt">void</span> <span class="n">glDepthMask</span><span class="p">(</span><span class="n">GLboolean</span> <span class="n">flag</span><span class="p">);</span> 
+</pre>
+</div>
+<p>You can specify whether to allow (<code>GL_TRUE</code>) or deny (<code>GL_FALSE</code>) the writing of each RGBA color value and depth value. These values are all set to <code>GL_TRUE</code> by default. </p>
+<p>You can modify the stencil masking value. This masking value is independent of the masking value for the stencil test. It is <code>0xFFFFFFFF</code> (all 1s) by default. </p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

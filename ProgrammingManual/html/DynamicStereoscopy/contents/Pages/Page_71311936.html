@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>7. Appendix: Formulas </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript><!-- 7. 付録：公式 --><div class="pagetitle" id="PageId_71311936">7. Appendix: Formulas </div>
+<div class="text"><!-- 7.1. 定数 --><h1 class="general" id="PageId_71311944">7.1. Constants </h1>
+<div class="text">
+<p>The current system uses the following values. </p>
+<p><img src="../Attachments/Attach_71311944/70751095.png" width="26" /> The standard distance between user eyes: 62 mm. </p>
+<p><img src="../Attachments/Attach_71311944/70751096.png" width="39" /> The standard distance from the surface of the upper screen to the user: 316.5 mm (the average of SNAKE (301 mm) and CLOSER (332 mm)). </p>
+<p><img src="../Attachments/Attach_71311944/70751097.png" width="50" /> The screen width: 95.4 mm (the average of SNAKE (84.6 mm) and CLOSER (106.2 mm)). </p>
+<p><img src="../Attachments/Attach_71311944/70751098.png" width="55" /> The distance from the center of the screen to the center of the camera: 37.62 mm (the average of SNAKE (34.38 mm) and CLOSER (40.86 mm)). </p>
+</div><!-- 7.2. 仮想空間と現実空間の変換 --><h1 class="general" id="PageId_71312021">7.2. Converting Between Virtual and Real Spaces </h1>
+<div class="text"><!--@keyword:仮想空間 現実空間 座標軸--><div class="figure"><a name="AutoAnchor_71312021_figure001"></a>Figure 7-1. Left: Real Space Frame of Reference; Right: Virtual Space Frame of Reference </div>
+<p><img src="../Attachments/Attach_71312021/70750867.png" alt="Virtual Space    Real Space    Frame of Reference " /></p>
+<p>The frames of reference in real space and virtual space were defined as shown in <a href="javascript: Guideline.viewPage('../Pages/Page_71311936.html#AutoAnchor_71312021_figure001','','7',1,1,1);">Figure 7-1</a>. In both frames of reference, the origin is the center point of the screen. </p>
+<p>Assume that the orthogonal projection of the camera position on the window is the center of the window. </p>
+<p>The following scale is used for converting the distance from real coordinates to virtual coordinates. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312021/70750868.png" width="143" /></p>
+<p><em>W<sub>window</sub></em> is the width of the window in virtual space, </p>
+<p><em>W<sub>viewport</sub></em> is the width of the corresponding viewport in real space. </p>
+</div><!-- 7.3. ユーザー位置 --><h1 class="general" id="PageId_71312034">7.3. User Position </h1>
+<div class="text">
+<p><em>X<sub>lefteye</sub></em> and <em>X<sub>righteye</sub></em> are defined as the positions of the user's eyes in real space. These positions are only known by their angular tangents. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312034/70750870.png" width="129" /></p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312034/70750871.png" width="144" /></p>
+<p>Assuming that the user is placed at optimal distance, where the 3D effect is best perceived, the user&rsquo;s eye positions can be extrapolated. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312034/70750940.png" width="495" /></p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312034/70750941.png" width="518" /></p>
+<p>These positions can be broken down into a user position <em>X<sub>user</sub></em> and an inter-eye vector ⊿<em><sub>eyes</sub></em> (the vector from the left eye to the right eye). </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312034/70750872.png" width="220" /></p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312034/70750873.png" width="195" /></p>
+<p>The unit vector in the direction of ⊿<em><sub>eyes</sub></em> is called <em>&delta;<sub>eyes</sub></em>. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312034/70750874.png" width="111" /></p>
+<p>The position of the user is also represented as a displacement <em>X&prime;<sub>user</sub></em> from the standard position. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312034/70750875.png" width="196" /></p>
+</div><!-- 7.4. カメラ間の距離の計算 --><h1 class="general" id="PageId_71312174">7.4. Computing the Distance Between Cameras </h1>
+<div class="text">
+<p><em>I</em> is the distance between the cameras for the left and right images. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312174/70750880.png" width="193" /></p>
+<p>This distance is equal to the realistic inter-camera distance <em>I<sub>realistic</sub></em> when configured for realism. It can be computed from the distance between eyes, <em>I<sub>eye.</sub></em>. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312174/70750881.png" width="212" /></p><!-- 7.4.1. ワイド FOV の計算 --><h2 class="general" id="PageId_71312189">7.4.1. Computing Wide FOV </h2>
+<div class="text">
+<p>If the camera distance is not at the ideal distance (wide FOV configuration), the distance between cameras must be scaled down with the factor. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312189/70750890.png" width="132" /></p>
+<p><em>d<sub>window</sub></em> is the distance between the window and the camera, computed as an interpolation between the distance specified by the developer, <em>d<sub>window base</sub></em>, and the standard distance <em>d<sub>ideal</sub></em> in virtual space. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312189/70750891.png" width="378" /></p>
+<p><em>&fnof;</em> <sub><em>realistic</em></sub> is the realistic FOV factor. </p>
+</div><!-- 7.4.2. 限界視差の計算 --><h2 class="general" id="PageId_71312204">7.4.2. Computing the Parallax Distance Limit </h2>
+<div class="text">
+<p>To guarantee the comfort of the user, the developer can specify a parallax distance limit <em>P<sub>limit</sub></em> and ensure that this limit is not exceeded. A maximum inter-camera distance <em>I<sub>max</sub></em> is derived from the following constraints. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312204/70750892.png" width="273" /></p>
+<p><em>d<sub>far</sub></em> is the depth of the far plane, derived from the value of <em>d<sub>far base</sub></em> specified by the developer. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312204/70750893.png" width="285" /></p>
+</div><!-- 7.4.3. カメラ間の距離係数 --><h2 class="general" id="PageId_71312210">7.4.3. Inter-Camera Distance Factor </h2>
+<div class="text">
+<p>The final inter-camera distance <em>I</em> is used for rendering. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312210/70750894.png" width="293" /></p>
+<p>The inter-camera distance factor &nbsp;<em>&fnof;</em><sub><em>I</em></sub>, which represents how much the realistic distance between cameras has been scaled down, can be derived from <em>I</em>. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312210/70750895.png" width="87" /></p>
+</div>
+</div><!-- 7.5. カメラ中心位置の計算 --><h1 class="general" id="PageId_71312294">7.5. Computing the Central Camera Position </h1>
+<div class="text">
+<p>Let <em>X<sub>leftcam</sub></em> and <em>X<sub>rightcam</sub></em> be the positions of the cameras for the left and right eyes in the virtual space frame of reference. The center point between the two cameras is defined as <em>X<sub>cam</sub></em>. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312294/70750896.png" width="226" /></p>
+<p>The reference camera position, <em>X<sub>camref</sub></em>, lies on the <i>z</i>-axis, at the standard distance in virtual space. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312294/70750897.png" width="172" /></p>
+<p><em>X<sub>cam</sub></em> is obtained by calculating the user's displacement to this reference camera position. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312294/70750898.png" width="468" /></p>
+<p><em>&fnof;</em> <sub><em>amplitude</em></sub> is the dynamic perspective amplitude factor. </p>
+<p><em>k<sub>fov motion</sub></em> is the amplitude factor computed from the wide FOV motion factor. </p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312294/70750899.png" width="226" /></p>
+<p><em>clamp(X'<sub>user</sub>)</em> is the user displacement, clamped to the maximum detectable user displacement. </p>
+</div><!-- 7.6. 最終的な目のカメラ位置の計算 --><h1 class="general" id="PageId_71312298">7.6. Computing Final Eye Camera Positions </h1>
+<div class="text">
+<p>The final positions of the eye cameras are computed by displacing both cameras from the central camera position. This computation can include or exclude the tilt parameter. </p><!-- 7.6.1. 傾きが有効な場合 --><h2 class="general" id="PageId_71312301">7.6.1. When Tilt Is Enabled </h2>
+<div class="text">
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312301/70750900.png" width="207" /></p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312301/70750901.png" width="214" /></p>
+</div><!-- 7.6.2. 傾きが無効な場合 --><h2 class="general" id="PageId_71312307">7.6.2. When Tilt Is Disabled </h2>
+<div class="text">
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312307/70750902.png" width="219" /></p>
+<p style="text-align: left;margin-left: 54.0px;"><img src="../Attachments/Attach_71312307/70750903.png" width="226" /></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

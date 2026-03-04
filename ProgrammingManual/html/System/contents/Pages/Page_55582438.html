@@ -1,0 +1,765 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>2. System </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 2. システム --><div class="pagetitle" id="PageId_55582438">2. System </div>
+<div class="text">
+<p>This section describes the system block diagrams and hardware block information for both SNAKE and CTR. </p><!-- 2.1. システムブロック全体図（SNAKE） --><h1 class="general" id="PageId_55605837">2.1. System Block Diagram (SNAKE) </h1>
+<div class="text">
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55582438.html#AutoAnchor_55605837_figure001','','2',1,1,1);">Figure 2-1</a> shows an overview of the SNAKE system. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55605837_figure001"></a>Figure 2-1. System Block Diagram (SNAKE) </div>
+<p><em> <img src="../Attachments/Attach_55605837/55807910.png" width="600" /> </em></p>
+<p style="margin-left: 54.0px;">The 800 pixels for stereoscopic display mode consist of 400 pixels each for the left and right eyes. </p>
+<p style="margin-left: 54.0px;">The items with a red background in the diagram are newly added specifications in SNAKE. Items with an orange background have changed from CTR. </p>
+<p>&nbsp;</p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>The LCD screen size and other specifications differ depending on the hardware variation. For information about the specification differences, see <i>3DS Overview &ndash; General</i>. </p>
+  </div>
+</div>
+</div><!-- 2.2. システムブロック全体図（CTR） --><h1 class="general" id="PageId_55606026">2.2. System Block Diagram (CTR) </h1>
+<div class="text">
+<p><a href="javascript: Guideline.viewPage('../Pages/Page_55582438.html#AutoAnchor_55606026_figure001','','2',1,1,1);">Figure 2-2</a> shows an overview of the CTR system. </p><!--figure001--><div class="figure"><a name="AutoAnchor_55606026_figure001"></a>Figure 2-2. System Block Diagram (CTR) </div>
+<p><img src="../Attachments/Attach_55606026/55807919.png" width="600" /></p>
+<p style="margin-left: 54.0px;">The 800 pixels for stereoscopic display mode consist of 400 pixels each for the left and right eyes. </p>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>FTR (Nintendo 2DS) has different specifications than CTR for the number of speakers and the upper screen. For information about the specification differences, see <i>3DS Overview &ndash; General</i>. </p>
+    <p>Application developers do not need to consider the differences between CTR and FTR. </p>
+  </div>
+</div><!--@newpage--></div><!-- 2.3. SoC --><h1 class="general" id="PageId_55582439">2.3. SoC </h1>
+<div class="text">
+<p>The system-on-chip (SoC) includes the main components of the CPU, GPU, DSP, and VRAM all on one chip. The specifications of each are as follows. </p><!-- 2.3.1. CPU --><h2 class="general" id="PageId_55582440">2.3.1. CPU </h2>
+<div class="text">
+<p>This is an ARM11 MPCore processor with multiple cores and their related vector floating-point (VFP) coprocessors. </p><!--@tablewidths_1_2_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>SNAKE </th>
+      <th>CTR </th>
+    </tr>
+    <tr>
+      <th>Processor Core </th>
+      <td colspan="2" style="text-align: center;">ARM11 MPCore </td>
+    </tr>
+    <tr>
+      <th>Operating Frequency </th>
+      <td style="text-align: center;">268 MHz or 804 MHz </td>
+      <td style="text-align: center;">268 MHz </td>
+    </tr>
+    <tr>
+      <th rowspan="2">L1 cache </th>
+      <td colspan="2" style="text-align: center;">4-way set-associative (per core) </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Core 0-1: <br />&nbsp;&nbsp;16 KB for instructions, 16 KB for data </p>
+        <p>Core 2-3: <br />&nbsp;&nbsp;32 KB for instructions, 32 KB for data </p>
+      </td>
+      <td>
+        <p>Core 0-1: <br />&nbsp;&nbsp;16 KB for instructions, 16 KB for data </p>
+      </td>
+    </tr>
+    <tr>
+      <th>L2 cache </th>
+      <td style="text-align: center;">
+        <p>16-way set-associative </p>
+        <p>(Shared by all cores. 2 MB shared command/data.) </p>
+      </td>
+      <td style="text-align: center;">None </td>
+    </tr>
+    <tr>
+      <th>Endianness </th>
+      <td colspan="2" style="text-align: center;">Little-endian </td>
+    </tr>
+  </tbody>
+</table>
+<p>&nbsp;</p>
+<p>CTR has two CPU cores (Core 0 and Core 1). SNAKE has four CPU cores (Core 0 through 3). An application can use CPU Core 0 exclusively, while the remaining cores are used by the system. The core used exclusively by the application is called the <i>application core</i> and the cores used by the system are called the <i>system cores</i>. Each CPU core is used as follows. </p><!--@tablewidths_1_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>CPU Core </th>
+      <th>Usage </th>
+    </tr>
+    <tr>
+      <td>Core 0 </td>
+      <td>Application </td>
+    </tr>
+    <tr>
+      <td>Core 1 </td>
+      <td>System (but applications can use up to 30%) </td>
+    </tr>
+    <tr>
+      <td>Core 2 </td>
+      <td>Unused (reserved for system) </td>
+    </tr>
+    <tr>
+      <td>Core 3 </td>
+      <td>System (controls the Super-Stable 3D feature) </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>Although part of the system core can be used by the application, there are disadvantages such as a negative effect on background processes. </p>
+  </div>
+</div>
+</div><!-- 2.3.2. GPU --><h2 class="general" id="PageId_55582441">2.3.2. GPU </h2>
+<div class="text">
+<p>This includes a graphics core developed by Digital Media Professionals Inc. (DMP). </p>
+<p>Because graphics processing is handled by the framebuffers, the BG or OBJ concepts used for the Nintendo DS do not apply. </p><!--@tablewidths_1_4.5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Graphics Core </th>
+      <td>PICA graphics core </td>
+    </tr>
+    <tr>
+      <th>Operating Frequency </th>
+      <td>268 MHz </td>
+    </tr>
+    <tr>
+      <th>Architecture </th>
+      <td>Framebuffer architecture </td>
+    </tr>
+    <tr>
+      <th>Shader </th>
+      <td>Vertex (programmable), pixel (not programmable) </td>
+    </tr>
+    <tr>
+      <th>Graphics Features </th>
+      <td>
+        <p>OpenGL ES 1.1-based fixed pipeline + independent extensions (partially equivalent to OpenGL ES 2.0) </p>
+        <p>Frequently used 3D graphics processes are built into the hardware. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 2.3.3. VRAM --><h2 class="general" id="PageId_55582442">2.3.3. VRAM </h2>
+<div class="text">
+<p>This includes two 3-MB video memory modules, which are read/write accessible only from the GPU. There is no difference in the performance of the two memory modules. </p>
+<p>This is generally used as the location for the color buffers, depth buffers (Z buffers), and stencil buffers, and for textures and vertex buffers that are frequently used. </p>
+<p>VRAM is independent of the main memory and cannot be written to directly by the CPU.  </p>
+</div><!-- 2.3.4. サウンドDSP --><h2 class="general" id="PageId_55582443">2.3.4. Sound DSP </h2>
+<div class="text">
+<p>The CTR system comes equipped with a digital signal processor (DSP). Unlike the DSP in the TWL, the CTR's DSP cannot be used for other processing. </p><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>Number of Channels </th>
+      <td>24 ch </td>
+    </tr>
+    <tr>
+      <th>Sampling Rate </th>
+      <td>Roughly 32,728 Hz (precisely, Fs = 16756991 * 16 / (32 * 256) = 32,728.49805… Hz) </td>
+    </tr>
+    <tr>
+      <th>Parameter Update Interval </th>
+      <td>Roughly 4.889 ms (precisely, T = 160 / Fs = 4.888705… ms) </td>
+    </tr>
+    <tr>
+      <th>Sampling Format </th>
+      <td>DSP ADPCM / PCM8 / PCM16 </td>
+    </tr>
+    <tr>
+      <th>Resampling </th>
+      <td>Polyphase filter / linear interpolation / disabled </td>
+    </tr>
+    <tr>
+      <th>Number of AUX Buses </th>
+      <td>2 </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 2.4. メインメモリ --><h1 class="general" id="PageId_55582444">2.4. Main Memory </h1>
+<div class="text">
+<p>Each system has the following memory space available. </p><!--@tablewidths_1_2_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>SNAKE </th>
+      <th>CTR </th>
+    </tr>
+    <tr>
+      <th>Main Memory </th>
+      <td style="text-align: center;">
+        <p>124 MB </p>
+        <p>(Development hardware has 178 MB.) </p>
+      </td>
+      <td style="text-align: center;">
+        <p>64 MB </p>
+        <p>(Development hardware has 96 MB.) </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>Texture and vertex buffers may also be located in main memory and referenced directly from the GPU. </p>
+<p>For more information about the memory map, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582468.html#PageId_55582469','','3',1,1,1);">3.1. Memory</a>. </p>
+</div><!-- 2.5. 動作モード --><h1 class="general" id="PageId_56756383">2.5. Operating Modes </h1>
+<div class="text">
+<p>The SNAKE hardware has two modes of operation: a <i>standard mode</i> that is equivalent to CTR, and an <i>extended mode</i> that is unique to SNAKE. </p>
+<p>The following table lists the performance differences between standard mode and extended mode. </p>
+<div class="table"><a name="AutoAnchor_56756383_table001"></a>Table 2-1. Differences Between Standard Mode and Extended Mode </div><!--@tablewidths_2_2_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>Standard Mode </th>
+      <th>Extended Mode </th>
+    </tr>
+    <tr>
+      <th>CPU Operating Frequency </th>
+      <td>268 MHz </td>
+      <td>804 MHz (3x) </td>
+    </tr>
+    <tr>
+      <th>CPU L2 Cache </th>
+      <td>Disabled </td>
+      <td>Enabled (2 MB) </td>
+    </tr>
+    <tr>
+      <th>Main Memory Size </th>
+      <td>64 MB </td>
+      <td>124 MB </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 2.6. LCD --><h1 class="general" id="PageId_55582445">2.6. LCD </h1>
+<div class="text">
+<p>The system has two LCD screens. </p><!--@tablewidths_1_2_1.3_1.3_1.3--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+      <th>SNAKE </th>
+      <th>CTR (SPR) </th>
+      <th>FTR </th>
+    </tr>
+    <tr>
+      <th rowspan="6">Upper Screen </th>
+      <th>Screen size </th>
+      <td style="text-align: center;">
+        <p>3.88 inches </p>
+        <p>XL is 4.88 inches. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>3.5 inches </p>
+        <p>SPR is 4.88 inches. </p>
+      </td>
+      <td style="text-align: center;">3.5 inches </td>
+    </tr>
+    <tr>
+      <th>
+        <p>Resolution </p>
+        <p>(3D display) </p>
+      </th>
+      <td colspan="3" style="text-align: center;">
+        <p>400 &times; 240 pixels </p>
+        <p>800 &times; 240 pixels (with one pixel for the left eye and one for the right displayed in the same size as a single pixel in normal 2D display) </p>
+      </td>
+    </tr>
+    <tr>
+      <th>Color depth </th>
+      <td colspan="3" style="text-align: center;">8-bit RGB for approximately 16.77 million colors </td>
+    </tr>
+    <tr>
+      <th>LCD type </th>
+      <td colspan="3" style="text-align: center;">Semi-transmissive (anti-glare) </td>
+    </tr>
+    <tr>
+      <th>Backlight </th>
+      <td colspan="3" style="text-align: center;">
+        <p>Built-in active backlight (controlled by turning power-saving mode on and off) </p>
+        <p>Brightness can be adjusted while the HOME Menu is displayed. </p>
+      </td>
+    </tr>
+    <tr>
+      <th>3D display </th>
+      <td colspan="2" style="text-align: center;">By setting the mode and designing an application to support it, an application can support autostereoscopic display (stereoscopic 3D without glasses). </td>
+      <td style="text-align: center;">None </td>
+    </tr>
+    <tr>
+      <th rowspan="6">Lower Screen </th>
+      <th>Screen size </th>
+      <td style="text-align: center;">
+        <p>3.33 inches </p>
+        <p>XL is 4.18 inches. </p>
+      </td>
+      <td style="text-align: center;">
+        <p>3.0 inches </p>
+        <p>SPR is 4.18 inches. </p>
+      </td>
+      <td style="text-align: center;">3.0 inches </td>
+    </tr>
+    <tr>
+      <th>Resolution </th>
+      <td colspan="3" style="text-align: center;">320 &times; 240 pixels </td>
+    </tr>
+    <tr>
+      <th>Color depth </th>
+      <td colspan="3" style="text-align: center;">8-bit RGB for approximately 16.77 million colors </td>
+    </tr>
+    <tr>
+      <th>LCD type </th>
+      <td colspan="3" style="text-align: center;">Semi-transmissive (no anti-glare) </td>
+    </tr>
+    <tr>
+      <th>Backlight </th>
+      <td colspan="3" style="text-align: center;">
+        <p>Built-in active backlight (controlled by turning power-saving mode on and off) </p>
+        <p>Brightness can be adjusted while the HOME Menu is displayed. </p>
+      </td>
+    </tr>
+    <tr>
+      <th>Touch panel </th>
+      <td colspan="3" style="text-align: center;">Resistive film (No multi-touch. Input coordinates can be obtained in LCD pixels.) </td>
+    </tr>
+  </tbody>
+</table>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Stereoscopic display does not work when the system is held vertically (with the longer side of the LCD screens vertical). </p>
+  </div>
+</div>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>For more information about stereoscopic display, see the <i>3DS Programming Manual: Advanced Graphics</i>. </p>
+  </div>
+</div>
+</div><!-- 2.7. 記憶装置 --><h1 class="general" id="PageId_55582446">2.7. Memory Devices </h1>
+<div class="text"><!-- 2.7.1. ゲームカードスロット --><h2 class="general" id="PageId_55582447">2.7.1. Game Card Slot </h2>
+<div class="text">
+<p>The Game Card slot accepts the following Game Cards. </p><!--@tablewidths_1_2_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>3DS Only </th>
+      <th>DS Only<br />DSi-Compatible<br />DSi Only </th>
+    </tr>
+    <tr>
+      <th>SNAKE </th>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+    <tr>
+      <th>CTR </th>
+      <td style="text-align: center;">○ </td>
+      <td style="text-align: center;">○ </td>
+    </tr>
+  </tbody>
+</table>
+<div class="notice">
+  <div class="notice_left"><b>Note:</b> </div>
+  <div class="notice_right">
+    <p>It does not have a Game Pak (GBA) slot. </p>
+  </div>
+</div><!-- 2.7.1.1. ニンテンドー3DS 専用ゲームカード --><h3 class="general" id="PageId_55582448">2.7.1.1. Nintendo 3DS Game Cards </h3>
+<div class="text">
+<p>Nintendo 3DS Game Cards can be accessed at higher speeds than TWL/NITRO Cards, and security features have also been revamped. </p>
+<p>Two types of cards are available: CARD1 and CARD2. Current specifications support a CARD1 ROM capacity of up to 4 GB (32 gigabits). A backup memory capacity of either 128 KB (1 megabit) or 512 KB (4 megabits) is supported. CARD2 provides a total ROM and backup memory capacity of up to 2 GB (16 gigabits). </p>
+<p>The system uses some of the capacity of both the ROM and backup memory. For more information, see <a href="javascript: Guideline.viewPage('../Pages/Page_55582468.html#PageId_55582474','','3',1,1,1);">3.2. Nintendo 3DS Game Cards</a> and <a href="javascript: Guideline.viewPage('../Pages/Page_55582618.html#PageId_55582645','','7',1,1,1);">7.3. Save Data</a>. </p>
+</div>
+</div><!-- 2.7.2. 本体 NAND メモリ --><h2 class="general" id="PageId_55582449">2.7.2. System NAND Memory </h2>
+<div class="text">
+<p>Each system has the following amount of internal NAND memory. System NAND memory is used for saving data such as preinstalled application data. </p><!--@tablewidths_1_2_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>SNAKE </th>
+      <th>CTR </th>
+    </tr>
+    <tr>
+      <th>Capacity </th>
+      <td style="text-align: center;">1.3 GB </td>
+      <td style="text-align: center;">1 GB </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 2.7.3. microSD/SD カードスロット --><h2 class="general" id="PageId_55582450">2.7.3. SD/microSD Card Slot </h2>
+<div class="text">
+<p>Each system includes a microSD or SD card slot that supports the following media types. </p>
+<p>The system provides a means of accessing some files using dedicated libraries (for example, SoundDB and ImageDB). Applications (specifically, downloadable applications other than Nintendo DSiWare) can be started directly from an SD card. </p><!--@tablewidths_1_2_2--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>SNAKE </th>
+      <th>CTR </th>
+    </tr>
+    <tr>
+      <th>Supported Media </th>
+      <td style="text-align: center;">
+        <p>microSD Memory Card<br />microSDHC Memory Card </p>
+        <p>(microSDXC Memory Cards are not supported.) </p>
+      </td>
+      <td style="text-align: center;">
+        <p>SD Memory Card<br />SDHC Memory Card </p>
+        <p>(SDXC Memory Cards are not supported.) </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 2.8. 入力装置 --><h1 class="general" id="PageId_55582451">2.8. Input Devices </h1>
+<div class="text"><!-- 2.8.1. キー入力 --><h2 class="general" id="PageId_55582452">2.8.1. Key Input </h2>
+<div class="text"><!--@tablewidths_2_2_2_2_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>SNAKE </th>
+      <th>
+        <p>CTR </p>
+        <p>SPR </p>
+      </th>
+      <th>FTR </th>
+      <th>Comments </th>
+    </tr>
+    <tr>
+      <th>+Control Pad </th>
+      <td colspan="3" style="text-align: center;">Yes </td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <th>A, B, X, and Y Buttons </th>
+      <td colspan="3" style="text-align: center;">Yes </td>
+      <td>
+        <p>When the X Button on SNAKE is pressed with considerable force, downward movement might be detected on the C Stick. To avoid problems, we recommend the following workarounds in applications that use the C Stick. </p>
+        <ul>
+          <li>Do not assign press-and-hold operations to the X Button. </li>
+          <li>Do not read values from the C Stick in scenarios where the X Button is held down. </li>
+          <li>Adjust the sensitivity of the C Stick. </li>
+        </ul>
+        <p>More force is required to reproduce this issue on the development hardware and the new Nintendo 3DS than on the new Nintendo 3DS XL. </p>
+      </td>
+    </tr>
+    <tr>
+      <th>L/R Buttons </th>
+      <td colspan="3" style="text-align: center;">Yes </td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <th>ZL/ZR Buttons </th>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Available when Circle Pad Pro is connected. </td>
+      <td style="text-align: center;">None </td>
+      <td>The ZL and ZR Buttons on SNAKE are compatible with the ZL and ZR Buttons on the Nintendo 3DS Circle Pad Pro. Applications can handle them as if SNAKE were a CTR system that is always equipped with the Circle Pad Pro. </td>
+    </tr>
+    <tr>
+      <th>Circle Pad </th>
+      <td colspan="3" style="text-align: center;">Yes </td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <th>
+        <p>C Stick/ </p>
+        <p>Right Circle Pad </p>
+      </th>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Available when Circle Pad Pro is connected. </td>
+      <td style="text-align: center;">None </td>
+      <td>The C Stick on SNAKE is compatible with the Right Circle Pad on the Nintendo 3DS Circle Pad Pro. Applications can handle them as if SNAKE were a CTR system that is always equipped with the Circle Pad Pro. </td>
+    </tr>
+    <tr>
+      <th>START or SELECT </th>
+      <td colspan="3" style="text-align: center;">Yes </td>
+      <td>SELECT has been kept for backward compatibility with Nintendo DS software, and any SELECT press is interpreted by 3DS applications as identical to a START press. </td>
+    </tr>
+    <tr>
+      <th>HOME Button </th>
+      <td colspan="3" style="text-align: center;">Yes </td>
+      <td>
+        <p>Activates the HOME Menu. </p>
+        <p>This input cannot be used by the application for gameplay purposes. </p>
+      </td>
+    </tr>
+    <tr>
+      <th>POWER Button </th>
+      <td colspan="3" style="text-align: center;">Yes </td>
+      <td>
+        <p>Controls power features. To prevent unintended operation of the button, the button does not react to momentary presses. Holding it down for a set period of time begins forced shutdown. </p>
+        <p>On SNAKE hardware, the POWER Button can be pressed while the system is closed. </p>
+        <p>This input cannot be used by the application for gameplay purposes. </p>
+      </td>
+    </tr>
+    <tr>
+      <th>Wireless switch </th>
+      <td style="text-align: center;">None </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">None </td>
+      <td>
+        <p>On SNAKE and FTR, wireless communication is enabled and disabled from the HOME Menu. </p>
+        <p>This input cannot be used by the application for gameplay purposes. </p>
+      </td>
+    </tr>
+    <tr>
+      <th>
+        <p>Open/close detection sensor/ </p>
+        <p>Sleep Switch </p>
+      </th>
+      <td colspan="2" style="text-align: center;">Open/close detection sensor </td>
+      <td style="text-align: center;">Sleep Switch </td>
+      <td>
+        <p>The open/close detection switch detects whether the system is open or closed. FTR cannot be closed, so it includes a sleep switch &quot;slider&quot; instead of an open/close detection switch. </p>
+        <p>This input cannot be used by the application for gameplay purposes. </p>
+      </td>
+    </tr>
+    <tr>
+      <th>Sound volume </th>
+      <td colspan="3" style="text-align: center;">Yes </td>
+      <td>
+        <p>Equipped with a volume slider. </p>
+        <p>This input cannot be used by the application for gameplay purposes. </p>
+      </td>
+    </tr>
+    <tr>
+      <th>3D Depth Slider </th>
+      <td colspan="2" style="text-align: center;">Yes </td>
+      <td style="text-align: center;">None </td>
+      <td>
+        <p>Adjusts parallax for stereoscopic display. </p>
+        <p>This input cannot be used by the application for gameplay purposes. </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 2.8.2. 加速度センサー --><h2 class="general" id="PageId_55582453">2.8.2. Accelerometer </h2>
+<div class="text">
+<p>The CTR system includes an accelerometer in the base of the system that measures acceleration on each of the three axes. This can be used by applications. The accelerometer range is approximately 1.8 G in both directions on each axis, with noise when stationary of up to &plusmn;0.02 G, sensitivity of approximately 0.002 G, and a sampling rate of 100 Hz (theoretical value for the device). </p>
+</div><!-- 2.8.3. タッチパネル --><h2 class="general" id="PageId_55582454">2.8.3. Touch Panel </h2>
+<div class="text">
+<p>The CTR system has a touch panel over the lower LCD, just like the Nintendo DS/DSi. </p>
+<p>The touch panel uses resistive film technology for single-point touch functionality similar to the Nintendo DSi. As with previous systems, input coordinates can be obtained in terms of LCD pixels. </p>
+</div><!-- 2.8.4. マイク --><h2 class="general" id="PageId_55582455">2.8.4. Microphone </h2>
+<div class="text">
+<p>The monaural microphone is located to the side of the group of buttons at the bottom of the lower screen. Performance is equivalent to the microphone on the Nintendo DSi. As with the Nintendo DSi, the microphone gain can be adjusted from 10.5 dB to 70.0 dB in increments of 0.5 dB. </p>
+<p>Sensitivity variations between individual microphones are within 0.5 dB (1.06x). </p>
+</div><!-- 2.8.5. カメラ --><h2 class="general" id="PageId_55582456">2.8.5. Cameras </h2>
+<div class="text">
+<p>The CTR system has one inner camera and two outer cameras (left and right), with the same specifications as the ones used on the Nintendo DSi system. You can either use both outer cameras at the same time or the left outer camera and the inner camera at the same time, but it is not possible to use all three cameras at the same time. </p>
+<p>The main specifications of the cameras are as follows. </p><!--@tablewidths_1_5--><table class="table">
+  <tbody>
+    <tr>
+      <th>Aperture </th>
+      <td>F2.8 (fixed). </td>
+    </tr>
+    <tr>
+      <th>Angle of view </th>
+      <td>See the following table (when photographing at maximum resolution). </td>
+    </tr>
+    <tr>
+      <th>Photographable range </th>
+      <td>20 cm to infinity. (Pan focus. Not equipped with a macro switch.) </td>
+    </tr>
+    <tr>
+      <th>Maximum resolution </th>
+      <td>VGA </td>
+    </tr>
+    <tr>
+      <th>Maximum frame rate </th>
+      <td>30 fps (fps:  frames per second) </td>
+    </tr>
+    <tr>
+      <th>Output format </th>
+      <td>YCrYCb (can also output to RGBA8888, RGB888, RGB565, and RGBA5551 formats by use of the separate YUV to RGB circuit). </td>
+    </tr>
+  </tbody>
+</table>
+<p>&nbsp;</p><!--@tablewidths_1_3_3_3--><table class="table">
+  <tbody>
+    <tr>
+      <th>
+        <p>&nbsp;</p>
+      </th>
+      <th>
+        <p>Minimum </p>
+      </th>
+      <th>
+        <p>Average </p>
+      </th>
+      <th>
+        <p>Maximum </p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>Diagonal </p>
+      </td>
+      <td>
+        <p>63.0&deg; </p>
+      </td>
+      <td>
+        <p>66.0&deg; </p>
+      </td>
+      <td>
+        <p>69.0&deg; </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Horizontal </p>
+      </td>
+      <td>
+        <p>52.2&deg; </p>
+      </td>
+      <td>
+        <p>54.9&deg; </p>
+      </td>
+      <td>
+        <p>57.6&deg; </p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Vertical </p>
+      </td>
+      <td>
+        <p>40.4&deg; </p>
+      </td>
+      <td>
+        <p>42.6&deg; </p>
+      </td>
+      <td>
+        <p>44.8&deg; </p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 2.8.6. ジャイロセンサー --><h2 class="general" id="PageId_55582457">2.8.6. Gyro Sensor </h2>
+<div class="text">
+<p>The CTR system is equipped with a triaxial gyroscopic sensor in the bottom half of the system that can detect when the system is tilted and the speed of rotation. The sensor can measure up to &plusmn;1,800 degrees per second (DPS), with noise when stationary of up to &plusmn;2.28 DPS, sensitivity of 0.07 DPS, and a sampling rate of 100 Hz. </p>
+</div>
+</div><!-- 2.9. 出力装置 --><h1 class="general" id="PageId_55582458">2.9. Output Devices </h1>
+<div class="text"><!-- 2.9.1. スピーカー --><h2 class="general" id="PageId_55582459">2.9.1. Speakers </h2>
+<div class="text">
+<p>CTR, SPR, SNAKE, and CLOSER have stereo speakers located to the left and right of the upper screen. FTR has a single monaural speaker located to the upper-left of the upper screen. </p>
+<p>The following figure shows the sound pressure frequency characteristics of the CTR, SPR, FTR, SNAKE, and CLOSER speakers. </p><!--figure002--><div class="figure"><a name="AutoAnchor_55582459_figure002"></a>Figure 2-3. Sound-pressure Frequency Characteristics of the CTR (SPR/FTR/SNAKE/CLOSER) System Speakers </div><!--@keyword:音圧 入力：-6dBFs [dBspl] [Hz] SPR CTR FTR--><p><img src="../Attachments/Attach_55582459/83071862.png" width="800" alt="Acoustic input: -6dBFs [dBspl] [Hz] SPR CTR FTR " /></p>
+</div><!-- 2.9.2. ヘッドホン端子 --><h2 class="general" id="PageId_55582460">2.9.2. Audio Jack </h2>
+<div class="text">
+<p>The system comes equipped with a stereo output mini-jack. Unlike the Nintendo DS/DSi, there is no microphone jack. </p>
+<p>Headsets that include a microphone are not supported. </p><!--@tablewidths_2_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>SNAKE </th>
+      <th>CTR </th>
+      <th>SPR </th>
+      <th>FTR </th>
+    </tr>
+    <tr>
+      <th>Audio Jack location </th>
+      <td colspan="2">Front and center of the lower half of the system </td>
+      <td colspan="2">Front left of lower half of system </td>
+    </tr>
+  </tbody>
+</table>
+</div><!-- 2.9.3. LED --><h2 class="general" id="PageId_55582461">2.9.3. LEDs </h2>
+<div class="text">
+<p>The system comes with LEDs to indicate the camera state, battery level, charging status, wireless status, 3D display, and notification status. </p>
+<p>Each platform has the following LEDs. </p><!--@tablewidths_2_1_1_1_1--><table class="table">
+  <tbody>
+    <tr>
+      <th>&nbsp;</th>
+      <th>SNAKE </th>
+      <th>CTR </th>
+      <th>SPR </th>
+      <th>FTR </th>
+    </tr>
+    <tr>
+      <th>Camera status </th>
+      <td style="text-align: center;">None </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">None </td>
+    </tr>
+    <tr>
+      <th>Battery </th>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+    </tr>
+    <tr>
+      <th>Charging </th>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+    </tr>
+    <tr>
+      <th>Wireless </th>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+    </tr>
+    <tr>
+      <th>3D Display </th>
+      <td style="text-align: center;">None </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">None </td>
+      <td style="text-align: center;">None </td>
+    </tr>
+    <tr>
+      <th>Notifications </th>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+      <td style="text-align: center;">Yes </td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><!-- 2.10. 通信装置 --><h1 class="general" id="PageId_55582462">2.10. Communication Devices </h1>
+<div class="text"><!-- 2.10.1. 無線通信モジュール --><h2 class="general" id="PageId_55582463">2.10.1. Wireless Communication Module </h2>
+<div class="text">
+<p>The CTR system has a wireless communication module that transmits in the 2.4 GHz band. </p>
+<p>Communications features can be broadly classified as foreground, such as when an application explicitly uses communications features, and background, such as when the system is engaging in automatic communications. </p>
+<p>For more information about wireless communication, see the <i>3DS Programming Manual: Wireless Communication</i>. </p>
+<ul>
+  <li>Foreground communication <ul><li>Infrastructure communication </li><li>Local communication </li><li>Download Play </li></ul></li>
+</ul>
+<p>&nbsp;</p>
+<ul>
+  <li>Background communication <ul><li>StreetPass </li><li>Download tasks </li><li>Presence features </li></ul></li>
+</ul>
+</div><!-- 2.10.2. 赤外線通信装置 --><h2 class="general" id="PageId_55582464">2.10.2. Infrared Communication Device </h2>
+<div class="text">
+<p>The CTR system comes with an infrared transceiver and an infrared communication device. </p>
+</div><!-- 2.10.3. NFC（Near Field Communication） --><h2 class="general" id="PageId_56754482">2.10.3. Near Field Communication (NFC) </h2>
+<div class="text">
+<p>A contactless near field communication (NFC) antenna is located below the lower screen panel for SNAKE. </p>
+</div>
+</div><!-- 2.11. その他 --><h1 class="general" id="PageId_55582465">2.11. Other </h1>
+<div class="text"><!-- 2.11.1. RTC (Real Time Clock) --><h2 class="general" id="PageId_55582466">2.11.1. Real-Time Clock (RTC) </h2>
+<div class="text">
+<p>This keeps and measures time. </p>
+</div><!-- 2.11.2. DSi との互換 --><h2 class="general" id="PageId_55582467">2.11.2. Compatibility With the Nintendo DSi </h2>
+<div class="text">
+<p>The CTR system maintains compatibility with the Nintendo DSi and supports DS Download Play. </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>1. Introduction</title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. The table of contents is available only if JavaScript is enabled. Enable JavaScript and reload this page.</p>
+</div>
+</noscript>
+
+<!-- 1. はじめに -->
+<div class="pagetitle" id="PageId_55575484">1. Introduction</div>
+<div class="text">
+<p>This document describes programming using the 3DS system's graphics features. It also provides sample implementations of various lighting models and features that require special configuration, such as block modes and state caches. This document assumes that you have first read the 3DS Programming Manual: System and 3DS Programming Manual: Basic Graphics.</p>
+
+<!-- 1.1. ビットレイアウトの表記について -->
+<h1 class="general" id="PageId_55575485">1.1. Bit Layout Notation</h1>
+<div class="text">
+<p>The 3DS system is little-endian, so the byte order in memory and the bit layout order do not correspond. The figure below compares the bit layout of 32-bit data with its byte order in memory.</p>
+<!--figure001-->
+<div class="figure">
+  <a name="AutoAnchor_55575485_figure001"></a>Figure 1-1. Bit Layout and Byte Order</div>
+<!--@keyword:ビットレイアウト 31 24 23 16 15 8 7 0 D C B A バイトの並び +0 +1 +2 +3 0x0000_0000-->
+<p>
+  <img src="../Attachments/Attach_55575485/55804126.png" width="400" alt="Bit layout: 31 24 23 16 15 8 7 0 D C B A; Byte order: +0 +1 +2 +3 0x0000_0000" />
+</p>
+</div>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>

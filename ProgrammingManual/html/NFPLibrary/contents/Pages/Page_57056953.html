@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<script type="text/javascript" src="../template/js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../template/js/jquery/thickbox3.js"></script>
+<script type="text/javascript" src="../template/js/jquery/swfobject.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/thickbox.css" />
+<script type="text/javascript" src="../template/js/common/manualLib.js"></script>
+<script type="text/javascript" src="../tocData.js"></script>
+<link rel="stylesheet" type="text/css" href="../template/css/template.css" />
+<title>4. State Transitions </title>
+</head>
+<body data-reassemble="autoindex=no,forceNoLabel=yes,autoindextab=fold">
+<div id="autoindex_content">
+<div class="body_content">
+<noscript>
+<div style="border: 4 double black; margin: 4px; padding: 2px; font-weight: bold; background-color: FFFFCC;">
+<p>Some features in this documentation are unavailable because JavaScript is not enabled in your browser. </p>
+<p>The table of contents is available only if JavaScript is enabled. <br />Enable JavaScript and reload this page. <br /><br /></p>
+</div>
+</noscript><!-- 4. ステート遷移 --><div class="pagetitle" id="PageId_57056953">4. State Transitions </div>
+<div class="text">
+<p>The internal states of the NFP library transition as shown in the following diagram. </p>
+<div class="figure"><a name="AutoAnchor_57056953_figure001"></a>Figure 4-1. NFP Library State Transition Diagram </div><!--@keyword:NONE INIT RW_SEARCH RW_ACTIVE RW_DEACTIVE RW_MOUNT RW_MOUNT_ROM Initialize Finalize StartDetection StopDetection StopDetection StartDetection StopDetection Restore InitializeCreateInfo CreateApplicationArea GetTagInfo Mount Unmount OpenApplicationArea ReadApplicationArea WriteApplicationArea Flush GetTagInfo GetNfpCommonInfo GetNfpRegisterInfo GetNfpRomInfo MountRom Unmount GetTagInfo GetNfpRomInfo タグを検知 検知していたタグが離れた 検知していたタグが離れた 検知していたタグが離れた 関数呼び出しによる遷移 外的要因による遷移--><p><img src="../Attachments/Attach_57056953/57311976.png" width="500" alt="NONE INIT RW_SEARCH RW_ACTIVE RW_DEACTIVE RW_MOUNT RW_MOUNT_ROM Initialize Finalize StartDetection StopDetection StopDetection StartDetection StopDetection Restore InitializeCreateInfo CreateApplicationArea GetTagInfo Mount Unmount OpenApplicationArea ReadApplicationArea WriteApplicationArea Flush GetTagInfo GetNfpCommonInfo GetNfpRegisterInfo GetNfpRomInfo MountRom Unmount GetTagInfo GetNfpRomInfo Detect tag Detected tag left Detected tag left Detected tag left Transition caused by function call Transition caused by external factor " /></p>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>Although it is not indicated in the diagram, calling <code>nn::nfp::Finalize</code> in any state causes the library to transition to the <code>NONE</code> state. In addition, the state transitions to <code>INIT</code> whenever the system enters wireless-disabled mode or Sleep Mode in all cases except when the state is <code>NONE</code> or <code>INIT</code>. </p>
+  </div>
+</div>
+<div class="warning">
+  <div class="warning_left">Warning: </div>
+  <div class="warning_right">
+    <p>When using the NFC Reader/Writer for CTR, if the connection to the device is lost while in a state other than <code>NONE</code> or <code>INIT</code>, the state transitions to <code>INIT</code>. </p>
+  </div>
+</div>
+<p>The states are defined in <code>nn::nfp::NfpState()</code> and you can get the current state by calling <code>nn::nfp::GetNfpState()</code>. </p>
+<p>Each state represents the following. </p>
+<div class="table"><a name="AutoAnchor_57056953_table001"></a>Table 4-1. State Definitions </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>State </th>
+      <th>Description </th>
+    </tr>
+    <tr>
+      <td><code>NONE</code></td>
+      <td>The state before the NFP library is initialized. </td>
+    </tr>
+    <tr>
+      <td><code>INIT</code></td>
+      <td>The NFP library is initialized but has not yet started looking for tags. </td>
+    </tr>
+    <tr>
+      <td><code>RW_SEARCH</code></td>
+      <td>The library is searching for tags. </td>
+    </tr>
+    <tr>
+      <td><code>RW_ACTIVE</code></td>
+      <td>A tag has been detected. </td>
+    </tr>
+    <tr>
+      <td><code>RW_DEACTIVE</code></td>
+      <td>The detected tag left the range of communication. </td>
+    </tr>
+    <tr>
+      <td><code>RW_MOUNT</code></td>
+      <td>The detected tag has been mounted. The detected tag cannot be mounted if it is not an NFP tag. </td>
+    </tr>
+    <tr>
+      <td><code>RW_MOUNT_ROM</code></td>
+      <td>The detected tag has been mounted. Unlike the <code>RW_MOUNT</code> state, this state limits the information that can be accessed. </td>
+    </tr>
+  </tbody>
+</table>
+<div class="table"><a name="AutoAnchor_57056953_table002"></a>Table 4-2. Functions Available in Each State </div><!--@tablewidths_1_4--><table class="table">
+  <tbody>
+    <tr>
+      <th>State </th>
+      <th>Available Functions (<code>nn::nfp</code> Namespace Omitted) </th>
+    </tr>
+    <tr>
+      <td><code>NONE</code></td>
+      <td><code>Initialize</code></td>
+    </tr>
+    <tr>
+      <td><code>INIT</code></td>
+      <td><code>SetActivateEvent, SetDeactivateEvent, StartDetection</code></td>
+    </tr>
+    <tr>
+      <td><code>RW_SEARCH</code></td>
+      <td><code>StopDetection</code></td>
+    </tr>
+    <tr>
+      <td><code>RW_ACTIVE</code></td>
+      <td><code>GetTagInfo, Mount, MountRom, Restore, StopDetection</code></td>
+    </tr>
+    <tr>
+      <td><code>RW_DEACTIVE</code></td>
+      <td><code>StartDetection, StopDetection</code></td>
+    </tr>
+    <tr>
+      <td><code>RW_MOUNT</code></td>
+      <td><code>CreateApplicationArea, Flush, GetNfpCommonInfo, GetNfpRegisterInfo, GetNfpRomInfo, GetTagInfo, OpenApplicationArea, ReadApplicationArea, StopDetection, Unmount, WriteApplicationArea</code></td>
+    </tr>
+    <tr>
+      <td><code>RW_MOUNT_ROM</code></td>
+      <td><code>GetNfpRomInfo, GetTagInfo, StopDetection, Unmount</code></td>
+    </tr>
+    <tr>
+      <td>Other than <code>NONE</code> </td>
+      <td><code>Finalize, GetConnectionStatus, InitializeCreateInfo</code></td>
+    </tr>
+    <tr>
+      <td>All </td>
+      <td><code>GetNfpState</code></td>
+    </tr>
+  </tbody>
+</table>
+<p>Using the NFP library increases the power consumption of the SNAKE system and affects the battery life.  The relationship between the state of the NFP library and how it affects power consumption is as follows. </p>
+<table class="table">
+  <tbody>
+    <tr>
+      <th>State </th>
+      <th>SNAKE Battery Life </th>
+    </tr>
+    <tr>
+      <td>NONE </td>
+      <td>No change </td>
+    </tr>
+    <tr>
+      <td colspan="1">INIT, RW_SEARCH, RW_DEACTIVE </td>
+      <td colspan="1">Reduction of less than 1% </td>
+    </tr>
+    <tr>
+      <td colspan="1">RW_ACTIVE, RW_MOUNT, RW_MOUNT_ROM </td>
+      <td colspan="1">Reduction of approximately 8% </td>
+    </tr>
+  </tbody>
+</table>
+<p>Battery life information for the NFC Reader/Writer is as follows. The battery life for CTR is the same as when using infrared communication. </p>
+<table class="table">
+  <tbody>
+    <tr>
+      <th>State </th>
+      <th>Connection to NFC Reader/Writer </th>
+      <th>NFC Reader/Writer Battery Life </th>
+    </tr>
+    <tr>
+      <td>NONE, INIT </td>
+      <td colspan="1">Disconnected </td>
+      <td>No change </td>
+    </tr>
+    <tr>
+      <td>INIT, RW_DEACTIVE </td>
+      <td colspan="1">Connected </td>
+      <td>Reduction of approximately 40% </td>
+    </tr>
+    <tr>
+      <td>RW_SEARCH </td>
+      <td colspan="1">Connected </td>
+      <td>Reduction of approximately 94% </td>
+    </tr>
+    <tr>
+      <td colspan="1">RW_ACTIVE, RW_MOUNT, RW_MOUNT_ROM </td>
+      <td colspan="1">Connected </td>
+      <td colspan="1">Reduction of approximately 65 % </td>
+    </tr>
+  </tbody>
+</table>
+<p>We recommend transitioning to a state that minimizes power consumption whenever possible. However, it is unnecessary to call the <code>nn::nfp::Finalize()</code> function too frequently because the <code>nn::nfp::Initialize()</code> function requires approximately one second to execute. </p>
+</div>
+</div>
+</div>
+<hr><p>CONFIDENTIAL</p></body>
+</html>
